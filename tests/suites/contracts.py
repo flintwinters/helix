@@ -33,7 +33,7 @@ def harness(h):
     assert h.malformed_state("status: finished\nroot: null", 0) is None
     assert h.malformed_state("status: error\nerror: {kind: type, message: bad, line: 1, column: 2}", 1) is None
     assert h.root_section("status: finished\nroot:\n  a: 1\n") == "a: 1\n"
-    assert h.root_section("status: finished\nroot:\n  a: 1\nphase: type\n") == "a: 1\n"
+    assert h.root_section("status: finished\nroot:\n  a: 1\nmode: check\n") == "a: 1\n"
     assert h.root_section("status: error\n") is None
     for scalar in ("1", "null", "false", "'quoted'", "[]", "{}"):
         assert h.root_section(f"status: finished\nroot: {scalar}\n") == scalar + "\n"
