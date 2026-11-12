@@ -12,10 +12,10 @@ Keep bootstrapping single-step: Helix must never be a prerequisite for building 
 
 - `src/graph.rs` parses YAML into an arena with source spans and parent links; those links define lexical scope. `src/link.rs` links literal imports before evaluation and isolates module scope.
 - `src/eval.rs` owns evaluation order, memoization, calls, closures, and resource accounting. `src/builtins.rs` dispatches pure operations; `src/builtins/typing/` implements types, class composition, and machine-state comparison using the same evaluator for predicates.
-- `src/vm.rs` exposes lifecycle, run/check, and recovery through the public API in `src/lib.rs`. Check collects evaluation failures, not static errors in uncalled code. Recovery preserves completed root fields and retries unfinished work; it does not restore active continuations.
+- `src/vm.rs` exposes lifecycle, run/check, and recovery through the public API in `src/lib.rs`. Check collects evaluation failures independently of type-time purity; it does not statically check uncalled code. Recovery preserves completed root fields and retries unfinished work; it does not restore active continuations.
 - `src/emit.rs` preserves the distinction between executable source and literal data when emitting YAML. `src/error.rs` owns structured diagnostics and source blame.
 - `std/` contains embedded Helix libraries. Build derived operations from existing primitives; pure testing policy belongs in `std:test`, while Python owns process and filesystem checks.
-- `src/main.rs` owns language CLI behavior. `manage.py` is the single project-tooling entrypoint; `tooling/cli.py` owns its discoverable command tree. `hyperlinter/` is the upstream lint submodule.
+- `src/main.rs` owns language CLI behavior. `manage.py` is the single project-tooling entrypoint; `tooling/cli.py` owns its discoverable command tree. `tooling/test_runner.py` owns test execution through explicit per-run contexts. `hyperlinter/` is the upstream lint submodule.
 
 ## Current Big Tasks
 

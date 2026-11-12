@@ -37,7 +37,7 @@ pub struct Vm {
     status: Status,
     result: Option<Yaml>,
     error: Option<HelixError>,
-    /// Set by `check`: the state then records the `type` phase and lists every error found.
+    /// Error-collection mode, independent of explicit type-time evaluation regions.
     checking: bool,
     errors: Vec<HelixError>,
 }
@@ -87,8 +87,8 @@ impl Vm {
         }
     }
 
-    /// Type phase: evaluate the program (pure, bounded, no effects) collecting every error instead
-    /// of stopping at the first. A clean program ends `finished` with its resolved `root`.
+    /// Evaluate the program collecting independent errors instead of stopping at the first.
+    /// This does not enter type time or change import policy. A clean program ends `finished`.
     pub fn check(&mut self) {
         if self.status != Status::Ready {
             // Load failures still need check-mode error output; completed execution is immutable.
@@ -115,8 +115,8 @@ impl Vm {
         }
     }
 
-    /// The serialized VM state: `status`, `phase: type` after a `check`, then `root` (finished) or
-    /// `error` / `errors` (error).
+    /// Check states carry `mode: check` and preserve each error's own evaluation phase.
+    /// Run states carry a single error and, when present, its phase at the top level too.
     pub fn state(&self) -> Yaml {
         let mut h = Hash::new();
         h.insert(s("status"), s(self.status.as_str()));
@@ -124,7 +124,7 @@ impl Vm {
             h.insert(s("root"), r.clone());
         }
         if self.checking {
-            h.insert(s("phase"), s("type"));
+            h.insert(s("mode"), s("check"));
             let all = if self.errors.is_empty() { self.error.iter().collect::<Vec<_>>() } else { self.errors.iter().collect() };
             if !all.is_empty() {
                 h.insert(s("errors"), Yaml::Array(all.into_iter().map(HelixError::to_yaml).collect()));

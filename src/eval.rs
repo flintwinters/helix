@@ -163,12 +163,12 @@ impl Evaluator {
 
     /// Every error in the program, not just the first: containers and non-expression lists are
     /// walked so each entry fails or succeeds on its own, and an expression is evaluated whole.
-    /// Duplicates (one failure reached through several dependents) are reported once.
+    /// Duplicates (one failure reached through several dependents in one phase) are reported once.
     pub(crate) fn collect_errors(&mut self) -> Vec<HelixError> {
         let mut errors: Vec<HelixError> = Vec::new();
         self.collect(ROOT, &mut errors);
         let mut seen = HashSet::new();
-        errors.retain(|e| seen.insert((e.path.clone(), e.kind.clone(), e.message.clone())));
+        errors.retain(|e| seen.insert((e.path.clone(), e.kind.clone(), e.message.clone(), e.phase)));
         errors
     }
 
@@ -461,7 +461,7 @@ impl Evaluator {
         // Recompute dependencies in this phase, including caught errors stored as values.
         let memo = if previous { None } else { Some(std::mem::take(&mut self.memo)) };
         let result = match self.modules.file_import() {
-            Some(import) => Err(self.err(import, "effect", "file import is not allowed in type time; use embedded std modules or supply source data directly".into())),
+            Some(import) => Err(self.err(import, "effect", "type_time requires a program with no file imports, including unused imports; use embedded std modules or supply source data directly".into())),
             None => self.value_arg(expression),
         };
         if let Some(memo) = memo { self.memo = memo; }

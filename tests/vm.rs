@@ -38,12 +38,15 @@ fn check_collects_errors_and_preserves_success() {
     let mut checked = Vm::load("a: [div, 1, 0]\nb: [add, missing, 1]");
     checked.check();
     assert_eq!(checked.status(), Status::Error);
-    assert_eq!(checked.state()["phase"].as_str(), Some("type"));
+    assert_eq!(checked.state()["mode"].as_str(), Some("check"));
+    assert!(checked.state()["phase"].is_badvalue());
     assert_eq!(checked.state()["errors"].as_vec().unwrap().len(), 2);
     let mut clean = Vm::load("answer: [add, 1, 2]");
     clean.check();
     assert_eq!(clean.status(), Status::Finished);
     assert_eq!(clean.state()["root"]["answer"].as_i64(), Some(3));
+    assert_eq!(clean.state()["mode"].as_str(), Some("check"));
+    assert!(clean.state()["phase"].is_badvalue());
 }
 
 #[test]
@@ -59,7 +62,8 @@ fn terminal_execution_survives_check_and_repeated_checks() {
         let mut vm = Vm::load(source);
         vm.check();
         let saved = vm.state_string();
-        assert_eq!(vm.state()["phase"].as_str(), Some("type"));
+        assert_eq!(vm.state()["mode"].as_str(), Some("check"));
+        assert!(vm.state()["phase"].is_badvalue());
         vm.check();
         vm.run();
         assert_eq!(vm.state_string(), saved);
