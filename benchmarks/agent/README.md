@@ -274,8 +274,9 @@ which could differ from code the model had tested. It must not be treated as the
 completion rate of this workspace workflow. Results remain scoped to these five
 pure coding tasks and this model; per-task uncertainty is recorded in the summary.
 
-Raw responses, edit logs, workspaces and full hidden-case observations are retained
-in `runtime/agent-bench/luna-workspace-5x10-v3/`. The explicit command was:
+The original run recorded raw responses, edit logs, workspaces and full hidden-case
+observations under `runtime/agent-bench/luna-workspace-5x10-v3/`; that ignored local
+directory may not be present in another checkout. The explicit command was:
 
 ```sh
 ./manage.py quality agent-bench run --mode cli --model openai/gpt-6-luna --trials 10 --jobs 4 --samples 5 --directory runtime/agent-bench/luna-workspace-5x10-v3
