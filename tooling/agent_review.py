@@ -104,6 +104,29 @@ def run_index(run):
             'rows': [row_index(r) for r in report.get('rows') or []]}
 
 
+
+def dataset(root):
+    directory = root / 'benchmarks' / 'agent'
+    catalog = yaml.safe_load((directory / 'catalog.yaml').read_text())
+    if catalog['schema'] != 'helix.agent-experiments.v1':
+        raise ValueError('unsupported experiment catalog')
+    seen = set()
+    experiments = []
+    for entry in catalog['experiments']:
+        name = entry['report']
+        if pathlib.Path(name).name != name or name in seen:
+            raise ValueError(f'invalid or duplicate report: {name}')
+        seen.add(name)
+        report = yaml.safe_load((directory / name).read_text())
+        if not isinstance(report.get('summary'), dict):
+            raise ValueError(f'missing summary: {name}')
+        experiments.append({**entry, 'report_data': report})
+    for item in catalog['improvements']:
+        if item.get('evidence') and item['evidence'] not in seen:
+            raise ValueError(f"unknown improvement evidence: {item['evidence']}")
+    return {**catalog, 'experiments': experiments}
+
+
 def main():
     ROOT.mkdir(parents=True, exist_ok=True)
     blobs, files, file_sources, inline = {}, [], {}, set()
@@ -122,7 +145,7 @@ def main():
         files.append([rel.as_posix(), len(data), digest])
     formatted = canonicalize(set(file_sources.values()) | inline)
     runs = {p.name: run_index(p) for p in sorted(ROOT.iterdir()) if p.is_dir() and not p.name.startswith('.')}
-    payload = {'files': files, 'runs': runs, 'blobs': blobs,
+    payload = {'catalog': dataset(REPO), 'files': files, 'runs': runs, 'blobs': blobs,
                'formattedFiles': {h: formatted[t] for h, t in file_sources.items() if t in formatted},
                'formattedInline': {t: formatted[t] for t in inline if t in formatted}}
     data = json.dumps(payload, separators=(',', ':')).replace('</', '<\\/')

@@ -15,10 +15,9 @@ from tooling.agent_tasks import TASKS, inputs, oracle
 
 def verify(h):
     from tooling.cli import parse
-    from tooling import agent_view
-    catalog = agent_view.dataset(h.root)
+    from tooling import agent_review
+    catalog = agent_review.dataset(h.root)
     assert len(catalog['experiments']) == 11
-    assert (h.root / 'benchmarks/agent/index.html').read_text() == agent_view.render(h.root)
     assert {e['report'] for e in catalog['experiments']} == {
         p.name for p in (h.root / 'benchmarks/agent').glob('*.yaml')
         if isinstance(yaml.safe_load(p.read_text()), dict) and 'summary' in yaml.safe_load(p.read_text())}

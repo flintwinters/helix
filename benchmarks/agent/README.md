@@ -3,14 +3,10 @@
 `./manage.py quality agent-bench` owns model coding experiments.
 `./manage.py test --suite agent_bench` verifies the harness offline; paid model
 calls are explicit experiments, never part of the default regression suite.
-Open the offline [experiment viewer](index.html) to compare per-task results,
-configuration, provenance and consequential changes. Its [catalog](catalog.yaml)
-indexes checked-in reports and records improvements and unavailable evidence;
-the reports remain authoritative for measurements. When adding a completed run or
-consequential improvement, update the catalog and regenerate the viewer with
-`./manage.py quality agent-bench view`. The offline suite checks report coverage
-and that the generated viewer is current. Raw run directories are not guaranteed
-to be present in another checkout.
+The [catalog](catalog.yaml) indexes checked-in reports and consequential
+improvements; reports remain authoritative for measurements. Add completed runs
+and consequential improvements to the catalog, then regenerate the review with
+`./manage.py quality agent-bench review`. The offline suite checks report coverage.
 The latest focused v5 follow-ups scored 10/10 each on host-range expansion and
 JSON Lines aggregation after targeted prompt and public-example clarifications.
 The broader five-task v5 run scored 43/50. These results and the earlier v4,
@@ -106,8 +102,9 @@ use of GPT-6 was approved by the user.
 ```
 
 The review command builds `runtime/agent-bench/review.html`, a self-contained
-offline viewer for locally retained runs, including conversations, workspace
-files and scores. It shows replay results when present. The HTML embeds the
+offline viewer for the checked-in experiment catalog and locally retained runs,
+including conversations, workspace files and scores when available. The catalog
+compares per-task summaries and records consequential improvements. It shows replay results when present. The HTML embeds the
 underlying artifacts, so share it only with recipients authorized to see them;
 opening it requires a browser supporting `DecompressionStream`.
 The detailed run directories are ignored by Git: to regenerate the same populated

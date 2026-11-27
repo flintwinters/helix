@@ -613,9 +613,6 @@ def dispatch(root, args, ctx=None):
             report = {'models': [{'id': m['id'], 'pricing': m.get('pricing')} for m in request('/models')['data']]}
         elif args.action == 'report':
             report = saved_report(args)
-        elif args.action == 'view':
-            from tooling.agent_view import build
-            report = {'viewer': str(build(root))}
         elif args.action == 'run':
             report = run(root, args, ctx)
         elif args.action == 'review':
