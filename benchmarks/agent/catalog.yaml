@@ -1,0 +1,28 @@
+schema: helix.agent-experiments.v1
+experiments:
+  - {report: baseline-one-shot-v1.yaml, label: One-shot baseline, protocol: 1}
+  - {report: baseline-cli-v1.yaml, label: CLI baseline, protocol: 1}
+  - {report: baseline-cli-5x10-v2.yaml, label: CLI five-task baseline, protocol: 2}
+  - {report: baseline-workspace-5x10-v3.yaml, label: Workspace baseline, protocol: 3}
+  - {report: exploration-corpus3-32turn-v4.yaml, label: Corpus 3 32-turn exploration, protocol: 4}
+  - {report: exploration-corpus3-discovery-v4.yaml, label: Corpus 3 discovery exploration, protocol: 4, note: Includes generation errors.}
+  - {report: exploration-corpus3-discovery-v2-v4.yaml, label: Corpus 3 discovery exploration 2, protocol: 4, note: Includes generation errors and a dirty working tree.}
+  - {report: baseline-corpus3-v4.yaml, label: Corpus 3 v4 baseline, protocol: 4}
+  - {report: baseline-corpus3-v5.yaml, label: Corpus 3 v5 baseline, protocol: 5}
+  - {report: followup-host-range-v5.yaml, label: Host range clarification, protocol: 5, note: Changed task definition; dirty working tree.}
+  - {report: followup-json-lines-v5.yaml, label: JSON Lines clarification, protocol: 5, note: Changed task definition.}
+improvements:
+  - {commit: 440da1a, change: Bounded text operations and discovery, evidence: exploration-corpus3-discovery-v4.yaml}
+  - {commit: 9f1bc29, change: Partial CLI search matches and formatting guidance, evidence: exploration-corpus3-discovery-v2-v4.yaml}
+  - {commit: 82b523b, change: Efficient lookup and padding in library discovery, evidence: baseline-corpus3-v4.yaml}
+  - {commit: bd63a38, change: Correct library export source in help, evidence: baseline-corpus3-v4.yaml}
+  - {commit: 0ccb7e9, change: Guidance on repeated callback evaluation, evidence: baseline-corpus3-v4.yaml}
+  - {commit: eed1ea7, change: Share lazy data bindings within their activation, evidence: baseline-corpus3-v5.yaml}
+  - {commit: 3135992, change: Format benchmark submissions for review, evidence: baseline-corpus3-v5.yaml}
+  - {commit: e6169f0, change: Accept the first passing public test, evidence: baseline-corpus3-v5.yaml}
+  - {commit: 87363f1, change: Clarify host range padding, evidence: followup-host-range-v5.yaml}
+  - {commit: a57f424, change: Clarify JSON Lines non-object inputs, evidence: followup-json-lines-v5.yaml}
+  - {commit: 4fb7f74, change: Diagnose dotted self-reference cycles, note: Identified after v5; not remeasured.}
+unavailable:
+  - Small v3 live pilot; metrics and raw evidence are not checked in.
+  - Initial v5 run stopped during generation; it is not counted as a completed experiment.

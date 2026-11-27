@@ -3,6 +3,14 @@
 `./manage.py quality agent-bench` owns model coding experiments.
 `./manage.py test --suite agent_bench` verifies the harness offline; paid model
 calls are explicit experiments, never part of the default regression suite.
+Open the offline [experiment viewer](index.html) to compare per-task results,
+configuration, provenance and consequential changes. Its [catalog](catalog.yaml)
+indexes checked-in reports and records improvements and unavailable evidence;
+the reports remain authoritative for measurements. When adding a completed run or
+consequential improvement, update the catalog and regenerate the viewer with
+`./manage.py quality agent-bench view`. The offline suite checks report coverage
+and that the generated viewer is current. Raw run directories are not guaranteed
+to be present in another checkout.
 The latest focused v5 follow-ups scored 10/10 each on host-range expansion and
 JSON Lines aggregation after targeted prompt and public-example clarifications.
 The broader five-task v5 run scored 43/50. These results and the earlier v4,
