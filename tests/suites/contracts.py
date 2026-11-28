@@ -269,6 +269,18 @@ def builtin_catalog(h):
     """`helix builtins` lists actors the static checker independently binds, with the signature
     whose arity the checker enforces and whose call form its arity hint teaches."""
     listing = h.helix("builtins", "--yaml")
+    for command, name, expected in (
+        ("builtins", "regex_find", {"whole": "<x>", "group": "x"}),
+        ("std", "text.regex", {"whole": "<x>", "group": "x"}),
+        ("builtins", "csv_dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
+        ("std", "csv.dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
+    ):
+        report = h.helix(command, name, "--yaml")
+        assert report.returncode == 0, report
+        example = yaml.safe_load(report.stdout)["example"]
+        assert example in h.helix(command, name).stdout
+        result = checked(h, example)
+        assert all(result[key] == value for key, value in expected.items()), (name, result)
     assert listing.returncode == 0 and not listing.stderr, listing
     builtins = yaml.safe_load(listing.stdout)
     assert {"add", "get", "fn", "let", "raise"} <= {b["name"] for b in builtins}, builtins

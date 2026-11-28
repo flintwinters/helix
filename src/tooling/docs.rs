@@ -357,12 +357,16 @@ fn builtin(found: &builtins::Descriptor, json: bool) -> ExitCode {
     let name = found.name;
     let call = call_form(found);
     let mentions = mentions(name);
+    let example = builtin_example(name);
     if json {
         let rows: Vec<_> = mentions.iter().map(|(doc, section, text)| json!({"document": doc, "section": section, "text": text})).collect();
-        super::source::print_report(&json!({"name": name, "family": found.family(), "signature": found.signature, "types": found.types, "summary": found.summary, "min": found.arity.0, "max": found.arity.1, "call": call, "mentions": rows}));
+        let mut report = json!({"name": name, "family": found.family(), "signature": found.signature, "types": found.types, "summary": found.summary, "min": found.arity.0, "max": found.arity.1, "call": call, "mentions": rows});
+        if let Some(example) = example { report["example"] = json!(example); }
+        super::source::print_report(&report);
         return ExitCode::SUCCESS;
     }
     println!("{name}: {}\n{} builtin, {} arguments\ncall: `{call}`\ntypes: {}", found.summary, found.family(), arity(found.arity), found.types);
+    if let Some(example) = example { println!("\nRunnable example:\n{example}"); }
     if mentions.is_empty() {
         println!("\nnot described further in the embedded references; search them with `helix docs`");
         return ExitCode::SUCCESS;
@@ -374,6 +378,20 @@ fn builtin(found: &builtins::Descriptor, json: bool) -> ExitCode {
     let (document, section, _) = &mentions[0];
     println!("\nnext: `helix docs {document} {section}` for the surrounding rules");
     ExitCode::SUCCESS
+}
+
+pub(crate) fn builtin_example(name: &str) -> Option<&'static str> {
+    match name {
+        "regex_find" => Some(r#"# One match: {span: [2, 5], captures: [{text: "<x>", span: [2, 5]}, {text: x, span: [3, 4]}]}
+# Spans are UTF-8 byte offsets, while text slice indices count characters.
+matches: !call [regex_find, '<(\w+)>', 'é<x>']
+match: !call [get, !ref matches, 0]
+whole: !call [get, !call [get, !ref match.captures, 0], text]
+group: !call [get, !call [get, !ref match.captures, 1], text]"#),
+        "csv_dump" => Some(r#"# Output: "\"user,name\",note\r\nAda,\"\"\r\n"
+csv: !call [csv_dump, [['user,name', note], [Ada, '']]]"#),
+        _ => None,
+    }
 }
 
 /// Sentences and table rows of the references that name `name` as code, with their section.

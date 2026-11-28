@@ -136,13 +136,25 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
         let args = shape.params.iter().map(|(name, _)| format!(", <{name}>")).collect::<String>();
         format!("!call [{}.{}{args}]", module.name, export.name)
     });
+    let example = match (module.name.as_str(), export.name.as_str()) {
+        ("text", "regex") => super::docs::builtin_example("regex_find").map(|source| {
+            format!("{import}\n{}", source.replace("regex_find,", "text.regex,"))
+        }),
+        ("csv", "dump") => super::docs::builtin_example("csv_dump").map(|source| {
+            format!("codec: !call [import, 'std:csv']\n{}", source.replace("csv_dump,", "codec.dump,"))
+        }),
+        _ => None,
+    };
     if json {
-        super::source::print_report(&json!({"module": format!("std:{}", module.name), "name": export.name, "signature": export.signature, "doc": export.doc, "import": import, "call_template": call, "source": &*export.source}));
+        let mut report = json!({"module": format!("std:{}", module.name), "name": export.name, "signature": export.signature, "doc": export.doc, "import": import, "call_template": call, "source": &*export.source});
+        if let Some(example) = example { report["example"] = json!(example); }
+        super::source::print_report(&report);
         return ExitCode::SUCCESS;
     }
     println!("{}    # std:{}", export.signature, module.name);
     println!("import: `{0}: !call [import, 'std:{0}']`, then refer to `{0}.{1}`\n", module.name, export.name);
     if let Some(call) = call { println!("call template (replace placeholders): `{call}`\n"); }
+    if let Some(example) = example { println!("Runnable example:\n{example}\n"); }
     println!("{}", &*export.source);
     ExitCode::SUCCESS
 }
