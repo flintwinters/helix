@@ -25,6 +25,7 @@ pub const COMMANDS: &[Command] = &[
     entry("help", "learn", &[("[COMMAND] [--yaml]", "this overview, or one command's forms; also `helix COMMAND --help`")]),
     entry("docs", "learn", &[
         ("[DOC [SECTION]] [--yaml]", "reference documents: list, a document's section tree, then one section"),
+        ("search WORD [--yaml]", "search embedded reference text and navigate to matching sections"),
         ("PATH.md [SECTION] [--yaml]", "the same navigation for any Markdown file"),
     ]),
     entry("builtins", "learn", &[("[NAME] [--yaml]", "builtin actors by family with arity, then one builtin's documentation")]),

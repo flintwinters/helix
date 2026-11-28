@@ -226,6 +226,11 @@ def help_catalog(h):
 def docs_catalog(h):
     """`helix docs` navigates the embedded references: documents, a section tree, one section
     whose text is the written source slice."""
+    search = h.helix("docs", "search", "lexical", "--yaml")
+    found = yaml.safe_load(search.stdout)
+    assert search.returncode == 0 and found['total'] > 0 and len(found['matches']) <= 20, found
+    assert all('lexical' in hit['excerpt'].lower() and hit['line'] > 0 for hit in found['matches']), found
+    assert any(hit['document'] == 'language' and hit['section'] for hit in found['matches']), found
     listing = h.helix("docs", "--yaml")
     assert listing.returncode == 0 and not listing.stderr, listing
     documents = yaml.safe_load(listing.stdout)

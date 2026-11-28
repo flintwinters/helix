@@ -17,6 +17,14 @@ JSON Lines aggregation after targeted prompt and public-example clarifications.
 The broader five-task v5 run scored 43/50. These results and the earlier v4,
 workspace and final-chat measurements are described below.
 
+## Protocol v6: actionable public-test failures
+
+Protocol v6 retains v5's first-passing-test acceptance and uses the ordinary
+`std:test.equal` assertion to expose expected and actual values on a mismatch.
+The bounded CLI also exposes read-only `find` and `docs search` lookups. These
+change agent feedback and discovery, so compare results with v5 cautiously.
+The tool feedback limit still applies to large values.
+
 ## Protocol v5: accept on the first passing public test
 
 Task corpus version 3 has 55 tasks under [tooling/agent_tasks/](../../tooling/agent_tasks/):
@@ -41,7 +49,7 @@ source and the evaluation workspace retain their original bytes.
 
 The model can read documentation progressively, create and edit candidate/helper
 files, and run `helix` with argv for `--help`, `help [COMMAND]`,
-`docs [DOC [SECTION]]`, `builtins [NAME]`, `std [MODULE[.EXPORT]]`, `schema`,
+`docs [DOC [SECTION]]`, `docs search WORD`, `find WORDS`, `builtins [NAME]`, `std [MODULE[.EXPORT]]`, `schema`,
 `check FILE`, `fmt FILE` or `run FILE`; lookups accept `--yaml`. Protocol v4 added
 the help/docs/builtins lookups to v3's surface, so the two are not comparable.
 A `-` file argument accepts source on stdin.

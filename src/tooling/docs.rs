@@ -161,10 +161,13 @@ fn open(name: &str) -> Result<Document, ExitCode> {
     Err(unknown("document", name, DOCUMENTS.iter().map(|(doc, _, _)| *doc), "list documents with `helix docs`"))
 }
 
-/// `helix docs [DOC [SECTION]] [--yaml]`.
+/// `helix docs [DOC [SECTION] | search WORD] [--yaml]`.
 pub fn command(args: &[&str]) -> ExitCode {
     let json = args.contains(&"--yaml");
     let rest: Vec<&str> = args.iter().copied().filter(|arg| *arg != "--yaml").collect();
+    if let ["search", word] = rest.as_slice() {
+        return search(word, json);
+    }
     let document = match rest.as_slice() {
         [] => return list(json),
         [name] | [name, _] => match open(name) {
@@ -183,6 +186,45 @@ pub fn command(args: &[&str]) -> ExitCode {
             Err(code) => code,
         },
     }
+}
+
+fn search(word: &str, yaml: bool) -> ExitCode {
+    let needle = word.trim().to_lowercase();
+    if needle.is_empty() {
+        eprintln!("search term must not be empty");
+        return ExitCode::from(2);
+    }
+    let mut matches = Vec::new();
+    for document in embedded() {
+        for (line, text) in document.lines.iter().enumerate() {
+            if text.to_lowercase().contains(&needle) {
+                let section = document.sections.iter().rfind(|section| section.start <= line);
+                let excerpt = text.trim();
+                let start = excerpt.char_indices().find(|(index, _)| excerpt[*index..].to_lowercase().starts_with(&needle))
+                    .map_or(0, |(index, _)| index);
+                let before = excerpt[..start].chars().count().saturating_sub(SHOWN / 3);
+                let offset = excerpt.char_indices().nth(before).map_or(0, |(index, _)| index);
+                let excerpt = format!("{}{}", if offset > 0 { "…" } else { "" }, clip(&excerpt[offset..]));
+                matches.push(json!({"document": document.name, "file": document.file,
+                    "line": line + 1, "section": section.map(|s| &s.slug), "excerpt": excerpt}));
+            }
+        }
+    }
+    let total = matches.len();
+    matches.truncate(20);
+    if yaml {
+        super::source::print_report(&json!({"query": word, "total": total, "matches": matches}));
+    } else {
+        for item in &matches {
+            println!("{}:{} [{}] {}", item["file"].as_str().unwrap(), item["line"],
+                item["section"].as_str().unwrap_or("introduction"), item["excerpt"].as_str().unwrap());
+            if let Some(section) = item["section"].as_str() {
+                println!("  next: helix docs {} {}", item["document"].as_str().unwrap(), section);
+            }
+        }
+        println!("showing {} of {total} matches", matches.len());
+    }
+    ExitCode::SUCCESS
 }
 
 fn list(json: bool) -> ExitCode {

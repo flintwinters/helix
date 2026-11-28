@@ -194,6 +194,7 @@ def verify_cli(h, directory):
         rejected = execute(h, target, {'args': ['perform', '--allow-read', '/']}, identity, 2)
         assert rejected['exit_code'] == 2 and records[-1]['caller_role'] == 'benchmark-model'
         for index, args in enumerate((['help', 'run', '--yaml'], ['docs', 'language', 'builtins'],
+                                      ['docs', 'search', 'lexical'], ['find', 'map'],
                                       ['builtins', 'get'], ['std', 'list', '--source']), 10):
             looked = execute(h, target, {'args': args}, identity, index)
             assert looked['exit_code'] == 0 and looked['executed_argv'] == args and looked['stdout'], looked
@@ -258,6 +259,11 @@ def verify_saved_submission(h, target, identity):
     assert definition['exit_code'] == 0 and not definition.get('submitted')
     failed = call('helix', {'args': ['run', 'public_test.yaml']})
     assert failed['exit_code'] == 1 and not failed.get('submitted')
+    call('workspace', {'action': 'write', 'path': 'candidate.yaml', 'content': 'solve: !call [fn, [xs], 0]\n'})
+    mismatch = call('helix', {'args': ['run', 'public_test.yaml']})
+    assert mismatch['exit_code'] == 1 and not mismatch.get('submitted')
+    error = yaml.safe_load(mismatch['stdout'])['error']
+    assert error['kind'] == 'assertion' and error['data']['actual'] == 0 and 'expected' in error['data'], error
     for path in ('../.env', '/etc/passwd', 'public_test.yaml', 'LANGUAGE.md'):
         assert 'error' in call('workspace', {'action': 'write', 'path': path, 'content': '42'})
     assert 'error' in call('workspace', {'action': 'read', 'path': '../.env'})

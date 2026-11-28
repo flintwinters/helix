@@ -22,7 +22,7 @@ from tooling.agent_tasks import TASKS, VERSION, inputs, oracle, source_digest
 from tooling.output import emit, report_yaml
 
 API = 'https://openrouter.ai/api/v1'
-PROTOCOL_VERSION = 5
+PROTOCOL_VERSION = 6
 
 
 def save(path, value):
@@ -182,9 +182,9 @@ def prepare_workspace(root, directory, task, ctx):
     for name in ('LANGUAGE.md', 'LIBRARY.md'):
         shutil.copy2(root / name, workspace / name)
     example = TASKS[task]['example']
-    driver = {'$call': ['assert', {'$call': ['eq', invocation(example['input']),
-                                           {'$literal': example['output']}]},
-                        'solve(example.input) must equal example.output']}
+    driver = {'$call': ['let', {'test': {'$call': ['import', 'std:test']}},
+                        {'$call': [{'$ref': 'test.equal'}, invocation(example['input']),
+                                   {'$literal': example['output']}]}]}
     # The binary owns canonical tag/block syntax; Python only supplies the normalized value.
     result = ctx.helix('fmt', '-', stdin=json.dumps(driver, ensure_ascii=False))
     if result.returncode != 0:
