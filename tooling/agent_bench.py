@@ -40,6 +40,7 @@ def publish_matrix(path, report):
         rows.append({
             'task': row['task'], 'trial': row['trial'], 'artifact': row['artifact'],
             'error': row.get('error'), 'tool_calls': row.get('tool_calls'),
+            'model_requests': row.get('model_requests'), 'cost': (row.get('usage') or {}).get('cost'),
             'passed': score.get('passed'), 'cases_passed': score.get('cases_passed', 0),
             'cases_total': score.get('cases_total', 0),
         })

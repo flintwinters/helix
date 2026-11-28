@@ -63,7 +63,8 @@ table.cases td:nth-child(3) { max-width: 260px; }
 tr.click { cursor: pointer; } tr.click:hover td { background: var(--code); }
 .wrap { overflow-x: auto; }
 .matrix { display: grid; gap: 4px; align-items: center; }
-.matrix .cell { display: block; text-align: center; border-radius: 4px; padding: 3px 0; font-size: 12px; font-weight: 600; }
+.matrix .cell { display: block; text-align: center; border-radius: 4px; padding: 3px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.matrix .average { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .matrix .cell.unscored, .badge.unscored { color: var(--unscored); background: var(--unscored-bg); }
 .matrix .cell.payment, .badge.payment { color: var(--payment); background: var(--payment-bg); }
 .matrix .lab { font-size: 13px; padding-right: 8px; }
@@ -235,11 +236,11 @@ function home() {
     return `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td>${runTimeLabel(r)}</td><td>${esc(m.model)}</td><td>${esc(m.mode || 'one-shot')}</td><td class="n">${fmt(m.protocol_version)}</td>
       <td class="n">${t.n ? `${t.ok}/${t.n}` : '–'}${t.pending ? ` <span class="badge pending">${t.pending} pending</span>` : ''}</td><td class="n">${t.n ? pct(t.ok / t.n) : '–'}</td><td class="n">${fmt(t.requests)}</td><td class="n">${fmt(t.tokens)}</td><td class="n">${t.n ? usd(t.cost) : '–'}</td><td>${esc((m.git_revision || '').slice(0, 10))}</td></tr>`;
   }).join('');
-  return `<h2>Agent bench review</h2>${catalogView()}<h3>Local run artifacts</h3><div class="sub">${D.files.length.toLocaleString()} files across ${Object.keys(D.runs).length} run directories in <code>runtime/agent-bench/</code>. Click a run, task or trial, or browse the tree.</div>
+  return `<h2>Agent bench review</h2><h3>Local run artifacts</h3><div class="sub">${D.files.length.toLocaleString()} files across ${Object.keys(D.runs).length} run directories in <code>runtime/agent-bench/</code>. Click a run, task or trial, or browse the tree.</div>
     <div class="wrap"><table class="sortable"><thead><tr><th>Run</th><th>Started (UTC)</th><th>Model</th><th>Mode</th><th class="n">Protocol</th><th class="n">Passed</th><th class="n">Rate</th><th class="n">Requests</th><th class="n">Tokens</th><th class="n">Cost</th><th>Git rev</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (dry.length ? `<h3>Dry runs</h3><div class="sub">Reference validation only: prompts saved and reference solutions checked, no model calls, so no pass rate, tokens or cost.</div>
     <div class="wrap"><table class="sortable"><thead><tr><th>Run</th><th>Started (UTC)</th><th class="n">Tasks</th><th class="n">Protocol</th><th>Git rev</th></tr></thead><tbody>` +
-    dry.map(([name, r]) => `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td>${runTimeLabel(r)}</td><td class="n">${Object.keys(r.tasks).length}</td><td class="n">${fmt(r.manifest.protocol_version)}</td><td>${esc((r.manifest.git_revision || '').slice(0, 10))}</td></tr>`).join('') + '</tbody></table></div>' : '');
+    dry.map(([name, r]) => `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td>${runTimeLabel(r)}</td><td class="n">${Object.keys(r.tasks).length}</td><td class="n">${fmt(r.manifest.protocol_version)}</td><td>${esc((r.manifest.git_revision || '').slice(0, 10))}</td></tr>`).join('') + '</tbody></table></div>' : '') + catalogView();
 }
 function previousRun(run) {
   const name = run.manifest.retry_of?.replace(/\/+$/, '').split('/').at(-1);
@@ -268,11 +269,11 @@ function outcomeMatrix(name, previous) {
     return {run, rows, trials: Array.from({length: lastTrial}, (_, index) => index + 1)};
   }).filter(panel => panel.trials.length);
   const spacer = '<span aria-hidden="true"></span>';
-  const columns = panels.map(panel => `repeat(${panel.trials.length}, minmax(28px, 44px))`).join(' 16px ');
+  const columns = panels.map(panel => `repeat(${panel.trials.length}, minmax(64px, 1fr)) minmax(76px, auto)`).join(' 16px ');
   const headings = panels.map((panel, index) =>
-    `<h3 class="matrix-heading" style="grid-column: span ${panel.trials.length}">${index ? 'Prev outcome matrix' : 'Outcome matrix'}</h3>`);
+    `<h3 class="matrix-heading" style="grid-column: span ${panel.trials.length + 1}">${index ? 'Prev outcome matrix' : 'Outcome matrix'}</h3>`);
   const trialNumbers = panels.map(panel => panel.trials.map(trial =>
-    `<span class="note trial-number">${trial}</span>`).join(''));
+    `<span class="note trial-number">${trial}</span>`).join('') + '<span class="note average">¢ / success</span>');
   const taskRows = tasks.map(task => {
     const cells = panels.map(panel => panel.trials.map(trial => {
       const row = panel.rows.get(task + '/' + trial);
@@ -281,12 +282,21 @@ function outcomeMatrix(name, previous) {
         : row.passed === false ? ['bad', '✗', 'failed']
         : row.error ? [unscoredStyle(row.error), '!', 'unscored'] : ['pending', '…', 'pending'];
       const description = row.error || `${row.cases_passed}/${row.cases_total} cases, ${row.tool_calls ?? 0} tools`;
-      const label = `${row.artifact}: ${outcome} · ${description}`;
-      return `<a class="cell ${style}" href="#/${esc(panel.run + '/' + row.artifact)}" title="${esc(label)}" aria-label="${esc(label)}">${symbol}</a>`;
-    }).join(''));
+      const cents = row.cost == null ? '–' : (row.cost * 100).toFixed(3);
+      const turns = row.model_requests;
+      const label = `${row.artifact}: ${outcome} · ${description} · ${cents} cents · ${turns == null ? 'unknown' : turns} model requests`;
+      const color = turns == null ? '' : ` style="background: color-mix(in srgb, var(--pass) ${Math.min(70, 8 + Math.max(0, turns) * 2)}%, var(--panel))"`;
+      return `<a class="cell ${style}"${color} href="#/${esc(panel.run + '/' + row.artifact)}" title="${esc(label)}" aria-label="${esc(label)}">${symbol} ${cents}¢</a>`;
+    }).join('') + (() => {
+      const rows = [...panel.rows.values()].filter(row => row.task === task);
+      const successes = rows.filter(row => row.passed === true).length;
+      const complete = rows.length > 0 && rows.every(row => row.cost != null);
+      const average = complete && successes ? (rows.reduce((sum, row) => sum + row.cost, 0) * 100 / successes).toFixed(3) : '–';
+      return `<span class="average" title="Total cost of all attempts divided by successful attempts; unavailable if any cost is missing or there are no successes">${average}¢</span>`;
+    })());
     return `<a class="lab" href="#/${esc(name + '/' + task)}">${esc(task)}</a>` + cells.join(spacer);
   });
-  return `<div class="wrap"><div class="matrix" style="grid-template-columns: max-content ${columns}">`
+  return `<p class="note">Cell numbers are cents per attempt; greener backgrounds indicate more model requests (turns). Row averages are total attempt cost divided by successful attempts; – means cost is missing or there were no successes.</p><div class="wrap"><div class="matrix" style="grid-template-columns: max-content ${columns}">`
     + spacer + headings.join(spacer) + spacer + trialNumbers.join(spacer) + taskRows.join('') + '</div></div>';
 }
 function loadMatrixReport(run, kind) {

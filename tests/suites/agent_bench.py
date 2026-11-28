@@ -70,6 +70,14 @@ def verify(h):
     assert bench.wilson(0, 5)[0] == 0 and bench.wilson(5, 5)[1] == 1
     with tempfile.TemporaryDirectory(dir=h.root / 'runtime', prefix='agent-bench-contract-') as temporary:
         directory = Path(temporary)
+        matrix_path = directory / 'report.yaml'
+        bench.publish_matrix(matrix_path, {'schema': 'helix.agent-bench.v1', 'rows': [
+            {'task': 'example', 'trial': 1, 'artifact': 'example/trial-001',
+             'model_requests': 3, 'usage': {'cost': 0.0123}, 'score': {'passed': True}},
+            {'task': 'example', 'trial': 2, 'artifact': 'example/trial-002'}]})
+        matrix = json.loads(matrix_path.with_suffix('.matrix.js').read_text().split(' = ', 1)[1].removesuffix(';\n'))
+        assert matrix['rows'][0]['cost'] == 0.0123 and matrix['rows'][0]['model_requests'] == 3
+        assert matrix['rows'][1]['cost'] is None and matrix['rows'][1]['model_requests'] is None
         review_run = directory / 'review-run'
         review_run.mkdir()
         (review_run / 'manifest.yaml').write_text('started_at: "2026-01-02T03:04:05+00:00"\n')
