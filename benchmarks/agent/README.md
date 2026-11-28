@@ -71,6 +71,17 @@ request gap appeared during testing and repair. Subsequent runs keep the
 run identifier, executor arguments and wall time in the audit artifacts
 and omit them from model-facing CLI replies.
 
+The [interleaved comparison](interleaved-cli-v5.yaml) queued 25 attempts per
+arm in one worker pool using the same prompts, tools, and sandbox. Bounded
+passed 25/25 with 12.72 requests and $0.00568 per attempt. Full passed 23/25
+with 14.52 requests and $0.00680 per attempt. All 50 submissions passed
+audit. Every raw response reported `openai/gpt-6-luna` via OpenAI (318
+bounded and 363 full responses), with no backend fingerprint supplied. The
+two earlier differences persisted in direction and were smaller in magnitude.
+Three full-arm commands fell outside the bounded allowlist, of which one
+succeeded. The bounded arm rejected three commands. Neither arm tried a
+type-filtered search.
+
 The recorded follow-up used protocol v5's public-test assertion and bounded
 lookup surface. CLI runs now default to the full isolated CLI, a changed
 experimental surface recorded in each manifest.
@@ -145,6 +156,12 @@ making API calls. Each Helix subprocess receives the actual arguments, a
 read-only view of its attempt workspace, private per-call scratch space, and
 an isolated network namespace with a cleared environment. Source edits go
 through the workspace tool. The manifest records the selected CLI mode.
+
+Pass `--compare-cli` to schedule both surfaces in the same generation pool.
+`--trials` is per task and per arm. The scheduler queues one attempt from
+each arm together and reverses their order across tasks and repeats.
+The manifest records each assignment, and the report groups results by arm.
+Individual provider responses retain the returned model and provider fields.
 
 The first successful `helix run public_test.yaml` ends generation and records
 the workspace fingerprint. The harness freezes those files for hidden scoring

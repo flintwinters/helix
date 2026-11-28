@@ -1,0 +1,923 @@
+version: 1
+command: agent-bench
+status: ok
+submission_audit:
+  submissions:
+  - task: template-render
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: template-render
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: ledger-balances
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: access-log-summary
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  verified: 50
+  total: 50
+evaluation_source: report.yaml
+evaluation: null
+execution:
+  jobs: 8
+  generation_wall_ms: 289711.8749450019
+  evaluation_wall_ms: 26970.488396997098
+directory: /home/iron/projects/helix/helix/runtime/agent-bench/luna-interleaved-cli-20261128
+provenance:
+  schema: helix.agent-bench.v1
+  started_at: '2026-11-28T20:24:01.154264+00:00'
+  protocol_version: 5
+  context_delivery: workspace-documents
+  full_cli: null
+  jobs: 8
+  max_turns: 32
+  max_tool_calls: 64
+  retry_of: null
+  test_timeout_seconds: 10.0
+  task_version: 3
+  model: openai/gpt-6-luna
+  trials: 5
+  samples: 3
+  temperature: 0.7
+  max_tokens: 4096
+  context_sha256: f0fd503a4ad31edb961672abb181b87ce4357e99fc0f00e755207cf266a68f50
+  task_source_sha256: c9fbacc2d826f69dc38353614e28b27073165de0664d0c773d85fcc7184d6d58
+  git_revision: b0c1a6c9c538500606fb71e3240d1aaa8d18bd2e
+  git_diff_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  binary_sha256: 1af43633bd2b1cfa5e666dcf1abbbf5c7807c2294709a0f7dd60c2d60172fea0
+  environment:
+    platform: Linux-6.12.95+deb12-amd64-x86_64-with-glibc2.36
+    python: 3.11.2
+  timing_contract: Generation is concurrent. After all generation stops, CLI correctness
+    and timing run serially; timings include startup, parsing, linking, execution
+    and serialization, with one warmup and n=256. No build or API time; debug build.
+  cli_arms:
+  - task: template-render
+    trial: 1
+    full_cli: false
+  - task: template-render
+    trial: 2
+    full_cli: true
+  - task: template-render
+    trial: 3
+    full_cli: true
+  - task: template-render
+    trial: 4
+    full_cli: false
+  - task: template-render
+    trial: 5
+    full_cli: false
+  - task: template-render
+    trial: 6
+    full_cli: true
+  - task: template-render
+    trial: 7
+    full_cli: true
+  - task: template-render
+    trial: 8
+    full_cli: false
+  - task: template-render
+    trial: 9
+    full_cli: false
+  - task: template-render
+    trial: 10
+    full_cli: true
+  - task: ledger-balances
+    trial: 1
+    full_cli: true
+  - task: ledger-balances
+    trial: 2
+    full_cli: false
+  - task: ledger-balances
+    trial: 3
+    full_cli: false
+  - task: ledger-balances
+    trial: 4
+    full_cli: true
+  - task: ledger-balances
+    trial: 5
+    full_cli: true
+  - task: ledger-balances
+    trial: 6
+    full_cli: false
+  - task: ledger-balances
+    trial: 7
+    full_cli: false
+  - task: ledger-balances
+    trial: 8
+    full_cli: true
+  - task: ledger-balances
+    trial: 9
+    full_cli: true
+  - task: ledger-balances
+    trial: 10
+    full_cli: false
+  - task: table-render
+    trial: 1
+    full_cli: false
+  - task: table-render
+    trial: 2
+    full_cli: true
+  - task: table-render
+    trial: 3
+    full_cli: true
+  - task: table-render
+    trial: 4
+    full_cli: false
+  - task: table-render
+    trial: 5
+    full_cli: false
+  - task: table-render
+    trial: 6
+    full_cli: true
+  - task: table-render
+    trial: 7
+    full_cli: true
+  - task: table-render
+    trial: 8
+    full_cli: false
+  - task: table-render
+    trial: 9
+    full_cli: false
+  - task: table-render
+    trial: 10
+    full_cli: true
+  - task: access-log-summary
+    trial: 1
+    full_cli: true
+  - task: access-log-summary
+    trial: 2
+    full_cli: false
+  - task: access-log-summary
+    trial: 3
+    full_cli: false
+  - task: access-log-summary
+    trial: 4
+    full_cli: true
+  - task: access-log-summary
+    trial: 5
+    full_cli: true
+  - task: access-log-summary
+    trial: 6
+    full_cli: false
+  - task: access-log-summary
+    trial: 7
+    full_cli: false
+  - task: access-log-summary
+    trial: 8
+    full_cli: true
+  - task: access-log-summary
+    trial: 9
+    full_cli: true
+  - task: access-log-summary
+    trial: 10
+    full_cli: false
+  - task: records-to-csv
+    trial: 1
+    full_cli: false
+  - task: records-to-csv
+    trial: 2
+    full_cli: true
+  - task: records-to-csv
+    trial: 3
+    full_cli: true
+  - task: records-to-csv
+    trial: 4
+    full_cli: false
+  - task: records-to-csv
+    trial: 5
+    full_cli: false
+  - task: records-to-csv
+    trial: 6
+    full_cli: true
+  - task: records-to-csv
+    trial: 7
+    full_cli: true
+  - task: records-to-csv
+    trial: 8
+    full_cli: false
+  - task: records-to-csv
+    trial: 9
+    full_cli: false
+  - task: records-to-csv
+    trial: 10
+    full_cli: true
+mode: cli
+summary:
+  access-log-summary:
+    model_requests: 129
+    tool_calls: 133
+    cli_calls: 34
+    public_test_calls: 28
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 1918450
+    completion_tokens: 38850
+    total_tokens: 1957300
+    mean_total_tokens_per_attempt: 195730.0
+    total_tokens_per_success: 195730.0
+    reported_cost_usd: 0.05900868500000001
+    cost_observations: 10
+    median_successful_cli_wall_ms: 18.765982509648893
+    median_generation_ms: 35167.598391504725
+    median_runtime_ratio_to_reference: 0.6695543413410645
+  ledger-balances:
+    model_requests: 111
+    tool_calls: 111
+    cli_calls: 28
+    public_test_calls: 23
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 1313575
+    completion_tokens: 39525
+    total_tokens: 1353100
+    mean_total_tokens_per_attempt: 135310.0
+    total_tokens_per_success: 135310.0
+    reported_cost_usd: 0.04855419
+    cost_observations: 10
+    median_successful_cli_wall_ms: 10.829428007127717
+    median_generation_ms: 43320.98747501004
+    median_runtime_ratio_to_reference: 0.7063424694337708
+  records-to-csv:
+    model_requests: 137
+    tool_calls: 139
+    cli_calls: 40
+    public_test_calls: 29
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 2000658
+    completion_tokens: 28632
+    total_tokens: 2029290
+    mean_total_tokens_per_attempt: 202929.0
+    total_tokens_per_success: 202929.0
+    reported_cost_usd: 0.054827100000000004
+    cost_observations: 10
+    median_successful_cli_wall_ms: 40.0745834922418
+    median_generation_ms: 32806.40732899337
+    median_runtime_ratio_to_reference: 4.327243835125156
+  table-render:
+    model_requests: 133
+    tool_calls: 135
+    cli_calls: 38
+    public_test_calls: 34
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 9
+    pass_rate: 0.9
+    pass_rate_wilson_95:
+    - 0.5958499732047615
+    - 0.9821237869049271
+    mean_case_score: 0.9166666666666666
+    usage_observations: 10
+    prompt_tokens: 1866032
+    completion_tokens: 38839
+    total_tokens: 1904871
+    mean_total_tokens_per_attempt: 190487.1
+    total_tokens_per_success: 211652.33333333334
+    reported_cost_usd: 0.057753505000000004
+    cost_observations: 10
+    median_successful_cli_wall_ms: 40.75550400011707
+    median_generation_ms: 34846.09989698947
+    median_runtime_ratio_to_reference: 0.6596206682567581
+  template-render:
+    model_requests: 171
+    tool_calls: 171
+    cli_calls: 51
+    public_test_calls: 40
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 9
+    pass_rate: 0.9
+    pass_rate_wilson_95:
+    - 0.5958499732047615
+    - 0.9821237869049271
+    mean_case_score: 0.9333333333333333
+    usage_observations: 10
+    prompt_tokens: 2800559
+    completion_tokens: 78171
+    total_tokens: 2878730
+    mean_total_tokens_per_attempt: 287873.0
+    total_tokens_per_success: 319858.8888888889
+    reported_cost_usd: 0.09181051000000003
+    cost_observations: 10
+    median_successful_cli_wall_ms: 24.85746200545691
+    median_generation_ms: 60187.525273540814
+    median_runtime_ratio_to_reference: 4.1449220060696925
+cli_arm_summary:
+  bounded:
+    access-log-summary:
+      model_requests: 57
+      tool_calls: 59
+      cli_calls: 15
+      public_test_calls: 13
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 737224
+      completion_tokens: 16737
+      total_tokens: 753961
+      mean_total_tokens_per_attempt: 150792.2
+      total_tokens_per_success: 150792.2
+      reported_cost_usd: 0.025189715
+      cost_observations: 5
+      median_successful_cli_wall_ms: 22.770174997276627
+      median_generation_ms: 32504.111150017707
+      median_runtime_ratio_to_reference: 0.8124205335203403
+    ledger-balances:
+      model_requests: 54
+      tool_calls: 54
+      cli_calls: 13
+      public_test_calls: 11
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 615891
+      completion_tokens: 18964
+      total_tokens: 634855
+      mean_total_tokens_per_attempt: 126971.0
+      total_tokens_per_success: 126971.0
+      reported_cost_usd: 0.0228515
+      cost_observations: 5
+      median_successful_cli_wall_ms: 11.417145011364482
+      median_generation_ms: 31599.546907047625
+      median_runtime_ratio_to_reference: 0.7446759326441624
+    records-to-csv:
+      model_requests: 76
+      tool_calls: 78
+      cli_calls: 23
+      public_test_calls: 18
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 1130470
+      completion_tokens: 17192
+      total_tokens: 1147662
+      mean_total_tokens_per_attempt: 229532.4
+      total_tokens_per_success: 229532.4
+      reported_cost_usd: 0.030637410000000004
+      cost_observations: 5
+      median_successful_cli_wall_ms: 40.03837099298835
+      median_generation_ms: 36877.781334973406
+      median_runtime_ratio_to_reference: 4.323333618212251
+    table-render:
+      model_requests: 62
+      tool_calls: 62
+      cli_calls: 18
+      public_test_calls: 17
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 841097
+      completion_tokens: 17192
+      total_tokens: 858289
+      mean_total_tokens_per_attempt: 171657.8
+      total_tokens_per_success: 171657.8
+      reported_cost_usd: 0.026512605000000005
+      cost_observations: 5
+      median_successful_cli_wall_ms: 47.98739100806415
+      median_generation_ms: 32976.58809598943
+      median_runtime_ratio_to_reference: 0.7766674882623632
+    template-render:
+      model_requests: 69
+      tool_calls: 69
+      cli_calls: 17
+      public_test_calls: 17
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 948553
+      completion_tokens: 34379
+      total_tokens: 982932
+      mean_total_tokens_per_attempt: 196586.4
+      total_tokens_per_success: 196586.4
+      reported_cost_usd: 0.036778240000000004
+      cost_observations: 5
+      median_successful_cli_wall_ms: 24.85746200545691
+      median_generation_ms: 59858.46251605835
+      median_runtime_ratio_to_reference: 4.1449220060696925
+  full:
+    access-log-summary:
+      model_requests: 72
+      tool_calls: 74
+      cli_calls: 19
+      public_test_calls: 15
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 1181226
+      completion_tokens: 22113
+      total_tokens: 1203339
+      mean_total_tokens_per_attempt: 240667.8
+      total_tokens_per_success: 240667.8
+      reported_cost_usd: 0.033818970000000004
+      cost_observations: 5
+      median_successful_cli_wall_ms: 18.20972999848891
+      median_generation_ms: 48263.83914498729
+      median_runtime_ratio_to_reference: 0.6497077234761306
+    ledger-balances:
+      model_requests: 57
+      tool_calls: 57
+      cli_calls: 15
+      public_test_calls: 12
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 697684
+      completion_tokens: 20561
+      total_tokens: 718245
+      mean_total_tokens_per_attempt: 143649.0
+      total_tokens_per_success: 143649.0
+      reported_cost_usd: 0.02570269
+      cost_observations: 5
+      median_successful_cli_wall_ms: 8.834753010887653
+      median_generation_ms: 46983.17151000083
+      median_runtime_ratio_to_reference: 0.5762410770393914
+    records-to-csv:
+      model_requests: 61
+      tool_calls: 61
+      cli_calls: 17
+      public_test_calls: 11
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 5
+      pass_rate: 1.0
+      pass_rate_wilson_95:
+      - 0.5655175352168251
+      - 1
+      mean_case_score: 1.0
+      usage_observations: 5
+      prompt_tokens: 870188
+      completion_tokens: 11440
+      total_tokens: 881628
+      mean_total_tokens_per_attempt: 176325.6
+      total_tokens_per_success: 176325.6
+      reported_cost_usd: 0.024189689999999996
+      cost_observations: 5
+      median_successful_cli_wall_ms: 40.443242993205786
+      median_generation_ms: 21378.173306031385
+      median_runtime_ratio_to_reference: 4.367051598894318
+    table-render:
+      model_requests: 71
+      tool_calls: 73
+      cli_calls: 20
+      public_test_calls: 17
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 4
+      pass_rate: 0.8
+      pass_rate_wilson_95:
+      - 0.37553462976252533
+      - 0.9637758913675698
+      mean_case_score: 0.8333333333333334
+      usage_observations: 5
+      prompt_tokens: 1024935
+      completion_tokens: 21647
+      total_tokens: 1046582
+      mean_total_tokens_per_attempt: 209316.4
+      total_tokens_per_success: 261645.5
+      reported_cost_usd: 0.031240900000000002
+      cost_observations: 5
+      median_successful_cli_wall_ms: 27.53424549882766
+      median_generation_ms: 44544.81212799146
+      median_runtime_ratio_to_reference: 0.4456369234405778
+    template-render:
+      model_requests: 102
+      tool_calls: 102
+      cli_calls: 34
+      public_test_calls: 23
+      public_test_successes: 5
+      attempts: 5
+      evaluated: 5
+      successes: 4
+      pass_rate: 0.8
+      pass_rate_wilson_95:
+      - 0.37553462976252533
+      - 0.9637758913675698
+      mean_case_score: 0.8666666666666667
+      usage_observations: 5
+      prompt_tokens: 1852006
+      completion_tokens: 43792
+      total_tokens: 1895798
+      mean_total_tokens_per_attempt: 379159.6
+      total_tokens_per_success: 473949.5
+      reported_cost_usd: 0.05503227000000001
+      cost_observations: 5
+      median_successful_cli_wall_ms: 26.2299884998356
+      median_generation_ms: 60516.588031023275
+      median_runtime_ratio_to_reference: 4.373787498017947
