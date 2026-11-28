@@ -12,6 +12,7 @@ experiments:
   - {report: followup-host-range-v5.yaml, label: Host range clarification, protocol: 5, note: Changed task definition; dirty working tree.}
   - {report: followup-json-lines-v5.yaml, label: JSON Lines clarification, protocol: 5, note: Changed task definition.}
   - {report: followup-five-tasks-v6.yaml, label: Five-task source feedback follow-up, protocol: 6, note: Five attempts per task; not controlled against v5.}
+  - {report: followup-high-turn-v6.yaml, label: High-turn task follow-up, protocol: 6, note: Selected by prior request counts; not controlled against v5.}
 improvements:
   - {commit: 440da1a, change: Bounded text operations and discovery, evidence: exploration-corpus3-discovery-v4.yaml}
   - {commit: 9f1bc29, change: Partial CLI search matches and formatting guidance, evidence: exploration-corpus3-discovery-v2-v4.yaml}

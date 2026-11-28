@@ -36,6 +36,16 @@ changed, and the samples are small; this comparison neither establishes a turn
 reduction nor isolates the effect of the source-feedback changes. The v6 traces
 include focused std export lookups, two static checks and one formatter call.
 
+The [high-turn v6 follow-up](followup-high-turn-v6.yaml) selected the five
+highest-mean-request tasks in the local v5 full-corpus run that were not already
+in that follow-up: extract-emails, template-render, ledger-balances,
+word-frequency-top and parse-durations. Five attempts each averaged 16.44 model
+requests versus 14.36 in the ten-attempt-per-task v5 sample; 21/25 passed hidden
+cases, and all 24 submitted workspaces passed the audit. One attempt exhausted
+the turn budget without submitting. Selection by high observed counts invites
+regression to the mean; the changed protocol, prompt and revision and small
+samples also preclude attributing differences to an individual change.
+
 ## Protocol v5: accept on the first passing public test
 
 Task corpus version 3 has 55 tasks under [tooling/agent_tasks/](../../tooling/agent_tasks/):
