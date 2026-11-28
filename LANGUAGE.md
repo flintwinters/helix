@@ -121,9 +121,13 @@ objects:
 
 Ordinary data retains its compact representation. An inspection graph keeps the normal `root` or `error` projection and places its named `objects` table beside it in the state envelope, so recursive lexical references stay finite and ordinary user keys cannot collide with metadata. It is **not a resumable file format**; loading this output yields ordinary data, not reconstructed functions or machines. Machines compare by logical execution state rather than allocation identity. Transition counts and continuation details are implementation details: wait for a status or observable condition rather than counting steps.
 
+`helix run` prints the result or error by default and marks omitted inspection graphs
+with `objects_omitted: true`. References in that view can be resolved with
+`helix run --details FILE`, which includes the object table.
+
 Successful `expect`, function parameter and result checks add optional `annotations` evidence
 beside the ordinary state projection and in machine inspection. `helix run` omits it by default
-(reporting `annotations_omitted: N`); pass `--annotations` to include it. Each entry records its
+(reporting `annotations_omitted: N`); pass `--annotations` to include it and the object table. Each entry records its
 kind, target source reference, governing declaration's source reference and original code,
 evaluated type, and checked value; ordinary values are not wrapped or changed, and retained
 machine versions keep their own histories. Ordinary data is exact; runtime functions and machines

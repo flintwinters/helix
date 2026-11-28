@@ -134,6 +134,14 @@ def run_annotations(h):
     assert plain_state == full_state and len(plain.stdout) < len(full.stdout)
     quiet = yaml.safe_load(h.helix("run", "-", stdin="value: 1").stdout)
     assert "annotations_omitted" not in quiet, quiet
+    source = "answer: 42\nhelper: !call [fn, [], 42]\n"
+    compact = yaml.safe_load(h.helix("run", "-", stdin=source).stdout)
+    details = yaml.safe_load(h.helix("run", "-", "--details", stdin=source).stdout)
+    annotated = yaml.safe_load(h.helix("run", "--annotations", "-", stdin=source).stdout)
+    assert compact.pop("objects_omitted") is True and "objects" not in compact, compact
+    assert details["objects"] == annotated["objects"]
+    assert details.pop("objects") and details == compact and compact["root"]["answer"] == 42
+    assert h.root_section(yaml.safe_dump(compact | {"objects_omitted": True})) is None
 
 
 def cli(h):

@@ -294,7 +294,7 @@ def experiment_summary(rows):
     if any('cli_arm' in row for row in rows):
         result['cli_arm_summary'] = {
             arm: summary([row for row in rows if row.get('cli_arm') == arm])
-            for arm in ('bounded', 'full')
+            for arm in sorted({row['cli_arm'] for row in rows if 'cli_arm' in row})
         }
     return result
 
@@ -306,7 +306,8 @@ def generate(ctx, directory, prompt, args, identity):
     responses, calls, api_ms, requests_made = [], 0, 0.0, 0
     response, error, error_diagnostic = None, None, None
     accepted = None
-    state = {'full_cli': getattr(args, 'full_cli', False), 'isolated': True}
+    state = {'full_cli': getattr(args, 'full_cli', False), 'isolated': True,
+             'details_default': getattr(args, 'cli_arm', None) == 'details'}
     available_tools = tools(state['full_cli'])
     cli_calls, public_test_calls, public_test_successes = 0, 0, 0
     for turn in range(getattr(args, 'max_turns', 16) if mode == 'cli' else 1):
@@ -392,8 +393,8 @@ def generate_attempt(root, args, ctx, directory, docs, task, trial, key):
     if mode == 'cli':
         prepare_workspace(root, attempt, task, ctx)
     row = {'task': task, 'trial': trial, 'artifact': str(attempt.relative_to(directory))}
-    if getattr(args, 'compare_cli', False):
-        row['cli_arm'] = 'full' if args.full_cli else 'bounded'
+    if getattr(args, 'cli_arm', None):
+        row['cli_arm'] = args.cli_arm
     started = time.perf_counter()
     try:
         generated = generate(ctx, attempt, messages(docs, task, mode), args, {
@@ -443,10 +444,12 @@ def run(root, args, ctx):
         (task, trial) for task in (args.task or list(TASKS)) for trial in range(1, args.trials + 1)]
     selected = list(dict.fromkeys(task for task, _ in plan))
     compare_cli = getattr(args, 'compare_cli', False)
-    if compare_cli and (getattr(args, 'mode', 'one-shot') != 'cli' or retry):
-        raise ValueError('--compare-cli requires a fresh CLI-mode run')
+    compare_output = getattr(args, 'compare_run_output', False)
+    if (compare_cli or compare_output) and (getattr(args, 'mode', 'one-shot') != 'cli' or retry):
+        raise ValueError('CLI comparisons require a fresh CLI-mode run')
     arms = {}
-    if compare_cli:
+    if compare_cli or compare_output:
+        arm_names = ('bounded', 'full') if compare_cli else ('compact', 'details')
         plan = []
         for task_index, task in enumerate(selected):
             for pair in range(args.trials):
@@ -454,7 +457,7 @@ def run(root, args, ctx):
                 for offset, full in enumerate((first_full, not first_full), 1):
                     trial = 2 * pair + offset
                     plan.append((task, trial))
-                    arms[task, trial] = full
+                    arms[task, trial] = arm_names[full]
     started_at = datetime.now(timezone.utc)
     directory = Path(args.directory).resolve() if args.directory else root / 'runtime' / 'agent-bench' / started_at.strftime('%Y%m%dT%H%M%S%fZ')
     full_cli = getattr(args, 'full_cli', None)
@@ -497,10 +500,11 @@ def run(root, args, ctx):
                 'environment': {'platform': platform.platform(), 'python': platform.python_version()},
                 'timing_contract': 'Generation is concurrent. After all generation stops, CLI correctness and timing run serially; timings include startup, parsing, linking, execution and serialization, with one warmup and n=256. No build or API time; debug build.',
                 'dry_run': args.dry_run}
-    if compare_cli:
-        manifest['full_cli'] = None
+    if arms:
+        manifest['full_cli'] = None if compare_cli else True
         manifest['cli_arms'] = [
-            {'task': task, 'trial': trial, 'full_cli': arms[task, trial]} for task, trial in plan
+            {'task': task, 'trial': trial, 'arm': arms[task, trial],
+             'full_cli': arms[task, trial] != 'bounded'} for task, trial in plan
         ]
     save(directory / 'manifest.yaml', manifest)
     save(directory / 'tasks.yaml', {task: {**TASKS[task], 'cases': [
@@ -541,9 +545,10 @@ def run(root, args, ctx):
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         futures = []
         for task, trial in plan:
-            attempt_args = copy(args) if compare_cli else args
-            if compare_cli:
-                attempt_args.full_cli = arms[task, trial]
+            attempt_args = copy(args) if arms else args
+            if arms:
+                attempt_args.cli_arm = arms[task, trial]
+                attempt_args.full_cli = attempt_args.cli_arm != 'bounded'
             futures.append(pool.submit(generate_attempt, root, attempt_args, ctx, directory, docs, task, trial, key))
         for future in as_completed(futures):
             row = future.result()

@@ -37,6 +37,7 @@ fn main() -> ExitCode {
         ["exec", "--", source] => run(source, "exec"),
         ["exec", source] if !source.starts_with("--") => run(source, "exec"),
         ["run", "--annotations", path] => execute(path, "run", None, "raw", true),
+        ["run", "--details", path] | ["run", path, "--details"] => execute(path, "run", None, "details", false),
         ["run", path] => run(path, "run"),
         ["recover", path] => run(path, "recover"),
         ["resume", path] => run(path, "resume"),
@@ -141,6 +142,9 @@ fn execute(path: &str, mode: &str, allowed_root: Option<&str>, format: &str, ann
         } else {
             let mut state = vm.state();
             omit_annotations(&mut state);
+            if format != "details" && allowed_root.is_none() {
+                omit_objects(&mut state);
+            }
             yaml_document(&state)
         }
     );
@@ -148,6 +152,13 @@ fn execute(path: &str, mode: &str, allowed_root: Option<&str>, format: &str, ann
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE
+    }
+}
+
+fn omit_objects(state: &mut Yaml) {
+    let Yaml::Hash(fields) = state else { return };
+    if fields.remove(&Yaml::String("objects".into())).is_some() {
+        fields.insert(Yaml::String("objects_omitted".into()), Yaml::Boolean(true));
     }
 }
 

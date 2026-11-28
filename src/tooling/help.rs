@@ -41,7 +41,7 @@ pub const COMMANDS: &[Command] = &[
         forms: &[("<file.yaml | ->", "canonical tagged source on stdout")],
         notes: &["Normalized JSON or YAML can construct source: printf '%s' '{\"$call\":[\"add\",1,2]}' | helix fmt -", "Singleton $call, $ref and $literal maps are interpreted as language forms; wrap data in $literal when needed."],
     },
-    entry("run", "write and run", &[("[--annotations] <file.yaml | ->", "emit VM state; --annotations adds evaluation annotations (omitted by default, counted in annotations_omitted)")]),
+    entry("run", "write and run", &[("[--details | --annotations] <file.yaml | ->", "emit compact VM result or error; --details includes the inspection object graph, --annotations also includes evaluation annotations")]),
     Command {
         name: "exec",
         group: "write and run",

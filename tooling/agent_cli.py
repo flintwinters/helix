@@ -211,6 +211,8 @@ def execute(ctx, directory, payload, identity, index, state=None):
         code, stdout, stderr = 2, '', error
     else:
         if state is not None and (state.get('isolated') or state.get('full_cli')):
+            if state.get('details_default') and len(command) == 2 and command[0] == 'run' and not command[1].startswith('--'):
+                command = [*command, '--details']
             result = isolated_cli(ctx, workspace, command, source)
         else:
             result = ctx.helix(*command, stdin=source if command in (['fmt', '-'], ['check', '-']) else None, cwd=workspace)

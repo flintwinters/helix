@@ -68,7 +68,7 @@ def dump_yaml(value) -> str:
 def root_section(state: str) -> str | None:
     """Extract ordinary root YAML for literal replay; object graphs are inspection only."""
     value = load_yaml(state)
-    if not isinstance(value, dict) or value.get("status") != "finished" or "objects" in value:
+    if not isinstance(value, dict) or value.get("status") != "finished" or "objects" in value or value.get("objects_omitted"):
         return None
     # Unicode line separators inside quoted scalars are not YAML physical lines.
     lines = state.split("\n")
