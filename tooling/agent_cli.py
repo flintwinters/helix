@@ -238,5 +238,6 @@ def execute(ctx, directory, payload, identity, index, state=None):
     # Log explicitly even when the surrounding regression harness disables developer telemetry.
     with _LOG_LOCK:
         usage_log.append(ctx.root, ctx.binary, record)
-    return {**observation, 'stdout': stdout[:16000], 'stderr': stderr[:16000],
+    return {'args': args, 'exit_code': code, **completion,
+            'stdout': stdout[:16000], 'stderr': stderr[:16000],
             'output_truncated': len(stdout) > 16000 or len(stderr) > 16000}

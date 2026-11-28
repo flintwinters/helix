@@ -199,7 +199,9 @@ def verify_cli(h, directory):
             for full in (False, True):
                 state = {'isolated': True, 'full_cli': full}
                 result = execute(h, target, {'args': ['run', '-'], 'stdin': '!call [add, 20, 22]'}, identity, 4, state)
-                assert result['exit_code'] == 0 and result['executed_argv'] == ['run', '-'], result
+                assert result['exit_code'] == 0 and result['args'] == ['run', '-'], result
+                assert not {'identity', 'duration_ms', 'executed_argv'} & result.keys(), result
+                assert yaml.safe_load((target / 'tool-004.yaml').read_text())['executed_argv'] == ['run', '-']
                 result = execute(h, target, {'args': ['find', 'csv']}, identity, 5, state)
                 assert (result['exit_code'] == 0) == full, result
             assert isolated.call_count == 3
@@ -208,13 +210,13 @@ def verify_cli(h, directory):
         for index, args in enumerate((['help', 'run', '--yaml'], ['docs', 'language', 'builtins'],
                                       ['builtins', 'get'], ['std', 'list', '--source']), 10):
             looked = execute(h, target, {'args': args}, identity, index)
-            assert looked['exit_code'] == 0 and looked['executed_argv'] == args and looked['stdout'], looked
+            assert looked['exit_code'] == 0 and looked['args'] == args and looked['stdout'], looked
         for args in (['docs', 'search', 'lexical'], ['find', 'map']):
             assert execute(h, target, {'args': args}, identity, 20)['exit_code'] == 2
         for index, args in enumerate((['docs', '../secret.md'], ['builtins', 'get', 'map'],
                                       ['help', '--source'], ['docs', 'language', '--evaluate']), 20):
             refused = execute(h, target, {'args': args}, identity, index)
-            assert refused['exit_code'] == 2 and refused['executed_argv'] == [], refused
+            assert refused['exit_code'] == 2, refused
         denied = execute(h, target, {'args': ['run', '-'], 'stdin': '!call [import, ../.env]'}, identity, 3)
         assert denied['exit_code'] == 1 and records[-1]['model'] == 'fake/luna'
         target = directory / 'agent-workspace'

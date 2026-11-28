@@ -65,6 +65,11 @@ exhausted their turn budgets. Neither run invoked `find`, the bounded run
 rejected no commands, and every full-run command was within the bounded
 allowlist. Thus these observations do not support attributing outcome differences
 to the exposed surface. The revisions differ only in the review viewer.
+The saved tool responses exposed the arm in the run identifier. First
+candidate writes averaged request 5.92 in bounded and 6.00 in full, so the
+request gap appeared during testing and repair. Subsequent runs keep the
+run identifier, executor arguments and wall time in the audit artifacts
+and omit them from model-facing CLI replies.
 
 The recorded follow-up used protocol v5's public-test assertion and bounded
 lookup surface. CLI runs now default to the full isolated CLI, a changed
