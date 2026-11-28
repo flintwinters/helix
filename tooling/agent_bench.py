@@ -295,7 +295,7 @@ def generate(ctx, directory, prompt, args, identity):
     responses, calls, api_ms, requests_made = [], 0, 0.0, 0
     response, error, error_diagnostic = None, None, None
     accepted = None
-    state = {'full_cli': getattr(args, 'full_cli', False)}
+    state = {'full_cli': getattr(args, 'full_cli', False), 'isolated': True}
     available_tools = tools(state['full_cli'])
     cli_calls, public_test_calls, public_test_successes = 0, 0, 0
     for turn in range(getattr(args, 'max_turns', 16) if mode == 'cli' else 1):
@@ -441,7 +441,8 @@ def run(root, args, ctx):
         if args.mode != 'cli':
             raise ValueError('--full-cli requires --mode cli')
     directory.mkdir(parents=True, exist_ok=False)
-    if full_cli:
+    if getattr(args, 'mode', 'one-shot') == 'cli':
+        from tooling.agent_cli import isolated_cli
         preflight = isolated_cli(ctx, directory, ['--help'])
         if preflight.returncode:
             raise ValueError(f'full CLI sandbox preflight failed: {preflight.stderr.strip()}')

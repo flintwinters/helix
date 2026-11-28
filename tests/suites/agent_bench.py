@@ -178,7 +178,8 @@ def bench_tool_text():
 def verify_cli(h, directory):
     import sqlite3
     from tooling import usage_log
-    from tooling.agent_cli import execute
+    from tooling.agent_cli import execute, tools
+    assert tools(True) == tools(False)
 
     target = directory / 'cli'
     target.mkdir()
@@ -194,6 +195,14 @@ def verify_cli(h, directory):
     assert row == ('benchmark-model', 'fake/luna', 'offline-control', 'sum-squares', '1', 'openrouter:fake/luna'), row
     records = []
     with patch.object(usage_log, 'append', side_effect=lambda root, binary, record: records.append(record)):
+        with patch('tooling.agent_cli.isolated_cli', side_effect=lambda ctx, workspace, args, source: ctx.helix(*args, stdin=source, cwd=workspace)) as isolated:
+            for full in (False, True):
+                state = {'isolated': True, 'full_cli': full}
+                result = execute(h, target, {'args': ['run', '-'], 'stdin': '!call [add, 20, 22]'}, identity, 4, state)
+                assert result['exit_code'] == 0 and result['executed_argv'] == ['run', '-'], result
+                result = execute(h, target, {'args': ['find', 'csv']}, identity, 5, state)
+                assert (result['exit_code'] == 0) == full, result
+            assert isolated.call_count == 3
         rejected = execute(h, target, {'args': ['perform', '--allow-read', '/']}, identity, 2)
         assert rejected['exit_code'] == 2 and records[-1]['caller_role'] == 'benchmark-model'
         for index, args in enumerate((['help', 'run', '--yaml'], ['docs', 'language', 'builtins'],
@@ -229,7 +238,8 @@ def verify_cli(h, directory):
             passed_test,
         ])
         cli = SimpleNamespace(mode='cli', model='fake/luna', temperature=.7, max_tokens=100, max_turns=2, max_tool_calls=5)
-        with patch.object(bench, 'request', side_effect=lambda *args: next(responses)):
+        with patch.object(bench, 'request', side_effect=lambda *args: next(responses)), \
+             patch('tooling.agent_cli.isolated_cli', side_effect=lambda ctx, workspace, args, source: ctx.helix(*args, stdin=source, cwd=workspace)):
             generated = bench.generate(h, target, [{'role': 'user', 'content': 'test'}], cli, {**identity, 'key': 'fake-secret'})
         assert generated['tool_calls'] == 2 and generated['model_requests'] == 2 and generated['error'] is None, generated
         assert generated['public_test_successes'] == 1

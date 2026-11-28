@@ -50,14 +50,12 @@ PUBLIC_TEST = ['run', 'public_test.yaml']
 
 
 def tools(full_cli):
-    if not full_cli:
-        return TOOLS
-    full_tool = {'type': TOOL['type'], 'function': {**TOOL['function'],
-        'description': 'Invoke the complete Helix CLI with argv and optional stdin. Start with ["--help"]. Use ["find", WORD] to discover an operation, one operation per query and ["profile", FILE, "--top", "8"] to identify expensive expressions. '
+    cli_tool = {'type': TOOL['type'], 'function': {**TOOL['function'],
+        'description': 'Invoke the Helix CLI with argv and optional stdin. '
         'The working directory is a read-only view of the attempt files; use the workspace tool to save source. '
         '/tmp is private to each call. There is no network or host credential access. '
         'A successful ["run", "public_test.yaml"] ends the attempt immediately.'}}
-    return [full_tool, FILES]
+    return [cli_tool, FILES]
 
 
 def isolated_cli(ctx, workspace, args, source=None):
@@ -178,6 +176,12 @@ def execute(ctx, directory, payload, identity, index, state=None):
     if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
         error = 'args must be an array of strings'
         args = []
+    elif state is not None and state.get('isolated'):
+        if (state.get('full_cli') or args in (['--help'], ['schema']) or lookup(args)
+                or (len(args) == 2 and args[0] in ('fmt', 'run', 'check'))):
+            command = args
+        else:
+            error = 'CLI command is unavailable in this benchmark.'
     elif state is not None and state.get('full_cli'):
         command = args
     elif args in (['--help'], ['schema']) or lookup(args):
@@ -206,7 +210,7 @@ def execute(ctx, directory, payload, identity, index, state=None):
     if error:
         code, stdout, stderr = 2, '', error
     else:
-        if state is not None and state.get('full_cli'):
+        if state is not None and (state.get('isolated') or state.get('full_cli')):
             result = isolated_cli(ctx, workspace, command, source)
         else:
             result = ctx.helix(*command, stdin=source if command in (['fmt', '-'], ['check', '-']) else None, cwd=workspace)

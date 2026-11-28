@@ -121,8 +121,10 @@ and no host effect grants. Workspace reads and writes cannot escape the attempt
 or modify the supplied documentation/public test. Tool feedback is capped at
 16,000 characters per stream; full CLI observations remain in the artifacts.
 
-CLI rounds default to the full CLI. Pass `--bounded-cli` for the historical
-restricted surface. The harness checks Bubblewrap before
+CLI rounds default to the full CLI. Pass `--bounded-cli` to restrict available
+commands to the historical set. Both surfaces now use the same neutral tool
+description and Bubblewrap execution, so this bounded mode differs from older
+bounded runs. The harness checks Bubblewrap before
 making API calls. Each Helix subprocess receives the actual arguments, a
 read-only view of its attempt workspace, private per-call scratch space, and
 an isolated network namespace with a cleared environment. Source edits go
