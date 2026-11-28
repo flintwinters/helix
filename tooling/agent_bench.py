@@ -22,7 +22,7 @@ from tooling.agent_tasks import TASKS, VERSION, inputs, oracle, source_digest
 from tooling.output import emit, report_yaml
 
 API = 'https://openrouter.ai/api/v1'
-PROTOCOL_VERSION = 7
+PROTOCOL_VERSION = 5
 
 
 def save(path, value):

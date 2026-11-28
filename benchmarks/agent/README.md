@@ -17,13 +17,10 @@ JSON Lines aggregation after targeted prompt and public-example clarifications.
 The broader five-task v5 run scored 43/50. These results and the earlier v4,
 workspace and final-chat measurements are described below.
 
-## Protocol v7: restore earlier benchmark feedback
-
-Protocol v7 restores the v5 public-test assertion and bounded lookup surface,
-removing v6's `find` and `docs search` access from bounded attempts. It has a new
-version because prompts, documentation and runtime have changed since v5. General
-CLI search remains available outside the bounded benchmark. This rollback has not
-yet been measured.
+The benchmark again uses protocol v5's public-test assertion and bounded lookup
+surface. General CLI search remains available outside the bounded benchmark.
+The rollback has not yet been measured, and prompts, documentation and runtime
+still differ from earlier v5 runs.
 
 ## Protocol v6: actionable public-test failures
 
