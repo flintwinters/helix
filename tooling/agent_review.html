@@ -267,20 +267,20 @@ function outcomeMatrix(name, previous) {
     }
     return {run, rows, trials: Array.from({length: lastTrial}, (_, index) => index + 1)};
   }).filter(panel => panel.trials.length);
-  const costPerSuccess = (panel, task) => {
+  const turnsPerSuccess = (panel, task) => {
     const rows = [...panel.rows.values()].filter(row => row.task === task);
     const successes = rows.filter(row => row.passed === true).length;
-    return rows.length && successes && rows.every(row => row.cost != null)
-      ? rows.reduce((sum, row) => sum + row.cost, 0) * 100 / successes : null;
+    return rows.length && successes && rows.every(row => row.model_requests != null)
+      ? rows.reduce((sum, row) => sum + row.model_requests, 0) / successes : null;
   };
   const tasks = [...new Set(D.runs[name].rows.map(row => row.task))].sort((a, b) =>
-    (costPerSuccess(panels[0], b) ?? -Infinity) - (costPerSuccess(panels[0], a) ?? -Infinity) || natural(a, b));
+    (turnsPerSuccess(panels[0], b) ?? -Infinity) - (turnsPerSuccess(panels[0], a) ?? -Infinity) || natural(a, b));
   const spacer = '<span aria-hidden="true"></span>';
   const columns = panels.map(panel => `repeat(${panel.trials.length}, minmax(48px, max-content)) max-content`).join(' 16px ');
   const headings = panels.map((panel, index) =>
     `<h3 class="matrix-heading" style="grid-column: span ${panel.trials.length + 1}">${index ? 'Prev outcome matrix' : 'Outcome matrix'}</h3>`);
   const trialNumbers = panels.map(panel => panel.trials.map(trial =>
-    `<span class="note trial-number">${trial}</span>`).join('') + '<span class="note average">¢ / success</span>');
+    `<span class="note trial-number">${trial}</span>`).join('') + '<span class="note average">turns / success</span>');
   const taskRows = tasks.map(task => {
     const cells = panels.map(panel => panel.trials.map(trial => {
       const row = panel.rows.get(task + '/' + trial);
@@ -289,19 +289,18 @@ function outcomeMatrix(name, previous) {
         : row.passed === false ? ['bad', '✗', 'failed']
         : row.error ? [unscoredStyle(row.error), '!', 'unscored'] : ['pending', '…', 'pending'];
       const description = row.error || `${row.cases_passed}/${row.cases_total} cases, ${row.tool_calls ?? 0} tools`;
-      const cents = row.cost == null ? '–' : (row.cost * 100).toFixed(3);
       const turns = row.model_requests;
-      const label = `${row.artifact}: ${outcome} · ${description} · ${cents} cents · ${turns == null ? 'unknown' : turns} model requests`;
+      const label = `${row.artifact}: ${outcome} · ${description} · ${turns == null ? 'unknown' : turns} model requests`;
       const color = row.passed !== true || turns == null ? '' : ` style="background: color-mix(in srgb, var(--pass) ${Math.min(70, 8 + Math.max(0, turns) * 2)}%, var(--panel))"`;
-      return `<a class="cell ${style}"${color} href="#/${esc(panel.run + '/' + row.artifact)}" title="${esc(label)}" aria-label="${esc(label)}">${symbol} ${cents}¢</a>`;
+      return `<a class="cell ${style}"${color} href="#/${esc(panel.run + '/' + row.artifact)}" title="${esc(label)}" aria-label="${esc(label)}">${symbol} ${turns == null ? '–' : turns}</a>`;
     }).join('') + (() => {
-      const cost = costPerSuccess(panel, task);
-      const average = cost == null ? '–' : cost.toFixed(3);
-      return `<span class="average" title="Total cost of all attempts divided by successful attempts; unavailable if any cost is missing or there are no successes">${average}¢</span>`;
+      const turns = turnsPerSuccess(panel, task);
+      const average = turns == null ? '–' : turns.toFixed(2);
+      return `<span class="average" title="Total turns of all attempts divided by successful attempts; unavailable if any turn count is missing or there are no successes">${average}</span>`;
     })());
     return `<a class="lab" href="#/${esc(name + '/' + task)}">${esc(task)}</a>` + cells.join(spacer);
   });
-  return `<p class="note">Cell numbers are cents per attempt; greener passing cells indicate more model requests (turns). Tasks are sorted by total attempt cost per success, highest first; – means cost is missing or there were no successes.</p><div class="wrap"><div class="matrix" style="grid-template-columns: max-content ${columns}">`
+  return `<p class="note">Cell numbers are model requests (turns) per attempt; greener passing cells indicate more turns. Tasks are sorted by total turns per success, highest first; – means a turn count is missing or there were no successes.</p><div class="wrap"><div class="matrix" style="grid-template-columns: max-content ${columns}">`
     + spacer + headings.join(spacer) + spacer + trialNumbers.join(spacer) + taskRows.join('') + '</div></div>';
 }
 function loadMatrixReport(run, kind) {
