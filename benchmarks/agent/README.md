@@ -55,6 +55,17 @@ The full CLI tool description encourages search one operation per query.
 The small samples and different tool descriptions and revisions do not isolate
 the cause of the difference.
 
+The [controlled bounded](controlled-bounded-v5.yaml) and [controlled full](controlled-full-v5.yaml)
+follow-ups used identical task snapshots, binary, model settings, neutral tool
+descriptions and Bubblewrap execution, changing only the permitted CLI commands.
+Bounded passed 24/25, averaged 13.56 requests and $0.00663 per attempt; full
+passed 18/25, averaged 15.48 requests and $0.00706. All 24 and 23 submitted
+workspaces respectively passed audit. One bounded and two full attempts
+exhausted their turn budgets. Neither run invoked `find`, the bounded run
+rejected no commands, and every full-run command was within the bounded
+allowlist. Thus these observations do not support attributing outcome differences
+to the exposed surface. The revisions differ only in the review viewer.
+
 The recorded follow-up used protocol v5's public-test assertion and bounded
 lookup surface. CLI runs now default to the full isolated CLI, a changed
 experimental surface recorded in each manifest.
