@@ -116,6 +116,10 @@ The detailed run directories are ignored by Git: to regenerate the same populate
 viewer on another workstation, copy the desired run directories into that
 workstation's `runtime/agent-bench/` first. The checked-in audited summaries do
 not contain the conversations and workspaces used by the viewer.
+Runs record their start time in UTC. For older runs without a recorded start,
+the review uses the first saved model response as an approximation, or the
+manifest file's modification time if no response is available. Modification
+times may change when files are copied. Summaries without a start time show it as unknown.
 
 Read the OpenRouter credential from `OPENROUTER_API_KEY` or `openrouter_api_key`
 in the environment or ignored root `.env`. The loader never executes shell code

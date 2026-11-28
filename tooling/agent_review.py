@@ -8,6 +8,7 @@ Helix YAML (files and sources embedded in transcripts) is canonicalized by one
 `./manage.py runtime format --write` call; unparseable sources stay verbatim.
 """
 import base64, gzip, hashlib, json, pathlib, subprocess, tempfile
+from datetime import datetime, timezone
 
 import yaml
 
@@ -97,7 +98,23 @@ def run_index(run):
     tasks = read_report(run, 'tasks') or {}
     keep = ('model', 'mode', 'protocol_version', 'task_version', 'trials', 'samples', 'temperature',
             'max_tokens', 'max_turns', 'max_tool_calls', 'jobs', 'context_delivery', 'git_revision', 'dry_run', 'retry_of', 'test_timeout_seconds')
+    started_at = manifest.get('started_at')
+    time_source = 'recorded start' if started_at else None
+    if not started_at:
+        created = [(load(path) or {}).get('created') for path in run.glob('*/trial-*/response-001.json')]
+        created = [value for value in created if isinstance(value, (int, float)) and not isinstance(value, bool)]
+        if created:
+            started_at = datetime.fromtimestamp(min(created), timezone.utc).isoformat()
+            time_source = 'first saved model response (approximate)'
+    if not started_at:
+        for name in ('manifest.yaml', 'manifest.json'):
+            path = run / name
+            if path.is_file():
+                started_at = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
+                time_source = 'manifest file modification time (approximate)'
+                break
     return {'manifest': {k: manifest[k] for k in keep if k in manifest},
+            'started_at': started_at, 'time_source': time_source,
             'execution': report.get('execution'), 'phase': report.get('phase'),
             'summary': report.get('summary') or {},
             'tasks': {name: {'goal': t.get('goal'), 'example': t.get('example')} for name, t in tasks.items()},

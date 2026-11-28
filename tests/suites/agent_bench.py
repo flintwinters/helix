@@ -70,6 +70,21 @@ def verify(h):
     assert bench.wilson(0, 5)[0] == 0 and bench.wilson(5, 5)[1] == 1
     with tempfile.TemporaryDirectory(dir=h.root / 'runtime', prefix='agent-bench-contract-') as temporary:
         directory = Path(temporary)
+        review_run = directory / 'review-run'
+        review_run.mkdir()
+        (review_run / 'manifest.yaml').write_text('started_at: "2026-01-02T03:04:05+00:00"\n')
+        indexed = agent_review.run_index(review_run)
+        assert indexed['started_at'] == '2026-01-02T03:04:05+00:00'
+        assert indexed['time_source'] == 'recorded start'
+        (review_run / 'manifest.yaml').write_text('{}\n')
+        response = review_run / 'task' / 'trial-001' / 'response-001.json'
+        response.parent.mkdir(parents=True)
+        response.write_text('{"created": 1700000000}')
+        indexed = agent_review.run_index(review_run)
+        assert indexed['started_at'] == '2023-11-14T22:13:20+00:00'
+        assert indexed['time_source'] == 'first saved model response (approximate)'
+        response.unlink()
+        assert agent_review.run_index(review_run)['time_source'] == 'manifest file modification time (approximate)'
         failure = bench.ProviderHTTPError(400, {'message': 'invalid request', 'request_id': 'request-123'})
         with patch.object(bench, 'request', side_effect=failure):
             generated = bench.generate(h, directory, [], SimpleNamespace(mode='one-shot', model='test', temperature=0, max_tokens=16),

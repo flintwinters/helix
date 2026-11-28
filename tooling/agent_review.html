@@ -130,6 +130,9 @@ const dirByPath = new Map();
 const rowByPath = new Map();
 for (const [run, r] of Object.entries(D.runs)) for (const row of r.rows) rowByPath.set(run + '/' + row.artifact, row);
 const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true});
+const runTime = r => r?.started_at && Number.isFinite(Date.parse(r.started_at)) ? Date.parse(r.started_at) : -Infinity;
+const newest = (a, b) => runTime(b[1]) - runTime(a[1]) || natural(a[0], b[0]);
+const runTimeLabel = r => r?.started_at ? `${esc(r.started_at)} · ${esc(r.time_source)}` : 'unknown';
 
 function nodeHTML(n) {
   const row = rowByPath.get(n.path);
@@ -137,7 +140,7 @@ function nodeHTML(n) {
   return `<details data-path="${esc(n.path)}"><summary data-go="${esc(n.path)}">${esc(n.name)} ${tag}</summary><div class="kids"></div></details>`;
 }
 function kidsHTML(n) {
-  return [...n.dirs.values()].sort((a, b) => natural(a.name, b.name)).map(nodeHTML).join('') +
+  return [...n.dirs.values()].sort((a, b) => n === tree ? newest([a.name, D.runs[a.name]], [b.name, D.runs[b.name]]) : natural(a.name, b.name)).map(nodeHTML).join('') +
     [...n.files].sort((a, b) => natural(a.name, b.name)).map(f => `<div class="file" data-go="${esc(f.path)}">${esc(f.name)}<span class="size">${size(f.bytes)}</span></div>`).join('');
 }
 const treeEl = $('#tree');
@@ -210,10 +213,10 @@ function totals(run) {
 }
 function catalogView() {
   const catalog = D.catalog;
-  const comparisons = catalog.experiments.flatMap(e => {
+  const comparisons = [...catalog.experiments].sort((a, b) => newest([a.label, {started_at: a.report_data.provenance?.started_at}], [b.label, {started_at: b.report_data.provenance?.started_at}])).flatMap(e => {
     const r = e.report_data, p = r.provenance || {};
     return Object.entries(r.summary).map(([task, v]) => `<tr><td>${esc(e.label)}<div class="note">${esc(e.report)} ${esc(e.note || '')}</div></td>
-      <td>${esc(task)}</td><td>${esc(p.model)}</td><td class="n">${fmt(e.protocol)}</td><td class="n">${fmt(p.task_version)}</td><td>${esc(r.mode)}</td>
+      <td>${p.started_at ? esc(p.started_at) : 'unknown'}</td><td>${esc(task)}</td><td>${esc(p.model)}</td><td class="n">${fmt(e.protocol)}</td><td class="n">${fmt(p.task_version)}</td><td>${esc(r.mode)}</td>
       <td class="n">${fmt(v.successes)}/${fmt(v.attempts)}</td><td class="n">${v.pass_rate_wilson_95 ? v.pass_rate_wilson_95.map(pct).join('–') : '–'}</td>
       <td class="n">${fmt(v.evaluated)}</td><td class="n">${fmt(v.total_tokens)}</td><td class="n">${usd(v.reported_cost_usd)}</td>
       <td class="n">${secs(v.median_successful_cli_wall_ms)}</td><td class="n">${fmt(v.median_runtime_ratio_to_reference, 2)}</td>
@@ -221,22 +224,22 @@ function catalogView() {
   }).join('');
   const changes = catalog.improvements.map(i => `<tr><td>${esc(i.change)}</td><td><code>${esc(i.commit)}</code></td><td>${esc(i.evidence || '')} ${esc(i.note || '')}</td></tr>`).join('');
   return `<h3>Checked-in experiments</h3><div class="sub">Summaries remain available without local run directories. Sort by task or experiment to compare. Protocols, tasks, timeouts, context, revisions and environments can differ; changes in scores do not establish causation. Missing measurements are shown as –. Focused v5 follow-ups changed the task definitions.</div>
-    <div class="wrap"><table class="sortable"><thead><tr><th>Experiment / evidence</th><th>Task</th><th>Model</th><th>Protocol</th><th>Corpus</th><th>Mode</th><th>Passes / attempts</th><th>95% Wilson interval</th><th>Evaluated</th><th>Tokens</th><th>Cost</th><th>Runtime</th><th>× ref</th><th>Details</th></tr></thead><tbody>${comparisons}</tbody></table></div>
+    <div class="wrap"><table class="sortable"><thead><tr><th>Experiment / evidence</th><th>Started (UTC)</th><th>Task</th><th>Model</th><th>Protocol</th><th>Corpus</th><th>Mode</th><th>Passes / attempts</th><th>95% Wilson interval</th><th>Evaluated</th><th>Tokens</th><th>Cost</th><th>Runtime</th><th>× ref</th><th>Details</th></tr></thead><tbody>${comparisons}</tbody></table></div>
     <h3>Consequential improvements</h3><div class="sub">Evidence identifies relevant runs, not proof of a causal effect.</div><div class="wrap"><table class="sortable"><thead><tr><th>Change</th><th>Commit</th><th>Evidence / qualification</th></tr></thead><tbody>${changes}</tbody></table></div>
     <h3>Unavailable evidence</h3><ul>${catalog.unavailable.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
 }
 function home() {
-  const runs = Object.entries(D.runs), dry = runs.filter(([, r]) => r.manifest.dry_run);
+  const runs = Object.entries(D.runs).sort(newest), dry = runs.filter(([, r]) => r.manifest.dry_run);
   const rows = runs.filter(([, r]) => !r.manifest.dry_run).map(([name, r]) => {
     const t = totals(r), m = r.manifest;
-    return `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td>${esc(m.model)}</td><td>${esc(m.mode || 'one-shot')}</td><td class="n">${fmt(m.protocol_version)}</td>
+    return `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td>${runTimeLabel(r)}</td><td>${esc(m.model)}</td><td>${esc(m.mode || 'one-shot')}</td><td class="n">${fmt(m.protocol_version)}</td>
       <td class="n">${t.n ? `${t.ok}/${t.n}` : '–'}${t.pending ? ` <span class="badge pending">${t.pending} pending</span>` : ''}</td><td class="n">${t.n ? pct(t.ok / t.n) : '–'}</td><td class="n">${fmt(t.requests)}</td><td class="n">${fmt(t.tokens)}</td><td class="n">${t.n ? usd(t.cost) : '–'}</td><td>${esc((m.git_revision || '').slice(0, 10))}</td></tr>`;
   }).join('');
   return `<h2>Agent bench review</h2>${catalogView()}<h3>Local run artifacts</h3><div class="sub">${D.files.length.toLocaleString()} files across ${Object.keys(D.runs).length} run directories in <code>runtime/agent-bench/</code>. Click a run, task or trial, or browse the tree.</div>
-    <div class="wrap"><table class="sortable"><thead><tr><th>Run</th><th>Model</th><th>Mode</th><th class="n">Protocol</th><th class="n">Passed</th><th class="n">Rate</th><th class="n">Requests</th><th class="n">Tokens</th><th class="n">Cost</th><th>Git rev</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    <div class="wrap"><table class="sortable"><thead><tr><th>Run</th><th>Started (UTC)</th><th>Model</th><th>Mode</th><th class="n">Protocol</th><th class="n">Passed</th><th class="n">Rate</th><th class="n">Requests</th><th class="n">Tokens</th><th class="n">Cost</th><th>Git rev</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (dry.length ? `<h3>Dry runs</h3><div class="sub">Reference validation only: prompts saved and reference solutions checked, no model calls, so no pass rate, tokens or cost.</div>
-    <div class="wrap"><table class="sortable"><thead><tr><th>Run</th><th class="n">Tasks</th><th class="n">Protocol</th><th>Git rev</th></tr></thead><tbody>` +
-    dry.map(([name, r]) => `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td class="n">${Object.keys(r.tasks).length}</td><td class="n">${fmt(r.manifest.protocol_version)}</td><td>${esc((r.manifest.git_revision || '').slice(0, 10))}</td></tr>`).join('') + '</tbody></table></div>' : '');
+    <div class="wrap"><table class="sortable"><thead><tr><th>Run</th><th>Started (UTC)</th><th class="n">Tasks</th><th class="n">Protocol</th><th>Git rev</th></tr></thead><tbody>` +
+    dry.map(([name, r]) => `<tr class="click" data-go="${esc(name)}"><td><a href="#/${esc(name)}">${esc(name)}</a></td><td>${runTimeLabel(r)}</td><td class="n">${Object.keys(r.tasks).length}</td><td class="n">${fmt(r.manifest.protocol_version)}</td><td>${esc((r.manifest.git_revision || '').slice(0, 10))}</td></tr>`).join('') + '</tbody></table></div>' : '');
 }
 function previousRun(run) {
   const name = run.manifest.retry_of?.replace(/\/+$/, '').split('/').at(-1);
@@ -339,7 +342,7 @@ function bindMatrixRefresh(root) {
 function runView(name) {
   const r = D.runs[name], m = r.manifest, t = totals(r), dir = dirByPath.get(name);
   const previous = previousRun(r);
-  const facts = [['model', m.model], ['mode', m.mode || 'one-shot'], ['protocol', m.protocol_version], ['trials / task', m.trials], ['passed', (t.n ? `${t.ok}/${t.n} (${pct(t.ok / t.n)})` : '–') + (t.pending ? `, ${t.pending} not scored yet` : '')],
+  const facts = [['started (UTC)', r.started_at ? r.started_at + ' · ' + r.time_source : 'unknown'], ['model', m.model], ['mode', m.mode || 'one-shot'], ['protocol', m.protocol_version], ['trials / task', m.trials], ['passed', (t.n ? `${t.ok}/${t.n} (${pct(t.ok / t.n)})` : '–') + (t.pending ? `, ${t.pending} not scored yet` : '')],
     ['model requests', fmt(t.requests)], ['tool calls', fmt(t.tools)], ['CLI calls', fmt(t.cli)], ['public tests', fmt(t.tests)], ['tokens', fmt(t.tokens)], ['cost', t.n ? usd(t.cost) : '–'],
     ['generation wall', secs(r.execution?.generation_wall_ms)], ['evaluation wall', secs(r.execution?.evaluation_wall_ms)], ['temperature', m.temperature], ['max turns', m.max_turns],
     ['max tool calls', m.max_tool_calls], ['jobs', m.jobs], ['context', m.context_delivery], ['git rev', (m.git_revision || '').slice(0, 12)]].filter(([, v]) => v != null && v !== '–' || ['passed'].includes(v));
@@ -502,9 +505,10 @@ async function download(path) {
 function bindTables(root) {
   bindMatrixRefresh(root);
   root.querySelectorAll('tr[data-go]').forEach(tr => tr.addEventListener('click', e => { if (!e.target.closest('a')) go(tr.dataset.go); }));
-  root.querySelectorAll('table.sortable th').forEach((th, i) => th.addEventListener('click', () => {
+  root.querySelectorAll('table.sortable th').forEach(th => th.addEventListener('click', () => {
+    const i = th.cellIndex;
     const tb = th.closest('table').tBodies[0], dir = th.dataset.dir = th.dataset.dir === 'asc' ? 'desc' : 'asc';
-    const key = tr => { const s = tr.cells[i].textContent.trim().replace(/[$,%s]/g, ''), n = parseFloat(s.split('/')[0]); return isNaN(n) ? s : n; };
+    const key = tr => { const s = tr.cells[i].textContent.trim().replace(/[$,%s]/g, ''); if (th.textContent === 'Started (UTC)') return Date.parse(s.split(' · ')[0]) || 0; const n = parseFloat(s.split('/')[0]); return isNaN(n) ? s : n; };
     [...tb.rows].sort((a, b) => { const x = key(a), y = key(b); const c = typeof x === 'number' && typeof y === 'number' ? x - y : natural(String(x), String(y)); return dir === 'asc' ? c : -c; }).forEach(r => tb.appendChild(r));
   }));
   root.querySelectorAll('[data-only-fail]').forEach(b => b.addEventListener('click', () => {

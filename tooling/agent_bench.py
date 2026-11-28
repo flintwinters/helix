@@ -428,7 +428,8 @@ def run(root, args, ctx):
     plan = retry_plan(retry, args.task, retry_error) if retry else [
         (task, trial) for task in (args.task or list(TASKS)) for trial in range(1, args.trials + 1)]
     selected = list(dict.fromkeys(task for task, _ in plan))
-    directory = Path(args.directory).resolve() if args.directory else root / 'runtime' / 'agent-bench' / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    started_at = datetime.now(timezone.utc)
+    directory = Path(args.directory).resolve() if args.directory else root / 'runtime' / 'agent-bench' / started_at.strftime('%Y%m%dT%H%M%S%fZ')
     full_cli = getattr(args, 'full_cli', False)
     if full_cli:
         from tooling.agent_cli import isolated_cli
@@ -447,7 +448,7 @@ def run(root, args, ctx):
         model = next((m for m in request('/models')['data'] if m['id'] == args.model), None)
         if model is None:
             raise ValueError(f'{args.model} is absent from OpenRouter catalog; no substitute model was requested')
-    manifest = {'schema': 'helix.agent-bench.v1', 'protocol_version': PROTOCOL_VERSION,
+    manifest = {'schema': 'helix.agent-bench.v1', 'started_at': started_at.isoformat(), 'protocol_version': PROTOCOL_VERSION,
                 'task_version': VERSION, 'model': args.model, 'catalog_model': model,
                 'mode': getattr(args, 'mode', 'one-shot'), 'full_cli': full_cli, 'jobs': jobs,
                 'context_delivery': 'workspace-documents' if getattr(args, 'mode', 'one-shot') == 'cli' else 'inline',
@@ -637,7 +638,7 @@ def saved_report(args):
     filename = path.name
     audit = submission_audit(directory, report['rows']) if getattr(args, 'audit', False) else None
     return {'submission_audit': audit, 'evaluation_source': filename, 'evaluation': report.get('evaluation'), 'execution': report.get('execution'), 'directory': str(directory), 'provenance': {key: manifest.get(key) for key in (
-        'schema', 'protocol_version', 'context_delivery', 'jobs', 'max_turns', 'max_tool_calls', 'retry_of', 'test_timeout_seconds', 'task_version', 'model', 'trials', 'samples', 'temperature', 'max_tokens',
+        'schema', 'started_at', 'protocol_version', 'context_delivery', 'jobs', 'max_turns', 'max_tool_calls', 'retry_of', 'test_timeout_seconds', 'task_version', 'model', 'trials', 'samples', 'temperature', 'max_tokens',
         'context_sha256', 'task_source_sha256', 'git_revision', 'git_diff_sha256', 'binary_sha256',
         'environment', 'timing_contract')}, 'mode': manifest.get('mode', 'one-shot'),
         'summary': summary(report['rows'])}
