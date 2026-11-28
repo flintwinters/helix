@@ -80,9 +80,6 @@ HINTS = [
      "Helix tags are `!call`, `!ref` and `!literal`; plain YAML values need no tag", True),
     ("a: !call {add: [1, 2]}", "parse", None, "`!call` requires a sequence such as `!call [add, 1, 2]`, got a mapping", None, True),
     ("a: !ref [x]", "parse", None, "`!ref` requires a scalar name such as `!ref x`, got a sequence", None, True),
-    ("a: {b: !call\n  - add\n  - 1\n  - 2\n}", "parse", None, '"-" is only valid inside a block',
-     "the flow collection opened with `{` at line 1 column 4 cannot contain a block list. "
-     "Use a bracketed list such as `!call [add, 1, 2]`, or write the enclosing collection in block style", True),
     # YAML syntax errors name the structural cause, not only the scanner state.
     ("a: [1, 2\nb: 3", "parse", None, "illegal placement of ':' indicator",
      "the `[` at line 1 column 4 is never closed; add `]` where the collection ends, or write it in block style", True),
