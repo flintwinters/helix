@@ -163,6 +163,21 @@ each arm together and reverses their order across tasks and repeats.
 The manifest records each assignment, and the report groups results by arm.
 Individual provider responses retain the returned model and provider fields.
 
+Pass `--compare-run-output` to interleave compact and detailed output
+defaults with the full CLI in both arms. The detailed arm applies
+`--details` to bare `run` invocations internally. Explicit flags, prompts,
+tool descriptions, submission detection, and the sandbox are shared.
+The [compact output comparison](compact-run-output-v5.yaml) used five trials
+per task per arm across five tasks. Compact averaged 11.64 requests total
+and 5.72 after the first candidate write, compared with 14.44 and 8.08 for
+detailed output. Hidden passes were 23/25 and 22/25 respectively. All 49
+submissions verified. One detailed attempt exhausted its turn budget.
+All four successful non-public compact runs exposed the root in the model
+reply, versus five of 27 successful non-public detailed runs. All 652
+responses reported GPT-6 Luna via OpenAI. The sample measures the output
+default, with different debugging behavior and few successful debug runs
+in the compact arm.
+
 The first successful `helix run public_test.yaml` ends generation and records
 the workspace fingerprint. The harness freezes those files for hidden scoring
 before processing any other tool calls. Protocol v4 used a separate submission
