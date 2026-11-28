@@ -18,7 +18,7 @@ def verify(h):
     from tooling.cli import parse
     from tooling import agent_review
     catalog = agent_review.dataset(h.root)
-    assert len(catalog['experiments']) == 11
+    assert catalog['experiments']
     assert {e['report'] for e in catalog['experiments']} == {
         p.name for p in (h.root / 'benchmarks/agent').glob('*.yaml')
         if isinstance(yaml.safe_load(p.read_text()), dict) and 'summary' in yaml.safe_load(p.read_text())}

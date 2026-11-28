@@ -1,0 +1,343 @@
+version: 1
+command: agent-bench
+status: ok
+submission_audit:
+  submissions:
+  - task: join-orders
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: join-orders
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: join-orders
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: join-orders
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: join-orders
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: running-totals
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: running-totals
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: running-totals
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: running-totals
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: running-totals
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: config-diff
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: config-diff
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: config-diff
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: config-diff
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: config-diff
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: table-render
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: json-extract
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: json-extract
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: json-extract
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: json-extract
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: json-extract
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  verified: 25
+  total: 25
+evaluation_source: report.yaml
+evaluation: null
+execution:
+  jobs: 8
+  generation_wall_ms: 105310.61802100157
+  evaluation_wall_ms: 19294.160738005303
+directory: /home/iron/projects/helix/helix/runtime/agent-bench/luna-five-tasks-v6-approved-20261128
+provenance:
+  schema: helix.agent-bench.v1
+  started_at: '2026-11-28T16:01:53.404283+00:00'
+  protocol_version: 6
+  context_delivery: workspace-documents
+  jobs: 8
+  max_turns: 32
+  max_tool_calls: 64
+  retry_of: null
+  test_timeout_seconds: 10.0
+  task_version: 3
+  model: openai/gpt-6-luna
+  trials: 5
+  samples: 3
+  temperature: 0.7
+  max_tokens: 4096
+  context_sha256: f0fd503a4ad31edb961672abb181b87ce4357e99fc0f00e755207cf266a68f50
+  task_source_sha256: c9fbacc2d826f69dc38353614e28b27073165de0664d0c773d85fcc7184d6d58
+  git_revision: ef91e71f74c520bb80ead291699818ad316ef515
+  git_diff_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  binary_sha256: fb3126c2d173082f80984dc0e27c3748c6126f4cbcafbae24a46caf72ccf0981
+  environment:
+    platform: Linux-6.12.95+deb12-amd64-x86_64-with-glibc2.36
+    python: 3.11.2
+  timing_contract: Generation is concurrent. After all generation stops, CLI correctness
+    and timing run serially; timings include startup, parsing, linking, execution
+    and serialization, with one warmup and n=256. No build or API time; debug build.
+mode: cli
+summary:
+  config-diff:
+    model_requests: 33
+    tool_calls: 37
+    cli_calls: 15
+    public_test_calls: 6
+    public_test_successes: 5
+    attempts: 5
+    evaluated: 5
+    successes: 5
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.5655175352168251
+    - 1
+    mean_case_score: 1.0
+    usage_observations: 5
+    prompt_tokens: 220764
+    completion_tokens: 6083
+    total_tokens: 226847
+    mean_total_tokens_per_attempt: 45369.4
+    total_tokens_per_success: 45369.4
+    reported_cost_usd: 0.009771970000000001
+    cost_observations: 5
+    median_successful_cli_wall_ms: 8.027389005292207
+    median_generation_ms: 13773.70074299688
+    median_runtime_ratio_to_reference: 1.0242387176726229
+  join-orders:
+    model_requests: 48
+    tool_calls: 57
+    cli_calls: 25
+    public_test_calls: 12
+    public_test_successes: 5
+    attempts: 5
+    evaluated: 5
+    successes: 5
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.5655175352168251
+    - 1
+    mean_case_score: 1.0
+    usage_observations: 5
+    prompt_tokens: 438375
+    completion_tokens: 8114
+    total_tokens: 446489
+    mean_total_tokens_per_attempt: 89297.8
+    total_tokens_per_success: 89297.8
+    reported_cost_usd: 0.01471985
+    cost_observations: 5
+    median_successful_cli_wall_ms: 17.64933300728444
+    median_generation_ms: 24922.943027020665
+    median_runtime_ratio_to_reference: 0.5656823178973287
+  json-extract:
+    model_requests: 51
+    tool_calls: 59
+    cli_calls: 30
+    public_test_calls: 8
+    public_test_successes: 5
+    attempts: 5
+    evaluated: 5
+    successes: 5
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.5655175352168251
+    - 1
+    mean_case_score: 1.0
+    usage_observations: 5
+    prompt_tokens: 482344
+    completion_tokens: 9889
+    total_tokens: 492233
+    mean_total_tokens_per_attempt: 98446.6
+    total_tokens_per_success: 98446.6
+    reported_cost_usd: 0.016573745
+    cost_observations: 5
+    median_successful_cli_wall_ms: 3.46218999766279
+    median_generation_ms: 30888.616533993627
+    median_runtime_ratio_to_reference: 1.0020619017215944
+  running-totals:
+    model_requests: 34
+    tool_calls: 50
+    cli_calls: 25
+    public_test_calls: 7
+    public_test_successes: 5
+    attempts: 5
+    evaluated: 5
+    successes: 5
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.5655175352168251
+    - 1
+    mean_case_score: 1.0
+    usage_observations: 5
+    prompt_tokens: 259362
+    completion_tokens: 5243
+    total_tokens: 264605
+    mean_total_tokens_per_attempt: 52921.0
+    total_tokens_per_success: 52921.0
+    reported_cost_usd: 0.00747426
+    cost_observations: 5
+    median_successful_cli_wall_ms: 6.46489200880751
+    median_generation_ms: 19182.77600700094
+    median_runtime_ratio_to_reference: 0.5790705113987211
+  table-render:
+    model_requests: 65
+    tool_calls: 82
+    cli_calls: 37
+    public_test_calls: 17
+    public_test_successes: 5
+    attempts: 5
+    evaluated: 5
+    successes: 5
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.5655175352168251
+    - 1
+    mean_case_score: 1.0
+    usage_observations: 5
+    prompt_tokens: 854139
+    completion_tokens: 18677
+    total_tokens: 872816
+    mean_total_tokens_per_attempt: 174563.2
+    total_tokens_per_success: 174563.2
+    reported_cost_usd: 0.02663236
+    cost_observations: 5
+    median_successful_cli_wall_ms: 56.04924900399055
+    median_generation_ms: 41631.50287301687
+    median_runtime_ratio_to_reference: 0.8249366731336406

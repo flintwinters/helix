@@ -25,6 +25,17 @@ The bounded CLI also exposes read-only `find` and `docs search` lookups. These
 change agent feedback and discovery, so compare results with v5 cautiously.
 The tool feedback limit still applies to large values.
 
+The [five-task v6 follow-up](followup-five-tasks-v6.yaml) ran five attempts each
+on join-orders, running-totals, config-diff, table-render and json-extract at
+revision `ef91e71`. All 25 passed hidden cases and the submission audit. It
+averaged 9.24 model requests per attempt, versus 8.0 across the same five tasks
+in the ten-attempt-per-task local v5 full-corpus run. The v5 run and its raw
+conversations are retained locally under `runtime/agent-bench/luna-corpus3-all-v5-20261127/`;
+they are not a checked-in audited baseline. Protocol, shared prompt and revision
+changed, and the samples are small; this comparison neither establishes a turn
+reduction nor isolates the effect of the source-feedback changes. The v6 traces
+include focused std export lookups, two static checks and one formatter call.
+
 ## Protocol v5: accept on the first passing public test
 
 Task corpus version 3 has 55 tasks under [tooling/agent_tasks/](../../tooling/agent_tasks/):
