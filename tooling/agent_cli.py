@@ -19,7 +19,7 @@ TOOL = {
         '["docs"], ["docs", DOC] (its section tree), ["docs", DOC, SECTION], ["builtins"], ["builtins", NAME], '
         '["std"], ["std", MODULE] (its signatures), '
         '["std", "MODULE.EXPORT"] (one export\'s source), ["std", MODULE, "--source"], '
-        '["find", WORD], ["docs", "search", WORD], ["schema"], ["check", FILE], ["fmt", FILE], ["run", FILE]. Append "--yaml" to help, docs, builtins, find or std '
+        '["schema"], ["check", FILE], ["fmt", FILE], ["run", FILE]. Append "--yaml" to help, docs, builtins or std '
         'lookups for structured output. FILE may be - with stdin YAML. '
         'Run is confined to this attempt directory with embedded std: imports and no host effect grants. '
         'Run public_test.yaml to invoke candidate.solve on the provided example. A successful public test ends the attempt. Running candidate.yaml alone only defines the function. No shell commands.',
@@ -148,7 +148,7 @@ def tool(ctx, directory, name, payload, identity, index, state):
 
 
 # Read-only lookups and how many names each accepts; names are identifiers, never paths.
-LOOKUPS = {'help': 1, 'docs': 2, 'builtins': 1, 'std': 1, 'find': 8}
+LOOKUPS = {'help': 1, 'docs': 2, 'builtins': 1, 'std': 1}
 
 
 def lookup(args):
@@ -159,6 +159,8 @@ def lookup(args):
     names, flags = args[1:], []
     while names and names[-1].startswith('--'):
         flags.insert(0, names.pop())
+    if args[0] == 'docs' and names and names[0] == 'search':
+        return False
     plain = all(name.replace('_', '').replace('-', '').replace('.', '').isalnum() for name in names)
     allowed = (['--yaml'], ['--source']) if args[0] == 'std' and len(names) == 1 else (['--yaml'],)
     return len(names) <= LOOKUPS[args[0]] and plain and flags in ([], *allowed)
@@ -198,7 +200,7 @@ def execute(ctx, directory, payload, identity, index, state=None):
         except (ValueError, OSError) as failure:
             error = str(failure)
     else:
-        error = ('Unsupported CLI arguments. Use --help, help [COMMAND], docs [DOC [SECTION]], find [WORDS...], builtins [NAME], '
+        error = ('Unsupported CLI arguments. Use --help, help [COMMAND], docs [DOC [SECTION]], builtins [NAME], '
                  'std [MODULE[.EXPORT]] [--source], schema, check FILE, fmt FILE, or run FILE; '
                  'add --yaml to a lookup for structured output.')
     if error:

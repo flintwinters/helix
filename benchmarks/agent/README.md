@@ -17,6 +17,14 @@ JSON Lines aggregation after targeted prompt and public-example clarifications.
 The broader five-task v5 run scored 43/50. These results and the earlier v4,
 workspace and final-chat measurements are described below.
 
+## Protocol v7: restore earlier benchmark feedback
+
+Protocol v7 restores the v5 public-test assertion and bounded lookup surface,
+removing v6's `find` and `docs search` access from bounded attempts. It has a new
+version because prompts, documentation and runtime have changed since v5. General
+CLI search remains available outside the bounded benchmark. This rollback has not
+yet been measured.
+
 ## Protocol v6: actionable public-test failures
 
 Protocol v6 retains v5's first-passing-test acceptance and uses the ordinary
@@ -70,7 +78,7 @@ source and the evaluation workspace retain their original bytes.
 
 The model can read documentation progressively, create and edit candidate/helper
 files, and run `helix` with argv for `--help`, `help [COMMAND]`,
-`docs [DOC [SECTION]]`, `docs search WORD`, `find WORDS`, `builtins [NAME]`, `std [MODULE[.EXPORT]]`, `schema`,
+`docs [DOC [SECTION]]`, `builtins [NAME]`, `std [MODULE[.EXPORT]]`, `schema`,
 `check FILE`, `fmt FILE` or `run FILE`; lookups accept `--yaml`. Protocol v4 added
 the help/docs/builtins lookups to v3's surface, so the two are not comparable.
 A `-` file argument accepts source on stdin.
