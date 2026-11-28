@@ -431,7 +431,11 @@ def run(root, args, ctx):
     selected = list(dict.fromkeys(task for task, _ in plan))
     started_at = datetime.now(timezone.utc)
     directory = Path(args.directory).resolve() if args.directory else root / 'runtime' / 'agent-bench' / started_at.strftime('%Y%m%dT%H%M%S%fZ')
-    full_cli = getattr(args, 'full_cli', False)
+    full_cli = getattr(args, 'full_cli', None)
+    if full_cli is None:
+        full_cli = (load_report(retry, 'manifest').get('full_cli', False)
+                    if retry else getattr(args, 'mode', 'one-shot') == 'cli')
+    args.full_cli = full_cli
     if full_cli:
         from tooling.agent_cli import isolated_cli
         if args.mode != 'cli':
@@ -639,7 +643,7 @@ def saved_report(args):
     filename = path.name
     audit = submission_audit(directory, report['rows']) if getattr(args, 'audit', False) else None
     return {'submission_audit': audit, 'evaluation_source': filename, 'evaluation': report.get('evaluation'), 'execution': report.get('execution'), 'directory': str(directory), 'provenance': {key: manifest.get(key) for key in (
-        'schema', 'started_at', 'protocol_version', 'context_delivery', 'jobs', 'max_turns', 'max_tool_calls', 'retry_of', 'test_timeout_seconds', 'task_version', 'model', 'trials', 'samples', 'temperature', 'max_tokens',
+        'schema', 'started_at', 'protocol_version', 'context_delivery', 'full_cli', 'jobs', 'max_turns', 'max_tool_calls', 'retry_of', 'test_timeout_seconds', 'task_version', 'model', 'trials', 'samples', 'temperature', 'max_tokens',
         'context_sha256', 'task_source_sha256', 'git_revision', 'git_diff_sha256', 'binary_sha256',
         'environment', 'timing_contract')}, 'mode': manifest.get('mode', 'one-shot'),
         'summary': summary(report['rows'])}

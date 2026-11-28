@@ -43,10 +43,9 @@ attempts saw the regex example. The earlier run had five missing match-text
 errors across two template attempts, and the follow-up recorded none.
 The rollback and examples were evaluated together, with five trials per task.
 
-The benchmark again uses protocol v5's public-test assertion and bounded lookup
-surface. General CLI search remains available outside the bounded benchmark.
-The rollback has not yet been measured, and prompts, documentation and runtime
-still differ from earlier v5 runs.
+The recorded follow-up used protocol v5's public-test assertion and bounded
+lookup surface. CLI runs now default to the full isolated CLI, a changed
+experimental surface recorded in each manifest.
 
 ## Protocol v6: actionable public-test failures
 
@@ -99,7 +98,7 @@ Agents can submit any supported YAML layout. After scoring, the harness writes
 `candidate.formatted.yaml` for review when formatting succeeds. Submitted
 source and the evaluation workspace retain their original bytes.
 
-The model can read documentation progressively, create and edit candidate/helper
+In bounded mode, the model can read documentation progressively, create and edit candidate/helper
 files, and run `helix` with argv for `--help`, `help [COMMAND]`,
 `docs [DOC [SECTION]]`, `builtins [NAME]`, `std [MODULE[.EXPORT]]`, `schema`,
 `check FILE`, `fmt FILE` or `run FILE`; lookups accept `--yaml`. Protocol v4 added
@@ -110,7 +109,8 @@ and no host effect grants. Workspace reads and writes cannot escape the attempt
 or modify the supplied documentation/public test. Tool feedback is capped at
 16,000 characters per stream; full CLI observations remain in the artifacts.
 
-For a full CLI round, pass `--full-cli`. The harness checks Bubblewrap before
+CLI rounds default to the full CLI. Pass `--bounded-cli` for the historical
+restricted surface. The harness checks Bubblewrap before
 making API calls. Each Helix subprocess receives the actual arguments, a
 read-only view of its attempt workspace, private per-call scratch space, and
 an isolated network namespace with a cleared environment. Source edits go

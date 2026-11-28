@@ -25,6 +25,9 @@ def verify(h):
     assert parse(['agent-bench', 'run']).model == 'openai/gpt-6.1-luna'
     assert parse(['agent-bench', 'run']).trials == 10
     assert parse(['agent-bench', 'run']).jobs == 4
+    assert parse(['agent-bench', 'run']).full_cli is None
+    assert parse(['agent-bench', 'run', '--bounded-cli']).full_cli is False
+    assert parse(['agent-bench', 'run', '--full-cli']).full_cli is True
     provider_body = json.dumps({'error': {'message': 'Bad request: Bearer fake-secret',
                                           'code': 400, 'metadata': {'provider_name': 'example', 'raw': 'detail fake-secret'}}}).encode()
     http_error = urllib.error.HTTPError('https://example.invalid', 400, 'bad', {'x-request-id': 'request-123'}, io.BytesIO(provider_body))
