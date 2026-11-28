@@ -43,6 +43,18 @@ attempts saw the regex example. The earlier run had five missing match-text
 errors across two template attempts, and the follow-up recorded none.
 The rollback and examples were evaluated together, with five trials per task.
 
+The [full CLI follow-up](followup-high-cost-full-cli-v5.yaml) used the same
+five task snapshots and generation settings with the full isolated CLI.
+It passed 22/25 hidden evaluations, averaged 16.16 model requests and 2.36
+public tests per attempt, and cost $0.00626 per attempt across all 25 cost
+observations. One attempt exhausted its turn budget; all 24 submitted
+workspaces passed the fingerprint audit. The bounded predecessor passed
+24/25, averaged 10.72 requests and cost $0.00444 per attempt. Luna called
+`find` 129 times across 22 attempts, all keyword queries without type filters.
+The full CLI tool description encourages search one operation per query.
+The small samples and different tool descriptions and revisions do not isolate
+the cause of the difference.
+
 The recorded follow-up used protocol v5's public-test assertion and bounded
 lookup surface. CLI runs now default to the full isolated CLI, a changed
 experimental surface recorded in each manifest.

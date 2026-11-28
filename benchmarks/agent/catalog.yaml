@@ -15,6 +15,7 @@ experiments:
   - {report: followup-high-turn-v6.yaml, label: High-turn task follow-up, protocol: 6, note: Selected by prior request counts; not controlled against v5.}
   - {report: followup-high-cost-flow-hint-v5.yaml, label: High-cost task flow hint follow-up, protocol: 5, note: Selected by mean reported cost in the local full-corpus v5 run.}
   - {report: followup-high-cost-cli-examples-v5.yaml, label: High-cost task CLI examples follow-up, protocol: 5, note: Matched the prior 25-attempt selection and settings; reverted the flow hint and added CLI examples.}
+  - {report: followup-high-cost-full-cli-v5.yaml, label: High-cost task full CLI follow-up, protocol: 5, note: Full isolated CLI; same tasks and trial settings as the preceding bounded run.}
 improvements:
   - {commit: 6b7c0e3, change: Explain block lists inside flow collections, evidence: followup-high-cost-flow-hint-v5.yaml, note: Reverted in 1cacb31.}
   - {commit: b1dac20, change: Runnable regex and CSV examples in CLI lookups, evidence: followup-high-cost-cli-examples-v5.yaml}
