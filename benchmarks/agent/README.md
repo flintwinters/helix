@@ -17,6 +17,21 @@ JSON Lines aggregation after targeted prompt and public-example clarifications.
 The broader five-task v5 run scored 43/50. These results and the earlier v4,
 workspace and final-chat measurements are described below.
 
+The [high-cost v5 follow-up](followup-high-cost-flow-hint-v5.yaml) reran the five
+tasks with the highest mean reported API cost in the local 55-task v5 run
+(`luna-corpus3-all-v5-20261127`). Task definitions and hidden cases match.
+Across the five tasks, hidden success went from 46/50 to 21/25, mean model
+requests rose from 13.00 to 14.36, and public test calls rose from 2.92 to 3.12
+per attempt. Mean reported cost rose from $0.00579 (48 observations) to $0.00593
+(24 observations). One new attempt hit a provider error and one exhausted its
+turn budget. All 23 submissions passed the fingerprint audit.
+
+The revised flow collection hint appeared on all ten matching scanner errors
+in seven new attempts. The baseline recorded 20 such errors in 17 attempts.
+One table-render attempt rewrote the enclosing collection in block style after
+receiving the hint and later passed. Overall turn savings were not observed.
+The small samples and different revisions and binaries limit attribution.
+
 The benchmark again uses protocol v5's public-test assertion and bounded lookup
 surface. General CLI search remains available outside the bounded benchmark.
 The rollback has not yet been measured, and prompts, documentation and runtime

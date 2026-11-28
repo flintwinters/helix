@@ -13,7 +13,9 @@ experiments:
   - {report: followup-json-lines-v5.yaml, label: JSON Lines clarification, protocol: 5, note: Changed task definition.}
   - {report: followup-five-tasks-v6.yaml, label: Five-task source feedback follow-up, protocol: 6, note: Five attempts per task; not controlled against v5.}
   - {report: followup-high-turn-v6.yaml, label: High-turn task follow-up, protocol: 6, note: Selected by prior request counts; not controlled against v5.}
+  - {report: followup-high-cost-flow-hint-v5.yaml, label: High-cost task flow hint follow-up, protocol: 5, note: Selected by mean reported cost in the local full-corpus v5 run.}
 improvements:
+  - {commit: 6b7c0e3, change: Explain block lists inside flow collections, evidence: followup-high-cost-flow-hint-v5.yaml}
   - {commit: 440da1a, change: Bounded text operations and discovery, evidence: exploration-corpus3-discovery-v4.yaml}
   - {commit: 9f1bc29, change: Partial CLI search matches and formatting guidance, evidence: exploration-corpus3-discovery-v2-v4.yaml}
   - {commit: 82b523b, change: Efficient lookup and padding in library discovery, evidence: baseline-corpus3-v4.yaml}
