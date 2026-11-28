@@ -119,7 +119,7 @@ def money(cents):
 
 
 @task('invoice-render',
-      goal='Input is a list of line items {description: string, qty: integer >= 0, unit_cents: integer >= 0}. Return a string with one line per item, "DESCRIPTION xQTY = AMOUNT", followed by a final line "TOTAL = AMOUNT", every line terminated by "\\n". An item\'s amount is qty * unit_cents, the total is the sum of item amounts, and AMOUNT is written as whole units, ".", and exactly two digits of cents (for example 1205 cents is "12.05" and 7 cents is "0.07").',
+      goal='Input is a list of line items {description: string, qty: integer >= 0, unit_cents: integer >= 0}. Return a string with one line per item, "DESCRIPTION xQTY = AMOUNT", followed by a final line "TOTAL = AMOUNT", every line terminated by "\\n". An empty list has no item lines or extra blank line; it still has the total line. An item\'s amount is qty * unit_cents, the total is the sum of item amounts, and AMOUNT is written as whole units, ".", and exactly two digits of cents (for example 1205 cents is "12.05" and 7 cents is "0.07").',
       example={'input': [{'description': 'Widget', 'qty': 2, 'unit_cents': 1250}, {'description': 'Nut', 'qty': 7, 'unit_cents': 1}],
                'output': 'Widget x2 = 25.00\nNut x7 = 0.07\nTOTAL = 25.07\n'},
       edge=[{'description': '', 'qty': 0, 'unit_cents': 99}, {'description': '雪 x1 = 0.00', 'qty': 1, 'unit_cents': 100000}],

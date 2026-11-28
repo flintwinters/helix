@@ -3,6 +3,11 @@
 `./manage.py quality agent-bench` owns model coding experiments.
 `./manage.py test --suite agent_bench` verifies the harness offline; paid model
 calls are explicit experiments, never part of the default regression suite.
+After the 55-task v5 run, prompts were clarified for empty key segments,
+short Markdown lines, empty invoices and empty file lists, and the shared prompt
+now calls out execution limits at the stated input scale. Examples, hidden cases
+and oracles were unchanged. These prompt changes have not yet been remeasured;
+compare later results using their recorded task fingerprint and Git revision.
 The [catalog](catalog.yaml) indexes checked-in reports and consequential
 improvements; reports remain authoritative for measurements. Add completed runs
 and consequential improvements to the catalog, then regenerate the review with

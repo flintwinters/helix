@@ -158,7 +158,7 @@ def messages(documentation, task, mode='one-shot'):
     return [
         {'role': 'system', 'content': 'Write a pure Helix YAML module using the supplied authoritative documentation. ' +
          ('Return ONLY YAML, without Markdown fences or explanation. ' if mode == 'one-shot' else '') + 'Export a function named solve taking exactly '
-         'one argument. Inputs have at most 256 entries. Preserve the output value kinds shown in the example. Additional helper definitions and embedded std: imports are allowed. ' +
+         'one argument. Inputs have at most 256 entries. Solutions must handle that scale within Helix execution limits, including call depth and produced values. Preserve the output value kinds shown in the example. Additional helper definitions and embedded std: imports are allowed. ' +
          ('No filesystem imports or effects. ' if mode == 'one-shot' else 'Local helper imports must stay inside the workspace. No host effects. ') + protocol + ('\n\n' + documentation if mode == 'one-shot' else '')},
         {'role': 'user', 'content': public['goal'] + '\nExample: ' + json.dumps(public['example'], ensure_ascii=False)},
     ]

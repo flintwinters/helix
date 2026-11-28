@@ -199,7 +199,7 @@ def markdown(rng, n):
 
 
 @task('markdown-toc',
-      goal='Input is a Markdown string of lines separated by "\\n". A line starting with "```" toggles a fenced code block (initially outside). Outside fenced blocks, a heading is a line of 1 to 6 "#" characters, one space, then at least one more character. Return a list of {level: NUMBER_OF_HASHES, title: TEXT_AFTER_THE_SPACE} for the headings in order.',
+      goal='Input is a Markdown string of lines separated by "\\n". A line starting with "```" toggles a fenced code block (initially outside). Outside fenced blocks, a heading is a line of 1 to 6 "#" characters, one space, then at least one more character. Empty or short lines and a line with no character after the heading space are not headings. Return a list of {level: NUMBER_OF_HASHES, title: TEXT_AFTER_THE_SPACE} for the headings in order, preserving the title characters exactly.',
       example={'input': '# A\ntext\n```\n# not\n```\n## B c', 'output': [{'level': 1, 'title': 'A'}, {'level': 2, 'title': 'B c'}]},
       edge='####### no\n#no\n###### 雪 \n## \n```yaml\n# hidden',
       generate=markdown)

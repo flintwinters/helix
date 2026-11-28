@@ -148,7 +148,7 @@ def port_conflicts(rows):
 
 
 @task('disk-usage-rollup',
-      goal='Input is a list of files {path: absolute POSIX path without "." or ".." segments, empty segments or trailing "/", bytes: integer}. Return a map from every directory that contains at least one listed file, directly or in subdirectories, to the total bytes of those files. Directories are written as their absolute path ("/" for the root, otherwise without a trailing "/"); files themselves are not keys.',
+      goal='Input is a list of files {path: absolute POSIX path without "." or ".." segments, empty segments or trailing "/", bytes: integer}. Return a map from every directory that contains at least one listed file, directly or in subdirectories, to the total bytes of those files. If the input contains no files, return an empty map. Directories are written as their absolute path ("/" for the root, otherwise without a trailing "/"); files themselves are not keys.',
       example={'input': [{'path': '/a/b/f', 'bytes': 5}, {'path': '/a/g', 'bytes': 2}, {'path': '/h', 'bytes': 1}],
                'output': {'/': 8, '/a': 7, '/a/b': 5}},
       edge=[{'path': '/雪/x', 'bytes': 0}, {'path': '/雪', 'bytes': 3}],

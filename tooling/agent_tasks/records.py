@@ -84,7 +84,7 @@ def flatten(mapping, prefix=''):
 
 
 @task('flatten-keys',
-      goal='Input is a map whose values may be nested maps. Return a flat map from dotted key paths to the non-map leaf values, for example {a: {b: 1}} becomes {"a.b": 1}. Lists, null and other scalars are leaves; nested empty maps contribute no keys. Keys contain no dots.',
+      goal='Input is a map whose values may be nested maps. Return a flat map from dotted key paths to the non-map leaf values, for example {a: {b: 1}} becomes {"a.b": 1}. Lists, null and other scalars are leaves; nested empty maps contribute no keys. Keys contain no dots but may be empty. Form each path by joining every key segment with a dot, retaining empty segments.',
       example={'input': {'a': {'b': 1, 'c': {'d': [2]}}, 'e': None, 'f': {}}, 'output': {'a.b': 1, 'a.c.d': [2], 'e': None}},
       edge={'': {'': 0}, '雪': {'x': {}}},
       generate=lambda rng, n: {f'k{i}': nested(rng, 4) for i in range(n)})
