@@ -42,6 +42,12 @@ def check(ctx):
 
 
 def verify_checks(ctx):
+    result = ctx.helix('check', '-', stdin='!literal {value: !call [add, 1, 2], nested: !ref x}')
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 0 and not report['diagnostics'] and len(report['warnings']) == 2, report
+    assert all(w['kind'] == 'literal-data' and 'will not execute' in w['message'] for w in report['warnings']), report
+    clean = yaml.safe_load(ctx.helix('check', '-', stdin='!literal {value: 2}').stdout)
+    assert clean['warnings'] == [], clean
     for source in ('{"$call": ["div", 1, 0]}', '{"$call": ["import", "does-not-exist.yaml"]}',
                    '{"$call": ["until", {"$call": ["fn", ["x"], false]}, {"$call": ["fn", ["x"], {"$ref": "x"}]}, 0]}',
                    '{"$call": ["fn", ["add"], 42]}', '["add", 1]'):

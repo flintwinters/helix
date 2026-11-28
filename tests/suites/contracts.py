@@ -199,6 +199,11 @@ def std_catalog(h):
     assert text.returncode == 0 and "find(" in text.stdout and "`helix std list.EXPORT`" in text.stdout, text
     one = h.helix("std", "list.find")
     assert one.returncode == 0 and one.stdout.endswith("\n") and "import: `list: !call [import, 'std:list']`" in one.stdout
+    detail = yaml.safe_load(h.helix("std", "list.find", "--yaml").stdout)
+    assert detail['import'] == "list: !call [import, 'std:list']" and detail['call_template'].startswith('!call [list.find, <'), detail
+    assert detail['call_template'] in one.stdout and 'replace placeholders' in one.stdout, one
+    help_text = h.helix('fmt', '--help').stdout
+    assert '$call' in help_text and 'helix fmt -' in help_text, help_text
     indexed = yaml.safe_load(h.helix("std", "map.index_by", "--yaml").stdout)
     assert "index_by: !call" in indexed["source"] and "merge: !call" not in indexed["source"], indexed
     for args, hint in [(("std", "lst"), "did you mean `list`?"), (("std", "list.fnd"), "did you mean `find`?")]:

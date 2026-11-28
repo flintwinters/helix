@@ -94,6 +94,7 @@ fn analyze(source: &str) -> (Vec<Yaml>, Vec<Yaml>) {
 /// No expression is run; dynamic member lookup and unsupported types remain unresolved.
 pub fn check(source: &str) -> (String, bool) {
     let (errors, unchecked) = analyze(source);
+    let warnings = literal_warnings(source);
     let valid = errors.is_empty();
     let report = object([
         ("version", Yaml::Integer(1)),
@@ -103,9 +104,31 @@ pub fn check(source: &str) -> (String, bool) {
             Yaml::String(if valid { "ok" } else { "error" }.into()),
         ),
         ("diagnostics", Yaml::Array(errors)),
+        ("warnings", Yaml::Array(warnings)),
         ("unchecked", Yaml::Array(unchecked)),
     ]);
     (crate::emit::document(&report), valid)
+}
+
+/// Literal contents are data even when their shape resembles executable syntax.
+fn literal_warnings(source: &str) -> Vec<Yaml> {
+    let Ok(graph) = Graph::parse(source) else { return Vec::new() };
+    let mut pending = vec![(ROOT, false)];
+    let mut warnings = Vec::new();
+    while let Some((id, literal)) = pending.pop() {
+        match graph.syntax(id) {
+            crate::graph::Syntax::Literal(value) if !literal => pending.push((value, true)),
+            crate::graph::Syntax::Call(_) | crate::graph::Syntax::Reference(_) if literal => {
+                warnings.push(graph.error(id, "literal-data", "Executable-looking form inside !literal is data and will not execute".into()).to_value().plain_yaml().unwrap());
+            }
+            _ => match graph.kind(id) {
+                Kind::Map(entries) => pending.extend(entries.iter().rev().map(|(_, child)| (*child, literal))),
+                Kind::Seq(items) => pending.extend(items.iter().rev().map(|child| (*child, literal))),
+                _ => {}
+            }
+        }
+    }
+    warnings
 }
 
 /// Reuse the source emitter and refuse any output that changes the parsed program.

@@ -36,7 +36,11 @@ pub const COMMANDS: &[Command] = &[
     entry("find", "learn", &[("[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--yaml]", "ranked search of builtins and std; --takes/--returns match written parameter/result types such as list_of(string); `_` matches any")]),
     entry("schema", "learn", &[("", "print program JSON Schema")]),
     entry("check", "write and run", &[("[--evaluate] <file.yaml | ->", "static checks; --evaluate collects runtime errors")]),
-    entry("fmt", "write and run", &[("<file.yaml | ->", "canonical source on stdout")]),
+    Command {
+        name: "fmt", group: "write and run",
+        forms: &[("<file.yaml | ->", "canonical tagged source on stdout")],
+        notes: &["Normalized JSON or YAML can construct source: printf '%s' '{\"$call\":[\"add\",1,2]}' | helix fmt -", "Singleton $call, $ref and $literal maps are interpreted as language forms; wrap data in $literal when needed."],
+    },
     entry("run", "write and run", &[("[--annotations] <file.yaml | ->", "emit VM state; --annotations adds evaluation annotations (omitted by default, counted in annotations_omitted)")]),
     Command {
         name: "exec",

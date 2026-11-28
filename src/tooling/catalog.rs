@@ -131,12 +131,18 @@ fn index(module: &Module, json: bool) -> ExitCode {
 }
 
 fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
+    let import = format!("{}: !call [import, 'std:{}']", module.name, module.name);
+    let call = export.shape.as_ref().map(|shape| {
+        let args = shape.params.iter().map(|(name, _)| format!(", <{name}>")).collect::<String>();
+        format!("!call [{}.{}{args}]", module.name, export.name)
+    });
     if json {
-        super::source::print_report(&json!({"module": format!("std:{}", module.name), "name": export.name, "signature": export.signature, "doc": export.doc, "source": &*export.source}));
+        super::source::print_report(&json!({"module": format!("std:{}", module.name), "name": export.name, "signature": export.signature, "doc": export.doc, "import": import, "call_template": call, "source": &*export.source}));
         return ExitCode::SUCCESS;
     }
     println!("{}    # std:{}", export.signature, module.name);
     println!("import: `{0}: !call [import, 'std:{0}']`, then refer to `{0}.{1}`\n", module.name, export.name);
+    if let Some(call) = call { println!("call template (replace placeholders): `{call}`\n"); }
     println!("{}", &*export.source);
     ExitCode::SUCCESS
 }
