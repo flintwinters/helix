@@ -394,6 +394,7 @@ async function trialView(path) {
     ['generation', secs(row.generation_ms)], ['runtime × ref', fmt(row.runtime_ratio_to_reference, 2)], ['source bytes', row.source_bytes], ['finish', result.finish_reason], ['provider', result.provider]].filter(([, v]) => v != null);
   html += `<div class="kv">${facts.map(([k, v]) => `<div><b>${k}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
   if (row.error) html += `<pre class="err">${esc(row.error)}</pre>`;
+  if (row.error_diagnostic && Object.keys(row.error_diagnostic).length) html += `<h3>Provider diagnostic</h3><pre>${esc(JSON.stringify(row.error_diagnostic, null, 2))}</pre>`;
   const cand = fileByPath.has(path + '/candidate.yaml') ? await text(path + '/candidate.yaml') : null;
   if (cand != null) html += `<h3>Submitted candidate <span class="note">(formatted)</span></h3>${codeBlock(D.formattedFiles[fileByPath.get(path + '/candidate.yaml').hash] ?? cand, true, true)}`;
   const cases = result.score?.cases || [];

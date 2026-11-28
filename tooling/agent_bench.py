@@ -85,6 +85,43 @@ def api_key(root):
     raise ValueError('OPENROUTER_API_KEY/openrouter_api_key is missing from environment or .env')
 
 
+class ProviderHTTPError(ValueError):
+    def __init__(self, status, diagnostic):
+        super().__init__(f'OpenRouter HTTP {status}')
+        self.diagnostic = diagnostic
+
+
+def provider_diagnostic(error, key):
+    """Keep bounded provider diagnostics, without request headers or credentials."""
+    def clean(value):
+        value = str(value)
+        if key:
+            value = value.replace(key, '[redacted]')
+        value = re.sub(r'(?i)bearer\s+[^\s"\'\\,}]+', 'Bearer [redacted]', value)
+        value = re.sub(r'sk-or-[A-Za-z0-9_-]+', '[redacted]', value)
+        return value[:4096]
+
+    diagnostic = {}
+    request_id = error.headers.get('x-request-id') if error.headers else None
+    if request_id:
+        diagnostic['request_id'] = clean(request_id)
+    try:
+        body = json.loads(error.read(65536))
+        detail = body.get('error', {}) if isinstance(body, dict) else {}
+        if isinstance(detail, dict):
+            for field in ('message', 'code'):
+                if isinstance(detail.get(field), (str, int)):
+                    diagnostic[field] = clean(detail[field])
+            metadata = detail.get('metadata')
+            if isinstance(metadata, dict):
+                for field in ('provider_name', 'raw'):
+                    if isinstance(metadata.get(field), (str, int)):
+                        diagnostic[field] = clean(metadata[field])
+    except (ValueError, OSError):
+        pass
+    return diagnostic
+
+
 def request(path, payload=None, key=None):
     headers = {'Content-Type': 'application/json'}
     if key:
@@ -96,8 +133,7 @@ def request(path, payload=None, key=None):
         with urllib.request.urlopen(req, timeout=120) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        # Never persist request headers or arbitrary provider error bodies.
-        raise ValueError(f'OpenRouter HTTP {error.code}') from None
+        raise ProviderHTTPError(error.code, provider_diagnostic(error, key)) from None
     except urllib.error.URLError as error:
         raise ValueError(f'OpenRouter connection failed: {type(error.reason).__name__}') from None
 
@@ -256,7 +292,7 @@ def generate(ctx, directory, prompt, args, identity):
     mode = getattr(args, 'mode', 'one-shot')
     conversation = [dict(message) for message in prompt]
     responses, calls, api_ms, requests_made = [], 0, 0.0, 0
-    response, error = None, None
+    response, error, error_diagnostic = None, None, None
     accepted = None
     state = {'full_cli': getattr(args, 'full_cli', False)}
     available_tools = tools(state['full_cli'])
@@ -274,6 +310,7 @@ def generate(ctx, directory, prompt, args, identity):
         except ValueError as failure:
             api_ms += (time.perf_counter() - started) * 1000
             error = str(failure)
+            error_diagnostic = getattr(failure, 'diagnostic', None)
             break
         api_ms += (time.perf_counter() - started) * 1000
         responses.append(response)
@@ -332,7 +369,8 @@ def generate(ctx, directory, prompt, args, identity):
             'generation_ms': api_ms, 'cli_calls': cli_calls, 'public_test_calls': public_test_calls,
             'public_test_successes': public_test_successes,
             'submitted_workspace_sha256': accepted['workspace_sha256'] if accepted else None,
-            'submitted_sha256': accepted['source_sha256'] if accepted else None, 'error': error}
+            'submitted_sha256': accepted['source_sha256'] if accepted else None, 'error': error,
+            'error_diagnostic': error_diagnostic}
 
 
 def generate_attempt(root, args, ctx, directory, docs, task, trial, key):

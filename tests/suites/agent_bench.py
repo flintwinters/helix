@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import tempfile
+import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -24,6 +25,19 @@ def verify(h):
     assert parse(['agent-bench', 'run']).model == 'openai/gpt-6.1-luna'
     assert parse(['agent-bench', 'run']).trials == 10
     assert parse(['agent-bench', 'run']).jobs == 4
+    provider_body = json.dumps({'error': {'message': 'Bad request: Bearer fake-secret',
+                                          'code': 400, 'metadata': {'provider_name': 'example', 'raw': 'detail fake-secret'}}}).encode()
+    http_error = urllib.error.HTTPError('https://example.invalid', 400, 'bad', {'x-request-id': 'request-123'}, io.BytesIO(provider_body))
+    with patch.object(bench.urllib.request, 'urlopen', side_effect=http_error):
+        try:
+            bench.request('/chat/completions', key='fake-secret')
+            assert False, 'HTTP failure must propagate'
+        except bench.ProviderHTTPError as error:
+            assert str(error) == 'OpenRouter HTTP 400'
+            assert error.diagnostic == {'message': 'Bad request: Bearer [redacted]', 'code': '400',
+                                        'provider_name': 'example', 'raw': 'detail [redacted]', 'request_id': 'request-123'}
+    malformed = urllib.error.HTTPError('https://example.invalid', 400, 'bad', {}, io.BytesIO(b'not json'))
+    assert bench.provider_diagnostic(malformed, 'fake-secret') == {}
     assert len(TASKS) == 55
     # Prompt-visible examples must agree with the hidden oracles they illustrate.
     for name, definition in TASKS.items():
@@ -56,6 +70,12 @@ def verify(h):
     assert bench.wilson(0, 5)[0] == 0 and bench.wilson(5, 5)[1] == 1
     with tempfile.TemporaryDirectory(dir=h.root / 'runtime', prefix='agent-bench-contract-') as temporary:
         directory = Path(temporary)
+        failure = bench.ProviderHTTPError(400, {'message': 'invalid request', 'request_id': 'request-123'})
+        with patch.object(bench, 'request', side_effect=failure):
+            generated = bench.generate(h, directory, [], SimpleNamespace(mode='one-shot', model='test', temperature=0, max_tokens=16),
+                                       {'key': 'fake', 'model': 'test'})
+        assert generated['error'] == 'OpenRouter HTTP 400'
+        assert generated['error_diagnostic'] == failure.diagnostic
         # Parsing .env must not execute it or expose unrelated fields.
         (directory / '.env').write_text('unrelated=not-a-key\nopenrouter_api_key="fake-test-key"\n')
         with patch.dict(bench.os.environ, {}, clear=True):

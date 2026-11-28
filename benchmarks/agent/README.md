@@ -138,6 +138,10 @@ the runner. Normal wrapper calls default to `implementer`; audit replays can use
 `tool_calls` counts all tools while `cli_calls` matches SQLite CLI rows. Hidden
 scoring and timing operations are harness calls and are not labeled as model calls.
 Logging failures stop generation rather than silently dropping attribution.
+HTTP failures retain the status and bounded, credential-redacted provider message,
+provider detail and request ID when supplied. These diagnostics can include provider
+text about a request; treat run artifacts and generated reviews accordingly. Older
+runs that recorded only a status cannot recover the discarded response.
 
 The offline suite covers oracle controls, real SQLite identity, path confinement,
 public-test execution versus function declaration, edits after testing, saved-file

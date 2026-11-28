@@ -70,7 +70,7 @@ def row_index(row):
                    'message': err.get('message') or obs.get('malformed') or (obs.get('stderr') or '')[:300]}
     usage = row.get('usage') or {}
     keys = ('model_requests', 'tool_calls', 'cli_calls', 'public_test_calls', 'public_test_successes',
-            'generation_ms', 'runtime_ratio_to_reference', 'error', 'source_bytes')
+            'generation_ms', 'runtime_ratio_to_reference', 'error', 'error_diagnostic', 'source_bytes')
     return {'artifact': row['artifact'], 'task': row['task'], 'trial': row['trial'],
             'passed': bool(score.get('passed')) if score else None,  # None: not scored yet
             'cases_passed': score.get('cases_passed', sum(1 for c in cases if c.get('passed'))),
