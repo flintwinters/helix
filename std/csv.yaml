@@ -1,11 +1,9 @@
-# Read and write comma-separated values (CSV).
-# Write rows as CSV text with field quoting and CRLF line endings.
+# Read or write comma-separated values (CSV), including quoted fields and CRLF row endings.
 dump: !call
   - fn
-  - [[rows, !ref list]]
-  - !call [csv_dump, !ref rows]
+  - [value]
+  - !call [csv_dump, !ref value]
   - !ref string
-# Read CSV text as a list of rows.
 parse: !call
   - fn
   - [[source, !ref string]]

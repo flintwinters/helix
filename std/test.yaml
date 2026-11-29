@@ -1,6 +1,6 @@
 # Pure testing policy. Cases are {name: string, run: zero-argument function}.
 # Reports are values; a failing case never prevents later cases from running.
-# No file/process discovery, clocks, effects, or interpreter crash detection live here.
+# Use equal to assert equality with expected and actual values on mismatch.
 capture: !call
   - fn
   - [[thunk, !ref function]]
@@ -66,7 +66,6 @@ compare: !call
               - !call [call, !ref left, !ref sample]
               - !call [call, !ref right, !ref sample]
   - !ref map
-# Assert equality and report expected and actual values on mismatch.
 equal: !call
   - fn
   - [actual, expected]

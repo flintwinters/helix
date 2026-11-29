@@ -1,5 +1,6 @@
 error:
   column: 14
+  hint: "for an equality assertion with expected and actual values, use `helix std test.equal`"
   kind: assertion
   line: 2
   message: assertion failed

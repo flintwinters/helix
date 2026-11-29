@@ -1,5 +1,6 @@
 error:
   column: 29
+  hint: the start index must be at or before the end index
   kind: range
   line: 2
   message: slice 2..1 is out of range for length 3

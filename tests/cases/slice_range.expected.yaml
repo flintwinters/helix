@@ -1,5 +1,6 @@
 error:
   column: 28
+  hint: "guard the range with len; to test a literal prefix at an offset use `!call [text_starts_with, text, prefix, start]`"
   kind: range
   line: 2
   message: slice 2..9 is out of range for length 5
