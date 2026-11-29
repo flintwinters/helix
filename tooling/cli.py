@@ -249,6 +249,7 @@ def parser():
     surface.add_argument("--full-cli", dest="full_cli", action="store_const", const=True, default=None, help="expose all Helix argv in a Bubblewrap sandbox (default in CLI mode)")
     surface.add_argument("--bounded-cli", dest="full_cli", action="store_const", const=False, help="use the historical restricted CLI surface")
     surface.add_argument("--compare-cli", action="store_true", help="interleave bounded and full CLI attempts, with --trials per task per arm")
+    surface.add_argument("--compare-find-output", action="store_true", help="interleave existing and compact text search output")
     surface.add_argument("--compare-run-output", action="store_true", help="interleave compact and detailed run output with the full CLI in both arms")
     bench.add_argument("--max-turns", type=int, default=16, help="maximum model requests per CLI-enabled attempt")
     bench.add_argument("--max-tool-calls", type=int, default=32, help="maximum workspace/CLI/submission calls per CLI-enabled attempt")

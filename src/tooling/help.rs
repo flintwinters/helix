@@ -33,7 +33,7 @@ pub const COMMANDS: &[Command] = &[
         ("[MODULE[.EXPORT]] [--yaml]", "browse the standard library: modules, a module's signatures, one export"),
         ("MODULE --source", "print a module's complete source"),
     ]),
-    entry("find", "learn", &[("[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--yaml]", "ranked search of builtins and std; --examples includes available runnable examples; --takes/--returns match written parameter/result types such as list_of(string); `_` matches any")]),
+    entry("find", "learn", &[("[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--compact] [--yaml]", "ranked search of builtins and std; --examples includes available runnable examples; --takes/--returns match written parameter/result types such as list_of(string); `_` matches any")]),
     entry("schema", "learn", &[("", "print program JSON Schema")]),
     entry("check", "write and run", &[("[--evaluate] <file.yaml | ->", "static checks; --evaluate collects runtime errors")]),
     Command {

@@ -22,6 +22,10 @@ def check(ctx):
     assert all(row["example"] for row in prefixes["results"] if row["name"] in {"text_starts_with", "take"})
     csv = find(ctx, "write", "csv", "--in", "std", "--returns", "string", "--examples")
     assert names(csv)[0] == ("std:csv", "dump") and "codec.dump" in csv["results"][0]["example"]
+    compact = ctx.helix("find", "split", "zzzzqqq", "--in", "text", "--compact")
+    assert compact.returncode == 0 and "No full matches." in compact.stdout, compact
+    assert "text.split(" in compact.stdout and "text: !call [import, 'std:text']" in compact.stdout, compact
+    assert find(ctx, "split", "--compact")["results"] == find(ctx, "split")["results"]
     assert all(row["kind"] in ("builtin", "std") and row["next"].startswith("helix ") for row in report["results"])
     assert find(ctx, "add", "--in", "builtins")["results"][0]["name"] == "add"
     partial = find(ctx, "split", "zzzzqqq")

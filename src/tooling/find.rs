@@ -154,10 +154,11 @@ struct Query {
     scope: Option<String>,
     limit: usize,
     examples: bool,
+    compact: bool,
     json: bool,
 }
 
-const USAGE: &str = "usage: helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--yaml]
+const USAGE: &str = "usage: helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--compact] [--yaml]
 types are written as in source annotations: string, integer, number, list_of(string), union(string, list); `_` matches any type, `type` is any type descriptor";
 
 fn entries() -> Vec<Entry> {
@@ -252,6 +253,7 @@ fn parse(args: &[&str]) -> Result<Query, String> {
         match *arg {
             "--yaml" => query.json = true,
             "--examples" => query.examples = true,
+            "--compact" => query.compact = true,
             "--takes" => query.takes.push(ty("--takes", value("--takes", &mut args)?)?),
             "--returns" => query.returns = Some(ty("--returns", value("--returns", &mut args)?)?),
             "--arity" => query.arity = Some(value("--arity", &mut args)?.parse().map_err(|_| "--arity requires a nonnegative integer".to_string())?),
@@ -365,6 +367,39 @@ pub fn command(args: &[&str]) -> ExitCode {
         let rows: Vec<_> = hits.iter().map(|(score, entry)| row(*score, entry)).collect();
         let suggestions: Vec<_> = partial.iter().map(|(score, entry)| row(*score, entry)).collect();
         super::source::print_report(&json!({"query": args, "total": total, "shown": rows.len(), "unseen_by_types": unseen, "results": rows, "suggestions": suggestions}));
+        return ExitCode::SUCCESS;
+    }
+    if query.compact {
+        let matches = if hits.is_empty() {
+            println!("No full matches.");
+            &partial
+        } else {
+            &hits
+        };
+        let mut imports = std::collections::BTreeSet::new();
+        for (_, entry) in matches {
+            let prefix = entry.module.as_ref().map_or(String::new(), |module| {
+                imports.insert(module);
+                format!("{module}.")
+            });
+            print!("{prefix}{}", entry.signature);
+            if !entry.summary.is_empty() {
+                print!("  # {}", entry.summary);
+            }
+            println!();
+            if query.examples && let Some(source) = example(entry) {
+                println!("{source}");
+            }
+        }
+        for module in imports {
+            println!("{module}: !call [import, 'std:{module}']");
+        }
+        if total > hits.len() {
+            println!("Showing {} of {total} matches.", hits.len());
+        }
+        if unseen > 0 {
+            println!("{unseen} candidates lack annotations for these type filters.");
+        }
         return ExitCode::SUCCESS;
     }
     for (_, entry) in &hits {

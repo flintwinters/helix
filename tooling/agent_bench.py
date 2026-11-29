@@ -307,6 +307,7 @@ def generate(ctx, directory, prompt, args, identity):
     response, error, error_diagnostic = None, None, None
     accepted = None
     state = {'full_cli': getattr(args, 'full_cli', False), 'isolated': True,
+             'compact_find': getattr(args, 'cli_arm', None) == 'find-compact',
              'details_default': getattr(args, 'cli_arm', None) == 'details'}
     available_tools = tools(state['full_cli'])
     cli_calls, public_test_calls, public_test_successes = 0, 0, 0
@@ -445,11 +446,14 @@ def run(root, args, ctx):
     selected = list(dict.fromkeys(task for task, _ in plan))
     compare_cli = getattr(args, 'compare_cli', False)
     compare_output = getattr(args, 'compare_run_output', False)
-    if (compare_cli or compare_output) and (getattr(args, 'mode', 'one-shot') != 'cli' or retry):
+    compare_find = getattr(args, 'compare_find_output', False)
+    if (compare_cli or compare_output or compare_find) and (getattr(args, 'mode', 'one-shot') != 'cli' or retry):
         raise ValueError('CLI comparisons require a fresh CLI-mode run')
     arms = {}
-    if compare_cli or compare_output:
+    if compare_cli or compare_output or compare_find:
         arm_names = ('bounded', 'full') if compare_cli else ('compact', 'details')
+        if compare_find:
+            arm_names = ('find-standard', 'find-compact')
         plan = []
         for task_index, task in enumerate(selected):
             for pair in range(args.trials):
