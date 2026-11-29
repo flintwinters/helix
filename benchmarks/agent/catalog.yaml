@@ -21,6 +21,7 @@ experiments:
   - {report: interleaved-cli-v5.yaml, label: Interleaved CLI comparison, protocol: 5, note: Both arms in one worker pool with arm metadata hidden from model tool replies.}
   - {report: compact-run-output-v5.yaml, label: Compact run output comparison, protocol: 5, note: Full CLI in both interleaved arms, with detailed output restored for bare run in the control.}
   - {report: improvements-v5.yaml, label: Compact CLI after discovery and language changes, protocol: 5}
+  - {report: find-format-v5.yaml, label: Interleaved find output formatting, protocol: 5, note: Same search ranking with standard and compact text formats.}
 improvements:
   - {commit: 6b7c0e3, change: Explain block lists inside flow collections, evidence: followup-high-cost-flow-hint-v5.yaml, note: Reverted in 1cacb31.}
   - {commit: b1dac20, change: Runnable regex and CSV examples in CLI lookups, evidence: followup-high-cost-cli-examples-v5.yaml}
