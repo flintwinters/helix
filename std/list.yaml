@@ -292,6 +292,7 @@ sum: !call
       - 0
       - !ref xs
   - !ref math.number
+# Take the first n elements as a prefix, clamping to the list length.
 take: !call
   - fn
   - [[xs, !ref list], ["n", !ref integer]]

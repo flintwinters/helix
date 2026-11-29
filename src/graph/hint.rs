@@ -100,6 +100,11 @@ impl Graph {
 /// A correction for the YAML syntax error `info` reported at byte `offset` of `src`.
 pub(crate) fn yaml(src: &str, info: &str, offset: usize) -> Option<String> {
     if let Some((open, line, column)) = unclosed(src.get(..offset).unwrap_or(src)) {
+        if info == "\"-\" is only valid inside a block" {
+            return Some(format!(
+                "the flow collection opened with `{open}` at line {line} column {column} cannot contain a block list. Use a bracketed list such as `!call [add, 1, 2]`, or write the enclosing collection in block style"
+            ));
+        }
         let close = if open == '[' { ']' } else { '}' };
         return Some(format!(
             "the `{open}` at line {line} column {column} is never closed; add `{close}` where the collection ends, or write it in block style"

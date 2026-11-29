@@ -164,11 +164,11 @@ const ACTORS: &[Descriptor] = &[
     actor("each", "f, list", "function, list -> null", "call f(item) for each item in order, for effects; returns null", Evaluation::Form(Form::Each)),
     actor("until", "done, step, init", "function, function, any -> any", "repeat state = step(state) until done(state); at most 100000 steps", Evaluation::Form(Form::Until)),
     actor("len", "x", "union(string, list, map) -> integer", "length of a string, list or map", Evaluation::Collection),
-    actor("concat", "a, b, more...", "union(string, list), union(string, list), union(string, list)... -> union(string, list)", "join all strings, or all lists", Evaluation::Collection),
+    actor("concat", "a, b, more...", "union(string, list), union(string, list), union(string, list)... -> union(string, list)", "join strings or concatenate lists by merging their elements into one list", Evaluation::Collection),
     actor("slice", "x, start, end", "union(string, list), integer, integer -> union(string, list)", "half-open [start, end) range of a string or list", Evaluation::Collection),
     actor("get", "x, key[, default]", "union(list, map), any, any -> any", "list index or map key; `missing` error without a default", Evaluation::Collection),
     actor("set", "x, key, value", "union(list, map), any, any -> union(list, map)", "copy with a list index replaced or a map key inserted/replaced", Evaluation::Collection),
-    actor("append", "list, value, more...", "list, any, any... -> list", "copy of the list with values added at the end", Evaluation::Collection),
+    actor("append", "list, value, more...", "list, any, any... -> list", "add each value as one element at the end; use concat to add all elements of another list", Evaluation::Collection),
     actor("keys", "map", "map -> list", "list of a map's keys", Evaluation::Collection),
     actor("has", "x, item", "union(string, list, map), any -> boolean", "map key present, list element present, or substring present", Evaluation::Collection),
     actor("values", "map", "map -> list", "list of a map's values", Evaluation::Collection),
@@ -178,6 +178,7 @@ const ACTORS: &[Descriptor] = &[
     actor("text_split", "source, separator", "string, string -> list_of(string)", "split text into fields or lines by a literal separator, preserving empty fields; also std:text.split", Evaluation::Collection),
     actor("text_join", "parts, separator", "list_of(string), string -> string", "join strings with a literal separator; also std:text.join", Evaluation::Collection),
     actor("text_repeat", "text, count", "string, integer -> string", "repeat a string count times for padding or separators; zero yields empty text", Evaluation::Collection),
+    actor("text_starts_with", "text, prefix[, start]", "string, string, integer -> boolean", "test a literal text prefix at character offset start (default zero), including short lookahead near the end", Evaluation::Collection),
     actor("str", "scalar", "union(string, number, boolean, null) -> string", "text of a string, number, boolean or null", Evaluation::Text),
     actor("int", "x", "union(number, string) -> integer", "integer from a number (truncating) or numeric string", Evaluation::Number),
     actor("float", "x", "union(number, string) -> float", "float from a number or numeric string", Evaluation::Number),
@@ -364,7 +365,8 @@ fn assert(args: &[Value]) -> Result<Value, Fault> {
         return Ok(Value::Null);
     }
     match args.get(1) {
-        None => Err(Fault::whole("assertion", "assertion failed".into())),
+        None => Err(Fault::whole("assertion", "assertion failed".into())
+            .with_hint("for an equality assertion with expected and actual values, use `helix std test.equal`".into())),
         Some(Value::String(message)) => Err(Fault::whole("assertion", message.clone())),
         Some(other) => Err(Fault::expected(1, "string message", other)),
     }

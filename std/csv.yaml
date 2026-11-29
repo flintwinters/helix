@@ -1,9 +1,11 @@
-# Data-only CSV conversion.
+# Read and write comma-separated values (CSV).
+# Write rows as CSV text with field quoting and CRLF line endings.
 dump: !call
   - fn
-  - [value]
-  - !call [csv_dump, !ref value]
+  - [[rows, !ref list]]
+  - !call [csv_dump, !ref rows]
   - !ref string
+# Read CSV text as a list of rows.
 parse: !call
   - fn
   - [[source, !ref string]]

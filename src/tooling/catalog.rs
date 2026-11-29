@@ -136,15 +136,7 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
         let args = shape.params.iter().map(|(name, _)| format!(", <{name}>")).collect::<String>();
         format!("!call [{}.{}{args}]", module.name, export.name)
     });
-    let example = match (module.name.as_str(), export.name.as_str()) {
-        ("text", "regex") => super::docs::builtin_example("regex_find").map(|source| {
-            format!("{import}\n{}", source.replace("regex_find,", "text.regex,"))
-        }),
-        ("csv", "dump") => super::docs::builtin_example("csv_dump").map(|source| {
-            format!("codec: !call [import, 'std:csv']\n{}", source.replace("csv_dump,", "codec.dump,"))
-        }),
-        _ => None,
-    };
+    let example = export_example(&module.name, &export.name);
     if json {
         let mut report = json!({"module": format!("std:{}", module.name), "name": export.name, "signature": export.signature, "doc": export.doc, "import": import, "call_template": call, "source": &*export.source});
         if let Some(example) = example { report["example"] = json!(example); }
@@ -157,6 +149,20 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
     if let Some(example) = example { println!("Runnable example:\n{example}\n"); }
     println!("{}", &*export.source);
     ExitCode::SUCCESS
+}
+
+pub(crate) fn export_example(module: &str, export: &str) -> Option<String> {
+    match (module, export) {
+        ("text", "regex") => super::docs::builtin_example("regex_find").map(|source| {
+            format!("text: !call [import, 'std:text']\n{}", source.replace("regex_find,", "text.regex,"))
+        }),
+        ("csv", "dump") => super::docs::builtin_example("csv_dump").map(|source| {
+            format!("codec: !call [import, 'std:csv']\n{}", source.replace("csv_dump,", "codec.dump,"))
+        }),
+        ("list", "take") => Some("# Output: [a, b]\nlist: !call [import, 'std:list']\nitems: !call [list.take, [a, b], 3]".into()),
+        ("test", "equal") => Some("test: !call [import, 'std:test']\ncheck: !call [test.equal, !call [add, 1, 2], 3]".into()),
+        _ => None,
+    }
 }
 
 /// Reject `name`, naming the closest candidate, else the candidates containing it, and where to

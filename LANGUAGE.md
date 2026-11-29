@@ -4,18 +4,40 @@ Core syntax, evaluation, types and execution semantics live here. See the
 [standard library reference](LIBRARY.md) for reusable helpers and testing, and
 the [host operations reference](HOST.md) for resource lifecycles and caller grants.
 
+## Quick start
+
 ```yaml
-# program.yaml: `helix fmt program.yaml` prints this canonical block layout
-# and `helix run program.yaml` evaluates it (answer: 42)
-base: 20
-double: !call
+# program.yaml
+test: !call [import, 'std:test']
+twice: !call
   - fn
   - [x]
-  - !call [mul, !ref x, 2]
-answer: !call [add, !call [double, !ref base], 2]
+  - !call
+    - let
+    - {result: !call [mul, !ref x, 2]}
+    - !call [if, !call [lt, !ref result, 0], 0, !ref result]
+answer: !call [map, !ref twice, [-1, 2, 3]]
+verify: !call [test.equal, !ref answer, [0, 4, 6]]
 ```
 
-A Helix program is a YAML document. Run it with `./manage.py run FILE` (or `helix run FILE`); the result is a state document:
+- `!ref name` reads a binding or parameter. Bare scalar names in argument
+  positions are data. `!call [actor, arg, ...]` invokes an actor. Use `fn`,
+  `let` and `if` as actors inside `!call`.
+- Use bracketed collections for short expressions and indented block
+  collections for nested expressions. Inside brackets or braces, use flow
+  syntax for every nested collection.
+- `append([1], [2, 3])` produces `[1, [2, 3]]`. Use `concat([1], [2, 3])`
+  for `[1, 2, 3]`. Call a named function with `!call [twice, 2]` and
+  pass it as a value with `!ref twice`.
+- Run `helix check program.yaml` for static diagnostics and
+  `helix run program.yaml` to evaluate it. A failed `std:test.equal`
+  includes both values in `error.data`. Use `helix run --details program.yaml`
+  when you need the inspection object table.
+- Use `helix find WORDS --limit 3 --examples` to look for operations,
+  `helix builtins NAME` for a builtin, and `helix std MODULE.EXPORT` for a
+  library function and its import syntax.
+
+A Helix program is a YAML document. `helix run program.yaml` emits a state document:
 
 ```yaml
 status: finished        # ready | running | finished | error | signaled
@@ -160,7 +182,8 @@ No implicit conversion, with one exception: **numeric promotion**. `int` op `int
 |------|--------|
 | `!call [len, !ref x]` | length of a string, list or map |
 | `!call [concat, !ref a, !ref b, ...]` | all strings, or all lists |
-| `!call [slice, !ref x, !ref start, !ref end]` | half-open range of a string or list |
+| `!call [slice, !ref x, !ref start, !ref end]` | half-open range of a string or list; requires `0 <= start <= end <= len(x)` |
+| `!call [text_starts_with, !ref text, !ref prefix, !ref start]` | literal prefix at a Unicode scalar offset (default zero); false if the prefix does not fit or start is past the end; negative start errors |
 | `!call [get, !ref x, !ref key]` / `!call [get, !ref x, !ref key, !ref default]` | list index or map key; `missing` error without a default |
 | `!call [set, !ref x, !ref key, !ref value]` | replaces an existing list index, or inserts/replaces a map key |
 | `!call [append, !ref list, !ref v, ...]` | list with values added at the end |

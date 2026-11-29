@@ -153,10 +153,11 @@ struct Query {
     arity: Option<usize>,
     scope: Option<String>,
     limit: usize,
+    examples: bool,
     json: bool,
 }
 
-const USAGE: &str = "usage: helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--yaml]
+const USAGE: &str = "usage: helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--yaml]
 types are written as in source annotations: string, integer, number, list_of(string), union(string, list); `_` matches any type, `type` is any type descriptor";
 
 fn entries() -> Vec<Entry> {
@@ -250,6 +251,7 @@ fn parse(args: &[&str]) -> Result<Query, String> {
     while let Some(arg) = args.next() {
         match *arg {
             "--yaml" => query.json = true,
+            "--examples" => query.examples = true,
             "--takes" => query.takes.push(ty("--takes", value("--takes", &mut args)?)?),
             "--returns" => query.returns = Some(ty("--returns", value("--returns", &mut args)?)?),
             "--arity" => query.arity = Some(value("--arity", &mut args)?.parse().map_err(|_| "--arity requires a nonnegative integer".to_string())?),
@@ -271,7 +273,14 @@ fn in_scope(entry: &Entry, scope: &str) -> bool {
     }
 }
 
-/// `helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in SCOPE] [--limit N] [--yaml]`.
+fn example(entry: &Entry) -> Option<String> {
+    match &entry.module {
+        Some(module) => catalog::export_example(module, &entry.name),
+        None => super::docs::builtin_example(&entry.name).map(str::to_owned),
+    }
+}
+
+/// Search the builtin and standard library catalogs.
 pub fn command(args: &[&str]) -> ExitCode {
     let query = match parse(args) {
         Ok(query) => query,
@@ -335,7 +344,7 @@ pub fn command(args: &[&str]) -> ExitCode {
     hits.truncate(query.limit);
     let row = |score: u32, entry: &Entry| {
         let typed = |ty: &Option<Ty>| ty.as_ref().map_or(J::Null, |ty| json!(ty.to_string()));
-        json!({
+        let mut report = json!({
             "kind": entry.kind,
             "module": entry.module.as_ref().map(|m| format!("std:{m}")),
             "name": entry.name,
@@ -346,7 +355,11 @@ pub fn command(args: &[&str]) -> ExitCode {
             "returns": entry.shape.as_ref().map_or(J::Null, |shape| typed(&shape.result)),
             "score": score,
             "next": entry.next,
-        })
+        });
+        if query.examples && let Some(source) = example(entry) {
+            report["example"] = json!(source);
+        }
+        report
     };
     if query.json {
         let rows: Vec<_> = hits.iter().map(|(score, entry)| row(*score, entry)).collect();
@@ -358,6 +371,9 @@ pub fn command(args: &[&str]) -> ExitCode {
         let place = entry.module.as_ref().map_or_else(|| "builtin ".to_string(), |m| format!("std:{m}."));
         let summary = if entry.summary.is_empty() { String::new() } else { format!("    # {}", entry.summary) };
         println!("{place}{}{summary}", entry.signature);
+        if query.examples && let Some(source) = example(entry) {
+            println!("{source}\n");
+        }
     }
     if hits.is_empty() {
         println!("no matches for all words");
@@ -365,6 +381,9 @@ pub fn command(args: &[&str]) -> ExitCode {
             println!("Partial matches:");
             for (_, entry) in &partial {
                 println!("  {}    {}", entry.signature, entry.next);
+                if query.examples && let Some(source) = example(entry) {
+                    println!("{source}\n");
+                }
             }
         }
         println!("next: drop a word or filter; `helix std` lists modules, `helix builtins` lists builtins");

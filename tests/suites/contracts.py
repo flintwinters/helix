@@ -265,6 +265,12 @@ def docs_catalog(h):
     text = h.helix("docs", "host", "host-effects-and-explicit-grants")
     assert text.returncode == 0 and text.stdout.startswith("## Host effects"), text
     assert "  ssh-remote-commands (" in text.stdout and "next: `helix docs host SUBSECTION`" in text.stdout, text
+    quick_start = h.helix("docs", "language", "quick-start")
+    source = quick_start.stdout.split("```yaml\n", 1)[1].split("```", 1)[0]
+    assert checked(h, source)["answer"] == [0, 4, 6]
+    mismatch = h.helix("run", "-", stdin=source.replace("[0, 4, 6]", "[0, 4, 7]"))
+    assert mismatch.returncode == 1
+    assert yaml.safe_load(mismatch.stdout)["error"]["data"] == {"actual": [0, 4, 6], "expected": [0, 4, 7]}
     for args, hint in [(("docs", "langauge"), "did you mean `language`?"),
                        (("docs", "expressions"), "`helix docs language expressions`"),
                        (("docs", "language", "buitlins"), "did you mean `builtins`?"),
@@ -282,6 +288,8 @@ def builtin_catalog(h):
         ("std", "text.regex", {"whole": "<x>", "group": "x"}),
         ("builtins", "csv_dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
         ("std", "csv.dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
+        ("builtins", "text_starts_with", {"match": True}),
+        ("std", "list.take", {"items": ["a", "b"]}),
     ):
         report = h.helix(command, name, "--yaml")
         assert report.returncode == 0, report
@@ -290,6 +298,13 @@ def builtin_catalog(h):
         result = checked(h, example)
         assert all(result[key] == value for key, value in expected.items()), (name, result)
     assert listing.returncode == 0 and not listing.stderr, listing
+    prefix = checked(h, """start: !call [text_starts_with, abc, ab]
+short: !call [text_starts_with, 'éa', ab, 1]
+end: !call [text_starts_with, é, '', 1]
+past_end: !call [text_starts_with, é, '', 2]""")
+    assert prefix == {"start": True, "short": False, "end": True, "past_end": False}
+    negative = h.helix("run", "-", stdin="out: !call [text_starts_with, abc, a, -1]")
+    assert negative.returncode == 1 and yaml.safe_load(negative.stdout)["error"]["kind"] == "range"
     builtins = yaml.safe_load(listing.stdout)
     assert {"add", "get", "fn", "let", "raise"} <= {b["name"] for b in builtins}, builtins
     program = "\n".join(f"b{i}: !call [{b['name']}]" for i, b in enumerate(builtins))

@@ -17,6 +17,11 @@ def check(ctx):
     report = find(ctx, "split")
     assert names(report)[0] == ("std:text", "split"), names(report)
     assert (None, "text_repeat") in names(find(ctx, "padding"))
+    prefixes = find(ctx, "prefix", "--examples")
+    assert {(None, "text_starts_with"), ("std:list", "take")} <= set(names(prefixes))
+    assert all(row["example"] for row in prefixes["results"] if row["name"] in {"text_starts_with", "take"})
+    csv = find(ctx, "write", "csv", "--in", "std", "--returns", "string", "--examples")
+    assert names(csv)[0] == ("std:csv", "dump") and "codec.dump" in csv["results"][0]["example"]
     assert all(row["kind"] in ("builtin", "std") and row["next"].startswith("helix ") for row in report["results"])
     assert find(ctx, "add", "--in", "builtins")["results"][0]["name"] == "add"
     partial = find(ctx, "split", "zzzzqqq")

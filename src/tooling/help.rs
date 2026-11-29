@@ -24,7 +24,7 @@ const fn entry(name: &'static str, group: &'static str, forms: &'static [(&'stat
 pub const COMMANDS: &[Command] = &[
     entry("help", "learn", &[("[COMMAND] [--yaml]", "this overview, or one command's forms; also `helix COMMAND --help`")]),
     entry("docs", "learn", &[
-        ("[DOC [SECTION]] [--yaml]", "reference documents: list, a document's section tree, then one section"),
+        ("[DOC [SECTION]] [--yaml]", "list references or read a section; start with `helix docs language quick-start`"),
         ("search WORD [--yaml]", "search embedded reference text and navigate to matching sections"),
         ("PATH.md [SECTION] [--yaml]", "the same navigation for any Markdown file"),
     ]),
@@ -33,7 +33,7 @@ pub const COMMANDS: &[Command] = &[
         ("[MODULE[.EXPORT]] [--yaml]", "browse the standard library: modules, a module's signatures, one export"),
         ("MODULE --source", "print a module's complete source"),
     ]),
-    entry("find", "learn", &[("[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--yaml]", "ranked search of builtins and std; --takes/--returns match written parameter/result types such as list_of(string); `_` matches any")]),
+    entry("find", "learn", &[("[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--yaml]", "ranked search of builtins and std; --examples includes available runnable examples; --takes/--returns match written parameter/result types such as list_of(string); `_` matches any")]),
     entry("schema", "learn", &[("", "print program JSON Schema")]),
     entry("check", "write and run", &[("[--evaluate] <file.yaml | ->", "static checks; --evaluate collects runtime errors")]),
     Command {

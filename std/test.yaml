@@ -66,6 +66,7 @@ compare: !call
               - !call [call, !ref left, !ref sample]
               - !call [call, !ref right, !ref sample]
   - !ref map
+# Assert equality and report expected and actual values on mismatch.
 equal: !call
   - fn
   - [actual, expected]

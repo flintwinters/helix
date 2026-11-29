@@ -15,6 +15,7 @@ pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
         "text_split" => text_split(args),
         "text_join" => text_join(args),
         "text_repeat" => text_repeat(args),
+        "text_starts_with" => text_starts_with(args),
         "slice" => slice(args),
         "get" => get(args),
         "set" => set(args),
@@ -109,6 +110,21 @@ fn text_repeat(args: &[Value]) -> Result<Value, Fault> {
     Ok(Value::String(text.repeat(count)))
 }
 
+fn text_starts_with(args: &[Value]) -> Result<Value, Fault> {
+    let text = string(args, 0)?;
+    let prefix = string(args, 1)?;
+    let start = if args.len() == 3 { index(args, 2)? } else { 0 };
+    let tail = if text.is_ascii() {
+        text.get(start..)
+    } else {
+        text.char_indices().map(|(offset, _)| offset)
+            .chain(std::iter::once(text.len()))
+            .nth(start)
+            .map(|offset| &text[offset..])
+    };
+    Ok(Value::Boolean(tail.is_some_and(|tail| tail.starts_with(prefix))))
+}
+
 /// All arguments must be strings, or all lists.
 fn concat(args: &[Value]) -> Result<Value, Fault> {
     match &args[0] {
@@ -143,7 +159,15 @@ fn slice(args: &[Value]) -> Result<Value, Fault> {
         if start <= end && end <= len {
             Ok((start, end))
         } else {
-            Err(Fault::at(if end > len { 2 } else { 1 }, "range", format!("slice {start}..{end} is out of range for length {len}")))
+            let fault = Fault::at(if end > len { 2 } else { 1 }, "range", format!("slice {start}..{end} is out of range for length {len}"));
+            let hint = if start > end {
+                "the start index must be at or before the end index"
+            } else if matches!(&args[0], Value::String(_)) {
+                "guard the range with len; to test a literal prefix at an offset use `!call [text_starts_with, text, prefix, start]`"
+            } else {
+                "guard the range with len; for up to n list elements use `helix std list.take`"
+            };
+            Err(fault.with_hint(hint.into()))
         }
     };
     match &args[0] {

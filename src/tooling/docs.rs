@@ -240,7 +240,7 @@ fn list(json: bool) -> ExitCode {
     for document in &documents {
         println!("{:10} {} ({} lines, {} sections): {}", document.name, document.file, document.lines.len(), document.sections.len(), document.summary());
     }
-    println!("\nnext: `helix docs DOC` lists a document's sections; `helix docs PATH.md` reads any Markdown file the same way");
+    println!("\nstart: `helix docs language quick-start`\nnext: `helix docs DOC` lists a document's sections; `helix docs PATH.md` reads any Markdown file the same way");
     ExitCode::SUCCESS
 }
 
@@ -390,6 +390,9 @@ whole: !call [get, !call [get, !ref match.captures, 0], text]
 group: !call [get, !call [get, !ref match.captures, 1], text]"#),
         "csv_dump" => Some(r#"# Output: "\"user,name\",note\r\nAda,\"\"\r\n"
 csv: !call [csv_dump, [['user,name', note], [Ada, '']]]"#),
+        "concat" => Some("# Output: [1, 2, 3]\nitems: !call [concat, [1], [2, 3]]"),
+        "append" => Some("# Output: [1, [2, 3]]\nitems: !call [append, [1], [2, 3]]"),
+        "text_starts_with" => Some("# Offset 1 is the second character, so this is true.\nmatch: !call [text_starts_with, 'é{{x}}', '{{', 1]"),
         _ => None,
     }
 }
