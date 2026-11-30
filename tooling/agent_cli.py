@@ -213,8 +213,9 @@ def execute(ctx, directory, payload, identity, index, state=None):
         if state is not None and (state.get('isolated') or state.get('full_cli')):
             if state.get('details_default') and len(command) == 2 and command[0] == 'run' and not command[1].startswith('--'):
                 command = [*command, '--details']
-            if state.get('compact_find') and command[0] == 'find' and '--yaml' not in command and '--compact' not in command:
-                command = [*command, '--compact']
+            find_format = state.get('find_format')
+            if find_format and command[:1] == ['find'] and not {'--yaml', '--compact', '--signatures-only'}.intersection(command):
+                command = [*command, find_format]
             result = isolated_cli(ctx, workspace, command, source)
         else:
             result = ctx.helix(*command, stdin=source if command in (['fmt', '-'], ['check', '-']) else None, cwd=workspace)

@@ -26,6 +26,13 @@ def check(ctx):
     assert compact.returncode == 0 and "No full matches." in compact.stdout, compact
     assert "text.split(" in compact.stdout and "text: !call [import, 'std:text']" in compact.stdout, compact
     assert find(ctx, "split", "--compact")["results"] == find(ctx, "split")["results"]
+    args = ("find", "csv_dump", "--limit", "1", "--examples")
+    compact = ctx.helix(*args, "--compact")
+    signatures = ctx.helix(*args, "--signatures-only")
+    assert compact.returncode == signatures.returncode == 0
+    first, rest = compact.stdout.split("\n", 1)
+    assert "  # " in first
+    assert signatures.stdout == first.split("  # ", 1)[0] + "\n" + rest
     assert all(row["kind"] in ("builtin", "std") and row["next"].startswith("helix ") for row in report["results"])
     assert find(ctx, "add", "--in", "builtins")["results"][0]["name"] == "add"
     partial = find(ctx, "split", "zzzzqqq")

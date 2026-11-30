@@ -155,10 +155,11 @@ struct Query {
     limit: usize,
     examples: bool,
     compact: bool,
+    signatures_only: bool,
     json: bool,
 }
 
-const USAGE: &str = "usage: helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--compact] [--yaml]
+const USAGE: &str = "usage: helix find [WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--compact | --signatures-only] [--yaml]
 types are written as in source annotations: string, integer, number, list_of(string), union(string, list); `_` matches any type, `type` is any type descriptor";
 
 fn entries() -> Vec<Entry> {
@@ -254,6 +255,7 @@ fn parse(args: &[&str]) -> Result<Query, String> {
             "--yaml" => query.json = true,
             "--examples" => query.examples = true,
             "--compact" => query.compact = true,
+            "--signatures-only" => query.signatures_only = true,
             "--takes" => query.takes.push(ty("--takes", value("--takes", &mut args)?)?),
             "--returns" => query.returns = Some(ty("--returns", value("--returns", &mut args)?)?),
             "--arity" => query.arity = Some(value("--arity", &mut args)?.parse().map_err(|_| "--arity requires a nonnegative integer".to_string())?),
@@ -369,7 +371,7 @@ pub fn command(args: &[&str]) -> ExitCode {
         super::source::print_report(&json!({"query": args, "total": total, "shown": rows.len(), "unseen_by_types": unseen, "results": rows, "suggestions": suggestions}));
         return ExitCode::SUCCESS;
     }
-    if query.compact {
+    if query.compact || query.signatures_only {
         let matches = if hits.is_empty() {
             println!("No full matches.");
             &partial
@@ -383,7 +385,7 @@ pub fn command(args: &[&str]) -> ExitCode {
                 format!("{module}.")
             });
             print!("{prefix}{}", entry.signature);
-            if !entry.summary.is_empty() {
+            if !query.signatures_only && !entry.summary.is_empty() {
                 print!("  # {}", entry.summary);
             }
             println!();
