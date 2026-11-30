@@ -32,16 +32,12 @@ One table-render attempt rewrote the enclosing collection in block style after
 receiving the hint and later passed. Overall turn savings were not observed.
 The small samples and different revisions and binaries limit attribution.
 
-The [CLI examples follow-up](followup-high-cost-cli-examples-v5.yaml) reverted
-the flow hint and added runnable regex and CSV examples to existing lookups.
-The same five tasks, task snapshots and v5 settings yielded 24/25 hidden
-passes, 10.72 requests and 2.36 public test calls per attempt, and $0.00444
-mean reported cost across all 25 attempts. All 25 submissions passed the
-fingerprint audit. Four CSV attempts saw the example and all five used the
-codec, compared with three codec users in the previous run. Two template
-attempts saw the regex example. The earlier run had five missing match-text
-errors across two template attempts, and the follow-up recorded none.
-The rollback and examples were evaluated together, with five trials per task.
+The [CLI examples follow-up](followup-high-cost-cli-examples-v5.yaml) passed
+24/25 hidden evaluations and averaged 10.72 requests per attempt across the
+five high-cost tasks. It bundled new lookup examples with a syntax hint
+rollback, so it cannot isolate either change. Use matched comparisons across
+multiple tasks to assess general usability. Individual exercise results belong
+in the run reports.
 
 The [full CLI follow-up](followup-high-cost-full-cli-v5.yaml) used the same
 five task snapshots and generation settings with the full isolated CLI.

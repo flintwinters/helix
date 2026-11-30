@@ -26,7 +26,7 @@ experiments:
   - {report: terra-hardest-5x10-v5.yaml, label: Terra on the five lowest-scoring Luna tasks, protocol: 5, note: "Historical Luna comparison differs in CLI, prompts, and revision."}
 improvements:
   - {commit: 6b7c0e3, change: Explain block lists inside flow collections, evidence: followup-high-cost-flow-hint-v5.yaml, note: Reverted in 1cacb31.}
-  - {commit: b1dac20, change: Runnable regex and CSV examples in CLI lookups, evidence: followup-high-cost-cli-examples-v5.yaml}
+  - {commit: b1dac20, change: Runnable examples in CLI lookups, evidence: followup-high-cost-cli-examples-v5.yaml}
   - {commit: 440da1a, change: Bounded text operations and discovery, evidence: exploration-corpus3-discovery-v4.yaml}
   - {commit: 9f1bc29, change: Partial CLI search matches and formatting guidance, evidence: exploration-corpus3-discovery-v2-v4.yaml}
   - {commit: 82b523b, change: Efficient lookup and padding in library discovery, evidence: baseline-corpus3-v4.yaml}
