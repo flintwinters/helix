@@ -1,0 +1,542 @@
+version: 1
+command: agent-bench
+status: ok
+submission_audit:
+  submissions:
+  - task: flatten-keys
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: flatten-keys
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: markdown-toc
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: chunk-list
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: invoice-render
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 1
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 2
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 3
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 4
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 5
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 6
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 7
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 8
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 9
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  - task: records-to-csv
+    trial: 10
+    successful_public_tests: 1
+    source_matches_submission: true
+    workspace_matches_tested_fingerprint: true
+    evaluation_matches_workspace: true
+    verified: true
+  verified: 50
+  total: 50
+evaluation_source: report.yaml
+evaluation: null
+execution:
+  jobs: 8
+  generation_wall_ms: 308264.68034798745
+  evaluation_wall_ms: 36962.885967004695
+directory: /home/iron/projects/helix/helix/runtime/agent-bench/terra-hardest-5x10-20261129
+provenance:
+  schema: helix.agent-bench.v1
+  started_at: '2026-11-30T03:29:16.507065+00:00'
+  protocol_version: 5
+  context_delivery: workspace-documents
+  full_cli: true
+  jobs: 8
+  max_turns: 32
+  max_tool_calls: 64
+  retry_of: null
+  test_timeout_seconds: 10.0
+  task_version: 3
+  model: openai/gpt-6.1-terra
+  trials: 10
+  samples: 3
+  temperature: 0.7
+  max_tokens: 4096
+  context_sha256: ba44d6e84efc9cabada3d3e3e83dad94fc4e4cba0124959cbdce99a5a40c8af4
+  task_source_sha256: c9fbacc2d826f69dc38353614e28b27073165de0664d0c773d85fcc7184d6d58
+  git_revision: eab921a9a9f9154397d27d10cf688d60e2a9587e
+  git_diff_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  binary_sha256: aa61761cbf5c9246accd7d8726390492712f8a7984c591c3d437a93e74611436
+  environment:
+    platform: Linux-6.12.95+deb12-amd64-x86_64-with-glibc2.36
+    python: 3.11.2
+  timing_contract: Generation is concurrent. After all generation stops, CLI correctness
+    and timing run serially; timings include startup, parsing, linking, execution
+    and serialization, with one warmup and n=256. No build or API time; debug build.
+  cli_arms: null
+mode: cli
+summary:
+  chunk-list:
+    model_requests: 70
+    tool_calls: 121
+    cli_calls: 71
+    public_test_calls: 10
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 569225
+    completion_tokens: 10606
+    total_tokens: 579831
+    mean_total_tokens_per_attempt: 57983.1
+    total_tokens_per_success: 57983.1
+    reported_cost_usd: 0.17778045
+    cost_observations: 10
+    median_successful_cli_wall_ms: 9.951293999620248
+    median_generation_ms: 21948.969756012957
+    median_runtime_ratio_to_reference: 0.9073833435430942
+  flatten-keys:
+    model_requests: 176
+    tool_calls: 222
+    cli_calls: 133
+    public_test_calls: 10
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 2391067
+    completion_tokens: 32174
+    total_tokens: 2423241
+    mean_total_tokens_per_attempt: 242324.1
+    total_tokens_per_success: 242324.1
+    reported_cost_usd: 0.4556598500000001
+    cost_observations: 10
+    median_successful_cli_wall_ms: 39.55583800416207
+    median_generation_ms: 65315.487197025504
+    median_runtime_ratio_to_reference: 0.9272733070569192
+  invoice-render:
+    model_requests: 87
+    tool_calls: 145
+    cli_calls: 79
+    public_test_calls: 10
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 1013423
+    completion_tokens: 22432
+    total_tokens: 1035855
+    mean_total_tokens_per_attempt: 103585.5
+    total_tokens_per_success: 103585.5
+    reported_cost_usd: 0.31848190000000004
+    cost_observations: 10
+    median_successful_cli_wall_ms: 9.104755496082362
+    median_generation_ms: 46323.360845541174
+    median_runtime_ratio_to_reference: 0.6439247614617984
+  markdown-toc:
+    model_requests: 98
+    tool_calls: 180
+    cli_calls: 118
+    public_test_calls: 10
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 1006451
+    completion_tokens: 18804
+    total_tokens: 1025255
+    mean_total_tokens_per_attempt: 102525.5
+    total_tokens_per_success: 102525.5
+    reported_cost_usd: 0.25424685
+    cost_observations: 10
+    median_successful_cli_wall_ms: 5.390901998907793
+    median_generation_ms: 35808.70893098472
+    median_runtime_ratio_to_reference: 0.6568059909520118
+  records-to-csv:
+    model_requests: 138
+    tool_calls: 207
+    cli_calls: 136
+    public_test_calls: 10
+    public_test_successes: 10
+    attempts: 10
+    evaluated: 10
+    successes: 10
+    pass_rate: 1.0
+    pass_rate_wilson_95:
+    - 0.7224672001371107
+    - 0.9999999999999999
+    mean_case_score: 1.0
+    usage_observations: 10
+    prompt_tokens: 1720758
+    completion_tokens: 18552
+    total_tokens: 1739310
+    mean_total_tokens_per_attempt: 173931.0
+    total_tokens_per_success: 173931.0
+    reported_cost_usd: 0.3489066
+    cost_observations: 10
+    median_successful_cli_wall_ms: 10.875012507312931
+    median_generation_ms: 39781.96368300996
+    median_runtime_ratio_to_reference: 1.0814051531339821
+historical_comparison:
+  directory: runtime/agent-bench/luna-corpus3-all-v5-20261127
+  model: openai/gpt-6-luna
+  git_revision: 6813d43e27498ed85c3d7adab41f80253159d519
+  selection: Lowest full hidden-test pass rate among 55 tasks, with lower mean hidden-case score breaking ties.
+  cohort:
+    luna: {attempts: 50, evaluated: 48, successes: 28, model_requests: 417, cli_calls: 205, public_test_calls: 80, reported_cost_usd: 0.150438075, cost_observations: 48}
+    terra: {attempts: 50, evaluated: 50, successes: 50, model_requests: 569, cli_calls: 537, public_test_calls: 50, reported_cost_usd: 1.55507565, cost_observations: 50}
+    observed_pass_rate_increase_percentage_points: 44
+  luna_successes_by_task:
+    flatten-keys: 1
+    markdown-toc: 6
+    chunk-list: 6
+    invoice-render: 7
+    records-to-csv: 8
+  conditions:
+    - The examples, reference implementations, hidden inputs, and expected outputs match.
+    - Terra had the current full CLI. Historical Luna had the older bounded CLI.
+    - The current goals clarify empty key segments, short Markdown lines and exact title characters, and empty invoices.
+    - Two historical CSV trials failed at the provider. The eight scored CSV submissions all passed.
+    - Five compact-search Luna trials each on chunk-list and records-to-csv all passed on later full-CLI revisions. See find-summaries-heldout-v5.yaml and find-format-v5.yaml.
+  interpretation: Terra reliably solved these tasks under the current benchmark conditions. The 44-point historical increase combines model, task wording, CLI, and runtime changes. A fresh Luna cohort on the Terra revision would estimate the effect of switching models for these tasks.
