@@ -213,7 +213,8 @@ and library documentation and submits YAML text. It does not use workspace gates
 The requested default model remains `openai/gpt-6.1-luna`; OpenRouter currently
 rejects that exact ID, so it fails rather than substituting another model. Runs
 with `openai/gpt-6-luna` require that explicit selection. The existing experimental
-use of GPT-6 was approved by the user.
+use of GPT-6 was approved by the user. The Terra run was a one-time experiment.
+Use Luna for future runs unless the user explicitly requests another model.
 
 ## Commands and evidence
 
@@ -238,6 +239,10 @@ The detailed run directories are ignored by Git: to regenerate the same populate
 viewer on another workstation, copy the desired run directories into that
 workstation's `runtime/agent-bench/` first. The checked-in audited summaries do
 not contain the conversations and workspaces used by the viewer.
+Keep completed run directories locally and check in an audited summary and catalog
+entry for each completed experiment. The Terra run is retained at
+`runtime/agent-bench/terra-hardest-5x10-20261129/` and its audited summary is
+`terra-hardest-5x10-v5.yaml`.
 Runs record their start time in UTC. For older runs without a recorded start,
 the review uses the first saved model response as an approximation, or the
 manifest file's modification time if no response is available. Modification
