@@ -69,6 +69,24 @@ fn joint_history_cannot_be_omitted_or_spliced() {
     assert!(PromisedSystem::restore(&mismatch.to_string()).is_err());
 }
 #[test]
+fn tampered_delivery_receipts_are_refused_on_restore() {
+    let document: J = serde_json::from_str(&finish(system()).snapshot().unwrap()).unwrap();
+    let receipt = document["deliveries"][0].clone();
+    let tampered = |edit: &dyn Fn(&mut J)| {
+        let mut changed = document.clone();
+        edit(&mut changed["deliveries"]);
+        PromisedSystem::restore(&changed.to_string())
+    };
+    assert!(PromisedSystem::restore(&document.to_string()).is_ok());
+    assert!(tampered(&|rows| rows[0]["send_id"] = json!(0)).is_err(), "zero request id");
+    assert!(tampered(&|rows| rows[0]["receive_id"] = json!(99)).is_err(), "wrong receive id");
+    assert!(tampered(&|rows| rows[0]["receiver"] = rows[0]["sender"].clone()).is_err(), "self delivery");
+    assert!(tampered(&|rows| rows[0]["receiver"] = json!("absent")).is_err(), "unknown participant");
+    assert!(tampered(&|rows| rows[0]["extra"] = json!(1)).is_err(), "extra receipt field");
+    assert!(tampered(&|rows| rows.as_array_mut().unwrap().push(receipt.clone())).is_err(), "duplicated receipt");
+    assert!(tampered(&|rows| { let r = rows[0].clone(); rows[0] = rows[1].clone(); rows[1] = r; }).is_ok(), "receipt order is not authority");
+}
+#[test]
 fn unpromised_participants_and_external_operations_have_no_peer_authority() {
     assert!(PromisedSystem::new([("plain".into(), Vm::load("42"))].into()).is_err());
     let mut state = PromisedSystem::new([("client".into(), promised("!call [effect, exit, 17]"))].into()).unwrap();
