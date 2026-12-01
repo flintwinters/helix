@@ -142,6 +142,7 @@ def parser():
     check_mode = leaves["check"].add_mutually_exclusive_group()
     check_mode.add_argument("--evaluate", action="store_true", help="execute and collect independent runtime errors")
     check_mode.add_argument("--strict", action="store_true", help="require the supported scalar function fragment and resolved type obligations")
+    leaves["check"].add_argument("--function", help="select a root module function for strict analysis")
     for name, description in {
         "fmt": "Emit canonical YAML source without executing",
         "step": "Inspect a program after a bounded number of transitions",

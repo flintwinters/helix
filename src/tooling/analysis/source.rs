@@ -114,45 +114,130 @@ pub fn check(source: &str) -> (String, bool) {
 /// This is a type-compatibility analysis conditional on successful evaluation;
 /// it does not establish termination, absence of arithmetic faults, or a theorem
 /// about the implementation of the evaluator.
-pub fn strict(source: &str) -> (String, bool) {
-    use crate::graph::{Site, Syntax};
-    let (mut errors, mut unchecked) = analyze(source);
-    if let Ok(graph) = Graph::parse(source) {
-        let unsupported = |at, message: &str| graph.error(at, "unchecked", message.into()).to_value().plain_yaml().unwrap();
-        let scalar_type = |id| matches!(graph.syntax(id), Syntax::Reference(name) if matches!(name, "integer" | "float" | "boolean"));
-        if graph.form(ROOT) != Some("fn") || graph.call(ROOT).is_none_or(|items| items.len() != 4) {
-            unchecked.push(unsupported(ROOT, "strict analysis requires a single function with an explicit scalar result annotation"));
-        } else if let Ok(params) = graph.parameters(ROOT) {
-            for (name, annotation) in params {
-                if crate::builtins::descriptor(&name).is_some() || annotation.is_none_or(|id| !scalar_type(id)) {
-                    unchecked.push(unsupported(ROOT, "strict analysis requires scalar parameter annotations and unshadowed builtin names"));
-                }
-            }
-            let items = graph.call(ROOT).unwrap();
-            if !scalar_type(items[3]) {
-                unchecked.push(unsupported(items[3], "strict analysis supports integer, float and boolean result annotations"));
-            }
-            let mut pending = vec![items[2]];
-            while let Some(id) = pending.pop() {
-                match graph.syntax(id) {
-                    Syntax::Scalar(Yaml::Integer(_) | Yaml::Real(_) | Yaml::Boolean(_)) => {},
-                    Syntax::Reference(name) if matches!(graph.lexical_site(id, name), Some(Site::Parameter(function, _)) if function == ROOT) => {},
-                    Syntax::Call(parts) if matches!(graph.form(id), Some("add" | "sub" | "mul" | "div" | "mod" | "neg" | "lt" | "le" | "gt" | "ge" | "eq" | "ne" | "not" | "and" | "or" | "if")) => {
-                        pending.extend(parts.iter().skip(1).rev().copied());
+pub fn strict(source: &str, selected: Option<&str>) -> (String, bool) {
+    use crate::graph::{NodeId, Site, Syntax};
+    use std::collections::HashSet;
+    let mut errors = Vec::new();
+    let mut unchecked = Vec::new();
+    let mut functions = Vec::<(String, NodeId)>::new();
+    let mut contracts = Vec::<Yaml>::new();
+    let mut calls = Vec::<(NodeId, String, String)>::new();
+    let mut call_evidence = Vec::<Yaml>::new();
+    match Graph::parse(source) {
+        Err(error) => errors.push(error.to_value().plain_yaml().unwrap()),
+        Ok(graph) => {
+            let unsupported = |at, message: &str| graph.error(at, "unchecked", message.into()).to_value().plain_yaml().unwrap();
+            let scalar_type = |id| matches!(graph.syntax(id), Syntax::Reference(name)
+                if matches!(name, "integer" | "float" | "boolean") && graph.lexical_site(id, name).is_none());
+            let selected_node = match selected {
+                None => Some(("<root>".to_owned(), ROOT)),
+                Some(name) => match graph.syntax(ROOT) {
+                    Syntax::Mapping(entries) => entries.iter().find(|(key, _)| key == name).map(|(key, node)| (key.clone(), *node)),
+                    _ => None,
+                },
+            };
+            if let Some(function) = selected_node {
+                let mut pending_functions = vec![function];
+                let mut seen = HashSet::new();
+                while let Some((name, function)) = pending_functions.pop() {
+                    if !seen.insert(function) { continue; }
+                    functions.push((name, function));
+                    if graph.form(function) != Some("fn") || graph.lexical_site(function, "fn").is_some() || graph.call(function).is_none_or(|items| items.len() != 4) {
+                        unchecked.push(unsupported(function, "strict analysis requires an explicitly annotated scalar function"));
+                        continue;
                     }
-                    _ => unchecked.push(unsupported(id, "expression is outside the strict scalar function fragment")),
+                    let Ok(params) = graph.parameters(function) else {
+                        unchecked.push(unsupported(function, "malformed function parameters"));
+                        continue;
+                    };
+                    let mut names = HashSet::new();
+                    for (name, annotation) in params {
+                        if !names.insert(name.clone()) || crate::builtins::descriptor(&name).is_some() || annotation.is_none_or(|id| !scalar_type(id)) {
+                            unchecked.push(unsupported(function, "strict analysis requires distinct scalar parameters and unshadowed builtin names"));
+                        }
+                    }
+                    let items = graph.call(function).unwrap();
+                    if !scalar_type(items[3]) {
+                        unchecked.push(unsupported(items[3], "strict analysis supports unshadowed integer, float and boolean result annotations"));
+                    }
+                    let mut pending = vec![items[2]];
+                    while let Some(id) = pending.pop() {
+                        match graph.syntax(id) {
+                            Syntax::Scalar(Yaml::Integer(_) | Yaml::Real(_) | Yaml::Boolean(_)) => {},
+                            Syntax::Reference(name) => match graph.lexical_site(id, name) {
+                                Some(Site::Parameter(owner, _)) if owner == function => {},
+                                Some(Site::Entry(target)) if graph.parent(target) == Some(ROOT)
+                                    && matches!(graph.syntax(target), Syntax::Scalar(Yaml::Integer(_) | Yaml::Real(_) | Yaml::Boolean(_))) => {},
+                                _ => unchecked.push(unsupported(id, "reference is outside the strict scalar function fragment")),
+                            },
+                            Syntax::Call(parts) => {
+                                let Some(actor) = graph.form(id) else {
+                                    unchecked.push(unsupported(id, "computed calls are outside the strict scalar function fragment"));
+                                    continue;
+                                };
+                                let builtin = matches!(actor, "add" | "sub" | "mul" | "div" | "mod" | "neg" | "lt" | "le" | "gt" | "ge" | "eq" | "ne" | "not" | "and" | "or" | "if")
+                                    && graph.lexical_site(id, actor).is_none();
+                                if builtin {
+                                    let (min, max) = crate::builtins::arity(actor).unwrap();
+                                    let count = parts.len() - 1;
+                                    if count < min || max.is_some_and(|max| count > max) {
+                                        unchecked.push(unsupported(id, "builtin call has invalid arity"));
+                                    }
+                                } else if let Some(Site::Entry(target)) = graph.lexical_site(id, actor) {
+                                    if crate::builtins::descriptor(actor).is_some() {
+                                        unchecked.push(unsupported(id, "strict analysis does not permit shadowing builtin calls"));
+                                    } else if graph.parent(target) == Some(ROOT) {
+                                        pending_functions.push((actor.to_owned(), target));
+                                    } else {
+                                        unchecked.push(unsupported(id, "call target is outside the selected module"));
+                                    }
+                                } else {
+                                    unchecked.push(unsupported(id, "call target is outside the strict scalar function fragment"));
+                                }
+                                calls.push((id, functions.last().unwrap().0.clone(), actor.to_owned()));
+                                pending.extend(parts.iter().skip(1).rev().copied());
+                            }
+                            _ => unchecked.push(unsupported(id, "expression is outside the strict scalar function fragment")),
+                        }
+                    }
                 }
+                let roots: Vec<_> = functions.iter().map(|(_, node)| *node).collect();
+                let findings = body::check_roots(&graph, &roots);
+                errors.extend(findings.errors.into_iter().map(|e| e.to_value().plain_yaml().unwrap()));
+                unchecked.extend(findings.unchecked.into_iter().map(|e| e.to_value().plain_yaml().unwrap()));
+                if errors.is_empty() && unchecked.is_empty() {
+                    functions.sort_by(|a, b| a.0.cmp(&b.0));
+                    contracts = functions.iter().map(|(name, node)| object([
+                        ("function", Yaml::String(name.clone())),
+                        ("evidence", body::evidence(&graph, *node)),
+                    ])).collect();
+                    calls.sort_by_key(|(node, _, _)| *node);
+                    call_evidence = calls.iter().map(|(node, owner, actor)| {
+                        let span = graph.span(*node);
+                        object([
+                            ("function", Yaml::String(owner.clone())),
+                            ("call", Yaml::String(actor.clone())),
+                            ("line", Yaml::Integer(span.line as i64)),
+                            ("column", Yaml::Integer(span.col as i64)),
+                            ("evidence", body::expression_evidence(&graph, *node)),
+                        ])
+                    }).collect();
+                }
+            } else {
+                unchecked.push(unsupported(ROOT, "selected function was not found in the root module"));
             }
-        } else {
-            errors.push(unsupported(ROOT, "malformed function parameters"));
         }
     }
+    functions.sort_by(|a, b| a.0.cmp(&b.0));
     let valid = errors.is_empty() && unchecked.is_empty();
     let report = object([
         ("version", Yaml::Integer(1)),
         ("mode", Yaml::String("strict-scalar".into())),
         ("status", Yaml::String(if valid { "ok" } else { "incomplete" }.into())),
         ("claim", Yaml::String("source-local scalar annotation compatibility conditional on successful evaluation".into())),
+        ("functions", Yaml::Array(if valid { functions.into_iter().map(|(name, _)| Yaml::String(name)).collect() } else { Vec::new() })),
+        ("contracts", Yaml::Array(contracts)),
+        ("calls", Yaml::Array(call_evidence)),
         ("diagnostics", Yaml::Array(errors)),
         ("unchecked", Yaml::Array(unchecked)),
     ]);

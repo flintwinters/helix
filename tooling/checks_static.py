@@ -19,6 +19,7 @@ def check(ctx):
         checks_docs.verify(ctx)
         verify_checks(ctx)
         verify_strict(ctx)
+        verify_strict_selection(ctx)
         verify_bodies(ctx)
         verify_declarative_annotations(ctx)
         verify_raw_descriptors(ctx)
@@ -103,6 +104,47 @@ def verify_strict(ctx):
             assert result.returncode == 0 and report['status'] == 'ok' and not report['unchecked'] and not report['diagnostics'], (source, report)
         else:
             assert result.returncode == 1 and report['status'] == 'incomplete' and (report['unchecked'] or report['diagnostics']), (source, report)
+
+
+def verify_strict_selection(ctx):
+    """A selected scalar function must include every reachable local dependency."""
+    module = """
+outer: !call [fn, [[x, !ref integer]], !call [inner, !ref x], !ref integer]
+inner: !call [fn, [[n, !ref integer]], !call [add, !ref n, !ref offset], !ref integer]
+offset: 1
+unrelated: !call [effect, clock, ~]
+"""
+    result = ctx.helix('check', '--strict', '--function', 'outer', '-', stdin=module)
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 0 and report['status'] == 'ok' and report['functions'] == ['inner', 'outer'], report
+    assert [item['function'] for item in report['contracts']] == ['inner', 'outer'] and all(item['evidence']['inferred_result'] == 'integer' and not item['evidence']['unresolved'] for item in report['contracts']), report
+    assert {(item['function'], item['call']) for item in report['calls']} == {('inner', 'add'), ('outer', 'inner')} and all(item['evidence']['inferred_result'] == 'integer' and not item['evidence']['unresolved'] for item in report['calls']), report
+    bad_modules = [
+        module.replace('!call [add, !ref n, !ref offset]', '!call [effect, clock, ~]'),
+        module.replace('!call [add, !ref n, !ref offset]', '!call [add, !ref n, false]'),
+        module.replace('!call [inner, !ref x]', '!call [inner, !ref x, 1]'),
+        module.replace('offset: 1', 'offset: !call [import, "std:list"]'),
+        module + 'integer: boolean\n',
+        module + 'add: !call [fn, [[a, !ref integer], [b, !ref integer]], true, !ref boolean]\n',
+        module.replace('inner: !call [fn, [[n, !ref integer]]', 'inner: !call [fn, [[n, !ref integer], [n, !ref integer]]'),
+    ]
+    for source in bad_modules:
+        result = ctx.helix('check', '--strict', '--function', 'outer', '-', stdin=source)
+        report = yaml.safe_load(result.stdout)
+        assert result.returncode == 1 and report['status'] == 'incomplete' and not report['functions'], (source, report)
+    absent = ctx.helix('check', '--strict', '--function', 'missing', '-', stdin=module)
+    assert absent.returncode == 1 and yaml.safe_load(absent.stdout)['unchecked'], absent
+    recursive = """f: !call [fn, [[x, !ref integer]], !call [if, !call [eq, !ref x, 0], 0, !call [f, !call [sub, !ref x, 1]]], !ref integer]
+"""
+    result = ctx.helix('check', '--strict', '--function', 'f', '-', stdin=recursive)
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 0 and report['functions'] == ['f'], report
+    mutual = """a: !call [fn, [[x, !ref integer]], !call [if, !call [eq, !ref x, 0], 0, !call [b, !call [sub, !ref x, 1]]], !ref integer]
+b: !call [fn, [[x, !ref integer]], !call [a, !ref x], !ref integer]
+"""
+    result = ctx.helix('check', '--strict', '--function', 'a', '-', stdin=mutual)
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 0 and report['functions'] == ['a', 'b'], report
 
 
 def static_report(ctx, source):

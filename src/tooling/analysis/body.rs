@@ -78,8 +78,13 @@ pub(super) struct Findings {
 }
 
 pub(super) fn check(graph: &Graph) -> Findings {
+    check_roots(graph, &[ROOT])
+}
+
+/// Analyze selected source roots using the same checker and inference cache.
+pub(super) fn check_roots(graph: &Graph, roots: &[NodeId]) -> Findings {
     let mut checker = Checker { graph, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() };
-    let mut pending = vec![ROOT];
+    let mut pending = roots.to_vec();
     while let Some(id) = pending.pop() {
         match graph.syntax(id) {
             Syntax::Call(items) => {
@@ -710,6 +715,14 @@ pub(crate) fn evidence(graph: &Graph, function: NodeId) -> Yaml {
     let declared = signature.as_ref().and_then(search_type).unwrap_or(Value::Null);
     let inferred = graph.call(function).and_then(|c| c.get(2)).and_then(|&b| checker.infer(b)).and_then(|t| search_type(&t)).unwrap_or(Value::Null);
     Value::Hash([(s("declared"), declared), (s("signature"), rendered), (s("inferred_result"), inferred),
+        (s("unresolved"), Value::Array(checker.findings.unchecked.iter().chain(checker.findings.errors.iter()).map(|e| e.to_value()).collect()))].into_iter().collect()).plain_yaml().unwrap()
+}
+
+/// Evidence for a checked expression uses the same bounded inference rules.
+pub(super) fn expression_evidence(graph: &Graph, expression: NodeId) -> Yaml {
+    let mut checker = Checker { graph, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() };
+    let inferred = checker.infer(expression).and_then(|ty| search_type(&ty)).unwrap_or(Value::Null);
+    Value::Hash([(s("inferred_result"), inferred),
         (s("unresolved"), Value::Array(checker.findings.unchecked.iter().chain(checker.findings.errors.iter()).map(|e| e.to_value()).collect()))].into_iter().collect()).plain_yaml().unwrap()
 }
 

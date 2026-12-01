@@ -58,7 +58,8 @@ without duplicating the same decisions in another language.
   tests assert focused values. Harness fault injection independently checks rejection.
 - [src/tooling/](src/tooling/) leads into analysis, reflection, search and editor tooling.
   Reuse authoritative syntax and lexical selection. Static analysis never executes;
-  unknown evidence stays explicit, and evaluated-value provenance stays bounded.
+  strict-fragment unknowns stay explicit; ordinary checking is not complete coverage.
+  Evaluated-value provenance stays bounded.
 
 Follow these entrypoints into source instead of duplicating inventories or operational
 instructions here. Keep the [README](README.md) concise. Prefer scoped, actionable
@@ -80,5 +81,7 @@ Agents are the primary users: prefer the design a model gets right first try, ju
 4. Preserve the explicit YAML representation model and bounded source evidence as syntax
    and tooling evolve. Do not turn provenance into unbounded execution history.
 
-5. Measure agent usability with repeatable model coding tasks;
+5. Strengthen bounded type evidence against runtime behavior; the formal core and
+   soundness obligations remain open under charter section 8.
+6. Measure agent usability with repeatable model coding tasks;
    [benchmarks/agent/README.md](benchmarks/agent/README.md) owns the experiment protocol.

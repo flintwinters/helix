@@ -347,11 +347,12 @@ truncated. Inspection is not executable restoration. Regions inside `try`, a
 (`LANGUAGE.md`, "Static fragment, inference scope and guarantees"; `static`):
 annotated function bodies, both conditional branches, and inferred expression,
 binding and unannotated function-result types. It reuses the authoritative
-subtype rules instead of a competing semantics. Anything outside the fragment
-is reported `unchecked`, with analysis-budget exhaustion reported separately,
-never passed by assumption. Runtime checks remain for those obligations: a
-clean static report is not proof of successful execution, and `type_time` does
-not prove unexecuted code safe.
+subtype rules instead of a competing semantics. Encountered unresolved obligations
+are reported `unchecked`, with analysis-budget exhaustion reported separately;
+not every unsupported call or expression creates an obligation. A clean ordinary
+report does not establish coverage or successful execution, and `type_time` does
+not prove unexecuted code safe. The fail-closed strict scalar fragment states a
+narrower source-local claim and rejects unsupported reachable dependencies.
 
 ### Expanding the type algebra
 
@@ -387,6 +388,12 @@ Justified guarantees with visible assumptions. Examples and randomized checks
 find counterexamples; they are not proofs. Arbitrary refinement predicates make
 general implication undecidable, so a bounded checker must distinguish proved,
 disproved and unknown, never treating exhausted resources as an answer.
+
+Current evidence includes strict scalar function checks, exhaustive enumeration
+of a restricted finite type fragment and replayable structural subtype derivations.
+These are conditional on the implemented runtime and checked rules; correspondence
+and mutation tests search for defects. They do not discharge the formal core,
+soundness or mechanization obligations below.
 
 - [ ] A small formal core (syntax, value/type domains, evaluation, typing and
   effect judgments), stating which implemented features it covers
