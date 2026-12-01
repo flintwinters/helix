@@ -386,9 +386,78 @@
                   - !ref current
           - accepted
           - !ref checks
+    strengthen: !call
+      - fn
+      - [machine, obligation]
+      - !call
+          - try
+          - !call
+              - strengthen_checked
+              - !ref machine
+              - !call [type_time, !call [data, !ref obligation]]
+          - !call
+              - fn
+              - [error]
+              - !call
+                  - dict
+                  - version
+                  - 1
+                  - status
+                  - unknown
+                  - before
+                  - !ref machine
+                  - evidence
+                  - !call [unknown, obligation, !ref error]
+    strengthen_checked: !call
+      - fn
+      - [machine, obligation]
+      - !call
+          - try
+          - !call
+              - strengthened
+              - !ref machine
+              - !ref obligation
+              - !call [mixin, !ref machine, !ref obligation]
+          - !call
+              - fn
+              - [error]
+              - !call
+                  - dict
+                  - version
+                  - 1
+                  - status
+                  - rejected
+                  - before
+                  - !ref machine
+                  - evidence
+                  - !call [dict, obligation, !ref obligation, status, rejected, error, !ref error]
+    strengthened: !call
+      - fn
+      - [before, obligation, after]
+      - !call
+          - dict
+          - version
+          - 1
+          - status
+          - accepted
+          - before
+          - !ref before
+          - after
+          - !ref after
+          - evidence
+          - !call [dict, obligation, !ref obligation, status, accepted]
     unknown: !call
       - fn
       - [name, error]
       - !call [dict, name, !ref name, status, unknown, error, !ref error]
     yaml: !call [import, "std:yaml"]
-  - !call [dict, check, !ref check, propose, !ref propose, apply, !ref apply]
+  - !call
+      - dict
+      - check
+      - !ref check
+      - propose
+      - !ref propose
+      - apply
+      - !ref apply
+      - strengthen
+      - !ref strengthen
