@@ -51,11 +51,14 @@ def verify(h):
         public = h.helix('perform', *grants, str(source))
         assert public.returncode != 0 and not target.exists(), public
         secret.chmod(0o600)
+        for refused in (denied, public):
+            assert credential.strip() not in refused.stdout + refused.stderr and encoded not in refused.stdout + refused.stderr, refused
 
         # A disk-restored request still contains only a handle and needs fresh
         # authority. Reconciliation uses the same output-protection boundary.
         frozen = h.helix('snapshot', str(source), '--steps', '100')
         assert frozen.returncode == 0, frozen
+        assert credential.strip() not in frozen.stdout + frozen.stderr, 'snapshot output leaked a secret'
         document = {'format': 'helix-effects', 'version': 1, 'authority': 'caller-required',
                     'phase': 'ready', 'host': {'exit_code': 0, 'random_seed': None},
                     'snapshot': yaml.safe_load(frozen.stdout)}
@@ -63,6 +66,8 @@ def verify(h):
         pending.write_text(json.dumps(document))
         resumed = h.helix('perform', *grants, '--resume-checkpoint', str(pending))
         assert resumed.returncode == 0 and target.read_text() == credential, resumed
+        for output in (resumed.stdout, resumed.stderr):
+            assert credential.strip() not in output and encoded not in output, output
         assert credential.strip() not in pending.read_text()
         uncertain = base / 'uncertain.json'
         document['phase'] = 'in_flight'
@@ -72,4 +77,6 @@ def verify(h):
                                       'outcome': {'ok': {'code': 0, 'stdout': credential, 'stderr': encoded}}}))
         reconciled = h.helix('reconcile', str(uncertain), str(outcome))
         assert reconciled.returncode == 0, reconciled
+        for output in (reconciled.stdout, reconciled.stderr):
+            assert credential.strip() not in output and encoded not in output, output
         assert credential.strip() not in uncertain.read_text() and encoded not in uncertain.read_text()
