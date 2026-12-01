@@ -156,6 +156,9 @@ def verify_bodies(ctx):
                 'value': {'$call': ['type_time', {'$call': ['callback']}]}}
     code, report = static_report(ctx, json.dumps(computed))
     assert report['diagnostics'] or report['unchecked'], report
+    # An opaque call used as a numeric operand leaves the operand contract unresolved.
+    code, report = static_report(ctx, json.dumps(fn(['f'], {'$call': ['add', {'$call': ['f']}, 1]})))
+    assert code == 0 and any('operand has no static type' in row['message'] for row in report['unchecked']), report
     # A union argument may or may not satisfy the parameter: not an error, but not silent.
     code, report = static_report(ctx, json.dumps({'f': fn([['x', 'integer']], {'$ref': 'x'}),
         'g': fn([['y', {'$call': ['union', 'integer', 'string']}], ], {'$call': ['f', {'$ref': 'y'}]})}))

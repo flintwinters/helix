@@ -346,6 +346,7 @@ impl Checker<'_> {
             Some(actual) if !actual.below(expected) => {
                 self.unchecked(operand, format!("`{what}` expects {}; this is {}", expected.name(), actual.name()));
             }
+            None => self.unchecked(operand, format!("`{what}` expects {}; operand has no static type", expected.name())),
             _ => {}
         }
         actual
