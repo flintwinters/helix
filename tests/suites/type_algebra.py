@@ -172,6 +172,8 @@ def verify(h):
     verify_subtypes(h)
     from tests.suites.type_laws import verify as verify_laws
     verify_laws(h)
+    from tests.suites.static_correspondence import verify as verify_correspondence
+    verify_correspondence(h)
     verify_constraint_descriptors(h)
     verify_fixed_origins(h)
     from tests.suites.descriptor_policy import verify as verify_descriptors
