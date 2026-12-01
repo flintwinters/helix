@@ -88,6 +88,21 @@ module. `--format yaml` (or the binary's `helix std ... --yaml`) returns the sam
 An export lookup includes its import and, for functions, a call template whose placeholders
 must be replaced with arguments.
 
+## Structural subtype derivations
+
+`std:proof.derive(left, right)` produces a versioned `proved` certificate or
+`unknown` for a bounded fragment of primitive, list and nonempty union types.
+A certificate contains the exact source and target descriptors, rule names,
+selected union member and recursive premises. The producer consults the runtime
+`subtype` decision; `std:proof.verify(certificate, left, right)` independently
+checks the rule tree and its binding to the supplied types without calling
+`subtype`. Unknown includes unsupported types and unproved relationships; it is
+not a counterexample. Both operations use ordinary Helix execution budgets.
+The checked derivation establishes the subtype judgment under its stated rules;
+tests compare those rules with runtime membership, but do not prove the runtime
+implementation correct. Certificates do not assert anything about program source,
+termination, effects or later environment changes.
+
 ## Testing in Helix
 
 Import `{t: !call [import, 'std:test']}`. Testing policy runs as ordinary Helix; reports are

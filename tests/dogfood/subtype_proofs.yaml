@@ -1,0 +1,19 @@
+# Compose a subtype derivation and replay its premises in Helix.
+certificate: !call [p.derive, !ref left, !ref right]
+left: !call [list_of, !ref integer]
+p: !call [import, "std:proof"]
+report: !call
+  - t.suite
+  -
+    - name: list subtype derivation checks
+      run: !call
+        - fn
+        - []
+        - !call [assert, !call [p.verify, !ref certificate, !ref left, !ref right]]
+    - name: target binding is checked
+      run: !call
+        - fn
+        - []
+        - !call [assert, !call [not, !call [p.verify, !ref certificate, !ref left, !ref left]]]
+right: !call [list_of, !call [union, !ref integer, !ref string]]
+t: !call [import, "std:test"]

@@ -1,0 +1,308 @@
+# Checkable, partial structural-subtype derivations over ordinary type descriptors.
+# `verify` checks the certificate's premises independently of the subtype builtin.
+!call
+  - let
+  - derive: !call
+      - fn
+      - [left, right]
+      - !call
+          - if
+          - !call [and, !call [valid_type, !ref left], !call [valid_type, !ref right]]
+          - !call
+              - let
+              - {proof: !call [derive_node, !ref left, !ref right]}
+              - !call
+                  - if
+                  - !call [eq, !ref proof, ~]
+                  - {status: unknown, version: 1}
+                  - !call [dict, version, 1, status, proved, proof, !ref proof]
+          - {status: unknown, version: 1}
+    derive_all: !call
+      - fn
+      - [rule, left, right, premises]
+      - !call
+          - if
+          - !call
+              - lists.all
+              - !ref premises
+              - !call
+                  - fn
+                  - [p]
+                  - !call [ne, !ref p, ~]
+          - !call [node, !ref rule, !ref left, !ref right, !ref premises, -1]
+          - ~
+    derive_choice: !call
+      - fn
+      - [left, right, members]
+      - !call
+          - let
+          - index: !call
+              - lists.find_index
+              - !ref members
+              - !call
+                  - fn
+                  - [member]
+                  - !call [subtype, !ref left, !ref member]
+          - !call
+              - if
+              - !call [lt, !ref index, 0]
+              - ~
+              - !call
+                  - let
+                  - {premise: !call [derive_node, !ref left, !call [get, !ref members, !ref index]]}
+                  - !call
+                      - if
+                      - !call [eq, !ref premise, ~]
+                      - ~
+                      - !call
+                          - node
+                          - union_right
+                          - !ref left
+                          - !ref right
+                          - !call [list, !ref premise]
+                          - !ref index
+    derive_node: !call
+      - fn
+      - [left, right]
+      - !call
+          - cond
+          - !call [eq, !ref left, !ref right]
+          - !call [node, same, !ref left, !ref right, [], -1]
+          - !call [eq, !ref left, !ref never]
+          - !call [node, bottom, !ref left, !ref right, [], -1]
+          - !call [eq, !ref right, !ref any]
+          - !call [node, top, !ref left, !ref right, [], -1]
+          - !call [not, !call [subtype, !ref left, !ref right]]
+          - ~
+          - !call [eq, !call [kind, !ref left], union]
+          - !call
+              - derive_all
+              - union_left
+              - !ref left
+              - !ref right
+              - !call
+                  - map
+                  - !call
+                      - fn
+                      - [member]
+                      - !call [derive_node, !ref member, !ref right]
+                  - !call [get, !ref left, of]
+          - !call [eq, !call [kind, !ref right], union]
+          - !call [derive_choice, !ref left, !ref right, !call [get, !ref right, of]]
+          - !call
+              - and
+              - !call [eq, !call [kind, !ref left], list]
+              - !call [eq, !call [kind, !ref right], list]
+          - !call
+              - derive_all
+              - list
+              - !ref left
+              - !ref right
+              - !call
+                  - list
+                  - !call [derive_node, !call [get, !ref left, of], !call [get, !ref right, of]]
+          - ~
+    kind: !call
+      - fn
+      - [t]
+      - !call
+          - if
+          - !call [eq, !call [type, !ref t], map]
+          - !call [get, !ref t, type, ""]
+          - ""
+    lists: !call [import, "std:list"]
+    node: !call
+      - fn
+      - [rule, left, right, premises, choice]
+      - !call
+          - dict
+          - rule
+          - !ref rule
+          - left
+          - !ref left
+          - right
+          - !ref right
+          - premises
+          - !ref premises
+          - choice
+          - !ref choice
+    valid_type: !call
+      - fn
+      - [t]
+      - !call
+          - if
+          - !call [eq, !call [type, !ref t], string]
+          - !call [has, [any, never, integer, float, boolean, string, "null"], !ref t]
+          - !call
+              - if
+              - !call [eq, !call [type, !ref t], map]
+              - !call
+                  - and
+                  - !call [eq, !call [keys, !ref t], [of, type]]
+                  - !call
+                      - cond
+                      - !call [eq, !call [get, !ref t, type], list]
+                      - !call [valid_type, !call [get, !ref t, of]]
+                      - !call [eq, !call [get, !ref t, type], union]
+                      - !call
+                          - and
+                          - !call [eq, !call [type, !call [get, !ref t, of]], list]
+                          - !call
+                              - and
+                              - !call [gt, !call [len, !call [get, !ref t, of]], 0]
+                              - !call [lists.all, !call [get, !ref t, of], !ref valid_type]
+                      - false
+              - false
+    verify: !call
+      - fn
+      - [certificate, left, right]
+      - !call
+          - try
+          - !call
+              - and
+              - !call [and, !call [valid_type, !ref left], !call [valid_type, !ref right]]
+              - !call
+                  - and
+                  - !call [eq, !call [keys, !ref certificate], [proof, status, version]]
+                  - !call
+                      - and
+                      - !call [eq, !call [type, !call [get, !ref certificate, version]], integer]
+                      - !call
+                          - and
+                          - !call
+                              - and
+                              - !call [eq, !call [get, !ref certificate, version], 1]
+                              - !call [eq, !call [get, !ref certificate, status], proved]
+                          - !call
+                              - verify_node
+                              - !call [get, !ref certificate, proof]
+                              - !ref left
+                              - !ref right
+          - !call
+              - fn
+              - [error]
+              - false
+    verify_node: !call
+      - fn
+      - [proof, left, right]
+      - !call
+          - if
+          - !call
+              - and
+              - !call [eq, !call [type, !ref proof], map]
+              - !call [eq, !call [keys, !ref proof], [choice, left, premises, right, rule]]
+          - !call
+              - if
+              - !call
+                  - and
+                  - !call [eq, !call [get, !ref proof, left], !ref left]
+                  - !call [eq, !call [get, !ref proof, right], !ref right]
+              - !call [verify_rule, !ref proof, !ref left, !ref right]
+              - false
+          - false
+    verify_rule: !call
+      - fn
+      - [proof, left, right]
+      - !call
+          - let
+          - choice: !call [get, !ref proof, choice]
+            premises: !call [get, !ref proof, premises]
+            rule: !call [get, !ref proof, rule]
+          - !call
+              - if
+              - !call
+                  - and
+                  - !call [eq, !call [type, !ref premises], list]
+                  - !call [eq, !call [type, !ref choice], integer]
+              - !call
+                  - cond
+                  - !call [eq, !ref rule, same]
+                  - !call
+                      - and
+                      - !call [eq, !ref choice, -1]
+                      - !call
+                          - and
+                          - !call [eq, !ref premises, []]
+                          - !call [eq, !ref left, !ref right]
+                  - !call [eq, !ref rule, bottom]
+                  - !call
+                      - and
+                      - !call [eq, !ref choice, -1]
+                      - !call
+                          - and
+                          - !call [eq, !ref premises, []]
+                          - !call [eq, !ref left, !ref never]
+                  - !call [eq, !ref rule, top]
+                  - !call
+                      - and
+                      - !call [eq, !ref choice, -1]
+                      - !call [and, !call [eq, !ref premises, []], !call [eq, !ref right, !ref any]]
+                  - !call [eq, !ref rule, list]
+                  - !call
+                      - and
+                      - !call [eq, !ref choice, -1]
+                      - !call
+                          - and
+                          - !call
+                              - and
+                              - !call [eq, !call [kind, !ref left], list]
+                              - !call [eq, !call [kind, !ref right], list]
+                          - !call
+                              - and
+                              - !call [eq, !call [len, !ref premises], 1]
+                              - !call
+                                  - verify_node
+                                  - !call [get, !ref premises, 0]
+                                  - !call [get, !ref left, of]
+                                  - !call [get, !ref right, of]
+                  - !call [eq, !ref rule, union_left]
+                  - !call
+                      - and
+                      - !call [eq, !ref choice, -1]
+                      - !call
+                          - and
+                          - !call [eq, !call [kind, !ref left], union]
+                          - !call
+                              - and
+                              - !call
+                                  - eq
+                                  - !call [len, !ref premises]
+                                  - !call [len, !call [get, !ref left, of]]
+                              - !call
+                                  - lists.all
+                                  - !call [lists.range, !call [len, !ref premises]]
+                                  - !call
+                                      - fn
+                                      - [i]
+                                      - !call
+                                          - verify_node
+                                          - !call [get, !ref premises, !ref i]
+                                          - !call [get, !call [get, !ref left, of], !ref i]
+                                          - !ref right
+                  - !call [eq, !ref rule, union_right]
+                  - !call
+                      - and
+                      - !call [eq, !call [kind, !ref right], union]
+                      - !call
+                          - and
+                          - !call [eq, !call [type, !ref choice], integer]
+                          - !call
+                              - and
+                              - !call
+                                  - and
+                                  - !call [ge, !ref choice, 0]
+                                  - !call
+                                      - lt
+                                      - !ref choice
+                                      - !call [len, !call [get, !ref right, of]]
+                              - !call
+                                  - and
+                                  - !call [eq, !call [len, !ref premises], 1]
+                                  - !call
+                                      - verify_node
+                                      - !call [get, !ref premises, 0]
+                                      - !ref left
+                                      - !call [get, !call [get, !ref right, of], !ref choice]
+                  - false
+              - false
+  - !call [dict, derive, !ref derive, verify, !ref verify]
