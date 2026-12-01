@@ -1,7 +1,62 @@
 # Checked relationships over ordinary data. All contract code runs in type_time.
 !call
   - let
-  - check: !call
+  - apply: !call
+      - fn
+      - [contract, before, args, reviewed]
+      - !call
+          - try
+          - !call
+              - type_time
+              - !call [apply_checked, !ref contract, !ref before, !ref args, !ref reviewed]
+          - !call
+              - fn
+              - [error]
+              - !call [report, !call [list, !call [unknown, application, !ref error]]]
+    apply_checked: !call
+      - fn
+      - [contract, before, args, reviewed]
+      - !call
+          - let
+          - {binding: !call [get, !call [data, !ref reviewed], binding]}
+          - !call
+              - if
+              - !call
+                  - and
+                  - !call [yaml.same, !ref before, !call [get, !ref binding, before]]
+                  - !call [yaml.same, !ref args, !call [get, !ref binding, args]]
+              - !call
+                  - apply_review
+                  - !ref reviewed
+                  - !call
+                      - review
+                      - !ref contract
+                      - !ref before
+                      - !ref args
+                      - !call [get, !ref binding, after]
+              - !call [stale]
+    apply_review: !call
+      - fn
+      - [reviewed, current]
+      - !call
+          - if
+          - !call [yaml.same, !ref reviewed, !ref current]
+          - !call
+              - if
+              - !call [eq, !call [get, !ref current, status], accepted]
+              - !call
+                  - dict
+                  - version
+                  - 1
+                  - status
+                  - accepted
+                  - value
+                  - !call [get, !call [get, !ref current, binding], after]
+                  - receipt
+                  - !ref current
+              - !ref current
+          - !call [stale]
+    check: !call
       - fn
       - [contract, before, args, after]
       - !call
@@ -191,10 +246,127 @@
               - !ref passed
               - accepted
               - rejected
+    prepare: !call
+      - fn
+      - [contract, before, args]
+      - !call
+          - prepare_checked
+          - !call [expect, !ref contract, !ref descriptor]
+          - !call [data, !ref before]
+          - !call [data, !ref args]
+          - !call [subtype, !call [get, !ref contract, input], !ref any]
+          - !call [subtype, !call [get, !ref contract, arguments], !ref any]
+          - !call [subtype, !call [get, !ref contract, output], !ref any]
+    prepare_checked: !call
+      - fn
+      - [contract, before, args, input_valid, args_valid, output_valid]
+      - !call
+          - prepare_preconditions
+          - !ref contract
+          - !ref before
+          - !ref args
+          - !call
+              - list
+              - !call [membership, input, !ref before, !call [get, !ref contract, input]]
+              - !call [membership, arguments, !ref args, !call [get, !ref contract, arguments]]
+    prepare_preconditions: !call
+      - fn
+      - [contract, before, args, checks]
+      - !call
+          - if
+          - !call [eq, !call [status, !ref checks], accepted]
+          - !call
+              - report
+              - !call
+                  - concat
+                  - !ref checks
+                  - !call
+                      - map
+                      - !call
+                          - fn
+                          - [spec]
+                          - !call [predicate2, !ref spec, !ref before, !ref args]
+                      - !call [get, !ref contract, preconditions]
+          - !call [report, !ref checks]
+    propose: !call
+      - fn
+      - [contract, before, args, change]
+      - !call
+          - try
+          - !call
+              - type_time
+              - !call
+                  - propose_checked
+                  - !ref contract
+                  - !ref before
+                  - !ref args
+                  - !ref change
+                  - !call [prepare, !ref contract, !ref before, !ref args]
+          - !call
+              - fn
+              - [error]
+              - !call [report, !call [list, !call [unknown, proposal, !ref error]]]
+    propose_checked: !call
+      - fn
+      - [contract, before, args, change, preparation]
+      - !call
+          - if
+          - !call [eq, !call [get, !ref preparation, status], accepted]
+          - !call
+              - review
+              - !ref contract
+              - !ref before
+              - !ref args
+              - !call [data, !call [call, !ref change, !ref before, !ref args]]
+          - !ref preparation
     report: !call
       - fn
       - [checks]
       - !call [dict, version, 1, status, !call [status, !ref checks], checks, !ref checks]
+    review: !call
+      - fn
+      - [contract, before, args, after]
+      - !call
+          - review_bound
+          - !call
+              - dict
+              - id
+              - !call [get, !ref contract, id]
+              - revision
+              - !call [get, !ref contract, revision]
+              - before
+              - !ref before
+              - args
+              - !ref args
+              - after
+              - !ref after
+          - !call [check, !ref contract, !ref before, !ref args, !ref after]
+    review_bound: !call
+      - fn
+      - [binding, checked]
+      - !call
+          - dict
+          - version
+          - 1
+          - status
+          - !call [get, !ref checked, status]
+          - binding
+          - !ref binding
+          - encoding
+          - !call [yaml_dump, !ref binding]
+          - checks
+          - !call [get, !ref checked, checks]
+    stale: !call
+      - fn
+      - []
+      - !call
+          - dict
+          - version
+          - 1
+          - status
+          - rejected
+          - checks
+          - !call [list, !call [dict, name, binding, status, rejected, reason, stale_review]]
     status: !call
       - fn
       - [checks]
@@ -219,4 +391,4 @@
       - [name, error]
       - !call [dict, name, !ref name, status, unknown, error, !ref error]
     yaml: !call [import, "std:yaml"]
-  - !call [dict, check, !ref check]
+  - !call [dict, check, !ref check, propose, !ref propose, apply, !ref apply]

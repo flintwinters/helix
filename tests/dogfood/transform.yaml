@@ -18,6 +18,11 @@ contract: !call
   - !call [fn, [before, args, after], !call [eq, !call [get, !ref before, completed], !call [get, !ref after, completed]]]
 t: !call [import, "std:test"]
 x: !call [import, "std:transform"]
+yaml: !call [import, "std:yaml"]
+base: {completed: [1], multiplier: 1}
+change: !call [fn, [before, args], !call [set, !ref before, multiplier, !ref args]]
+proposal: !call [x.propose, !ref contract, !ref base, 2, !ref change]
+application: !call [x.apply, !ref contract, !ref base, 2, !ref proposal]
 report: !call
   - t.suite
   -
@@ -47,3 +52,40 @@ report: !call
         - fn
         - []
         - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [effect, stdout, forbidden]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+    - name: proposal applies and receipt revalidates
+      run: !call
+        - fn
+        - []
+        - !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 2, !call [yaml.parse, !call [yaml.dump, !call [get, !ref application, receipt]]]], value], {completed: [1], multiplier: 2}]
+    - name: proposal refuses effectful change
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.propose, !ref contract, !ref base, 2, !call [fn, [before, args], !call [effect, stdout, forbidden]]], status], unknown]]
+    - name: changed base rejects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [2], multiplier: 1}, 2, !ref proposal], status], rejected]]
+    - name: changed arguments reject
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 3, !ref proposal], status], rejected]]
+    - name: numeric representation cannot change review base
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [1.0], multiplier: 1}, 2, !ref proposal], status], rejected]]
+    - name: signed zero cannot change review base
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {zero: {completed: [0.0], multiplier: 1}}
+          - !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [-0.0], multiplier: 1}, 2, !call [x.propose, !ref contract, !ref zero, 2, !ref change]], status], rejected]
+    - name: altered candidate rejects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 2, !call [set, !ref proposal, binding, !call [set, !call [get, !ref proposal, binding], after, {completed: [1], multiplier: 3}]]], status], rejected]]
+    - name: forged status rejects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 2, !call [set, !ref proposal, status, rejected]], status], rejected]]
+    - name: forged acceptance rejects
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {bad: !call [set, !ref contract, frame, !call [fn, [a, b, c], false]]}
+          - !call [t.equal, !call [get, !call [x.apply, !ref bad, !ref base, 2, !call [set, !call [x.propose, !ref bad, !ref base, 2, !ref change], status, accepted]], status], rejected]
+    - name: changed callbacks are rerun
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], false]], !ref base, 2, !ref proposal], status], rejected]]
+    - name: numeric representations differ
+      run: !call [fn, [], !call [assert, !call [and, !call [not, !call [yaml.same, 1, 1.0]], !call [not, !call [yaml.same, 0.0, -0.0]]]]]

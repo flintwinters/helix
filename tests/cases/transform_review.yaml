@@ -1,0 +1,25 @@
+# Public ordinary review and receipt representation.
+!call
+  - let
+  - x: !call [import, "std:transform"]
+    contract: !call
+      - dict
+      - id
+      - increment
+      - revision
+      - v1
+      - input
+      - !ref integer
+      - arguments
+      - !ref integer
+      - output
+      - !ref integer
+      - preconditions
+      - []
+      - postconditions
+      - !call [list, !call [dict, name, sum, predicate, !call [fn, [before, args, after], !call [eq, !ref after, !call [add, !ref before, !ref args]]]]]
+      - frame
+      - !call [fn, [before, args, after], true]
+    change: !call [fn, [before, args], !call [add, !ref before, !ref args]]
+    reviewed: !call [x.propose, !ref contract, 4, 3, !ref change]
+  - !call [dict, review, !ref reviewed, application, !call [x.apply, !ref contract, 4, 3, !ref reviewed]]

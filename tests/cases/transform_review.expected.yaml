@@ -1,0 +1,579 @@
+annotations:
+  - declaration:
+      code:
+        "$ref": descriptor
+      location:
+        path:
+          - "$call"
+          - 1
+          - prepare
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    runtime_values_omitted: true
+    target:
+      path:
+        - "$call"
+        - 1
+        - prepare
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 1
+      source: "std:transform"
+    type:
+      fields:
+        arguments: any
+        frame: function
+        id: string
+        input: any
+        output: any
+        postconditions:
+          of:
+            fields:
+              name: string
+              predicate: function
+            type: record
+          type: list
+        preconditions:
+          of:
+            fields:
+              name: string
+              predicate: function
+            type: record
+          type: list
+        revision: string
+      type: record
+    value:
+      arguments: integer
+      frame:
+        kind: function
+        location:
+          path:
+            - "$call"
+            - 1
+            - contract
+            - "$call"
+            - 16
+          source: "<root>"
+      id: increment
+      input: integer
+      output: integer
+      postconditions:
+        - name: sum
+          predicate:
+            kind: function
+            location:
+              path:
+                - "$call"
+                - 1
+                - contract
+                - "$call"
+                - 14
+                - "$call"
+                - 1
+                - "$call"
+                - 4
+              source: "<root>"
+      preconditions: []
+      revision: v1
+  - declaration:
+      code:
+        "$ref": descriptor
+      location:
+        path:
+          - "$call"
+          - 1
+          - checked
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    runtime_values_omitted: true
+    target:
+      path:
+        - "$call"
+        - 1
+        - checked
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 1
+      source: "std:transform"
+    type:
+      fields:
+        arguments: any
+        frame: function
+        id: string
+        input: any
+        output: any
+        postconditions:
+          of:
+            fields:
+              name: string
+              predicate: function
+            type: record
+          type: list
+        preconditions:
+          of:
+            fields:
+              name: string
+              predicate: function
+            type: record
+          type: list
+        revision: string
+      type: record
+    value:
+      arguments: integer
+      frame:
+        kind: function
+        location:
+          path:
+            - "$call"
+            - 1
+            - contract
+            - "$call"
+            - 16
+          source: "<root>"
+      id: increment
+      input: integer
+      output: integer
+      postconditions:
+        - name: sum
+          predicate:
+            kind: function
+            location:
+              path:
+                - "$call"
+                - 1
+                - contract
+                - "$call"
+                - 14
+                - "$call"
+                - 1
+                - "$call"
+                - 4
+              source: "<root>"
+      preconditions: []
+      revision: v1
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - "$call"
+          - 1
+          - predicate3
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    target:
+      path:
+        - "$call"
+        - 1
+        - predicate3
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+      source: "std:transform"
+    type: boolean
+    value: true
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - "$call"
+          - 1
+          - predicate3
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    target:
+      path:
+        - "$call"
+        - 1
+        - predicate3
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+      source: "std:transform"
+    type: boolean
+    value: true
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - same
+          - "$call"
+          - 3
+        source: "std:yaml"
+    kind: result
+    target:
+      path:
+        - same
+        - "$call"
+        - 2
+      source: "std:yaml"
+    type: boolean
+    value: true
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - same
+          - "$call"
+          - 3
+        source: "std:yaml"
+    kind: result
+    target:
+      path:
+        - same
+        - "$call"
+        - 2
+      source: "std:yaml"
+    type: boolean
+    value: true
+  - declaration:
+      code:
+        "$ref": descriptor
+      location:
+        path:
+          - "$call"
+          - 1
+          - checked
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    runtime_values_omitted: true
+    target:
+      path:
+        - "$call"
+        - 1
+        - checked
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 1
+      source: "std:transform"
+    type:
+      fields:
+        arguments: any
+        frame: function
+        id: string
+        input: any
+        output: any
+        postconditions:
+          of:
+            fields:
+              name: string
+              predicate: function
+            type: record
+          type: list
+        preconditions:
+          of:
+            fields:
+              name: string
+              predicate: function
+            type: record
+          type: list
+        revision: string
+      type: record
+    value:
+      arguments: integer
+      frame:
+        kind: function
+        location:
+          path:
+            - "$call"
+            - 1
+            - contract
+            - "$call"
+            - 16
+          source: "<root>"
+      id: increment
+      input: integer
+      output: integer
+      postconditions:
+        - name: sum
+          predicate:
+            kind: function
+            location:
+              path:
+                - "$call"
+                - 1
+                - contract
+                - "$call"
+                - 14
+                - "$call"
+                - 1
+                - "$call"
+                - 4
+              source: "<root>"
+      preconditions: []
+      revision: v1
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - "$call"
+          - 1
+          - predicate3
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    target:
+      path:
+        - "$call"
+        - 1
+        - predicate3
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+      source: "std:transform"
+    type: boolean
+    value: true
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - "$call"
+          - 1
+          - predicate3
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+          - "$call"
+          - 2
+          - "$call"
+          - 2
+        source: "std:transform"
+    kind: expect
+    target:
+      path:
+        - "$call"
+        - 1
+        - predicate3
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+      source: "std:transform"
+    type: boolean
+    value: true
+  - declaration:
+      code:
+        "$ref": boolean
+      location:
+        path:
+          - same
+          - "$call"
+          - 3
+        source: "std:yaml"
+    kind: result
+    target:
+      path:
+        - same
+        - "$call"
+        - 2
+      source: "std:yaml"
+    type: boolean
+    value: true
+root:
+  application:
+    receipt:
+      binding:
+        after: 7
+        args: 3
+        before: 4
+        id: increment
+        revision: v1
+      checks:
+        - name: input
+          status: accepted
+          violations: []
+        - name: arguments
+          status: accepted
+          violations: []
+        - name: output
+          status: accepted
+          violations: []
+        - name: sum
+          status: accepted
+        - name: frame
+          status: accepted
+      encoding: "after: 7\nargs: 3\nbefore: 4\nid: increment\nrevision: v1\n"
+      status: accepted
+      version: 1
+    status: accepted
+    value: 7
+    version: 1
+  review:
+    binding:
+      after: 7
+      args: 3
+      before: 4
+      id: increment
+      revision: v1
+    checks:
+      - name: input
+        status: accepted
+        violations: []
+      - name: arguments
+        status: accepted
+        violations: []
+      - name: output
+        status: accepted
+        violations: []
+      - name: sum
+        status: accepted
+      - name: frame
+        status: accepted
+    encoding: "after: 7\nargs: 3\nbefore: 4\nid: increment\nrevision: v1\n"
+    status: accepted
+    version: 1
+status: finished
+type_time_inputs:
+  - location:
+      path:
+        - "$call"
+        - 1
+        - propose
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+      source: "std:transform"
+    reads:
+      - function:
+          path:
+            - "$call"
+            - 1
+            - propose
+          source: "std:transform"
+        name: contract
+      - function:
+          path:
+            - "$call"
+            - 1
+            - propose
+          source: "std:transform"
+        name: before
+      - function:
+          path:
+            - "$call"
+            - 1
+            - propose
+          source: "std:transform"
+        name: args
+      - function:
+          path:
+            - "$call"
+            - 1
+            - propose
+          source: "std:transform"
+        name: change
+  - location:
+      path:
+        - "$call"
+        - 1
+        - apply
+        - "$call"
+        - 2
+        - "$call"
+        - 1
+      source: "std:transform"
+    reads:
+      - function:
+          path:
+            - "$call"
+            - 1
+            - apply
+          source: "std:transform"
+        name: contract
+      - function:
+          path:
+            - "$call"
+            - 1
+            - apply
+          source: "std:transform"
+        name: before
+      - function:
+          path:
+            - "$call"
+            - 1
+            - apply
+          source: "std:transform"
+        name: args
+      - function:
+          path:
+            - "$call"
+            - 1
+            - apply
+          source: "std:transform"
+        name: reviewed
