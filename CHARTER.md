@@ -208,7 +208,7 @@ workload that needs it (section 12); the others stay deferred.
   never enter execution (rule in `LANGUAGE.md`); restoration needs fresh grants and
   canary checks cover the command/SSH channels (`secret_effects`, `ssh_host`).
   Not established: secret-safe arbitrary data, provenance/plan/drift canaries,
-  secret-manager adapters. This is the single owner of those obligations.
+  secret-manager adapters.
 
 ## 3. Talking to the world — complete within supported adapter bounds
 
@@ -504,8 +504,6 @@ resolved only while dispatching a consuming effect (`secret_effects`,
 - [ ] Applying a plan: each step is an explicit effect recorded before it runs,
   resumes from the pending step, is idempotent, and leaves a fresh plan empty
 - [ ] Drift in both directions as data, per field, with the type's provenance
-- [ ] Secrets never appear in resolved configs, saved state, errors, plans or
-  drift reports (deferred; owned by the secret-bearing data item in section 2)
 
 ---
 
@@ -752,14 +750,6 @@ file contents, with captures suppressed before outcomes, snapshots and journals
 persist (`secret_effects`). Ordinary plaintext inputs and later secret-bearing
 observations are outside that boundary.
 
-- [ ] Secret disclosure canaries and secret-manager adapters are deferred, low
-  priority, and owned by the secret-bearing data item in section 2. Sketch for
-  adapters, if a workload ever needs them: a typed reference (provider,
-  path/key, optional version) resolved only in the host at the apply boundary;
-  distinguishable missing/denied/unreachable/malformed failures; reviews bind a
-  non-secret version or digest so rotation makes them stale; no caching by
-  default, explicit TTL and rotation behavior; previews resolve nothing. Qualify
-  one disposable Vault/OpenBao container; other managers are separate work.
 - [ ] Inventory data stays separate from authority: credentials, escalation and
   provider capabilities remain caller grants
 - [ ] Discoverable resolve/observe/plan/apply/verify commands with target
