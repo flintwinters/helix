@@ -5,6 +5,6 @@ mod lsp;
 mod source;
 
 pub use lsp::serve as lsp;
-pub use source::{check, format, schema};
+pub use source::{check, format, schema, strict};
 
 pub(crate) use body::evidence;

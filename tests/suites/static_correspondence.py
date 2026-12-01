@@ -35,8 +35,15 @@ def verify(h):
         analysis = h.helix("check", "-", stdin=text)
         report = yaml.safe_load(analysis.stdout)
         assert analysis.returncode == 0 and not report["diagnostics"] and not report["unchecked"], (source, report)
+        reflected = h.helix("exec", "--json", json.dumps(call("source_parse", text)))
+        assert reflected.returncode == 0, reflected
+        functions = [node for node in json.loads(reflected.stdout)["nodes"] if node["kind"] == "function"]
+        assert len(functions) == 1, functions
+        inferred = functions[0]["types"]["inferred_result"]
+        assert inferred is not None, (source, functions)
         result = checked(h, text)["result"]
         assert type(result) is type(expected) and result == expected, (source, result, expected)
-        membership = checked(h, json.dumps(call("is", {"$literal": result}, ref(result_type))))
-        assert membership is True, (source, result_type, result)
+        for evidence in (result_type, inferred):
+            membership = checked(h, json.dumps(call("is", {"$literal": result}, {"$literal": evidence})))
+            assert membership is True, (source, evidence, result)
     print(f"static/runtime correspondence: {len(cases)} annotated executions")

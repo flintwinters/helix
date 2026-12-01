@@ -367,7 +367,8 @@ def runtime(args, binary) -> int:
         from tooling.inventory import inventory
         return inventory(replace(test_context(), binary=binary).helix, ROOT)
     if command in ("run", "recover", "resume", "check"):
-        return subprocess.call([str(binary), command, *(["--evaluate"] if command == "check" and args.evaluate else []),
+        return subprocess.call([str(binary), command, *(["--evaluate"] if command == "check" and args.evaluate else
+                                  ["--strict"] if command == "check" and args.strict else []),
                                 *(["--annotations"] if command == "run" and args.annotations else
                                   ["--details"] if command == "run" and args.details else []), args.file], cwd=ROOT)
     if command in ("fmt", "step", "snapshot", "restore", "system-snapshot", "system-restore", "checkpoint", "target-release", "profile", "trace", "watch", "state", "repl", "schema", "lsp"):

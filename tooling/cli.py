@@ -139,7 +139,9 @@ def parser():
     run_details.add_argument("--details", action="store_true", help="include the execution inspection object graph")
     run_details.add_argument("--annotations", action="store_true",
                                help="include evaluation annotations (omitted by default; the count is reported as annotations_omitted)")
-    leaves["check"].add_argument("--evaluate", action="store_true", help="execute and collect independent runtime errors")
+    check_mode = leaves["check"].add_mutually_exclusive_group()
+    check_mode.add_argument("--evaluate", action="store_true", help="execute and collect independent runtime errors")
+    check_mode.add_argument("--strict", action="store_true", help="require the supported scalar function fragment and resolved type obligations")
     for name, description in {
         "fmt": "Emit canonical YAML source without executing",
         "step": "Inspect a program after a bounded number of transitions",

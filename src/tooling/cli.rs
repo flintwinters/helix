@@ -16,8 +16,9 @@ pub fn dispatch(args: &[String]) -> Option<ExitCode> {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     Some(match words.as_slice() {
         ["check", "--evaluate", _] | ["check", _, "--evaluate"] => return None,
-        ["check", path] => source(path, false),
-        ["fmt", path] => source(path, true),
+        ["check", "--strict", path] | ["check", path, "--strict"] => source(path, false, true),
+        ["check", path] => source(path, false, false),
+        ["fmt", path] => source(path, true, false),
         ["schema"] => {
             print!("{}", analysis::schema());
             ExitCode::SUCCESS
@@ -67,7 +68,7 @@ fn usage(message: &str) -> ExitCode {
     ExitCode::from(2)
 }
 
-fn source(path: &str, format: bool) -> ExitCode {
+fn source(path: &str, format: bool, strict: bool) -> ExitCode {
     let input = if path == "-" {
         std::io::read_to_string(std::io::stdin())
     } else {
@@ -92,7 +93,7 @@ fn source(path: &str, format: bool) -> ExitCode {
             }
         }
     } else {
-        let (output, valid) = analysis::check(&input);
+        let (output, valid) = if strict { analysis::strict(&input) } else { analysis::check(&input) };
         print!("{output}");
         if valid {
             ExitCode::SUCCESS

@@ -110,6 +110,55 @@ pub fn check(source: &str) -> (String, bool) {
     (crate::emit::document(&report), valid)
 }
 
+/// Fail closed on a deliberately small, source-local scalar function fragment.
+/// This is a type-compatibility analysis conditional on successful evaluation;
+/// it does not establish termination, absence of arithmetic faults, or a theorem
+/// about the implementation of the evaluator.
+pub fn strict(source: &str) -> (String, bool) {
+    use crate::graph::{Site, Syntax};
+    let (mut errors, mut unchecked) = analyze(source);
+    if let Ok(graph) = Graph::parse(source) {
+        let unsupported = |at, message: &str| graph.error(at, "unchecked", message.into()).to_value().plain_yaml().unwrap();
+        let scalar_type = |id| matches!(graph.syntax(id), Syntax::Reference(name) if matches!(name, "integer" | "float" | "boolean"));
+        if graph.form(ROOT) != Some("fn") || graph.call(ROOT).is_none_or(|items| items.len() != 4) {
+            unchecked.push(unsupported(ROOT, "strict analysis requires a single function with an explicit scalar result annotation"));
+        } else if let Ok(params) = graph.parameters(ROOT) {
+            for (name, annotation) in params {
+                if crate::builtins::descriptor(&name).is_some() || annotation.is_none_or(|id| !scalar_type(id)) {
+                    unchecked.push(unsupported(ROOT, "strict analysis requires scalar parameter annotations and unshadowed builtin names"));
+                }
+            }
+            let items = graph.call(ROOT).unwrap();
+            if !scalar_type(items[3]) {
+                unchecked.push(unsupported(items[3], "strict analysis supports integer, float and boolean result annotations"));
+            }
+            let mut pending = vec![items[2]];
+            while let Some(id) = pending.pop() {
+                match graph.syntax(id) {
+                    Syntax::Scalar(Yaml::Integer(_) | Yaml::Real(_) | Yaml::Boolean(_)) => {},
+                    Syntax::Reference(name) if matches!(graph.lexical_site(id, name), Some(Site::Parameter(function, _)) if function == ROOT) => {},
+                    Syntax::Call(parts) if matches!(graph.form(id), Some("add" | "sub" | "mul" | "div" | "mod" | "neg" | "lt" | "le" | "gt" | "ge" | "eq" | "ne" | "not" | "and" | "or" | "if")) => {
+                        pending.extend(parts.iter().skip(1).rev().copied());
+                    }
+                    _ => unchecked.push(unsupported(id, "expression is outside the strict scalar function fragment")),
+                }
+            }
+        } else {
+            errors.push(unsupported(ROOT, "malformed function parameters"));
+        }
+    }
+    let valid = errors.is_empty() && unchecked.is_empty();
+    let report = object([
+        ("version", Yaml::Integer(1)),
+        ("mode", Yaml::String("strict-scalar".into())),
+        ("status", Yaml::String(if valid { "ok" } else { "incomplete" }.into())),
+        ("claim", Yaml::String("source-local scalar annotation compatibility conditional on successful evaluation".into())),
+        ("diagnostics", Yaml::Array(errors)),
+        ("unchecked", Yaml::Array(unchecked)),
+    ]);
+    (crate::emit::document(&report), valid)
+}
+
 /// Literal contents are data even when their shape resembles executable syntax.
 fn literal_warnings(source: &str) -> Vec<Yaml> {
     let Ok(graph) = Graph::parse(source) else { return Vec::new() };

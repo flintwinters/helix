@@ -18,6 +18,7 @@ def check(ctx):
     try:
         checks_docs.verify(ctx)
         verify_checks(ctx)
+        verify_strict(ctx)
         verify_bodies(ctx)
         verify_declarative_annotations(ctx)
         verify_raw_descriptors(ctx)
@@ -73,6 +74,35 @@ def verify_checks(ctx):
     assert result.returncode == 1 and yaml.safe_load(result.stdout)['status'] == 'error', result
     schema = ctx.helix('schema')
     assert schema.returncode == 0 and json.loads(schema.stdout) == json.loads((ctx.root / 'editor/helix.schema.json').read_text()), schema
+
+
+def verify_strict(ctx):
+    """Strict scalar analysis fails closed at every unsupported source boundary."""
+    accepted = [
+        '!call [fn, [[x, !ref integer]], !call [add, !ref x, 1], !ref integer]',
+        '!call [fn, [[x, !ref boolean]], !call [if, !ref x, 1.0, 2.0], !ref float]',
+        '!call [fn, [], !call [div, 1, 0], !ref integer]',
+    ]
+    rejected = [
+        '!call [fn, [[x, !ref integer]], !ref x, !ref boolean]',
+        '!call [fn, [x], !ref x, !ref integer]',
+        '!call [fn, [], 1]',
+        '!call [fn, [], !call [len, []], !ref integer]',
+        '!call [fn, [], !call [import, "std:list"], !ref integer]',
+        '!call [fn, [[add, !ref integer]], !call [add, 1, 2], !ref integer]',
+        '!call [fn, [], !call [!call [fn, [], 1]], !ref integer]',
+        '!call [fn, [], !ref missing, !ref integer]',
+        'value: 1',
+        '[',
+    ]
+    for source in accepted + rejected:
+        result = ctx.helix('check', '--strict', '-', stdin=source)
+        report = yaml.safe_load(result.stdout)
+        assert report['mode'] == 'strict-scalar' and report['claim'].startswith('source-local'), report
+        if source in accepted:
+            assert result.returncode == 0 and report['status'] == 'ok' and not report['unchecked'] and not report['diagnostics'], (source, report)
+        else:
+            assert result.returncode == 1 and report['status'] == 'incomplete' and (report['unchecked'] or report['diagnostics']), (source, report)
 
 
 def static_report(ctx, source):

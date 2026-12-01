@@ -391,6 +391,15 @@ are not expressions. Migration: unresolved names that previously passed plain
 `check` now fail it, including in uncalled bodies; fix the name or provide the
 lexical binding. LSP diagnostics use the same check and source locations.
 
+`check --strict` accepts a single explicitly annotated scalar function in a restricted
+fragment of integer, float and boolean parameters, literals, arithmetic, comparisons,
+boolean operations and `if`. It fails on unsupported expressions, unresolved type
+obligations and diagnostics. Its source-local conclusion is annotation compatibility
+conditional on successful evaluation; it does not establish termination, absence of
+arithmetic faults, or a formal proof of evaluator correctness. Imports, nested functions,
+computed calls and unannotated parameters are outside this fragment. Use ordinary
+`check` for broader diagnostics.
+
 Plain `check` also runs a small non-executing type check (`src/tooling/analysis/body.rs`) over literals, annotated parameters, arithmetic, comparison, `if`, structural maps, constant-key record `get`/`set`, calls of named functions and literal annotation expressions (including `record` and `with_field`). It traverses computed call heads as well as operands, so annotated inline function bodies and nested `type_time` regions are checked even when the call target itself is unproved. Literal data remains opaque. It checks explicit `expect(value, type)` annotations, annotated function bodies against their declared results, call arguments against parameter types, and `type_time` regions for effectful execution. Every written function parameter annotation is inspected even when the function is uncalled; supported declarations are validated, and unsupported declarations receive an explicit `unchecked` obligation. Constructing or returning a function does not execute its body; invoking a visible function does. Computed callees remain unproved, while `pure_function_of` retains its stronger transitive contract. A mismatch whose types share no value, or an `effect` inside a region, is a `type` diagnostic. A mismatch that may or may not hold, or an expression outside the fragment, is listed in the report's `unchecked` list and does not fail the check; the LSP shows only definite errors.
 
 Structural map inference retains known fields even when a sibling expression is unknown. Every written field is present; unknown field types remain `any`. Required fields with incompatible types or missing required fields establish definite failure, while incompatible optional fields may overlap by omission. Dynamic keys, optional-key reads, unsupported callbacks and `!literal` data remain outside this structural fragment. The production test-policy regressions require plain `check` to reject an integer `status` or string `exit_code` without executing orchestration; this does not prove the entire policy or replace independent host validation.
