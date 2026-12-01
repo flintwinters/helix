@@ -190,7 +190,7 @@ No implicit conversion, with one exception: **numeric promotion**. `int` op `int
 | `!call [keys, !ref map]` | list of keys |
 | `!call [has, !ref x, !ref y]` | map: key present; list: element present (by `eq`); string: substring present |
 
-**Conversion and inspection**: `!call [str, !ref scalar]`, `!call [int, !ref x]` (floats truncate toward zero; strings must parse), `!call [float, !ref x]`, `!call [type, !ref x]` (`integer`, `float`, `string`, `boolean`, `null`, `list`, `map`, `function`). A type is a value: a primitive name or a declaration map. `!call [is, !ref x, !ref t]` tests `x` against any declared type (or `any`); an unknown name is a `type` error.
+**Conversion and inspection**: `!call [str, !ref scalar]`, `!call [int, !ref x]` (floats truncate toward zero; strings must parse), `!call [float, !ref x]`, `!call [type, !ref x]` (`integer`, `float`, `string`, `boolean`, `null`, `list`, `map`, `function`, `vm`). A type is a value: a primitive name or a declaration map. `!call [is, !ref x, !ref t]` tests `x` against any declared type (or `any`); an unknown name is a `type` error.
 
 ## First-class types
 
@@ -334,22 +334,6 @@ Imports evaluate to their document's value. Finished output embeds the evaluated
 Standard libraries are Helix source embedded in the executable. See the
 [standard library catalog](LIBRARY.md#standard-libraries) for exports and contracts.
 
-### Host inventory
-
-See [Host inventory](HOST.md#host-inventory).
-
-### Resource composition
-
-See [Resource composition](HOST.md#resource-composition).
-
-### Resource provider contract
-
-See [Resource provider contract](HOST.md#resource-provider-contract).
-
-### Guarded command resources
-
-See [Guarded command resources](HOST.md#guarded-command-resources).
-
 ### Pinned dependencies
 
 The minimal package model is **vendored paths pinned by the consuming repository**.
@@ -375,10 +359,6 @@ copying just the main file or emitted state need not.
 checks relocation, independent versions, and failure when a dependency is absent.
 The embedded `std:` library is pinned separately by the Helix executable version.
 
-### List helpers
-
-See [List helpers](LIBRARY.md#list-helpers).
-
 ## Checking programs
 
 Plain `check` reports `unbound` for an explicit reference or named call whose
@@ -387,9 +367,7 @@ exact dotted bindings and function captures; primitive type references and
 registered builtin call heads remain valid. It does not execute source or load
 imports, and does not infer whether an imported, computed or parameter value
 contains a requested member. Literal payloads and parameter-name declarations
-are not expressions. Migration: unresolved names that previously passed plain
-`check` now fail it, including in uncalled bodies; fix the name or provide the
-lexical binding. LSP diagnostics use the same check and source locations.
+are not expressions. LSP diagnostics use the same check and source locations.
 
 `check --strict` accepts a single explicitly annotated scalar function in a restricted
 fragment of integer, float and boolean parameters, literals, arithmetic, comparisons,
@@ -404,22 +382,22 @@ The report lists checked functions, their declared and inferred type evidence, a
 locations and inferred results of supported calls only on success. Use ordinary `check` for
 broader diagnostics.
 
-Plain `check` also runs a small non-executing type check (`src/tooling/analysis/body.rs`) over literals, annotated parameters, arithmetic, comparison, `if`, structural maps, constant-key record `get`/`set`, calls of named functions and literal annotation expressions (including `record` and `with_field`). It traverses computed call heads as well as operands, so annotated inline function bodies and nested `type_time` regions are checked even when the call target itself is unproved. Literal data remains opaque. It checks explicit `expect(value, type)` annotations, annotated function bodies against their declared results, call arguments against parameter types, and `type_time` regions for effectful execution. Every written function parameter annotation is inspected even when the function is uncalled; supported declarations are validated, and unsupported declarations receive an explicit `unchecked` obligation. Constructing or returning a function does not execute its body; invoking a visible function does. Computed callees remain unproved, while `pure_function_of` retains its stronger transitive contract. A mismatch whose types share no value, or an `effect` inside a region, is a `type` diagnostic. An encountered obligation that may or may not hold is listed in the report's `unchecked` list and does not fail the check; unsupported expressions and calls do not always produce an obligation. An empty ordinary `unchecked` list therefore does not establish complete coverage. The LSP shows only definite errors.
+Plain `check` also runs a small non-executing type check over literals, annotated parameters, arithmetic, comparison, boolean forms, `if`, `let`, structural maps and sequences, constant-key record `get`/`set`, calls of named functions and literal annotation expressions (including `record` and `with_field`). It traverses computed call heads as well as operands, so annotated inline function bodies and nested `type_time` regions are checked even when the call target itself is unproved. Literal data remains opaque. It checks explicit `expect(value, type)` annotations, annotated function bodies against their declared results, call arguments against parameter types, and `type_time` regions for effectful execution. Every written function parameter annotation is inspected even when the function is uncalled; supported declarations are validated, and unsupported declarations receive an explicit `unchecked` obligation. Constructing or returning a function does not execute its body; invoking a visible function does. Computed callees remain unproved, while `pure_function_of` retains its stronger transitive contract. A mismatch whose types share no value, or an `effect` inside a region, is a `type` diagnostic. An encountered obligation that may or may not hold is listed in the report's `unchecked` list and does not fail the check; unsupported expressions and calls do not always produce an obligation. An empty ordinary `unchecked` list therefore does not establish complete coverage. The LSP shows only definite errors.
 
-Structural map inference retains known fields even when a sibling expression is unknown. Every written field is present; unknown field types remain `any`. Required fields with incompatible types or missing required fields establish definite failure, while incompatible optional fields may overlap by omission. Dynamic keys, optional-key reads, unsupported callbacks and `!literal` data remain outside this structural fragment. The production test-policy regressions require plain `check` to reject an integer `status` or string `exit_code` without executing orchestration; this does not prove the entire policy or replace independent host validation.
+Structural map inference retains known fields even when a sibling expression is unknown. Every written field is present; unknown field types remain `any`. Required fields with incompatible types or missing required fields establish definite failure, while incompatible optional fields may overlap by omission. Dynamic keys, optional-key reads, unsupported callbacks and `!literal` data remain outside this structural fragment.
 
 Sequence inference combines element types, retaining `any` for unknown elements. `map` and `filter` check list inputs and visible callback signatures without executing callbacks or specializing their bodies. `map` retains the callback's declared result type; `filter` retains the input element type and checks for a boolean callback result. Empty sequence inputs skip callback obligations, matching execution. Only a directly written nonempty sequence establishes that a callback must run: incompatible signatures on lists of unknown length remain `unchecked`. Scalar callback names remain string values; use an explicit reference to a function. Unannotated or computed callbacks retain unresolved obligations.
 
 Strings up to 256 UTF-8 bytes retain their exact literal type, allowing plain `check` to reject a misspelled constant against a literal or enum annotation. Longer strings widen to `string`. Sequences retain at most 32 type alternatives, collapsing adjacent repeats. Inferred type trees use the same 4096-node limit as annotation shapes, with field names and direct literal strings limited to the runtime value-size budget. Collection and function-signature construction account for expanded child types before retaining them, so compact alias graphs cannot expand into unbounded inferred trees. Oversized collections widen to `list` or `map`; other oversized results remain unknown. Widening still checks child expressions and reports unresolved obligations where a contract cannot be proved. These are analysis precision limits, not total process-memory limits or changes to execution semantics.
 
-Annotation aliases follow explicit `!ref` lookups without executing them; scalar strings remain literal type names even when a binding has the same spelling. Safely materialized malformed declarations, including unknown literal type names, produce structured `type` diagnostics at the annotation expression. Computed annotations outside this fragment remain `unchecked`; the checker does not evaluate arbitrary expressions, load imports or execute predicates to decide them. Cycles, more than eight constructor levels, expanded descriptors beyond 4096 values/keys, or expanded strings beyond the runtime value-size limit remain unchecked. Memoized alias resolution prevents repeated source expansion; the descriptor budget also bounds the work passed to the shared type parser. These limits affect analysis only, not runtime type semantics. All independent annotation obligations in the written source are visited; a failed declaration or value does not stop checks of sibling annotations. This is bounded static analysis, not a promise to compute every terminating type-time expression. Plain `check` preserves its versioned `mode: static` report (`status: ok` or `error`, `diagnostics` and `unchecked`), rather than emitting an evaluated VM root. Exit codes are 0 without definite errors, 1 with diagnostics and 2 for usage or input-file failures; a zero exit does not discharge listed `unchecked` obligations. The maintained static suite applies the production mutation generator to annotated source and checks this report contract without executing the damaged programs.
+Annotation aliases follow explicit `!ref` lookups without executing them; scalar strings remain literal type names even when a binding has the same spelling. Safely materialized malformed declarations, including unknown literal type names, produce structured `type` diagnostics at the annotation expression. Computed annotations outside this fragment remain `unchecked`; the checker does not evaluate arbitrary expressions, load imports or execute predicates to decide them. Cycles, more than eight constructor levels, expanded descriptors beyond 4096 values/keys, or expanded strings beyond the runtime value-size limit remain unchecked. Memoized alias resolution prevents repeated source expansion; the descriptor budget also bounds the work passed to the shared type parser. These limits affect analysis only, not runtime type semantics. All independent annotation obligations in the written source are visited; a failed declaration or value does not stop checks of sibling annotations. This is bounded static analysis, not a promise to compute every terminating type-time expression. Plain `check` preserves its versioned `mode: static` report (`status: ok` or `error`, `diagnostics` and `unchecked`), rather than emitting an evaluated VM root. Exit codes are 0 without definite errors, 1 with diagnostics and 2 for usage or input-file failures; a zero exit does not discharge listed `unchecked` obligations.
 
-**Static fragment, inference scope and guarantees.** The statically checked fragment is exactly what `body.rs` infers: literals, annotated parameters, arithmetic/comparison/boolean forms, `if`, `let`, `expect`, structural maps and sequences, constant-key `get`/`set`, `map`/`filter` with visible callbacks, calls of declared functions, and literal annotation expressions. Inference uses the runtime's type algebra (`Ty::below` for proved membership, `Ty::overlaps` for definite disjointness); the checker has no competing relation. Annotations are never required: an unannotated parameter has no static type (`any`), and an unannotated function result is inferred from its body, so a caller sees a precise result without a declaration. A declared annotation always wins over inference and remains enforced at run time. Each obligation the checker creates has one of three outcomes: `diagnostics` (the types share no value, so the program certainly fails when the obligation is reached), `unchecked` with kind `unchecked` (an encountered obligation is outside the fragment or only possibly satisfied), or `unchecked` with kind `exhausted` (an analysis bound was hit: the 4096-node shape budget, value-size budget or constructor depth; the result is treated as unknown). A clean report guarantees only that no definite mismatch exists in the fragment; it does not discharge `unchecked` or `exhausted` entries, prove termination, or prove run-time success.
+**Inference and guarantees.** Annotations are never required: an unannotated parameter has no static type (`any`), and an unannotated function result is inferred from its body, so a caller sees a precise result without a declaration. A declared annotation always wins over inference and remains enforced at run time. Each obligation the checker creates has one of three outcomes: `diagnostics` (the types share no value, so the program certainly fails when the obligation is reached), `unchecked` with kind `unchecked` (an encountered obligation is outside the fragment or only possibly satisfied), or `unchecked` with kind `exhausted` (an analysis bound was hit: the 4096-node shape budget, value-size budget or constructor depth; the result is treated as unknown). A clean report guarantees only that no definite mismatch exists in the fragment; it does not discharge `unchecked` or `exhausted` entries, prove termination, or prove run-time success.
 
 Static checks also report `warnings` for executable-looking forms inside `!literal`:
 these forms are data, and the warning does not change status or imply an error.
 
-`./manage.py check --evaluate FILE` (or `helix check --evaluate FILE`) evaluates the current pure language and collects independent errors across sequence entries in order and mapping fields by canonical key, deduplicating failures reached through multiple dependents. It uses the same annotations, evaluator, and import policy as `run`; it does not enter type time or statically analyze uncalled function bodies or unchosen branches. Output includes `mode: check`, with `root` on success or an `errors` list on failure. Only errors raised inside explicit `type_time` regions carry `phase: type`; repeated failures of the same dependency are deduplicated within each phase. This replaces the former top-level `phase: type` marker on check output; consumers should inspect `mode` for collection mode and each error’s `phase` for type-time origin. Exit codes are 0 for success, 1 for program errors and 2 for usage or input-file failures. Successful ordinary-data roots retain the YAML round-trip contract; function/machine roots use the named inspection contract.
+`./manage.py check --evaluate FILE` (or `helix check --evaluate FILE`) evaluates the current pure language and collects independent errors across sequence entries in order and mapping fields by canonical key, deduplicating failures reached through multiple dependents. It uses the same annotations, evaluator, and import policy as `run`; it does not enter type time or statically analyze uncalled function bodies or unchosen branches. Output includes `mode: check`, with `root` on success or an `errors` list on failure. Only errors raised inside explicit `type_time` regions carry `phase: type`; repeated failures of the same dependency are deduplicated within each phase. Exit codes are 0 for success, 1 for program errors and 2 for usage or input-file failures. Successful ordinary-data roots retain the YAML round-trip contract; function/machine roots use the named inspection contract.
 
 ## Classes, machines and drift
 
@@ -723,7 +701,7 @@ replayed merely because its VM request is still pending.
 
 `helix exec --input DATA --file QUERY` evaluates QUERY once, then invokes its
 one-argument function with ordinary YAML data from DATA (`-` means stdin).
-`helix exec --stream --file QUERY` consumes YAML documents incrementally, framed with `---` and `...`; each invocation
+`helix exec --stream --file QUERY` consumes YAML documents incrementally, framed with `---` and `...` (or legacy single-line JSON records); each invocation
 uses fresh execution state and returns a list of ordinary-data output records.
 Empty lists suppress records. Outputs flush per input; earlier outputs survive a
 later failure. Queries link once, retaining their immutable lexical captures.
