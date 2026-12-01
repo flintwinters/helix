@@ -21,7 +21,8 @@ def check(ctx):
     assert [view["transition"] for view in versions] == list(range(len(versions)))
     assert versions[-1]["status"] == "finished"
     normal = ctx.helix("run", "-", stdin=source)
-    assert versions[-1]["state"] == yaml.safe_load(normal.stdout)
+    detailed = ctx.helix("run", "--details", "-", stdin=source)
+    assert detailed.returncode == 0 and versions[-1]["state"] == yaml.safe_load(detailed.stdout)
     assert len({str(view["location"]) for view in versions}) > 2
     limited = ctx.helix("trace", "-", "--limit", "2", stdin=source)
     assert limited.returncode == 0

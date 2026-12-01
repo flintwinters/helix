@@ -30,6 +30,9 @@ def verify(h):
         ({"type": "tuple", "of": ["boolean", {"type": "enum", "values": ["a", "b"]}]},
          [list(row) for row in itertools.product([False, True], ["a", "b"])]),
         ({"type": "tuple", "of": ["never", "boolean"]}, []),
+        ({"type": "tuple", "of": ["boolean", {"type": "tuple", "of": ["null", "boolean"]}]},
+         [[a, [None, b]] for a, b in itertools.product([False, True], repeat=2)]),
+        ({"type": "enum", "values": [None, False, True]}, [None, False, True]),
     ]
     for descriptor, expected in cases:
         source = program(call("t.finite_values", {"$literal": descriptor}))
@@ -40,7 +43,8 @@ def verify(h):
     invalid = ["integer", "string", {"type": "enum", "values": [1]},
                {"type": "enum", "values": [-0.0]}, {"type": "literal", "value": [1]},
                {"type": "enum", "values": []},
-               {"type": "tuple", "of": ["never", {"type": "enum", "values": []}]}]
+               {"type": "tuple", "of": ["never", {"type": "enum", "values": []}]},
+               {"type": "tuple", "of": ["never", "integer"]}]
     for descriptor in invalid:
         result = h.helix("run", "-", stdin=program(call("t.finite_values", {"$literal": descriptor})))
         assert result.returncode == 1 and yaml.safe_load(result.stdout)["status"] == "error", (descriptor, result.stdout)
