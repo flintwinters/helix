@@ -203,13 +203,12 @@ workload that needs it (section 12); the others stay deferred.
 - [ ] Fleet recovery: section 11's fleet orchestration and recovery list. It
   composes per-host journals and target coordination; a fleet record never
   replaces them.
-- [ ] Secret-bearing ordinary data (bound today: opaque caller-granted handles,
-  section 11)
-  - [ ] Secret-derived values never serialize as plaintext: snapshots, journals,
-    inspection, diagnostics and provenance summaries retain only handles or
-    redactions, and the propagation rule is stated in `LANGUAGE.md`
-  - [x] Restoration requires the caller to supply secret inputs again
-  - [ ] Canary secrets through every serialization path, verified independently
+- [ ] Secret-bearing ordinary data — **deferred, low priority; do not work on it
+  without a workload that needs it.** Bound today: opaque caller-granted handles
+  never enter execution (rule in `LANGUAGE.md`); restoration needs fresh grants and
+  canary checks cover the command/SSH channels (`secret_effects`, `ssh_host`).
+  Not established: secret-safe arbitrary data, provenance/plan/drift canaries,
+  secret-manager adapters. This is the single owner of those obligations.
 
 ## 3. Talking to the world — complete within supported adapter bounds
 
@@ -506,7 +505,7 @@ resolved only while dispatching a consuming effect (`secret_effects`,
   resumes from the pending step, is idempotent, and leaves a fresh plan empty
 - [ ] Drift in both directions as data, per field, with the type's provenance
 - [ ] Secrets never appear in resolved configs, saved state, errors, plans or
-  drift reports (section 11 owns the operational obligations)
+  drift reports (deferred; owned by the secret-bearing data item in section 2)
 
 ---
 
@@ -753,10 +752,9 @@ file contents, with captures suppressed before outcomes, snapshots and journals
 persist (`secret_effects`). Ordinary plaintext inputs and later secret-bearing
 observations are outside that boundary.
 
-- [ ] No secret disclosure through command arguments, captured output, errors,
-  diffs, logs, plans, drift reports or persisted state, verified with canary
-  secrets in every channel
-- [ ] Secret-manager adapters behind caller grants: a typed reference (provider,
+- [ ] Secret disclosure canaries and secret-manager adapters are deferred, low
+  priority, and owned by the secret-bearing data item in section 2. Sketch for
+  adapters, if a workload ever needs them: a typed reference (provider,
   path/key, optional version) resolved only in the host at the apply boundary;
   distinguishable missing/denied/unreachable/malformed failures; reviews bind a
   non-secret version or digest so rotation makes them stale; no caching by
