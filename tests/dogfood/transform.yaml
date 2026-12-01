@@ -1,0 +1,49 @@
+contract: !call
+  - dict
+  - id
+  - multiplier
+  - revision
+  - v1
+  - input
+  - !ref map
+  - arguments
+  - !ref integer
+  - output
+  - !ref map
+  - preconditions
+  - !call [list, !call [dict, name, positive, predicate, !call [fn, [before, args], !call [gt, !ref args, 0]]]]
+  - postconditions
+  - !call [list, !call [dict, name, changed, predicate, !call [fn, [before, args, after], !call [eq, !call [get, !ref after, multiplier], !ref args]]]]
+  - frame
+  - !call [fn, [before, args, after], !call [eq, !call [get, !ref before, completed], !call [get, !ref after, completed]]]
+t: !call [import, "std:test"]
+x: !call [import, "std:transform"]
+report: !call
+  - t.suite
+  -
+    - name: permitted change accepted
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref contract, {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], accepted]]
+    - name: frame rejects unrelated change
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref contract, {completed: [1], multiplier: 1}, 2, {completed: [9], multiplier: 2}], status], rejected]]
+    - name: failed input rejects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref contract, {completed: [1], multiplier: 1}, wrong, {}], status], rejected]]
+    - name: callback exception is unknown
+      run: !call
+        - fn
+        - []
+        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+    - name: nonboolean callback is unknown
+      run: !call
+        - fn
+        - []
+        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], 1]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+    - name: failed precondition gates frame
+      run: !call
+        - fn
+        - []
+        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], {completed: [1], multiplier: 1}, 0, {completed: [1], multiplier: 0}], status], rejected]
+    - name: effect attempt is unknown
+      run: !call
+        - fn
+        - []
+        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [effect, stdout, forbidden]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]

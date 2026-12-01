@@ -1,7 +1,6 @@
 # Versioned resource lifecycle through ordinary callbacks and the existing effect engine.
 # Provider code and caller-supplied capability descriptions are not authority.
 # Every plan/type check is enforced in type_time; only observe/apply may request effects.
-yaml: !call [import, "std:yaml"]
 apply: !call
   - fn
   - [p, args, ctx, review]
@@ -430,3 +429,4 @@ verify_result: !call
   - fn
   - [p, args, ctx, review, result]
   - !call [verified, !ref review, !ref result, !call [check, !ref p, !ref args, !ref ctx]]
+yaml: !call [import, "std:yaml"]
