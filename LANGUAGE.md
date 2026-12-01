@@ -440,6 +440,12 @@ Machine state is compared as data. `!call [drift, !ref class, !ref actual]` retu
 [`std:provider` contract](HOST.md#resource-provider-contract) supplies an explicit reviewed
 application lifecycle for provider callbacks; complete declarative machine
 application remains future work. A `!call [secret, !ref ref]` handle (`{type: secret, ref}`) is the only value a `secret`-typed field accepts; inline strings are rejected.
+Secret propagation rule: execution never holds secret plaintext. The handle is the only
+representation inside a machine, so snapshots, journals, inspection and diagnostics can
+contain only it. The host resolves a handle outside the VM at dispatch, from caller
+authority supplied again on every run or restoration, and replaces the captured output of a
+secret-consuming effect with empty strings. No builtin dereferences a handle, so no
+secret-derived value exists in execution data. Contract details: [HOST.md](HOST.md#opaque-secret-inputs).
 
 Collection helpers used to build such data: `!call [list, ...]` and `!call [dict, !ref k, !ref v, ...]` evaluate their arguments (plain strings in literal lists and maps are data, not symbols), `values` returns a map's values and `duplicates` returns repeated list members.
 

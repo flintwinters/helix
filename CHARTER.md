@@ -208,7 +208,7 @@ workload that needs it (section 12); the others stay deferred.
   - [ ] Secret-derived values never serialize as plaintext: snapshots, journals,
     inspection, diagnostics and provenance summaries retain only handles or
     redactions, and the propagation rule is stated in `LANGUAGE.md`
-  - [ ] Restoration requires the caller to supply secret inputs again
+  - [x] Restoration requires the caller to supply secret inputs again
   - [ ] Canary secrets through every serialization path, verified independently
 
 ## 3. Talking to the world — complete within supported adapter bounds
