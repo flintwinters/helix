@@ -380,8 +380,8 @@ validate_sources: !call
           - !call [dict, source, static]
           - !call
               - require
-              - !call [eq, !call [duplicates, !ref sources], []]
+              - !call [eq, !call [sequences.duplicates, !ref sources], []]
               - inventory_duplicate_source
               - Dynamic source labels must be unique
-              - !call [dict, sources, !call [duplicates, !ref sources]]
+              - !call [dict, sources, !call [sequences.duplicates, !ref sources]]
               - !ref dynamic

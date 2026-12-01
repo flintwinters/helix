@@ -13,6 +13,7 @@ hostnames: !call
           - !call [get, !call [get, !ref m, values], hostname]
       - !ref fleet
   - !ref list
+lists: !call [import, "std:list"]
 machine: !call
   - extend
   - machine
@@ -37,7 +38,7 @@ services: !call
 unique_hostnames: !call
   - fn
   - [[fleet, !ref list]]
-  - !call [eq, !call [duplicates, !call [hostnames, !ref fleet]], []]
+  - !call [eq, !call [lists.duplicates, !call [hostnames, !ref fleet]], []]
   - !ref boolean
 users: !call
   - class

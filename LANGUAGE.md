@@ -447,7 +447,7 @@ authority supplied again on every run or restoration, and replaces the captured 
 secret-consuming effect with empty strings. No builtin dereferences a handle, so no
 secret-derived value exists in execution data. Contract details: [HOST.md](HOST.md#opaque-secret-inputs).
 
-Collection helpers used to build such data: `!call [list, ...]` and `!call [dict, !ref k, !ref v, ...]` evaluate their arguments (plain strings in literal lists and maps are data, not symbols), `values` returns a map's values and `duplicates` returns repeated list members.
+Collection helpers used to build such data: `!call [list, ...]` and `!call [dict, !ref k, !ref v, ...]` evaluate their arguments (plain strings in literal lists and maps are data, not symbols), `values` returns a map's values; `std:list.duplicates` returns repeated list members.
 
 `std:convergence.compare(wanted, observed)` and `plan(wanted, observed)` own the
 pure comparison and plan policy over maps. The public `drift` and `converge`

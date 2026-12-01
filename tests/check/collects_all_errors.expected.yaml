@@ -1,6 +1,51 @@
 annotations:
   - declaration:
       code:
+        "$ref": list
+      location:
+        path:
+          - duplicates
+          - "$call"
+          - 1
+          - 0
+          - 1
+        source: "std:list"
+    kind: parameter
+    target:
+      path:
+        - fleet_unique
+        - "$call"
+        - 1
+        - "$call"
+        - 1
+        - "$call"
+        - 1
+      source: "<root>"
+    type: list
+    value:
+      - 1
+      - 1
+  - declaration:
+      code:
+        "$ref": list
+      location:
+        path:
+          - duplicates
+          - "$call"
+          - 3
+        source: "std:list"
+    kind: result
+    target:
+      path:
+        - duplicates
+        - "$call"
+        - 2
+      source: "std:list"
+    type: list
+    value:
+      - 1
+  - declaration:
+      code:
         "$ref": endpoint
       location:
         path:
@@ -89,7 +134,7 @@ errors:
       - fleet_unique
   - column: 34
     kind: unbound
-    line: 15
+    line: 16
     message: "unbound symbol `nothing_here`"
     reference:
       - unbound_use

@@ -363,3 +363,5 @@ Reflection stops before its evidence exceeds 8 MB and validates the completed
 record against ordinary-data bounds. Expanded typed paths can exhaust those
 bounds even for a small source; indexing emits a `limit` diagnostic and an
 incomplete summary, while `source_parse` raises `limit`.
+
+`std:list.duplicates(xs)` returns each repeated member once, in order of its first repetition, retaining the repeated occurrence’s representation. It uses language equality and ordinary fold work and iteration budgets. The former `duplicates` builtin has moved to this library function.

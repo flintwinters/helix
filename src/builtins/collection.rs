@@ -22,7 +22,6 @@ pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
         "append" => append(args),
         "keys" => keys(&args[0]),
         "values" => values(&args[0]),
-        "duplicates" => duplicates(&args[0]),
         "has" => has(args),
         _ => unreachable!("`{actor}` is not a collection builtin"),
     }
@@ -262,18 +261,6 @@ fn values(value: &Value) -> Result<Value, Fault> {
         Value::Hash(h) => Ok(Value::Array(h.values().cloned().collect())),
         other => Err(Fault::expected(0, "map", other)),
     }
-}
-
-/// Each element that occurs more than once (by `eq`), listed once, in order of first repetition.
-fn duplicates(value: &Value) -> Result<Value, Fault> {
-    let Value::Array(items) = value else { return Err(Fault::expected(0, "list", value)) };
-    let mut repeated: Vec<Value> = Vec::new();
-    for (i, item) in items.iter().enumerate() {
-        if items[..i].iter().any(|earlier| equal(earlier, item)) && !repeated.iter().any(|seen| equal(seen, item)) {
-            repeated.push(item.clone());
-        }
-    }
-    Ok(Value::Array(repeated.into()))
 }
 
 /// `[dict, key, value, key, value, ...]`: a map whose keys and values are evaluated expressions.

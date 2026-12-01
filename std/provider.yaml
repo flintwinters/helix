@@ -367,7 +367,7 @@ valid_steps: !call
       - !call
           - eq
           - !call
-              - duplicates
+              - lists.duplicates
               - !call
                   - map
                   - !call

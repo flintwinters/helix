@@ -801,7 +801,7 @@
                   - !call
                       - eq
                       - !call
-                          - duplicates
+                          - lists.duplicates
                           - !call [concat, !call [get, !ref r, select], !ref custom_names]
                       - []
                   - !call
@@ -840,7 +840,7 @@
               - if
               - !call
                   - and
-                  - !call [eq, !call [duplicates, !call [get, !ref s, selectors]], []]
+                  - !call [eq, !call [lists.duplicates, !call [get, !ref s, selectors]], []]
                   - !call
                       - lists.all
                       - !call [get, !ref s, selectors]

@@ -2478,7 +2478,7 @@ objects:
         - fizzbuzz
       source: "<root>"
     program:
-      ref: object34
+      ref: object35
   object1:
     bindings:
       words:
@@ -2523,8 +2523,29 @@ objects:
         - frequency
       source: "<root>"
     program:
-      ref: object34
+      ref: object35
   object10:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - xs
+            - "$ref": list
+          - fallback
+        - "$call":
+            - get
+            - "$ref": xs
+            - 0
+            - "$ref": fallback
+    environment: []
+    kind: function
+    location:
+      path:
+        - first
+      source: "std:list"
+    program:
+      ref: object35
+  object11:
     bindings:
       flatten:
         code:
@@ -2552,8 +2573,8 @@ objects:
         - flat_map
       source: "std:list"
     program:
-      ref: object34
-  object11:
+      ref: object35
+  object12:
     bindings:
       flatten:
         code:
@@ -2615,8 +2636,8 @@ objects:
         - flatten
       source: "std:list"
     program:
-      ref: object34
-  object12:
+      ref: object35
+  object13:
     bindings: {}
     code:
       "$call":
@@ -2653,8 +2674,8 @@ objects:
         - frequencies
       source: "std:list"
     program:
-      ref: object34
-  object13:
+      ref: object35
+  object14:
     bindings:
       grouping.by:
         code:
@@ -2680,8 +2701,8 @@ objects:
         - group_by
       source: "std:list"
     program:
-      ref: object34
-  object14:
+      ref: object35
+  object15:
     bindings: {}
     code:
       "$call":
@@ -2724,8 +2745,8 @@ objects:
         - by
       source: "std:group"
     program:
-      ref: object34
-  object15:
+      ref: object35
+  object16:
     bindings: {}
     code:
       "$call":
@@ -2758,8 +2779,8 @@ objects:
         - last
       source: "std:list"
     program:
-      ref: object34
-  object16:
+      ref: object35
+  object17:
     bindings:
       number:
         code:
@@ -2789,8 +2810,8 @@ objects:
         - abs
       source: "std:math"
     program:
-      ref: object34
-  object17:
+      ref: object35
+  object18:
     bindings:
       max:
         code:
@@ -2831,8 +2852,8 @@ objects:
         - clamp
       source: "std:math"
     program:
-      ref: object34
-  object18:
+      ref: object35
+  object19:
     bindings:
       number:
         code:
@@ -2862,38 +2883,7 @@ objects:
         - max
       source: "std:math"
     program:
-      ref: object34
-  object19:
-    bindings:
-      number:
-        code:
-          path:
-            - number
-          source: "std:math"
-    code:
-      "$call":
-        - fn
-        - - - a
-            - "$ref": number
-          - - b
-            - "$ref": number
-        - "$call":
-            - if
-            - "$call":
-                - lt
-                - "$ref": a
-                - "$ref": b
-            - "$ref": a
-            - "$ref": b
-        - "$ref": number
-    environment: []
-    kind: function
-    location:
-      path:
-        - min
-      source: "std:math"
-    program:
-      ref: object34
+      ref: object35
   object2:
     bindings:
       find_index:
@@ -2930,8 +2920,39 @@ objects:
         - all
       source: "std:list"
     program:
-      ref: object34
+      ref: object35
   object20:
+    bindings:
+      number:
+        code:
+          path:
+            - number
+          source: "std:math"
+    code:
+      "$call":
+        - fn
+        - - - a
+            - "$ref": number
+          - - b
+            - "$ref": number
+        - "$call":
+            - if
+            - "$call":
+                - lt
+                - "$ref": a
+                - "$ref": b
+            - "$ref": a
+            - "$ref": b
+        - "$ref": number
+    environment: []
+    kind: function
+    location:
+      path:
+        - min
+      source: "std:math"
+    program:
+      ref: object35
+  object21:
     bindings:
       number:
         code:
@@ -2964,8 +2985,8 @@ objects:
         - sign
       source: "std:math"
     program:
-      ref: object34
-  object21:
+      ref: object35
+  object22:
     bindings:
       number:
         code:
@@ -2989,8 +3010,8 @@ objects:
         - square
       source: "std:math"
     program:
-      ref: object34
-  object22:
+      ref: object35
+  object23:
     bindings: {}
     code:
       "$call":
@@ -3037,8 +3058,8 @@ objects:
         - partition
       source: "std:list"
     program:
-      ref: object34
-  object23:
+      ref: object35
+  object24:
     bindings:
       math.number:
         code:
@@ -3075,8 +3096,8 @@ objects:
         - product
       source: "std:list"
     program:
-      ref: object34
-  object24:
+      ref: object35
+  object25:
     bindings:
       math.max:
         code:
@@ -3141,8 +3162,8 @@ objects:
         - range
       source: "std:list"
     program:
-      ref: object34
-  object25:
+      ref: object35
+  object26:
     bindings:
       reverse:
         code:
@@ -3198,8 +3219,8 @@ objects:
         - reverse
       source: "std:list"
     program:
-      ref: object34
-  object26:
+      ref: object35
+  object27:
     bindings:
       sort_by:
         code:
@@ -3230,8 +3251,8 @@ objects:
         - sort
       source: "std:list"
     program:
-      ref: object34
-  object27:
+      ref: object35
+  object28:
     bindings:
       sort_by:
         code:
@@ -3324,8 +3345,8 @@ objects:
         - sort_by
       source: "std:list"
     program:
-      ref: object34
-  object28:
+      ref: object35
+  object29:
     bindings:
       math.number:
         code:
@@ -3362,8 +3383,38 @@ objects:
         - sum
       source: "std:list"
     program:
-      ref: object34
-  object29:
+      ref: object35
+  object3:
+    bindings:
+      find_index:
+        code:
+          path:
+            - find_index
+          source: "std:list"
+    code:
+      "$call":
+        - fn
+        - - - xs
+            - "$ref": list
+          - - predicate
+            - "$ref": function
+        - "$call":
+            - ge
+            - "$call":
+                - find_index
+                - "$ref": xs
+                - "$ref": predicate
+            - 0
+        - "$ref": boolean
+    environment: []
+    kind: function
+    location:
+      path:
+        - any
+      source: "std:list"
+    program:
+      ref: object35
+  object30:
     bindings:
       math.min:
         code:
@@ -3405,38 +3456,8 @@ objects:
         - take
       source: "std:list"
     program:
-      ref: object34
-  object3:
-    bindings:
-      find_index:
-        code:
-          path:
-            - find_index
-          source: "std:list"
-    code:
-      "$call":
-        - fn
-        - - - xs
-            - "$ref": list
-          - - predicate
-            - "$ref": function
-        - "$call":
-            - ge
-            - "$call":
-                - find_index
-                - "$ref": xs
-                - "$ref": predicate
-            - 0
-        - "$ref": boolean
-    environment: []
-    kind: function
-    location:
-      path:
-        - any
-      source: "std:list"
-    program:
-      ref: object34
-  object30:
+      ref: object35
+  object31:
     bindings: {}
     code:
       "$call":
@@ -3470,8 +3491,8 @@ objects:
         - unique
       source: "std:list"
     program:
-      ref: object34
-  object31:
+      ref: object35
+  object32:
     bindings:
       math.min:
         code:
@@ -3523,8 +3544,8 @@ objects:
         - zip
       source: "std:list"
     program:
-      ref: object34
-  object32:
+      ref: object35
+  object33:
     bindings:
       l.range:
         code:
@@ -3584,8 +3605,8 @@ objects:
         - prime
       source: "<root>"
     program:
-      ref: object34
-  object33:
+      ref: object35
+  object34:
     bindings:
       l.range:
         code:
@@ -3676,8 +3697,8 @@ objects:
         - words
       source: "<root>"
     program:
-      ref: object34
-  object34:
+      ref: object35
+  object35:
     kind: program
     sources:
       - code:
@@ -4012,6 +4033,65 @@ objects:
                       - "$call":
                           - len
                           - "$ref": xs
+              - "$ref": list
+          duplicates:
+            "$call":
+              - fn
+              - - - xs
+                  - "$ref": list
+              - "$call":
+                  - get
+                  - "$call":
+                      - fold
+                      - "$call":
+                          - fn
+                          - - state
+                            - item
+                          - "$call":
+                              - if
+                              - "$call":
+                                  - has
+                                  - "$call":
+                                      - get
+                                      - "$ref": state
+                                      - seen
+                                  - "$ref": item
+                              - "$call":
+                                  - if
+                                  - "$call":
+                                      - has
+                                      - "$call":
+                                          - get
+                                          - "$ref": state
+                                          - repeated
+                                      - "$ref": item
+                                  - "$ref": state
+                                  - "$call":
+                                      - set
+                                      - "$ref": state
+                                      - repeated
+                                      - "$call":
+                                          - append
+                                          - "$call":
+                                              - get
+                                              - "$ref": state
+                                              - repeated
+                                          - "$ref": item
+                              - "$call":
+                                  - set
+                                  - "$ref": state
+                                  - seen
+                                  - "$call":
+                                      - append
+                                      - "$call":
+                                          - get
+                                          - "$ref": state
+                                          - seen
+                                      - "$ref": item
+                      - repeated: []
+                        seen: []
+                      - "$ref": xs
+                  - repeated
               - "$ref": list
           enumerate:
             "$call":
@@ -4769,7 +4849,7 @@ objects:
         - count
       source: "std:list"
     program:
-      ref: object34
+      ref: object35
   object5:
     bindings:
       math.min:
@@ -4814,8 +4894,77 @@ objects:
         - drop
       source: "std:list"
     program:
-      ref: object34
+      ref: object35
   object6:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - xs
+            - "$ref": list
+        - "$call":
+            - get
+            - "$call":
+                - fold
+                - "$call":
+                    - fn
+                    - - state
+                      - item
+                    - "$call":
+                        - if
+                        - "$call":
+                            - has
+                            - "$call":
+                                - get
+                                - "$ref": state
+                                - seen
+                            - "$ref": item
+                        - "$call":
+                            - if
+                            - "$call":
+                                - has
+                                - "$call":
+                                    - get
+                                    - "$ref": state
+                                    - repeated
+                                - "$ref": item
+                            - "$ref": state
+                            - "$call":
+                                - set
+                                - "$ref": state
+                                - repeated
+                                - "$call":
+                                    - append
+                                    - "$call":
+                                        - get
+                                        - "$ref": state
+                                        - repeated
+                                    - "$ref": item
+                        - "$call":
+                            - set
+                            - "$ref": state
+                            - seen
+                            - "$call":
+                                - append
+                                - "$call":
+                                    - get
+                                    - "$ref": state
+                                    - seen
+                                - "$ref": item
+                - repeated: []
+                  seen: []
+                - "$ref": xs
+            - repeated
+        - "$ref": list
+    environment: []
+    kind: function
+    location:
+      path:
+        - duplicates
+      source: "std:list"
+    program:
+      ref: object35
+  object7:
     bindings:
       range:
         code:
@@ -4852,8 +5001,8 @@ objects:
         - enumerate
       source: "std:list"
     program:
-      ref: object34
-  object7:
+      ref: object35
+  object8:
     bindings:
       find_index:
         code:
@@ -4893,8 +5042,8 @@ objects:
         - find
       source: "std:list"
     program:
-      ref: object34
-  object8:
+      ref: object35
+  object9:
     bindings: {}
     code:
       "$call":
@@ -4951,28 +5100,7 @@ objects:
         - find_index
       source: "std:list"
     program:
-      ref: object34
-  object9:
-    bindings: {}
-    code:
-      "$call":
-        - fn
-        - - - xs
-            - "$ref": list
-          - fallback
-        - "$call":
-            - get
-            - "$ref": xs
-            - 0
-            - "$ref": fallback
-    environment: []
-    kind: function
-    location:
-      path:
-        - first
-      source: "std:list"
-    program:
-      ref: object34
+      ref: object35
 root:
   fizzbuzz:
     ref: object0
@@ -5009,45 +5137,47 @@ root:
       ref: object4
     drop:
       ref: object5
-    enumerate:
+    duplicates:
       ref: object6
-    find:
+    enumerate:
       ref: object7
-    find_index:
+    find:
       ref: object8
-    first:
+    find_index:
       ref: object9
-    flat_map:
+    first:
       ref: object10
-    flatten:
+    flat_map:
       ref: object11
-    frequencies:
+    flatten:
       ref: object12
-    group_by:
+    frequencies:
       ref: object13
+    group_by:
+      ref: object14
     grouping:
       by:
-        ref: object14
+        ref: object15
     last:
-      ref: object15
+      ref: object16
     math:
       abs:
-        ref: object16
-      clamp:
         ref: object17
-      max:
+      clamp:
         ref: object18
-      min:
+      max:
         ref: object19
+      min:
+        ref: object20
       number:
         of:
           - integer
           - float
         type: union
       sign:
-        ref: object20
-      square:
         ref: object21
+      square:
+        ref: object22
     numbers:
       of:
         of:
@@ -5056,27 +5186,27 @@ root:
         type: union
       type: list
     partition:
-      ref: object22
-    product:
       ref: object23
-    range:
+    product:
       ref: object24
-    reverse:
+    range:
       ref: object25
-    sort:
+    reverse:
       ref: object26
-    sort_by:
+    sort:
       ref: object27
-    sum:
+    sort_by:
       ref: object28
-    take:
+    sum:
       ref: object29
-    unique:
+    take:
       ref: object30
-    zip:
+    unique:
       ref: object31
+    zip:
+      ref: object32
   prime:
-    ref: object32
+    ref: object33
   prime_boundaries:
     - false
     - false
@@ -5106,5 +5236,5 @@ root:
     "café": 1
     "猫": 2
   words:
-    ref: object33
+    ref: object34
 status: finished

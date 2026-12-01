@@ -1064,7 +1064,7 @@ objects:
         - done
       source: "std:dependency"
     program:
-      ref: object60
+      ref: object61
   object1:
     bindings: {}
     code:
@@ -1097,7 +1097,7 @@ objects:
         - index_by
       source: "std:map"
     program:
-      ref: object60
+      ref: object61
   object10:
     bindings:
       failure_report:
@@ -1155,7 +1155,7 @@ objects:
         - check_guarded
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object11:
     bindings:
       checked_types:
@@ -1226,7 +1226,7 @@ objects:
         - checked
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object12:
     bindings:
       lists.all:
@@ -1334,7 +1334,7 @@ objects:
         - checked_types
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object13:
     bindings: {}
     code:
@@ -1356,7 +1356,7 @@ objects:
         - 2
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object14:
     bindings:
       validated_data:
@@ -1381,7 +1381,7 @@ objects:
         - data
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object15:
     bindings: {}
     code:
@@ -1410,7 +1410,7 @@ objects:
         - failure_report
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object16:
     bindings:
       find_index:
@@ -1447,7 +1447,7 @@ objects:
         - all
       source: "std:list"
     program:
-      ref: object60
+      ref: object61
   object17:
     bindings:
       find_index:
@@ -1477,7 +1477,7 @@ objects:
         - any
       source: "std:list"
     program:
-      ref: object60
+      ref: object61
   object18:
     bindings: {}
     code:
@@ -1501,7 +1501,7 @@ objects:
         - count
       source: "std:list"
     program:
-      ref: object60
+      ref: object61
   object19:
     bindings:
       math.min:
@@ -1546,7 +1546,7 @@ objects:
         - drop
       source: "std:list"
     program:
-      ref: object60
+      ref: object61
   object2:
     bindings: {}
     code:
@@ -1582,8 +1582,77 @@ objects:
         - merge
       source: "std:map"
     program:
-      ref: object60
+      ref: object61
   object20:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - xs
+            - "$ref": list
+        - "$call":
+            - get
+            - "$call":
+                - fold
+                - "$call":
+                    - fn
+                    - - state
+                      - item
+                    - "$call":
+                        - if
+                        - "$call":
+                            - has
+                            - "$call":
+                                - get
+                                - "$ref": state
+                                - seen
+                            - "$ref": item
+                        - "$call":
+                            - if
+                            - "$call":
+                                - has
+                                - "$call":
+                                    - get
+                                    - "$ref": state
+                                    - repeated
+                                - "$ref": item
+                            - "$ref": state
+                            - "$call":
+                                - set
+                                - "$ref": state
+                                - repeated
+                                - "$call":
+                                    - append
+                                    - "$call":
+                                        - get
+                                        - "$ref": state
+                                        - repeated
+                                    - "$ref": item
+                        - "$call":
+                            - set
+                            - "$ref": state
+                            - seen
+                            - "$call":
+                                - append
+                                - "$call":
+                                    - get
+                                    - "$ref": state
+                                    - seen
+                                - "$ref": item
+                - repeated: []
+                  seen: []
+                - "$ref": xs
+            - repeated
+        - "$ref": list
+    environment: []
+    kind: function
+    location:
+      path:
+        - duplicates
+      source: "std:list"
+    program:
+      ref: object61
+  object21:
     bindings:
       range:
         code:
@@ -1620,8 +1689,8 @@ objects:
         - enumerate
       source: "std:list"
     program:
-      ref: object60
-  object21:
+      ref: object61
+  object22:
     bindings:
       find_index:
         code:
@@ -1661,8 +1730,8 @@ objects:
         - find
       source: "std:list"
     program:
-      ref: object60
-  object22:
+      ref: object61
+  object23:
     bindings: {}
     code:
       "$call":
@@ -1719,8 +1788,8 @@ objects:
         - find_index
       source: "std:list"
     program:
-      ref: object60
-  object23:
+      ref: object61
+  object24:
     bindings: {}
     code:
       "$call":
@@ -1740,8 +1809,8 @@ objects:
         - first
       source: "std:list"
     program:
-      ref: object60
-  object24:
+      ref: object61
+  object25:
     bindings:
       flatten:
         code:
@@ -1769,8 +1838,8 @@ objects:
         - flat_map
       source: "std:list"
     program:
-      ref: object60
-  object25:
+      ref: object61
+  object26:
     bindings:
       flatten:
         code:
@@ -1832,8 +1901,8 @@ objects:
         - flatten
       source: "std:list"
     program:
-      ref: object60
-  object26:
+      ref: object61
+  object27:
     bindings: {}
     code:
       "$call":
@@ -1870,8 +1939,8 @@ objects:
         - frequencies
       source: "std:list"
     program:
-      ref: object60
-  object27:
+      ref: object61
+  object28:
     bindings:
       grouping.by:
         code:
@@ -1897,8 +1966,8 @@ objects:
         - group_by
       source: "std:list"
     program:
-      ref: object60
-  object28:
+      ref: object61
+  object29:
     bindings: {}
     code:
       "$call":
@@ -1941,41 +2010,7 @@ objects:
         - by
       source: "std:group"
     program:
-      ref: object60
-  object29:
-    bindings: {}
-    code:
-      "$call":
-        - fn
-        - - - xs
-            - "$ref": list
-          - fallback
-        - "$call":
-            - if
-            - "$call":
-                - eq
-                - "$call":
-                    - len
-                    - "$ref": xs
-                - 0
-            - "$ref": fallback
-            - "$call":
-                - get
-                - "$ref": xs
-                - "$call":
-                    - sub
-                    - "$call":
-                        - len
-                        - "$ref": xs
-                    - 1
-    environment: []
-    kind: function
-    location:
-      path:
-        - last
-      source: "std:list"
-    program:
-      ref: object60
+      ref: object61
   object3:
     bindings:
       select:
@@ -2017,8 +2052,42 @@ objects:
         - omit
       source: "std:map"
     program:
-      ref: object60
+      ref: object61
   object30:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - xs
+            - "$ref": list
+          - fallback
+        - "$call":
+            - if
+            - "$call":
+                - eq
+                - "$call":
+                    - len
+                    - "$ref": xs
+                - 0
+            - "$ref": fallback
+            - "$call":
+                - get
+                - "$ref": xs
+                - "$call":
+                    - sub
+                    - "$call":
+                        - len
+                        - "$ref": xs
+                    - 1
+    environment: []
+    kind: function
+    location:
+      path:
+        - last
+      source: "std:list"
+    program:
+      ref: object61
+  object31:
     bindings:
       number:
         code:
@@ -2048,8 +2117,8 @@ objects:
         - abs
       source: "std:math"
     program:
-      ref: object60
-  object31:
+      ref: object61
+  object32:
     bindings:
       max:
         code:
@@ -2090,8 +2159,8 @@ objects:
         - clamp
       source: "std:math"
     program:
-      ref: object60
-  object32:
+      ref: object61
+  object33:
     bindings:
       number:
         code:
@@ -2121,8 +2190,8 @@ objects:
         - max
       source: "std:math"
     program:
-      ref: object60
-  object33:
+      ref: object61
+  object34:
     bindings:
       number:
         code:
@@ -2152,8 +2221,8 @@ objects:
         - min
       source: "std:math"
     program:
-      ref: object60
-  object34:
+      ref: object61
+  object35:
     bindings:
       number:
         code:
@@ -2186,8 +2255,8 @@ objects:
         - sign
       source: "std:math"
     program:
-      ref: object60
-  object35:
+      ref: object61
+  object36:
     bindings:
       number:
         code:
@@ -2211,8 +2280,8 @@ objects:
         - square
       source: "std:math"
     program:
-      ref: object60
-  object36:
+      ref: object61
+  object37:
     bindings: {}
     code:
       "$call":
@@ -2259,8 +2328,8 @@ objects:
         - partition
       source: "std:list"
     program:
-      ref: object60
-  object37:
+      ref: object61
+  object38:
     bindings:
       math.number:
         code:
@@ -2297,8 +2366,8 @@ objects:
         - product
       source: "std:list"
     program:
-      ref: object60
-  object38:
+      ref: object61
+  object39:
     bindings:
       math.max:
         code:
@@ -2363,8 +2432,51 @@ objects:
         - range
       source: "std:list"
     program:
-      ref: object60
-  object39:
+      ref: object61
+  object4:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - source
+            - "$ref": map
+          - - key
+            - "$ref": string
+        - "$call":
+            - fold
+            - "$call":
+                - fn
+                - - result
+                  - name
+                - "$call":
+                    - if
+                    - "$call":
+                        - eq
+                        - "$ref": name
+                        - "$ref": key
+                    - "$ref": result
+                    - "$call":
+                        - set
+                        - "$ref": result
+                        - "$ref": name
+                        - "$call":
+                            - get
+                            - "$ref": source
+                            - "$ref": name
+            - {}
+            - "$call":
+                - keys
+                - "$ref": source
+        - "$ref": map
+    environment: []
+    kind: function
+    location:
+      path:
+        - remove
+      source: "std:map"
+    program:
+      ref: object61
+  object40:
     bindings:
       reverse:
         code:
@@ -2420,51 +2532,8 @@ objects:
         - reverse
       source: "std:list"
     program:
-      ref: object60
-  object4:
-    bindings: {}
-    code:
-      "$call":
-        - fn
-        - - - source
-            - "$ref": map
-          - - key
-            - "$ref": string
-        - "$call":
-            - fold
-            - "$call":
-                - fn
-                - - result
-                  - name
-                - "$call":
-                    - if
-                    - "$call":
-                        - eq
-                        - "$ref": name
-                        - "$ref": key
-                    - "$ref": result
-                    - "$call":
-                        - set
-                        - "$ref": result
-                        - "$ref": name
-                        - "$call":
-                            - get
-                            - "$ref": source
-                            - "$ref": name
-            - {}
-            - "$call":
-                - keys
-                - "$ref": source
-        - "$ref": map
-    environment: []
-    kind: function
-    location:
-      path:
-        - remove
-      source: "std:map"
-    program:
-      ref: object60
-  object40:
+      ref: object61
+  object41:
     bindings:
       sort_by:
         code:
@@ -2495,8 +2564,8 @@ objects:
         - sort
       source: "std:list"
     program:
-      ref: object60
-  object41:
+      ref: object61
+  object42:
     bindings:
       sort_by:
         code:
@@ -2589,8 +2658,8 @@ objects:
         - sort_by
       source: "std:list"
     program:
-      ref: object60
-  object42:
+      ref: object61
+  object43:
     bindings:
       math.number:
         code:
@@ -2627,8 +2696,8 @@ objects:
         - sum
       source: "std:list"
     program:
-      ref: object60
-  object43:
+      ref: object61
+  object44:
     bindings:
       math.min:
         code:
@@ -2670,8 +2739,8 @@ objects:
         - take
       source: "std:list"
     program:
-      ref: object60
-  object44:
+      ref: object61
+  object45:
     bindings: {}
     code:
       "$call":
@@ -2705,8 +2774,8 @@ objects:
         - unique
       source: "std:list"
     program:
-      ref: object60
-  object45:
+      ref: object61
+  object46:
     bindings:
       math.min:
         code:
@@ -2758,8 +2827,8 @@ objects:
         - zip
       source: "std:list"
     program:
-      ref: object60
-  object46:
+      ref: object61
+  object47:
     bindings:
       mutated:
         code:
@@ -2819,8 +2888,8 @@ objects:
         - mutate
       source: "std:provider"
     program:
-      ref: object60
-  object47:
+      ref: object61
+  object48:
     bindings:
       data:
         code:
@@ -2886,8 +2955,8 @@ objects:
         - mutated
       source: "std:provider"
     program:
-      ref: object60
-  object48:
+      ref: object61
+  object49:
     bindings:
       checked:
         code:
@@ -2940,8 +3009,53 @@ objects:
         - plan
       source: "std:provider"
     program:
-      ref: object60
-  object49:
+      ref: object61
+  object5:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - source
+            - "$ref": map
+          - - requested
+            - "$call":
+                - list_of
+                - "$ref": string
+        - "$call":
+            - fold
+            - "$call":
+                - fn
+                - - result
+                  - name
+                - "$call":
+                    - if
+                    - "$call":
+                        - has
+                        - "$ref": requested
+                        - "$ref": name
+                    - "$call":
+                        - set
+                        - "$ref": result
+                        - "$ref": name
+                        - "$call":
+                            - get
+                            - "$ref": source
+                            - "$ref": name
+                    - "$ref": result
+            - {}
+            - "$call":
+                - keys
+                - "$ref": source
+        - "$ref": map
+    environment: []
+    kind: function
+    location:
+      path:
+        - select
+      source: "std:map"
+    program:
+      ref: object61
+  object50:
     bindings:
       data:
         code:
@@ -2992,53 +3106,8 @@ objects:
         - plan_checked
       source: "std:provider"
     program:
-      ref: object60
-  object5:
-    bindings: {}
-    code:
-      "$call":
-        - fn
-        - - - source
-            - "$ref": map
-          - - requested
-            - "$call":
-                - list_of
-                - "$ref": string
-        - "$call":
-            - fold
-            - "$call":
-                - fn
-                - - result
-                  - name
-                - "$call":
-                    - if
-                    - "$call":
-                        - has
-                        - "$ref": requested
-                        - "$ref": name
-                    - "$call":
-                        - set
-                        - "$ref": result
-                        - "$ref": name
-                        - "$call":
-                            - get
-                            - "$ref": source
-                            - "$ref": name
-                    - "$ref": result
-            - {}
-            - "$call":
-                - keys
-                - "$ref": source
-        - "$ref": map
-    environment: []
-    kind: function
-    location:
-      path:
-        - select
-      source: "std:map"
-    program:
-      ref: object60
-  object50:
+      ref: object61
+  object51:
     bindings:
       data:
         code:
@@ -3096,8 +3165,8 @@ objects:
         - planned
       source: "std:provider"
     program:
-      ref: object60
-  object51:
+      ref: object61
+  object52:
     bindings: {}
     code:
       "$call":
@@ -3121,8 +3190,8 @@ objects:
         - require
       source: "std:provider"
     program:
-      ref: object60
-  object52:
+      ref: object61
+  object53:
     bindings: {}
     code:
       "$call":
@@ -3174,8 +3243,8 @@ objects:
         - reviewed
       source: "std:provider"
     program:
-      ref: object60
-  object53:
+      ref: object61
+  object54:
     bindings: {}
     code:
       "$call":
@@ -3202,13 +3271,18 @@ objects:
         - unsupported
       source: "std:provider"
     program:
-      ref: object60
-  object54:
+      ref: object61
+  object55:
     bindings:
       lists.all:
         code:
           path:
             - all
+          source: "std:list"
+      lists.duplicates:
+        code:
+          path:
+            - duplicates
           source: "std:list"
       require:
         code:
@@ -3225,7 +3299,7 @@ objects:
             - "$call":
                 - eq
                 - "$call":
-                    - duplicates
+                    - lists.duplicates
                     - "$call":
                         - map
                         - "$call":
@@ -3270,8 +3344,8 @@ objects:
         - valid_steps
       source: "std:provider"
     program:
-      ref: object60
-  object55:
+      ref: object61
+  object56:
     bindings: {}
     code:
       "$call":
@@ -3286,8 +3360,8 @@ objects:
         - validated_data
       source: "std:provider"
     program:
-      ref: object60
-  object56:
+      ref: object61
+  object57:
     bindings: {}
     code:
       "$call":
@@ -3346,8 +3420,8 @@ objects:
         - verified
       source: "std:provider"
     program:
-      ref: object60
-  object57:
+      ref: object61
+  object58:
     bindings:
       check:
         code:
@@ -3383,8 +3457,8 @@ objects:
         - verify_result
       source: "std:provider"
     program:
-      ref: object60
-  object58:
+      ref: object61
+  object59:
     bindings: {}
     code:
       "$call":
@@ -3424,63 +3498,7 @@ objects:
         - ready
       source: "std:dependency"
     program:
-      ref: object60
-  object59:
-    bindings:
-      maps.omit:
-        code:
-          path:
-            - omit
-          source: "std:map"
-      ready:
-        code:
-          path:
-            - ready
-          source: "std:dependency"
-    code:
-      "$call":
-        - fn
-        - - state
-        - "$call":
-            - let
-            - batch:
-                "$call":
-                  - ready
-                  - "$ref": pending
-                  - "$ref": order
-              order:
-                "$call":
-                  - get
-                  - "$ref": state
-                  - order
-              pending:
-                "$call":
-                  - get
-                  - "$ref": state
-                  - pending
-            - "$call":
-                - set
-                - "$call":
-                    - set
-                    - {}
-                    - order
-                    - "$call":
-                        - concat
-                        - "$ref": order
-                        - "$ref": batch
-                - pending
-                - "$call":
-                    - maps.omit
-                    - "$ref": pending
-                    - "$ref": batch
-    environment: []
-    kind: function
-    location:
-      path:
-        - step
-      source: "std:dependency"
-    program:
-      ref: object60
+      ref: object61
   object6:
     bindings:
       done:
@@ -3597,8 +3615,64 @@ objects:
         - plan
       source: "std:dependency"
     program:
-      ref: object60
+      ref: object61
   object60:
+    bindings:
+      maps.omit:
+        code:
+          path:
+            - omit
+          source: "std:map"
+      ready:
+        code:
+          path:
+            - ready
+          source: "std:dependency"
+    code:
+      "$call":
+        - fn
+        - - state
+        - "$call":
+            - let
+            - batch:
+                "$call":
+                  - ready
+                  - "$ref": pending
+                  - "$ref": order
+              order:
+                "$call":
+                  - get
+                  - "$ref": state
+                  - order
+              pending:
+                "$call":
+                  - get
+                  - "$ref": state
+                  - pending
+            - "$call":
+                - set
+                - "$call":
+                    - set
+                    - {}
+                    - order
+                    - "$call":
+                        - concat
+                        - "$ref": order
+                        - "$ref": batch
+                - pending
+                - "$call":
+                    - maps.omit
+                    - "$ref": pending
+                    - "$ref": batch
+    environment: []
+    kind: function
+    location:
+      path:
+        - step
+      source: "std:dependency"
+    program:
+      ref: object61
+  object61:
     kind: program
     sources:
       - code:
@@ -4641,7 +4715,7 @@ objects:
                   - "$call":
                       - eq
                       - "$call":
-                          - duplicates
+                          - lists.duplicates
                           - "$call":
                               - map
                               - "$call":
@@ -4834,6 +4908,65 @@ objects:
                       - "$call":
                           - len
                           - "$ref": xs
+              - "$ref": list
+          duplicates:
+            "$call":
+              - fn
+              - - - xs
+                  - "$ref": list
+              - "$call":
+                  - get
+                  - "$call":
+                      - fold
+                      - "$call":
+                          - fn
+                          - - state
+                            - item
+                          - "$call":
+                              - if
+                              - "$call":
+                                  - has
+                                  - "$call":
+                                      - get
+                                      - "$ref": state
+                                      - seen
+                                  - "$ref": item
+                              - "$call":
+                                  - if
+                                  - "$call":
+                                      - has
+                                      - "$call":
+                                          - get
+                                          - "$ref": state
+                                          - repeated
+                                      - "$ref": item
+                                  - "$ref": state
+                                  - "$call":
+                                      - set
+                                      - "$ref": state
+                                      - repeated
+                                      - "$call":
+                                          - append
+                                          - "$call":
+                                              - get
+                                              - "$ref": state
+                                              - repeated
+                                          - "$ref": item
+                              - "$call":
+                                  - set
+                                  - "$ref": state
+                                  - seen
+                                  - "$call":
+                                      - append
+                                      - "$call":
+                                          - get
+                                          - "$ref": state
+                                          - seen
+                                      - "$ref": item
+                      - repeated: []
+                        seen: []
+                      - "$ref": xs
+                  - repeated
               - "$ref": list
           enumerate:
             "$call":
@@ -5628,7 +5761,7 @@ objects:
         - apply
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object8:
     bindings:
       mutate:
@@ -5696,7 +5829,7 @@ objects:
         - apply_checked
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
   object9:
     bindings:
       check_guarded:
@@ -5748,7 +5881,7 @@ objects:
         - check
       source: "std:provider"
     program:
-      ref: object60
+      ref: object61
 root:
   checks:
     missing: []
@@ -5871,45 +6004,47 @@ root:
           ref: object18
         drop:
           ref: object19
-        enumerate:
+        duplicates:
           ref: object20
-        find:
+        enumerate:
           ref: object21
-        find_index:
+        find:
           ref: object22
-        first:
+        find_index:
           ref: object23
-        flat_map:
+        first:
           ref: object24
-        flatten:
+        flat_map:
           ref: object25
-        frequencies:
+        flatten:
           ref: object26
-        group_by:
+        frequencies:
           ref: object27
+        group_by:
+          ref: object28
         grouping:
           by:
-            ref: object28
+            ref: object29
         last:
-          ref: object29
+          ref: object30
         math:
           abs:
-            ref: object30
-          clamp:
             ref: object31
-          max:
+          clamp:
             ref: object32
-          min:
+          max:
             ref: object33
+          min:
+            ref: object34
           number:
             of:
               - integer
               - float
             type: union
           sign:
-            ref: object34
-          square:
             ref: object35
+          square:
+            ref: object36
         numbers:
           of:
             of:
@@ -5918,29 +6053,29 @@ root:
             type: union
           type: list
         partition:
-          ref: object36
-        product:
           ref: object37
-        range:
+        product:
           ref: object38
-        reverse:
+        range:
           ref: object39
-        sort:
+        reverse:
           ref: object40
-        sort_by:
+        sort:
           ref: object41
-        sum:
+        sort_by:
           ref: object42
-        take:
+        sum:
           ref: object43
-        unique:
+        take:
           ref: object44
-        zip:
+        unique:
           ref: object45
+        zip:
+          ref: object46
       mutate:
-        ref: object46
-      mutated:
         ref: object47
+      mutated:
+        ref: object48
       name:
         check:
           ref: object13
@@ -5954,15 +6089,15 @@ root:
           type: refine
         type: list
       plan:
-        ref: object48
-      plan_checked:
         ref: object49
-      planned:
+      plan_checked:
         ref: object50
-      require:
+      planned:
         ref: object51
-      reviewed:
+      require:
         ref: object52
+      reviewed:
+        ref: object53
       step:
         fields:
           field:
@@ -6000,19 +6135,19 @@ root:
           type: record
         type: list
       unsupported:
-        ref: object53
-      valid_steps:
         ref: object54
-      validated_data:
+      valid_steps:
         ref: object55
-      verified:
+      validated_data:
         ref: object56
-      verify_result:
+      verified:
         ref: object57
+      verify_result:
+        ref: object58
     ready:
-      ref: object58
-    step:
       ref: object59
+    step:
+      ref: object60
   empty:
     missing: []
     order: []

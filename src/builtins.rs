@@ -172,7 +172,6 @@ const ACTORS: &[Descriptor] = &[
     actor("keys", "map", "map -> list", "list of a map's keys", Evaluation::Collection),
     actor("has", "x, item", "union(string, list, map), any -> boolean", "map key present, list element present, or substring present", Evaluation::Collection),
     actor("values", "map", "map -> list", "list of a map's values", Evaluation::Collection),
-    actor("duplicates", "list", "list -> list", "members that occur more than once", Evaluation::Collection),
     actor("yaml_parse", "text", "string -> any", "strict YAML text to a value", Evaluation::Data),
     actor("yaml_dump", "value", "any -> string", "a value to YAML text", Evaluation::Data),
     actor("text_split", "source, separator", "string, string -> list_of(string)", "split text into fields or lines by a literal separator, preserving empty fields; also std:text.split", Evaluation::Collection),

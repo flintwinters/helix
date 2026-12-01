@@ -4,12 +4,13 @@ endpoint: !call [record, host, !ref string, port, !ref port]
 fleet: {one: !call [div, 1, 0], three: !call [expect, 7, !ref string], two: 5}
 fleet_unique: !call
   - assert
-  - !call [eq, !call [duplicates, !call [list, 1, 1]], []]
+  - !call [eq, !call [lists.duplicates, !call [list, 1, 1]], []]
   - values must be unique
 good: !call [expect, {host: a, port: 22}, !ref endpoint]
 in_port: !call
   - fn
   - ["n"]
   - !call [and, !call [ge, !ref "n", 1], !call [le, !ref "n", 65535]]
+lists: !call [import, "std:list"]
 port: !call [refine, !ref integer, !ref in_port]
 unbound_use: !call [add, 1, !ref nothing_here]

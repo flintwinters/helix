@@ -36,6 +36,38 @@ drop: !call
           - !call [math.min, !ref "n", !call [len, !ref xs]]
           - !call [len, !ref xs]
   - !ref list
+# Return each repeated member once, in first-repetition order.
+duplicates: !call
+  - fn
+  - [[xs, !ref list]]
+  - !call
+      - get
+      - !call
+          - fold
+          - !call
+              - fn
+              - [state, item]
+              - !call
+                  - if
+                  - !call [has, !call [get, !ref state, seen], !ref item]
+                  - !call
+                      - if
+                      - !call [has, !call [get, !ref state, repeated], !ref item]
+                      - !ref state
+                      - !call
+                          - set
+                          - !ref state
+                          - repeated
+                          - !call [append, !call [get, !ref state, repeated], !ref item]
+                  - !call
+                      - set
+                      - !ref state
+                      - seen
+                      - !call [append, !call [get, !ref state, seen], !ref item]
+          - {repeated: [], seen: []}
+          - !ref xs
+      - repeated
+  - !ref list
 enumerate: !call
   - fn
   - [[xs, !ref list]]

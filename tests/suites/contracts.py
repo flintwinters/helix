@@ -367,6 +367,8 @@ def generated(h):
         root = checked(h, f'{{"l": {{"$call": ["import", "std:list"]}}, "xs": {values}, "s": {{"$call": ["l.sum", {{"$ref": "xs"}}]}}, "r": {{"$call": ["l.reverse", {{"$ref": "xs"}}]}}, "rr": {{"$call": ["l.reverse", {{"$call": ["l.reverse", {{"$ref": "xs"}}]}}]}}, "p": {{"$call": ["add", {{"$call": ["l.sum", {{"$ref": "xs"}}]}}, 0]}}}}')
         assert root["s"] == root["p"] == sum(xs), f"seed={seed} sample={i}"
         assert root["r"] == xs[::-1] and root["rr"] == xs
+    duplicates = checked(h, '{"l": {"$call": ["import", "std:list"]}, "result": {"$call": ["l.duplicates", [1, 2, 2.0, 1.0, 2, 3]]}}')["result"]
+    assert literal_meaning(duplicates) == literal_meaning([2.0, 1.0]), duplicates
     literals = [None, True, False, 0, 0.5, -1.25, -9223372036854775808, 9223372036854775807,
                 "add", "true", "null", "1", "é雪🙂", "line\nbreak", "", "a: b", "'quoted'", "\\"]
     for _ in range(30):
