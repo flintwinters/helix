@@ -692,7 +692,7 @@ error:
     - column: 3
       function_column: 3
       function_file: "std:test"
-      function_line: 182
+      function_line: 225
       line: 4
       reference:
         - result
@@ -761,7 +761,7 @@ error:
     total: 2
   file: "std:test"
   kind: test_failure
-  line: 188
+  line: 231
   message: suite contains failures
   reference:
     - require_pass

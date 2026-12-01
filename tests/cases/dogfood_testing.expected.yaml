@@ -2402,7 +2402,7 @@ root:
             - column: 17
               function_column: 3
               function_file: "std:test"
-              function_line: 266
+              function_line: 309
               line: 278
               reference:
                 - "$call"
@@ -2469,7 +2469,7 @@ root:
             expected_kind: missing
           file: "std:test"
           kind: assertion
-          line: 287
+          line: 330
           message: unexpected error kind
           reference:
             - throws
@@ -2491,7 +2491,7 @@ root:
             - column: 17
               function_column: 3
               function_file: "std:test"
-              function_line: 266
+              function_line: 309
               line: 289
               reference:
                 - "$call"
@@ -2524,7 +2524,7 @@ root:
             expected_kind: missing
           file: "std:test"
           kind: assertion
-          line: 275
+          line: 318
           message: expected an error
           reference:
             - throws
@@ -3319,8 +3319,8 @@ root:
               file: "std:test"
               function_column: 11
               function_file: "std:test"
-              function_line: 177
-              line: 251
+              function_line: 220
+              line: 294
               reference:
                 - table
                 - "$call"
@@ -3341,7 +3341,7 @@ root:
               file: "std:test"
               function_column: 23
               function_file: "std:test"
-              function_line: 249
+              function_line: 292
               line: 9
               reference:
                 - capture
@@ -3356,7 +3356,7 @@ root:
           column: 19
           file: "std:test"
           kind: assertion
-          line: 179
+          line: 222
           message: property rejected sample
           reference:
             - property
@@ -3375,8 +3375,8 @@ root:
               file: "std:test"
               function_column: 11
               function_file: "std:test"
-              function_line: 177
-              line: 251
+              function_line: 220
+              line: 294
               reference:
                 - table
                 - "$call"
@@ -3397,7 +3397,7 @@ root:
               file: "std:test"
               function_column: 23
               function_file: "std:test"
-              function_line: 249
+              function_line: 292
               line: 9
               reference:
                 - capture
@@ -3412,7 +3412,7 @@ root:
           column: 19
           file: "std:test"
           kind: assertion
-          line: 179
+          line: 222
           message: property rejected sample
           reference:
             - property
@@ -3431,8 +3431,8 @@ root:
               file: "std:test"
               function_column: 11
               function_file: "std:test"
-              function_line: 177
-              line: 251
+              function_line: 220
+              line: 294
               reference:
                 - table
                 - "$call"
@@ -3453,7 +3453,7 @@ root:
               file: "std:test"
               function_column: 23
               function_file: "std:test"
-              function_line: 249
+              function_line: 292
               line: 9
               reference:
                 - capture
@@ -3468,7 +3468,7 @@ root:
           column: 19
           file: "std:test"
           kind: assertion
-          line: 179
+          line: 222
           message: property rejected sample
           reference:
             - property
@@ -3487,8 +3487,8 @@ root:
               file: "std:test"
               function_column: 11
               function_file: "std:test"
-              function_line: 177
-              line: 251
+              function_line: 220
+              line: 294
               reference:
                 - table
                 - "$call"
@@ -3509,7 +3509,7 @@ root:
               file: "std:test"
               function_column: 23
               function_file: "std:test"
-              function_line: 249
+              function_line: 292
               line: 9
               reference:
                 - capture
@@ -3524,7 +3524,7 @@ root:
           column: 19
           file: "std:test"
           kind: assertion
-          line: 179
+          line: 222
           message: property rejected sample
           reference:
             - property
@@ -3543,8 +3543,8 @@ root:
               file: "std:test"
               function_column: 11
               function_file: "std:test"
-              function_line: 177
-              line: 251
+              function_line: 220
+              line: 294
               reference:
                 - table
                 - "$call"
@@ -3565,7 +3565,7 @@ root:
               file: "std:test"
               function_column: 23
               function_file: "std:test"
-              function_line: 249
+              function_line: 292
               line: 9
               reference:
                 - capture
@@ -3580,7 +3580,7 @@ root:
           column: 19
           file: "std:test"
           kind: assertion
-          line: 179
+          line: 222
           message: property rejected sample
           reference:
             - property
@@ -3599,8 +3599,8 @@ root:
               file: "std:test"
               function_column: 11
               function_file: "std:test"
-              function_line: 177
-              line: 251
+              function_line: 220
+              line: 294
               reference:
                 - table
                 - "$call"
@@ -3621,7 +3621,7 @@ root:
               file: "std:test"
               function_column: 23
               function_file: "std:test"
-              function_line: 249
+              function_line: 292
               line: 9
               reference:
                 - capture
@@ -3636,7 +3636,7 @@ root:
           column: 19
           file: "std:test"
           kind: assertion
-          line: 179
+          line: 222
           message: property rejected sample
           reference:
             - property
@@ -3744,7 +3744,7 @@ root:
         function_column: 3
         function_file: "std:test"
         function_line: 16
-        line: 219
+        line: 262
         reference:
           - suite
           - "$call"
@@ -3757,7 +3757,7 @@ root:
       - column: 19
         function_column: 3
         function_file: "std:test"
-        function_line: 214
+        function_line: 257
         line: 140
         reference:
           - "$call"
@@ -3816,7 +3816,7 @@ root:
             - column: 27
               function_column: 3
               function_file: "std:test"
-              function_line: 182
+              function_line: 225
               line: 168
               reference:
                 - "$call"
@@ -3904,7 +3904,7 @@ root:
                     - column: 17
                       function_column: 3
                       function_file: "std:test"
-                      function_line: 266
+                      function_line: 309
                       line: 278
                       reference:
                         - "$call"
@@ -3971,7 +3971,7 @@ root:
                     expected_kind: missing
                   file: "std:test"
                   kind: assertion
-                  line: 287
+                  line: 330
                   message: unexpected error kind
                   reference:
                     - throws
@@ -3993,7 +3993,7 @@ root:
                     - column: 17
                       function_column: 3
                       function_file: "std:test"
-                      function_line: 266
+                      function_line: 309
                       line: 289
                       reference:
                         - "$call"
@@ -4026,7 +4026,7 @@ root:
                     expected_kind: missing
                   file: "std:test"
                   kind: assertion
-                  line: 275
+                  line: 318
                   message: expected an error
                   reference:
                     - throws
@@ -4082,7 +4082,7 @@ root:
             total: 5
           file: "std:test"
           kind: test_failure
-          line: 188
+          line: 231
           message: suite contains failures
           reference:
             - require_pass
@@ -4131,8 +4131,8 @@ root:
                 file: "std:test"
                 function_column: 11
                 function_file: "std:test"
-                function_line: 177
-                line: 251
+                function_line: 220
+                line: 294
                 reference:
                   - table
                   - "$call"
@@ -4153,7 +4153,7 @@ root:
                 file: "std:test"
                 function_column: 23
                 function_file: "std:test"
-                function_line: 249
+                function_line: 292
                 line: 9
                 reference:
                   - capture
@@ -4168,7 +4168,7 @@ root:
             column: 19
             file: "std:test"
             kind: assertion
-            line: 179
+            line: 222
             message: property rejected sample
             reference:
               - property
@@ -4343,7 +4343,7 @@ root:
             - column: 17
               function_column: 3
               function_file: "std:test"
-              function_line: 266
+              function_line: 309
               line: 278
               reference:
                 - "$call"
@@ -4410,7 +4410,7 @@ root:
             expected_kind: missing
           file: "std:test"
           kind: assertion
-          line: 287
+          line: 330
           message: unexpected error kind
           reference:
             - throws
@@ -4432,7 +4432,7 @@ root:
             - column: 17
               function_column: 3
               function_file: "std:test"
-              function_line: 266
+              function_line: 309
               line: 289
               reference:
                 - "$call"
@@ -4465,7 +4465,7 @@ root:
             expected_kind: missing
           file: "std:test"
           kind: assertion
-          line: 275
+          line: 318
           message: expected an error
           reference:
             - throws

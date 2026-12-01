@@ -388,6 +388,8 @@ def generated(h):
 def dogfood(h):
     from tests.suites.dogfood import verify
     verify(h)
+    from tests.suites.finite_domains import verify as verify_finite_domains
+    verify_finite_domains(h)
 
 
 def imports(h):

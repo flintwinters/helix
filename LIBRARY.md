@@ -117,6 +117,7 @@ checked: !call [t.require_pass, !ref report]
 | `failures(report)` | Return failed result records with replay inputs and errors intact. |
 | `tagged(cases, tag)` | Select case records in source order; absent tags behave as an empty list. |
 | `rerun(cases, report)` | Run source cases whose names failed in the report, preserving source order. Duplicate names select every matching source case; prefer unique names. |
+| `finite_values(type)` | Enumerate every representation in a supported finite type: `never`, `null`, `boolean`, safe literal/enum values, and tuples of these. Reject unsupported types and numeric or nested enum/literal values. |
 | `product(axes)` | Enumerate a finite Cartesian product in axis order, retaining duplicates. No axes yields `[[]]`; an empty axis yields `[]`. |
 | `lists(alphabet, max_length)` | Enumerate every list of length zero through the nonnegative bound, in length then alphabet order. Negative bounds raise `range`. |
 
@@ -131,7 +132,7 @@ exercises these flows, runner self-tests, nested reports, cleanup precedence,
 retained counterexamples and deterministic candidate shrinking. `std_test_failure`
 proves a report can produce the usual VM error and exit code 1.
 
-Only supplied samples are tested; these helpers do not prove a property. Work and
+`finite_values` supplies a complete domain for its supported types: combine it with `property`, `require_pass` and an enclosing `type_time` region to check every input under the purity guard. A passing report establishes the property for that finite domain and the captured environment, conditional on the runtime semantics; errors and exhausted budgets do not establish it. Numeric enum and literal values are excluded because language equality can admit multiple numeric representations. `property` alone checks only the supplied samples. Work and
 immutable copying grow with the supplied cases and captured fixtures. Keep samples
 small and within runtime call/iteration limits. Generated list domains grow exponentially; generators do not bypass VM resource bounds. Pure tests cannot observe process
 crashes, timeouts or side effects. The golden runner exercises these same general

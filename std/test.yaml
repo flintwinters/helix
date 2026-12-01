@@ -109,6 +109,49 @@ fields_equal: !call
           - assertion
           - map fields differ
           - !call [dict, expected, !ref expected, actual, !ref actual]
+# Enumerate only types whose every representation is explicit and finite.
+# Numeric enum members are excluded: language equality admits distinct number representations.
+finite_values: !call
+  - fn
+  - [t]
+  - !call
+      - if
+      - !call [subtype, !ref t, !ref any]
+      - !call
+          - cond
+          - !call [eq, !ref t, !ref never]
+          - []
+          - !call [eq, !ref t, !ref boolean]
+          - [false, true]
+          - !call [eq, !ref t, !ref "null"]
+          - [~]
+          - !call [eq, !call [type, !ref t], map]
+          - !call
+              - cond
+              - !call [eq, !call [get, !ref t, type, ""], enum]
+              - !call
+                  - if
+                  - !call
+                      - fold
+                      - !call
+                          - fn
+                          - [valid, value]
+                          - !call
+                              - and
+                              - !ref valid
+                              - !call [has, [string, boolean, "null"], !call [type, !ref value]]
+                      - true
+                      - !call [get, !ref t, values]
+                  - !call [get, !ref t, values]
+                  - !call [raise, unsupported, finite enum has representation-varying members]
+              - !call [eq, !call [get, !ref t, type, ""], literal]
+              - !call [finite_values, !call [enum, !call [get, !ref t, value]]]
+              - !call [eq, !call [get, !ref t, type, ""], tuple]
+              - !call [product, !call [map, !ref finite_values, !call [get, !ref t, of]]]
+              - !call [raise, unsupported, type is outside the finite domain fragment]
+          - !call [raise, unsupported, type is outside the finite domain fragment]
+      - !call [raise, unsupported, finite type could not be validated]
+  - !ref list
 is_failure: !call
   - fn
   - [[result, !ref map]]
