@@ -80,8 +80,5 @@ Agents are the primary users: prefer the design a model gets right first try, ju
    The charter's "beyond the joint restoration boundary" checklist gates and tracks them.
 4. Preserve the explicit YAML representation model and bounded source evidence as syntax
    and tooling evolve. Do not turn provenance into unbounded execution history.
-
 5. Strengthen bounded type evidence against runtime behavior; the formal core and
    soundness obligations remain open under charter section 8.
-6. Measure agent usability with repeatable model coding tasks;
-   [benchmarks/agent/README.md](benchmarks/agent/README.md) owns the experiment protocol.

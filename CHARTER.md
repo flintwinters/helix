@@ -253,12 +253,10 @@ it. Derive corrections from authoritative syntax, registries, lexical scope and
 observed values. Keep diagnostic kind and blame stable across entrypoints, and
 preserve guidance when an error is caught as data.
 
-The review used local usage-log failures and the archived
-[agent benchmark failures](benchmarks/agent/README.md). The errors suite covers
+The review used recorded usage failures. The errors suite covers
 builtin actors used as values, unsupported tags, module calls, value cycles,
 unknown types, unbound recursive type variables and the two recorded malformed
-flow sequences. These regressions measure diagnostic behavior. Model repair
-rates are measured separately under the agent benchmark protocol.
+flow sequences. These regressions measure diagnostic behavior.
 
 ## 6. Daily tooling — complete within current CLI/editor scope
 

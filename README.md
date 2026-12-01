@@ -16,10 +16,9 @@ plain YAML you can read, diff and edit.**
   visible in state; journals refuse to replay uncertain effects.
 - **Declarative machine configuration.** Pure resolve and validate, reviewed plan,
   then authorized apply.
-- **Designed with agents.** Model agents run recorded coding tasks against the CLI
-  and language ([55 tasks](benchmarks/agent/README.md)). Transcripts and failures
-  drive CLI discovery, syntax, library and error-message changes. Errors name what
-  was rejected and the fix, and are catchable in-program.
+- **Designed with agents.** CLI discovery, syntax and libraries favor clear,
+  composable use. Errors name what was rejected and the fix, and are catchable
+  in-program.
 
 ```yaml
 math: !call [import, 'std:math']

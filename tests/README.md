@@ -350,10 +350,8 @@ fixture referenced by its command; captured artifacts are not a checkout snapsho
 
 ## Resource checks and benchmarks
 
-[Agent usability benchmarks](../benchmarks/agent/README.md) define repeated one-shot
-model coding tasks with separate CLI-assisted and no-tool arms, explicit model caller attribution, token/cost accounting, independent correctness oracles and
-program timings. `./manage.py test --suite agent_bench` verifies their harness
-offline; live OpenRouter calls use the explicit `quality agent-bench run` command.
+[Agent usability experiments](../benchmarks/agent/README.md) have a separate
+protocol and an offline harness suite (`./manage.py test --suite agent_bench`).
 
 `./manage.py test --suite resources --suite permissions --suite library` verifies accepted/rejected syntax and graph boundaries, call and iteration caps, growing values, dependency/import depth, source blame and permission escapes. The public VM tests also exercise guarded execution on Rust test threads, whose smaller stacks previously exposed a host stack overflow. These guards bound interpreter work and produced data; they do not promise constant memory for programs retaining growing state.
 
