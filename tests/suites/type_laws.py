@@ -92,4 +92,28 @@ def verify(h):
         assert verdict == (below(x, y) and below(y, x)), ("equivalent", x, y)
     for left, right in identities:
         assert answer[key([left, right])], ("identity", left, right)
-    print(f"type laws: {len(pool)} types, {len(pairs)} subtype pairs, {len(identities)} identities, {len(VALUES)} membership witnesses")
+    # Independently vary scalar representations and closed/default record shapes.
+    # Keep this pool separate from the cubic lattice-law pool above.
+    edge_types = [
+        "integer", "float", "boolean", "null", "any", "never",
+        {"type": "literal", "value": 0}, {"type": "literal", "value": 1.0},
+        {"type": "enum", "values": [0, 1.0]},
+        {"type": "record", "fields": {"x": "integer"}},
+        {"type": "record", "fields": {"x": {"type": "optional", "of": "integer"}}},
+        {"type": "record", "fields": {"x": {"type": "default", "of": "integer", "default": 0}}},
+        {"type": "record", "fields": {}},
+        {"type": "list", "of": "integer"}, {"type": "tuple", "of": ["integer"]},
+        TREE,
+    ]
+    witnesses = [None, False, True, -1, 0, -0.0, 0.0, 1, 1.0,
+                 9007199254740993, 9007199254740992.0, "", "x", [], [0], [0.0], [[1]],
+                 {}, {"x": 0}, {"x": 1.0}, {"x": None}, {"x": 1, "extra": True}]
+    edge_pairs = list(itertools.product(edge_types, repeat=2))
+    edge_answer = ask(h, edge_pairs)
+    edge_members = batched(h, "is", [[v, t] for t in edge_types for v in witnesses])
+    for i, (left, right) in enumerate(edge_pairs):
+        if edge_answer[key([left, right])]:
+            li, ri = divmod(i, len(edge_types))
+            for n, value in enumerate(witnesses):
+                assert not edge_members[li * len(witnesses) + n] or edge_members[ri * len(witnesses) + n], ("edge unsound", left, right, value)
+    print(f"type laws: {len(pool)} types, {len(pairs)} subtype pairs, {len(identities)} identities, {len(VALUES)} membership witnesses; {len(edge_pairs)} edge pairs and {len(witnesses)} edge witnesses")
