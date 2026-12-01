@@ -1,0 +1,33 @@
+m: !call [import, ../programs/transform_migration.yaml]
+t: !call [import, "std:test"]
+x: !call [import, "std:transform"]
+execution_promise: !call [promise, pure_execution, [{effects: []}]]
+checkpoint: !call [m.checkpoint, [1, 2, 3, 4], 2, 2]
+reviewed: !call [x.propose, !ref m.contract, !ref checkpoint, 3, !ref m.change]
+applied: !call [x.apply, !ref m.contract, !ref checkpoint, 3, !ref reviewed]
+old_machine: !call [m.make_machine, !ref checkpoint, !ref execution_promise]
+new_machine: !call [m.make_machine, !call [get, !ref applied, value], !ref execution_promise]
+advance: !call [fn, [machine], !call [step, !ref machine]]
+finished: !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], finished]]
+finish: !call [fn, [machine], !call [until, !ref finished, !ref advance, !ref machine]]
+permissive: !call [promise, broader, [{effects: [time]}]]
+effect_machine: !call [mixin, !call [vm, !call [fn, [], !call [effect, time, ~]]], !ref execution_promise]
+widen_attempt: !call [x.strengthen, !ref effect_machine, !ref permissive]
+blocked_effect: !call [until, !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], error]], !ref advance, !call [get, !ref widen_attempt, after]]
+report: !call
+  - t.suite
+  -
+    - name: checkpoint preserves completed work
+      run: !call [fn, [], !call [t.equal, !ref checkpoint, {completed: [2, 4], total: 6, remaining: [3, 4], multiplier: 2}]]
+    - name: original branch finishes from checkpoint
+      run: !call [fn, [], !call [t.equal, !call [get, !call [inspect, !call [finish, !ref old_machine]], outcome], {completed: [2, 4, 6, 8], total: 20, remaining: [], multiplier: 2}]]
+    - name: migrated branch changes only future work
+      run: !call [fn, [], !call [t.equal, !call [get, !call [inspect, !call [finish, !ref new_machine]], outcome], {completed: [2, 4, 9, 12], total: 27, remaining: [], multiplier: 3}]]
+    - name: caller promises attach to both branches
+      run: !call [fn, [], !call [assert, !call [and, !call [is, !ref old_machine, !ref execution_promise], !call [is, !ref new_machine, !ref execution_promise]]]]
+    - name: additional permissive promise cannot widen effects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [inspect, !ref blocked_effect], status], error]]
+    - name: completed result modification is rejected
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref m.contract, !ref checkpoint, 3, {completed: [99, 4], total: 6, remaining: [3, 4], multiplier: 3}], status], rejected]]
+    - name: receipt is retained with checkpoint
+      run: !call [fn, [], !call [t.equal, !call [get, !call [get, !call [get, !ref applied, receipt], binding], before], !ref checkpoint]]
