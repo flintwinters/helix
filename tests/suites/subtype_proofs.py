@@ -88,6 +88,14 @@ def verify(h):
     bad_nested = copy.deepcopy(nested)
     bad_nested["proof"]["premises"][0]["right"] = "boolean"
     assert not verify_certificate(h, bad_nested, nested_left, nested_right), bad_nested
+    deep_left, deep_right = "integer", "any"
+    for _ in range(12):
+        deep_left, deep_right = list_of(deep_left), list_of(deep_right)
+    deep = derive(h, deep_left, deep_right)
+    assert deep["status"] == "proved" and verify_certificate(h, deep, deep_left, deep_right), deep
+    for malformed in (None, [], {}, {"version": 1, "status": "proved"},
+                      {"version": 1, "status": "proved", "proof": []}):
+        assert not verify_certificate(h, malformed, left, right), malformed
     unsupported = [{"type": "literal", "value": 1}, {"type": "union", "of": []},
                    {"type": "list", "of": "integer", "extra": True}, "garbage"]
     for ty in unsupported:

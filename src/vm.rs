@@ -516,3 +516,36 @@ impl Vm {
 fn text(s: &str) -> Yaml {
     Yaml::String(s.into())
 }
+
+#[cfg(test)]
+mod proof_budget_tests {
+    use super::*;
+
+    // A successful finite-domain check and a certificate replay must not turn
+    // exhausted work into a successful assertion. Inject the limit into the
+    // same evaluator used by ordinary VM execution, after loading its sources.
+    #[test]
+    fn exhaustion_does_not_certify_properties_or_subtypes() {
+        let sources = [
+            "!call [let, {t: !call [import, 'std:test']}, !call [type_time, !call [t.require_pass, !call [t.property, law, !call [t.finite_values, !call [tuple_of, !ref boolean, !ref boolean]], !call [fn, [x], true]]]]]",
+            "!call [let, {p: !call [import, 'std:proof'], c: !call [p.derive, integer, !call [union, !ref integer, !ref string]]}, !call [p.verify, !ref c, integer, !call [union, !ref integer, !ref string]]]",
+        ];
+        for (index, source) in sources.into_iter().enumerate() {
+            let mut complete = Vm::load(source);
+            complete.run();
+            assert_eq!(complete.status, Status::Finished, "{}", complete.state_string());
+            if index == 0 {
+                assert_eq!(complete.state()["root"]["failed"].as_i64(), Some(0));
+            } else {
+                assert_eq!(complete.state()["root"].as_bool(), Some(true));
+            }
+            let mut bounded = Vm::load(source);
+            let evaluator = std::sync::Arc::make_mut(bounded.evaluator.as_mut().unwrap());
+            evaluator.remaining_work = 300;
+            evaluator.limits.max_work = 300;
+            bounded.run();
+            assert_eq!(bounded.status, Status::Error, "{}", bounded.state_string());
+            assert_eq!(bounded.state()["error"]["kind"].as_str(), Some("limit"));
+        }
+    }
+}
