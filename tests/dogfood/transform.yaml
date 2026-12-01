@@ -37,6 +37,14 @@ report: !call
         - fn
         - []
         - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+    - name: callback error is retained
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {checked: !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}]}
+          - !call [t.equal, !call [get, !call [get, !call [get, !call [get, !ref checked, checks], 5], error], kind], deliberate]
     - name: nonboolean callback is unknown
       run: !call
         - fn
@@ -63,6 +71,8 @@ report: !call
       run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [2], multiplier: 1}, 2, !ref proposal], status], rejected]]
     - name: changed arguments reject
       run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 3, !ref proposal], status], rejected]]
+    - name: changed identity and revision reject
+      run: !call [fn, [], !call [t.equal, !call [list, !call [get, !call [x.apply, !call [set, !ref contract, id, other], !ref base, 2, !ref proposal], status], !call [get, !call [x.apply, !call [set, !ref contract, revision, v2], !ref base, 2, !ref proposal], status]], [rejected, rejected]]]
     - name: numeric representation cannot change review base
       run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [1.0], multiplier: 1}, 2, !ref proposal], status], rejected]]
     - name: signed zero cannot change review base
@@ -85,7 +95,33 @@ report: !call
           - let
           - {bad: !call [set, !ref contract, frame, !call [fn, [a, b, c], false]]}
           - !call [t.equal, !call [get, !call [x.apply, !ref bad, !ref base, 2, !call [set, !call [x.propose, !ref bad, !ref base, 2, !ref change], status, accepted]], status], rejected]
+    - name: malformed acceptance report rejects before callbacks
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], !ref base, 2, {status: accepted}], status], rejected]]
     - name: changed callbacks are rerun
       run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], false]], !ref base, 2, !ref proposal], status], rejected]]
+    - name: changed callback error remains unknown
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {result: !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], !ref base, 2, !ref proposal]}
+          - !call [t.equal, !call [list, !call [get, !ref result, status], !call [get, !call [get, !call [get, !call [get, !ref result, checks], 5], error], kind]], [unknown, deliberate]]
+    - name: stale candidate gates current callback
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {changed: !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], altered: !call [set, !ref proposal, binding, !call [set, !call [get, !ref proposal, binding], after, {completed: [1], multiplier: 3}]]}
+          - !call [t.equal, !call [get, !call [x.apply, !ref changed, !ref base, 2, !ref altered], status], rejected]
+    - name: a false obligation dominates an unrelated callback error
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {changed: !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]]}
+          - !call [t.equal, !call [get, !call [x.check, !ref changed, !ref base, 2, {completed: [1], multiplier: 3}], status], rejected]
     - name: numeric representations differ
       run: !call [fn, [], !call [assert, !call [and, !call [not, !call [yaml.same, 1, 1.0]], !call [not, !call [yaml.same, 0.0, -0.0]]]]]

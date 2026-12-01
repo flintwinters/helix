@@ -1064,7 +1064,7 @@ objects:
         - done
       source: "std:dependency"
     program:
-      ref: object61
+      ref: object67
   object1:
     bindings: {}
     code:
@@ -1097,7 +1097,7 @@ objects:
         - index_by
       source: "std:map"
     program:
-      ref: object61
+      ref: object67
   object10:
     bindings:
       failure_report:
@@ -1155,7 +1155,7 @@ objects:
         - check_guarded
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object11:
     bindings:
       checked_types:
@@ -1226,7 +1226,7 @@ objects:
         - checked
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object12:
     bindings:
       lists.all:
@@ -1334,7 +1334,7 @@ objects:
         - checked_types
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object13:
     bindings: {}
     code:
@@ -1356,7 +1356,7 @@ objects:
         - 2
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object14:
     bindings:
       validated_data:
@@ -1381,7 +1381,7 @@ objects:
         - data
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object15:
     bindings: {}
     code:
@@ -1410,7 +1410,7 @@ objects:
         - failure_report
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object16:
     bindings:
       find_index:
@@ -1447,7 +1447,7 @@ objects:
         - all
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object17:
     bindings:
       find_index:
@@ -1477,7 +1477,7 @@ objects:
         - any
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object18:
     bindings: {}
     code:
@@ -1501,7 +1501,7 @@ objects:
         - count
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object19:
     bindings:
       math.min:
@@ -1546,7 +1546,7 @@ objects:
         - drop
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object2:
     bindings: {}
     code:
@@ -1582,7 +1582,7 @@ objects:
         - merge
       source: "std:map"
     program:
-      ref: object61
+      ref: object67
   object20:
     bindings: {}
     code:
@@ -1651,7 +1651,7 @@ objects:
         - duplicates
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object21:
     bindings:
       range:
@@ -1689,7 +1689,7 @@ objects:
         - enumerate
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object22:
     bindings:
       find_index:
@@ -1730,7 +1730,7 @@ objects:
         - find
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object23:
     bindings: {}
     code:
@@ -1788,7 +1788,7 @@ objects:
         - find_index
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object24:
     bindings: {}
     code:
@@ -1809,7 +1809,7 @@ objects:
         - first
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object25:
     bindings:
       flatten:
@@ -1838,7 +1838,7 @@ objects:
         - flat_map
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object26:
     bindings:
       flatten:
@@ -1901,7 +1901,7 @@ objects:
         - flatten
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object27:
     bindings: {}
     code:
@@ -1939,7 +1939,7 @@ objects:
         - frequencies
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object28:
     bindings:
       grouping.by:
@@ -1966,7 +1966,7 @@ objects:
         - group_by
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object29:
     bindings: {}
     code:
@@ -2010,7 +2010,7 @@ objects:
         - by
       source: "std:group"
     program:
-      ref: object61
+      ref: object67
   object3:
     bindings:
       select:
@@ -2052,7 +2052,7 @@ objects:
         - omit
       source: "std:map"
     program:
-      ref: object61
+      ref: object67
   object30:
     bindings: {}
     code:
@@ -2086,7 +2086,7 @@ objects:
         - last
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object31:
     bindings:
       number:
@@ -2117,7 +2117,7 @@ objects:
         - abs
       source: "std:math"
     program:
-      ref: object61
+      ref: object67
   object32:
     bindings:
       max:
@@ -2159,7 +2159,7 @@ objects:
         - clamp
       source: "std:math"
     program:
-      ref: object61
+      ref: object67
   object33:
     bindings:
       number:
@@ -2190,7 +2190,7 @@ objects:
         - max
       source: "std:math"
     program:
-      ref: object61
+      ref: object67
   object34:
     bindings:
       number:
@@ -2221,7 +2221,7 @@ objects:
         - min
       source: "std:math"
     program:
-      ref: object61
+      ref: object67
   object35:
     bindings:
       number:
@@ -2255,7 +2255,7 @@ objects:
         - sign
       source: "std:math"
     program:
-      ref: object61
+      ref: object67
   object36:
     bindings:
       number:
@@ -2280,7 +2280,7 @@ objects:
         - square
       source: "std:math"
     program:
-      ref: object61
+      ref: object67
   object37:
     bindings: {}
     code:
@@ -2328,7 +2328,7 @@ objects:
         - partition
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object38:
     bindings:
       math.number:
@@ -2366,7 +2366,7 @@ objects:
         - product
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object39:
     bindings:
       math.max:
@@ -2432,7 +2432,7 @@ objects:
         - range
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object4:
     bindings: {}
     code:
@@ -2475,7 +2475,7 @@ objects:
         - remove
       source: "std:map"
     program:
-      ref: object61
+      ref: object67
   object40:
     bindings:
       reverse:
@@ -2532,7 +2532,7 @@ objects:
         - reverse
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object41:
     bindings:
       sort_by:
@@ -2564,7 +2564,7 @@ objects:
         - sort
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object42:
     bindings:
       sort_by:
@@ -2658,7 +2658,7 @@ objects:
         - sort_by
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object43:
     bindings:
       math.number:
@@ -2696,7 +2696,7 @@ objects:
         - sum
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object44:
     bindings:
       math.min:
@@ -2739,7 +2739,7 @@ objects:
         - take
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object45:
     bindings: {}
     code:
@@ -2774,7 +2774,7 @@ objects:
         - unique
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object46:
     bindings:
       math.min:
@@ -2827,7 +2827,7 @@ objects:
         - zip
       source: "std:list"
     program:
-      ref: object61
+      ref: object67
   object47:
     bindings:
       mutated:
@@ -2888,7 +2888,7 @@ objects:
         - mutate
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object48:
     bindings:
       data:
@@ -2955,7 +2955,7 @@ objects:
         - mutated
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object49:
     bindings:
       checked:
@@ -3009,7 +3009,7 @@ objects:
         - plan
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object5:
     bindings: {}
     code:
@@ -3054,7 +3054,7 @@ objects:
         - select
       source: "std:map"
     program:
-      ref: object61
+      ref: object67
   object50:
     bindings:
       data:
@@ -3106,7 +3106,7 @@ objects:
         - plan_checked
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object51:
     bindings:
       data:
@@ -3165,7 +3165,7 @@ objects:
         - planned
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object52:
     bindings: {}
     code:
@@ -3190,7 +3190,7 @@ objects:
         - require
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object53:
     bindings: {}
     code:
@@ -3243,7 +3243,7 @@ objects:
         - reviewed
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object54:
     bindings: {}
     code:
@@ -3271,7 +3271,7 @@ objects:
         - unsupported
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object55:
     bindings:
       lists.all:
@@ -3344,7 +3344,7 @@ objects:
         - valid_steps
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object56:
     bindings: {}
     code:
@@ -3360,7 +3360,7 @@ objects:
         - validated_data
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object57:
     bindings: {}
     code:
@@ -3420,7 +3420,7 @@ objects:
         - verified
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object58:
     bindings:
       check:
@@ -3457,48 +3457,25 @@ objects:
         - verify_result
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object59:
     bindings: {}
     code:
       "$call":
         - fn
-        - - pending
-          - order
+        - - value
         - "$call":
-            - filter
-            - "$call":
-                - fn
-                - - task
-                - "$call":
-                    - fold
-                    - "$call":
-                        - fn
-                        - - ok
-                          - dep
-                        - "$call":
-                            - and
-                            - "$ref": ok
-                            - "$call":
-                                - has
-                                - "$ref": order
-                                - "$ref": dep
-                    - true
-                    - "$call":
-                        - get
-                        - "$ref": pending
-                        - "$ref": task
-            - "$call":
-                - keys
-                - "$ref": pending
+            - yaml_dump
+            - "$ref": value
+        - "$ref": string
     environment: []
     kind: function
     location:
       path:
-        - ready
-      source: "std:dependency"
+        - dump
+      source: "std:yaml"
     program:
-      ref: object61
+      ref: object67
   object6:
     bindings:
       done:
@@ -3615,8 +3592,218 @@ objects:
         - plan
       source: "std:dependency"
     program:
-      ref: object61
+      ref: object67
   object60:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - value
+          - - path
+            - "$ref": list
+        - "$call":
+            - fold
+            - "$call":
+                - fn
+                - - current
+                  - key
+                - "$call":
+                    - get
+                    - "$ref": current
+                    - "$ref": key
+            - "$ref": value
+            - "$ref": path
+    environment: []
+    kind: function
+    location:
+      path:
+        - get_in
+      source: "std:yaml"
+    program:
+      ref: object67
+  object61:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - source
+            - "$ref": string
+        - "$call":
+            - yaml_parse
+            - "$ref": source
+    environment: []
+    kind: function
+    location:
+      path:
+        - parse
+      source: "std:yaml"
+    program:
+      ref: object67
+  object62:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - left
+          - right
+        - "$call":
+            - eq
+            - "$call":
+                - yaml_dump
+                - "$ref": left
+            - "$call":
+                - yaml_dump
+                - "$ref": right
+        - "$ref": boolean
+    environment: []
+    kind: function
+    location:
+      path:
+        - same
+      source: "std:yaml"
+    program:
+      ref: object67
+  object63:
+    bindings:
+      set_in:
+        code:
+          path:
+            - set_in
+          source: "std:yaml"
+    code:
+      "$call":
+        - fn
+        - - value
+          - - path
+            - "$ref": list
+          - replacement
+        - "$call":
+            - if
+            - "$call":
+                - eq
+                - "$call":
+                    - len
+                    - "$ref": path
+                - 0
+            - "$ref": replacement
+            - "$call":
+                - let
+                - key:
+                    "$call":
+                      - get
+                      - "$ref": path
+                      - 0
+                  tail:
+                    "$call":
+                      - slice
+                      - "$ref": path
+                      - 1
+                      - "$call":
+                          - len
+                          - "$ref": path
+                - "$call":
+                    - set
+                    - "$ref": value
+                    - "$ref": key
+                    - "$call":
+                        - if
+                        - "$call":
+                            - eq
+                            - "$call":
+                                - len
+                                - "$ref": tail
+                            - 0
+                        - "$ref": replacement
+                        - "$call":
+                            - set_in
+                            - "$call":
+                                - get
+                                - "$ref": value
+                                - "$ref": key
+                            - "$ref": tail
+                            - "$ref": replacement
+    environment: []
+    kind: function
+    location:
+      path:
+        - set_in
+      source: "std:yaml"
+    program:
+      ref: object67
+  object64:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - - source
+            - "$ref": string
+        - "$call":
+            - try
+            - "$call":
+                - let
+                - value:
+                    "$call":
+                      - yaml_parse
+                      - "$ref": source
+                - "$call":
+                    - eq
+                    - "$ref": value
+                    - "$ref": value
+            - "$call":
+                - fn
+                - - error
+                - false
+        - "$ref": boolean
+    environment: []
+    kind: function
+    location:
+      path:
+        - valid
+      source: "std:yaml"
+    program:
+      ref: object67
+  object65:
+    bindings: {}
+    code:
+      "$call":
+        - fn
+        - - pending
+          - order
+        - "$call":
+            - filter
+            - "$call":
+                - fn
+                - - task
+                - "$call":
+                    - fold
+                    - "$call":
+                        - fn
+                        - - ok
+                          - dep
+                        - "$call":
+                            - and
+                            - "$ref": ok
+                            - "$call":
+                                - has
+                                - "$ref": order
+                                - "$ref": dep
+                    - true
+                    - "$call":
+                        - get
+                        - "$ref": pending
+                        - "$ref": task
+            - "$call":
+                - keys
+                - "$ref": pending
+    environment: []
+    kind: function
+    location:
+      path:
+        - ready
+      source: "std:dependency"
+    program:
+      ref: object67
+  object66:
     bindings:
       maps.omit:
         code:
@@ -3671,8 +3858,8 @@ objects:
         - step
       source: "std:dependency"
     program:
-      ref: object61
-  object61:
+      ref: object67
+  object67:
     kind: program
     sources:
       - code:
@@ -4104,13 +4291,9 @@ objects:
                   - "$call":
                       - if
                       - "$call":
-                          - eq
-                          - "$call":
-                              - yaml_dump
-                              - "$ref": review
-                          - "$call":
-                              - yaml_dump
-                              - "$ref": current
+                          - yaml.same
+                          - "$ref": review
+                          - "$ref": current
                       - "$call":
                           - if
                           - "$call":
@@ -4826,6 +5009,10 @@ objects:
                       - "$ref": p
                       - "$ref": args
                       - "$ref": ctx
+          yaml:
+            "$call":
+              - import
+              - "std:yaml"
         source: "std:provider"
       - code:
           all:
@@ -5701,6 +5888,130 @@ objects:
                   - "$ref": "n"
               - "$ref": number
         source: "std:math"
+      - code:
+          dump:
+            "$call":
+              - fn
+              - - value
+              - "$call":
+                  - yaml_dump
+                  - "$ref": value
+              - "$ref": string
+          get_in:
+            "$call":
+              - fn
+              - - value
+                - - path
+                  - "$ref": list
+              - "$call":
+                  - fold
+                  - "$call":
+                      - fn
+                      - - current
+                        - key
+                      - "$call":
+                          - get
+                          - "$ref": current
+                          - "$ref": key
+                  - "$ref": value
+                  - "$ref": path
+          parse:
+            "$call":
+              - fn
+              - - - source
+                  - "$ref": string
+              - "$call":
+                  - yaml_parse
+                  - "$ref": source
+          same:
+            "$call":
+              - fn
+              - - left
+                - right
+              - "$call":
+                  - eq
+                  - "$call":
+                      - yaml_dump
+                      - "$ref": left
+                  - "$call":
+                      - yaml_dump
+                      - "$ref": right
+              - "$ref": boolean
+          set_in:
+            "$call":
+              - fn
+              - - value
+                - - path
+                  - "$ref": list
+                - replacement
+              - "$call":
+                  - if
+                  - "$call":
+                      - eq
+                      - "$call":
+                          - len
+                          - "$ref": path
+                      - 0
+                  - "$ref": replacement
+                  - "$call":
+                      - let
+                      - key:
+                          "$call":
+                            - get
+                            - "$ref": path
+                            - 0
+                        tail:
+                          "$call":
+                            - slice
+                            - "$ref": path
+                            - 1
+                            - "$call":
+                                - len
+                                - "$ref": path
+                      - "$call":
+                          - set
+                          - "$ref": value
+                          - "$ref": key
+                          - "$call":
+                              - if
+                              - "$call":
+                                  - eq
+                                  - "$call":
+                                      - len
+                                      - "$ref": tail
+                                  - 0
+                              - "$ref": replacement
+                              - "$call":
+                                  - set_in
+                                  - "$call":
+                                      - get
+                                      - "$ref": value
+                                      - "$ref": key
+                                  - "$ref": tail
+                                  - "$ref": replacement
+          valid:
+            "$call":
+              - fn
+              - - - source
+                  - "$ref": string
+              - "$call":
+                  - try
+                  - "$call":
+                      - let
+                      - value:
+                          "$call":
+                            - yaml_parse
+                            - "$ref": source
+                      - "$call":
+                          - eq
+                          - "$ref": value
+                          - "$ref": value
+                  - "$call":
+                      - fn
+                      - - error
+                      - false
+              - "$ref": boolean
+        source: "std:yaml"
   object7:
     bindings:
       apply_checked:
@@ -5761,7 +6072,7 @@ objects:
         - apply
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object8:
     bindings:
       mutate:
@@ -5769,6 +6080,11 @@ objects:
           path:
             - mutate
           source: "std:provider"
+      yaml.same:
+        code:
+          path:
+            - same
+          source: "std:yaml"
     code:
       "$call":
         - fn
@@ -5790,13 +6106,9 @@ objects:
             - "$call":
                 - if
                 - "$call":
-                    - eq
-                    - "$call":
-                        - yaml_dump
-                        - "$ref": review
-                    - "$call":
-                        - yaml_dump
-                        - "$ref": current
+                    - yaml.same
+                    - "$ref": review
+                    - "$ref": current
                 - "$call":
                     - if
                     - "$call":
@@ -5829,7 +6141,7 @@ objects:
         - apply_checked
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
   object9:
     bindings:
       check_guarded:
@@ -5881,7 +6193,7 @@ objects:
         - check
       source: "std:provider"
     program:
-      ref: object61
+      ref: object67
 root:
   checks:
     missing: []
@@ -6144,10 +6456,23 @@ root:
         ref: object57
       verify_result:
         ref: object58
+      yaml:
+        dump:
+          ref: object59
+        get_in:
+          ref: object60
+        parse:
+          ref: object61
+        same:
+          ref: object62
+        set_in:
+          ref: object63
+        valid:
+          ref: object64
     ready:
-      ref: object59
+      ref: object65
     step:
-      ref: object60
+      ref: object66
   empty:
     missing: []
     order: []

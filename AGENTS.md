@@ -42,7 +42,8 @@ without duplicating the same decisions in another language.
 - [HOST.md](HOST.md) owns capabilities, effects, command/SSH lifecycle and durable
   recovery. Authority comes from callers, never source or saved state. Journals refuse
   uncertain replay; process cleanup is not remote fencing, rollback or exactly-once execution.
-- [LIBRARY.md](LIBRARY.md) owns embedded library contracts. Declarative application
+- [LIBRARY.md](LIBRARY.md) owns embedded library contracts, including checked
+  transformations and retained-machine strengthening. Declarative application
   composes types, inventory, orchestration and providers through the existing engine.
   Fixture/operator contracts under [tests/README.md](tests/README.md) define qualified
   environments; passing a scoped workload does not qualify general fleets or services.

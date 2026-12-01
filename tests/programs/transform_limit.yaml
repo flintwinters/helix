@@ -1,0 +1,23 @@
+# Exhausting a callback cannot turn an incomplete check into acceptance.
+!call
+  - let
+  - x: !call [import, "std:transform"]
+    contract: !call
+      - dict
+      - id
+      - limit
+      - revision
+      - v1
+      - input
+      - !ref integer
+      - arguments
+      - !ref integer
+      - output
+      - !ref integer
+      - preconditions
+      - []
+      - postconditions
+      - []
+      - frame
+      - !call [fn, [before, args, after], !call [until, !call [fn, [n], false], !call [fn, [n], !ref n], 0]]
+  - !call [x.check, !ref contract, 1, 2, 3]

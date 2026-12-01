@@ -13,18 +13,36 @@
               - fn
               - [error]
               - !call [report, !call [list, !call [unknown, application, !ref error]]]
-    apply_checked: !call
+    apply_bound: !call
       - fn
       - [contract, before, args, reviewed]
       - !call
           - let
-          - {binding: !call [get, !call [data, !ref reviewed], binding]}
+          - {binding: !call [get, !ref reviewed, binding]}
           - !call
               - if
               - !call
                   - and
                   - !call [yaml.same, !ref before, !call [get, !ref binding, before]]
-                  - !call [yaml.same, !ref args, !call [get, !ref binding, args]]
+                  - !call
+                      - and
+                      - !call [yaml.same, !ref args, !call [get, !ref binding, args]]
+                      - !call
+                          - and
+                          - !call
+                              - yaml.same
+                              - !call [get, !ref contract, id]
+                              - !call [get, !ref binding, id]
+                          - !call
+                              - and
+                              - !call
+                                  - yaml.same
+                                  - !call [get, !ref contract, revision]
+                                  - !call [get, !ref binding, revision]
+                              - !call
+                                  - eq
+                                  - !call [get, !ref reviewed, encoding]
+                                  - !call [yaml_dump, !ref binding]
               - !call
                   - apply_review
                   - !ref reviewed
@@ -35,27 +53,51 @@
                       - !ref args
                       - !call [get, !ref binding, after]
               - !call [stale]
+    apply_checked: !call
+      - fn
+      - [contract, before, args, reviewed]
+      - !call
+          - apply_shape
+          - !ref contract
+          - !ref before
+          - !ref args
+          - !call [data, !ref reviewed]
+          - !call [membership, review, !ref reviewed, !ref review_type]
     apply_review: !call
       - fn
       - [reviewed, current]
       - !call
           - if
-          - !call [yaml.same, !ref reviewed, !ref current]
+          - !call [eq, !call [get, !ref current, status], unknown]
+          - !ref current
           - !call
               - if
-              - !call [eq, !call [get, !ref current, status], accepted]
+              - !call [yaml.same, !ref reviewed, !ref current]
               - !call
-                  - dict
-                  - version
-                  - 1
-                  - status
-                  - accepted
-                  - value
-                  - !call [get, !call [get, !ref current, binding], after]
-                  - receipt
+                  - if
+                  - !call [eq, !call [get, !ref current, status], accepted]
+                  - !call
+                      - dict
+                      - version
+                      - 1
+                      - status
+                      - accepted
+                      - value
+                      - !call [get, !call [get, !ref current, binding], after]
+                      - receipt
+                      - !ref current
                   - !ref current
-              - !ref current
+              - !call [stale]
+    apply_shape: !call
+      - fn
+      - [contract, before, args, reviewed, shape]
+      - !call
+          - cond
+          - !call [eq, !call [get, !ref shape, status], rejected]
           - !call [stale]
+          - !call [eq, !call [get, !ref shape, status], unknown]
+          - !call [report, !call [list, !ref shape]]
+          - !call [apply_bound, !ref contract, !ref before, !ref args, !ref reviewed]
     check: !call
       - fn
       - [contract, before, args, after]
@@ -70,14 +112,20 @@
       - fn
       - [contract, before, args, after]
       - !call
-          - checked_types
-          - !call [expect, !ref contract, !ref descriptor]
-          - !call [data, !ref before]
-          - !call [data, !ref args]
-          - !call [data, !ref after]
-          - !call [subtype, !call [get, !ref contract, input], !ref any]
-          - !call [subtype, !call [get, !ref contract, arguments], !ref any]
-          - !call [subtype, !call [get, !ref contract, output], !ref any]
+          - checked_descriptor
+          - !ref contract
+          - !ref before
+          - !ref args
+          - !ref after
+          - !call [membership, descriptor, !ref contract, !ref descriptor]
+    checked_descriptor: !call
+      - fn
+      - [contract, before, args, after, descriptor_check]
+      - !call
+          - if
+          - !call [eq, !call [get, !ref descriptor_check, status], accepted]
+          - !call [checked_valid, !ref contract, !ref before, !ref args, !ref after]
+          - !call [report, !call [list, !ref descriptor_check]]
     checked_types: !call
       - fn
       - [contract, before, args, after, input_valid, args_valid, output_valid]
@@ -92,6 +140,18 @@
               - !call [membership, input, !ref before, !call [get, !ref contract, input]]
               - !call [membership, arguments, !ref args, !call [get, !ref contract, arguments]]
               - !call [membership, output, !ref after, !call [get, !ref contract, output]]
+    checked_valid: !call
+      - fn
+      - [contract, before, args, after]
+      - !call
+          - checked_types
+          - !ref contract
+          - !call [data, !ref before]
+          - !call [data, !ref args]
+          - !call [data, !ref after]
+          - !call [subtype, !call [get, !ref contract, input], !ref any]
+          - !call [subtype, !call [get, !ref contract, arguments], !ref any]
+          - !call [subtype, !call [get, !ref contract, output], !ref any]
     data: !call
       - fn
       - [value]
@@ -122,25 +182,12 @@
       - fn
       - [contract, before, args, after, checks]
       - !call
-          - if
-          - !call [eq, !call [status, !ref checks], accepted]
-          - !call
-              - pre_checked
-              - !ref contract
-              - !ref before
-              - !ref args
-              - !ref after
-              - !call
-                  - concat
-                  - !ref checks
-                  - !call
-                      - map
-                      - !call
-                          - fn
-                          - [spec]
-                          - !call [predicate2, !ref spec, !ref before, !ref args]
-                      - !call [get, !ref contract, preconditions]
-          - !call [report, !ref checks]
+          - pre_checked
+          - !ref contract
+          - !ref before
+          - !ref args
+          - !ref after
+          - !call [with_preconditions, !ref contract, !ref before, !ref args, !ref checks]
     membership: !call
       - fn
       - [name, value, type]
@@ -250,13 +297,11 @@
       - fn
       - [contract, before, args]
       - !call
-          - prepare_checked
-          - !call [expect, !ref contract, !ref descriptor]
-          - !call [data, !ref before]
-          - !call [data, !ref args]
-          - !call [subtype, !call [get, !ref contract, input], !ref any]
-          - !call [subtype, !call [get, !ref contract, arguments], !ref any]
-          - !call [subtype, !call [get, !ref contract, output], !ref any]
+          - prepare_descriptor
+          - !ref contract
+          - !ref before
+          - !ref args
+          - !call [membership, descriptor, !ref contract, !ref descriptor]
     prepare_checked: !call
       - fn
       - [contract, before, args, input_valid, args_valid, output_valid]
@@ -269,25 +314,31 @@
               - list
               - !call [membership, input, !ref before, !call [get, !ref contract, input]]
               - !call [membership, arguments, !ref args, !call [get, !ref contract, arguments]]
+    prepare_descriptor: !call
+      - fn
+      - [contract, before, args, descriptor_check]
+      - !call
+          - if
+          - !call [eq, !call [get, !ref descriptor_check, status], accepted]
+          - !call [prepare_valid, !ref contract, !ref before, !ref args]
+          - !call [report, !call [list, !ref descriptor_check]]
     prepare_preconditions: !call
       - fn
       - [contract, before, args, checks]
       - !call
-          - if
-          - !call [eq, !call [status, !ref checks], accepted]
-          - !call
-              - report
-              - !call
-                  - concat
-                  - !ref checks
-                  - !call
-                      - map
-                      - !call
-                          - fn
-                          - [spec]
-                          - !call [predicate2, !ref spec, !ref before, !ref args]
-                      - !call [get, !ref contract, preconditions]
-          - !call [report, !ref checks]
+          - report
+          - !call [with_preconditions, !ref contract, !ref before, !ref args, !ref checks]
+    prepare_valid: !call
+      - fn
+      - [contract, before, args]
+      - !call
+          - prepare_checked
+          - !ref contract
+          - !call [data, !ref before]
+          - !call [data, !ref args]
+          - !call [subtype, !call [get, !ref contract, input], !ref any]
+          - !call [subtype, !call [get, !ref contract, arguments], !ref any]
+          - !call [subtype, !call [get, !ref contract, output], !ref any]
     propose: !call
       - fn
       - [contract, before, args, change]
@@ -356,6 +407,29 @@
           - !call [yaml_dump, !ref binding]
           - checks
           - !call [get, !ref checked, checks]
+    review_type: !call
+      - record
+      - version
+      - !call [literal, 1]
+      - status
+      - !ref string
+      - binding
+      - !call
+          - record
+          - id
+          - !ref string
+          - revision
+          - !ref string
+          - before
+          - !ref any
+          - args
+          - !ref any
+          - after
+          - !ref any
+      - encoding
+      - !ref string
+      - checks
+      - !ref list
     stale: !call
       - fn
       - []
@@ -377,12 +451,12 @@
               - [current, item]
               - !call
                   - cond
-                  - !call [eq, !ref current, unknown]
-                  - unknown
-                  - !call [eq, !call [get, !ref item, status], unknown]
-                  - unknown
+                  - !call [eq, !ref current, rejected]
+                  - rejected
                   - !call [eq, !call [get, !ref item, status], rejected]
                   - rejected
+                  - !call [eq, !call [get, !ref item, status], unknown]
+                  - unknown
                   - !ref current
           - accepted
           - !ref checks
@@ -450,6 +524,23 @@
       - fn
       - [name, error]
       - !call [dict, name, !ref name, status, unknown, error, !ref error]
+    with_preconditions: !call
+      - fn
+      - [contract, before, args, checks]
+      - !call
+          - if
+          - !call [eq, !call [status, !ref checks], accepted]
+          - !call
+              - concat
+              - !ref checks
+              - !call
+                  - map
+                  - !call
+                      - fn
+                      - [spec]
+                      - !call [predicate2, !ref spec, !ref before, !ref args]
+                  - !call [get, !ref contract, preconditions]
+          - !ref checks
     yaml: !call [import, "std:yaml"]
   - !call
       - dict

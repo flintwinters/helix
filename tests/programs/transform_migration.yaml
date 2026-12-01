@@ -28,7 +28,7 @@ frame: !call
   - fn
   - [before, args, after]
   - !call [and, !call [yaml.same, !call [get, !ref before, completed], !call [get, !ref after, completed]], !call [and, !call [yaml.same, !call [get, !ref before, total], !call [get, !ref after, total]], !call [yaml.same, !call [get, !ref before, remaining], !call [get, !ref after, remaining]]]]
-positive: !call [fn, [before, args], !call [gt, !ref args, 0]]
+positive: !call [fn, [before, args], !call [and, !call [gt, !call [get, !ref before, multiplier], 0], !call [gt, !ref args, 0]]]
 changed: !call [fn, [before, args, after], !call [eq, !call [get, !ref after, multiplier], !ref args]]
 change: !call [fn, [before, args], !call [set, !ref before, multiplier, !ref args]]
 contract: !call [dict, id, multiplier, revision, v1, input, !ref state_type, arguments, !ref integer, output, !ref state_type, preconditions, !call [list, !call [dict, name, positive, predicate, !ref positive]], postconditions, !call [list, !call [dict, name, multiplier, predicate, !ref changed]], frame, !ref frame]

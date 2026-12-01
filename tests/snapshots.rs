@@ -287,9 +287,10 @@ fn effect_promises_intersect_without_granting_authority() {
     *promises = serde_json::from_str(&promises.to_string().replace("\"time\"", "\"exit\"")).unwrap();
     assert!(Vm::restore(&damaged.to_string()).is_err());
 
-    let mut denied = Vm::load("!call [effect, exit, 17]")
+    let denied = Vm::load("!call [effect, exit, 17]")
         .with_promise(effects_promise(&["time", "exit"])).unwrap()
         .with_promise(effects_promise(&["time"])).unwrap();
+    let mut denied = Vm::restore(&denied.snapshot().unwrap()).unwrap();
     host.run(&mut denied);
     assert_eq!(denied.status(), helix::Status::Error);
     assert_eq!(host.exit_code, 0);
@@ -302,8 +303,9 @@ fn effect_promises_validate_pending_work_and_preserve_reversible_dispatch_refusa
     pending.run();
     assert!(pending.with_promise(effects_promise(&[])).is_err());
     assert!(pending.with_promise(effects_promise(&["exit"])).is_ok());
-    let mut reversible = pending.with_promise(effects_promise(&["exit"])).unwrap()
+    let reversible = pending.with_promise(effects_promise(&["exit"])).unwrap()
         .with_promise(reversible_promise()).unwrap();
+    let mut reversible = Vm::restore(&reversible.snapshot().unwrap()).unwrap();
     let mut host = helix::EffectHost::default();
     host.run(&mut reversible);
     assert_eq!(reversible.status(), helix::Status::Error);

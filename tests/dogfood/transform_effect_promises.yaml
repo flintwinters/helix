@@ -1,0 +1,17 @@
+# Admission and later effects remain constrained when a promise is added.
+t: !call [import, "std:test"]
+x: !call [import, "std:transform"]
+restricted: !call [promise, restricted, [{effects: []}]]
+permissive: !call [promise, permissive, [{effects: [time]}]]
+advance: !call [fn, [machine], !call [step, !ref machine]]
+pending: !call [until, !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], signaled]], !ref advance, !call [vm, !call [fn, [], !call [effect, time, ~]]]]
+effect_machine: !call [mixin, !call [vm, !call [fn, [], !call [effect, time, ~]]], !ref restricted]
+wide: !call [x.strengthen, !ref effect_machine, !ref permissive]
+effect_stopped: !call [until, !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], error]], !ref advance, !call [get, !ref wide, after]]
+report: !call
+  - t.suite
+  -
+    - name: pending disallowed effect fails admission
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.strengthen, !ref pending, !ref restricted], status], rejected]]
+    - name: permissive addition cannot widen existing effects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [inspect, !ref effect_stopped], status], error]]

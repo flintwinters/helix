@@ -167,6 +167,38 @@ result: !call [run]
         state = yaml.safe_load(moved.stdout)
         assert state['root']['answer'] == 42, state
 
+    # Select a live transition bundle by its retained machine values, not by a
+    # particular evaluator transition count. Each restore is a fresh process.
+    migration = h.root / 'tests/programs/transform_snapshot.yaml'
+    result = h.helix('snapshot', str(migration), '--steps', '0')
+    assert result.returncode == 0, result
+    saved_text = result.stdout
+    for _ in range(30):
+        result = h.helix('restore', '-', '--steps', '5000', stdin=saved_text)
+        assert result.returncode == 0, result
+        saved_text = result.stdout
+        saved = yaml.load(saved_text, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+        machines = [(name, row['value']) for name, row in saved['objects'].items() if row['kind'] == 'machine']
+        pair = next(((name, machine) for name, machine in machines
+                     if len(machine['promises']) >= 2 and any(
+                         other['evaluator'] == machine['evaluator'] and len(other['promises']) == 1
+                         for _, other in machines)), None)
+        if pair and sum(len(machine['promises']) == 1 for _, machine in machines) >= 3:
+            break
+    else:
+        raise AssertionError('no retained migration branches and strengthened machine bundle found')
+    restored = h.helix('restore', '-', stdin=saved_text)
+    assert restored.returncode == 0, restored
+    root = yaml.safe_load(restored.stdout)['root']
+    assert root['before_result'] == root['after_result'] == 42, root
+    assert root['original_result'] == {'completed': [2, 4, 6, 8], 'total': 20, 'remaining': [], 'multiplier': 2}, root
+    assert root['migrated_result'] == {'completed': [2, 4, 9, 12], 'total': 27, 'remaining': [], 'multiplier': 3}, root
+    assert root['receipt']['binding']['before'] == root['checkpoint'] and root['bundle']['status'] == 'accepted', root
+    damaged = copy.deepcopy(saved)
+    damaged['objects'][pair[0]]['value']['promises'][0] = {'string': 'invalid'}
+    refused = h.helix('restore', '-', stdin=json.dumps(damaged))
+    assert refused.returncode == 1 and yaml.safe_load(refused.stdout)['errors'][0]['kind'] == 'snapshot', refused
+
     # Compatibility and strict schema rejection; no runtime panic or host effect.
     baseline = snapshots[0]
     mutations = []

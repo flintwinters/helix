@@ -1813,6 +1813,24 @@ annotations:
     value: true
   - declaration:
       code:
+        "$ref": boolean
+      location:
+        path:
+          - same
+          - "$call"
+          - 3
+        source: "std:yaml"
+    kind: result
+    target:
+      path:
+        - same
+        - "$call"
+        - 2
+      source: "std:yaml"
+    type: boolean
+    value: false
+  - declaration:
+      code:
         "$ref": descriptor
       location:
         path:

@@ -22,4 +22,13 @@
       - !call [fn, [before, args, after], true]
     change: !call [fn, [before, args], !call [add, !ref before, !ref args]]
     reviewed: !call [x.propose, !ref contract, 4, 3, !ref change]
-  - !call [dict, review, !ref reviewed, application, !call [x.apply, !ref contract, 4, 3, !ref reviewed]]
+  - !call
+      - dict
+      - review
+      - !ref reviewed
+      - application
+      - !call [x.apply, !ref contract, 4, 3, !ref reviewed]
+      - rejected
+      - !call [x.check, !call [set, !ref contract, frame, !call [fn, [before, args, after], false]], 4, 3, 7]
+      - unknown
+      - !call [x.check, !call [set, !ref contract, frame, !call [fn, [before, args, after], !call [raise, deliberate, failure]]], 4, 3, 7]

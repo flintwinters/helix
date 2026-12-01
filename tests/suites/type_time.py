@@ -13,6 +13,8 @@ def state(h, command, source):
 
 
 def verify(h):
+    from tests.suites.transform_checks import verify as verify_transform_checks
+    verify_transform_checks(h)
     verify_dotted_bindings(h)
     from tests.suites.phase_input_identity import verify as verify_input_identity
     verify_input_identity(h)
@@ -55,6 +57,13 @@ def verify(h):
             result = state(h, command, source)
             errors = result.get("errors", [result.get("error")])
             assert any(e["kind"] == kind and e.get("phase") == "type" for e in errors), result
+    # Exhaustion may prevent construction of a report, but never accepts a transition.
+    limited = h.helix("run", str(h.root / "tests/programs/transform_limit.yaml"))
+    limited_state = yaml.safe_load(limited.stdout)
+    if limited_state.get("status") == "finished":
+        assert limited_state["root"]["status"] == "unknown", limited_state
+    else:
+        assert limited_state.get("status") == "error" and limited_state["error"]["kind"] == "limit", limited_state
     # Loading source is separate from executing effects in a pure region.
     source = (h.root / "tests" / "cases" / "types_type_time_effect.yaml").read_text().replace(' modules/', ' tests/cases/modules/')
     for command in ("run", "check"):

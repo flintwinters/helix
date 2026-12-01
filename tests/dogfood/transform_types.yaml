@@ -1,0 +1,27 @@
+# Refinement callbacks use the same type-time enforcement as explicit obligations.
+t: !call [import, "std:test"]
+x: !call [import, "std:transform"]
+contract: !call [dict, id, types, revision, v1, input, !ref integer, arguments, !ref integer, output, !ref integer, preconditions, [], postconditions, [], frame, !call [fn, [before, args, after], true]]
+report: !call
+  - t.suite
+  -
+    - name: malformed descriptor rejects and gates proposal
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {bad: !call [set, !ref contract, frame, 4]}
+          - !call [t.equal, !call [list, !call [get, !call [x.check, !ref bad, 1, 2, 3], status], !call [get, !call [x.propose, !ref bad, 1, 2, !call [fn, [a, b], !call [raise, unexpected, called]]], status]], [rejected, rejected]]
+    - name: false refinement rejects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, input, !call [refine, !ref integer, !call [fn, [n], false]]], 1, 2, 3], status], rejected]]
+    - name: refinement exception remains unknown with cause
+      run: !call
+        - fn
+        - []
+        - !call
+          - let
+          - {checked: !call [x.check, !call [set, !ref contract, input, !call [refine, !ref integer, !call [fn, [n], !call [raise, deliberate, failure]]]], 1, 2, 3]}
+          - !call [t.equal, !call [get, !call [get, !call [get, !call [get, !call [get, !ref checked, checks], 0], error], cause], kind], deliberate]
+    - name: refinement cannot request effects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, input, !call [refine, !ref integer, !call [fn, [n], !call [effect, stdout, forbidden]]]], 1, 2, 3], status], unknown]]

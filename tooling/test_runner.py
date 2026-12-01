@@ -395,7 +395,7 @@ class TestContext:
         def library():
             from manage import build_lock
             with build_lock():
-                result = subprocess.run(["cargo", "test", "--quiet", "--lib", "--test", "vm"], cwd=self.root, timeout=120,
+                result = subprocess.run(["cargo", "test", "--quiet", "--lib", "--test", "vm", "--test", "snapshots"], cwd=self.root, timeout=120,
                                         capture_output=True, text=True)
             print(result.stdout, end="")
             print(result.stderr, end="", file=sys.stderr)

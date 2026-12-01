@@ -21,6 +21,7 @@ Standard libraries are Helix source embedded in the executable:
 | `std:text` | `split(source, separator)` (literal, non-overlapping), `join(parts, separator)`, `repeat(text, count)`, `replace(source, from, to)` (literal), `matches(pattern, text)` (regex test), `regex(pattern, text)` |
 | `std:diff` | `compare(old, new)` (shallow configuration changes) |
 | `std:validation` | `batch(values, validate)` (indexed validation and transformation reports) |
+| `std:transform` | `check(contract, before, args, after)`, `propose(contract, before, args, change)`, `apply(contract, before, args, reviewed)`, `strengthen(machine, promise)` ([checked transitions](#checked-transformations)) |
 | `std:dependency` | `plan(tasks)` (stable dependency batches and blocked-task report) |
 | `std:provider` | `plan(provider, args, before, context)`, `check(provider, args, context)`, `apply(provider, args, context, reviewed)` ([typed resource lifecycle](HOST.md#resource-provider-contract)) |
 | `std:sqlite` | `query(path, sql, params)` (rows as maps), `execute(path, sql, params)` (changed rows), `transaction(path, statements)` (atomic batch of `{sql, params}`, one result per statement), `request(path, sql, params, write)` ([`sqlite` effect](HOST.md#host-effects-and-explicit-grants)) |
@@ -162,7 +163,9 @@ classification, action-planning or approval API.
 ## YAML toolkit
 
 Import `std:yaml` for `parse(source)`, `dump(value)`, `valid(source)`,
-`get_in(value, path)` and `set_in(value, path, replacement)`. The strict builtin
+`same(left, right)`, `get_in(value, path)` and `set_in(value, path, replacement)`. `same`
+compares canonical data encodings, retaining distinctions such as integer versus
+float and signed zero; it rejects non-data values. The strict builtin
 primitives are `yaml_parse` and `yaml_dump`. Parsing reads data only: reserved call/reference maps and imports are never executed. It accepts exactly one
 nonempty document using Helix's scalar inference, string map keys, duplicate-key
 checks and syntax resource limits. An initial UTF-8 BOM is accepted. Literal
@@ -180,6 +183,39 @@ selects or replaces the root. Updates copy containers along the path, require
 existing intermediate containers, and permit a new final map key. Missing paths
 and invalid indices use the ordinary `get`/`set` errors.
 
+## Checked transformations
+
+`std:transform` contracts are records with string `id` and `revision`, type
+descriptors `input`, `arguments`, and `output`, lists `preconditions` and
+`postconditions` of `{name, predicate}`, and a mandatory `frame` function.
+Preconditions take `(before, args)`; postconditions and the frame take
+`(before, args, after)`. Each returns a boolean. `check` validates ordinary
+inputs and types, runs preconditions before relational checks, and reports named
+outcomes as `accepted`, `rejected`, or `unknown`. Type mismatches and false
+predicates reject; errors and nonboolean results are unknown and preserve the
+error. A definite rejection takes precedence when another obligation is unknown.
+Descriptor checks, membership and callbacks run under `type_time`.
+Runtime limits may prevent even a report from being constructed.
+
+`propose` checks inputs and preconditions, runs the supplied change function
+under `type_time`, and checks its ordinary candidate. Its review binds the
+contract identifier and revision, base, arguments and candidate using canonical
+YAML. `apply` checks those bindings against the supplied base and arguments,
+reconstructs the review using the current contract, and returns an accepted
+value and receipt only when the fresh checks accept. An accepted receipt can be
+passed back as the review after an ordinary YAML round trip. Receipts cover one
+transition and contain named checks, not recursive history. They are not
+cryptographic signatures: a party able to rewrite all review data can construct
+a new review, and a receipt makes no claim of universal program equivalence.
+
+`strengthen` adds a promise through `mixin` admission on the supplied machine.
+Its bundle holds the actual retained `before` and `after` machines and ordinary
+evidence of the added obligation; an admission failure retains the original and
+its error. Existing promises remain in force. Save bundles containing machines
+with executable snapshots, not ordinary YAML or inspection. New computations
+made from migrated data must have caller-declared promises attached explicitly;
+neither a receipt nor a promise grants host authority. The
+[checkpoint workload](tests/programs/transform_migration.yaml) demonstrates this boundary.
 ## JSON and CSV toolkits
 
 Import `std:json` or `std:csv` for `parse(source)` and `dump(value)`;

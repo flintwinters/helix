@@ -1,0 +1,17 @@
+# Persist actual retained machines and the migration receipt in one executable graph.
+!call
+  - let
+  - m: !call [import, transform_migration.yaml]
+    x: !call [import, "std:transform"]
+    promise: !call [promise, pure_execution, [{effects: []}]]
+    durable: !call [promise, durable, [reversible]]
+    checkpoint: !call [m.checkpoint, [1, 2, 3, 4], 2, 2]
+    review: !call [x.propose, !ref m.contract, !ref checkpoint, 3, !ref m.change]
+    applied: !call [x.apply, !ref m.contract, !ref checkpoint, 3, !ref review]
+    original: !call [m.make_machine, !ref checkpoint, !ref promise]
+    migrated: !call [m.make_machine, !call [get, !ref applied, value], !ref promise]
+    bundle: !call [x.strengthen, !call [mixin, !call [vm, !call [fn, [], 42]], !ref promise], !ref durable]
+    advance: !call [fn, [machine], !call [step, !ref machine]]
+    finished: !call [fn, [machine], !call [not, !call [has, [ready, running], !call [get, !call [inspect, !ref machine], status]]]]
+    finish: !call [fn, [machine], !call [until, !ref finished, !ref advance, !ref machine]]
+  - !call [dict, checkpoint, !ref checkpoint, receipt, !call [get, !ref applied, receipt], original_machine, !ref original, migrated_machine, !ref migrated, bundle, !ref bundle, original_result, !call [get, !call [inspect, !call [finish, !ref original]], outcome], migrated_result, !call [get, !call [inspect, !call [finish, !ref migrated]], outcome], before_result, !call [get, !call [inspect, !call [finish, !call [get, !ref bundle, before]]], outcome], after_result, !call [get, !call [inspect, !call [finish, !call [get, !ref bundle, after]]], outcome]]
