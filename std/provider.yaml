@@ -1,6 +1,7 @@
 # Versioned resource lifecycle through ordinary callbacks and the existing effect engine.
 # Provider code and caller-supplied capability descriptions are not authority.
 # Every plan/type check is enforced in type_time; only observe/apply may request effects.
+yaml: !call [import, "std:yaml"]
 apply: !call
   - fn
   - [p, args, ctx, review]
@@ -27,7 +28,7 @@ apply_checked: !call
           - if
           # Public equality equates numeric representations that callbacks can distinguish.
           # Canonical data encoding preserves those representations and ignores map presentation.
-          - !call [eq, !call [yaml_dump, !ref review], !call [yaml_dump, !ref current]]
+          - !call [yaml.same, !ref review, !ref current]
           - !call
               - if
               - !call [eq, !call [get, !ref current, status], unchanged]

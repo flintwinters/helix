@@ -19,6 +19,11 @@ parse: !call
   - fn
   - [[source, !ref string]]
   - !call [yaml_parse, !ref source]
+same: !call
+  - fn
+  - [left, right]
+  - !call [eq, !call [yaml_dump, !ref left], !call [yaml_dump, !ref right]]
+  - !ref boolean
 set_in: !call
   - fn
   - [value, [path, !ref list], replacement]
