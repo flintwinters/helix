@@ -222,10 +222,38 @@ def pinned_comparison(limit, median):
             "unit": "instructions", "enforced": True}
 
 
+def perf_count(text):
+    """The `instructions` total in `perf stat -x,` output, or None when perf counted nothing
+    (`<not supported>`/`<not counted>` or an error message in place of the CSV row)."""
+    for line in text.splitlines():
+        count, _, event = (line.split(",") + ["", ""])[:3]
+        if event.startswith("instructions") and count.isdigit():
+            return int(count)
+    return None
+
+
+def perf_unusable():
+    """Why `perf` cannot count user-space instructions here, or None when it can.
+    Installed `perf` still fails under `kernel.perf_event_paranoid` > 2 or without PMU access."""
+    if not shutil.which("perf"):
+        return "perf is not installed"
+    try:
+        probe = subprocess.run(["perf", "stat", "-x,", "-e", "instructions:u", "--", "true"],
+                               capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return f"perf probe failed: {error}"
+    if perf_count(probe.stderr) is not None:
+        return None
+    return ("perf stat cannot count instructions:u (" + " ".join(probe.stderr.split())[:200] + "); allow it with "
+            "`sudo sysctl kernel.perf_event_paranoid=2` (persist it in /etc/sysctl.d/)")
+
+
 def counter_name():
-    """The deterministic instruction counter available here: `perf` when installed, else
-    callgrind, else none (wall time alone is not trustworthy on a shared host)."""
-    return "perf" if shutil.which("perf") else "callgrind" if shutil.which("valgrind") else None
+    """The deterministic instruction counter available here, with why `perf` was passed over:
+    `perf` when it can count, else callgrind, else none (wall-time history, informational
+    only: wall time alone is not trustworthy on a shared host). Pinned limits need `perf`."""
+    unusable = perf_unusable()
+    return ("perf" if unusable is None else "callgrind" if shutil.which("valgrind") else None), unusable
 
 
 def instructions(h, program, record, counter):
@@ -248,10 +276,9 @@ def instructions(h, program, record, counter):
         raise AssertionError("pinned speed workloads count instructions with `perf`, which is not installed; "
                              "install linux-tools for this kernel") from None
     assert result.returncode == 0, (program.name, result.returncode, result.stdout, result.stderr)
-    for line in record.read_text().splitlines():
-        count, _, event = (line.split(",") + ["", ""])[:3]
-        if event.startswith("instructions") and count.isdigit():
-            return int(count)
+    count = perf_count(record.read_text())
+    if count is not None:
+        return count
     raise AssertionError(
         f"`perf stat` could not count instructions:u ({record}); allow user-space counting with "
         "`sudo sysctl kernel.perf_event_paranoid=2` (persist it in /etc/sysctl.d/)")
@@ -268,7 +295,10 @@ def verify(h):
     artifact = Path(tempfile.mkdtemp(dir=base, prefix="run-"))
     policy_source = (h.root / "tooling" / "test_policy.yaml").read_bytes()
     (artifact / "test_policy.source.yaml").write_bytes(policy_source)
-    counter = counter_name()
+    counter, perf_note = counter_name()
+    if perf_note:
+        print(f"speed: {perf_note}; counter: {counter or 'none (wall-time history)'}; pinned instruction limits not enforced",
+              flush=True)
     report = {
         "schema_version": 2,
         "environment": {"platform": platform.platform(), "machine": platform.machine(),
@@ -282,7 +312,8 @@ def verify(h):
                    "scope": "CLI process startup, file loading, evaluation and state emission; excludes build and Python YAML decoding",
                    "policy": "correctness, subprocess timeout, and compatible pinned median instruction counts are enforced; "
                              "counted instructions are the regression signal, wall time is informational",
-                   "counter": counter, "counter_note": "perf stat instructions:u, else callgrind; separate untimed runs"},
+                   "counter": counter, "counter_note": "perf stat instructions:u, else callgrind; separate untimed runs",
+                   "perf_unavailable": perf_note},
         "run_directory": str(artifact), "measurements": [],
     }
     report["comparison_environment"] = {
@@ -327,6 +358,9 @@ def verify(h):
             environment = report["comparison_environment"]
             limit = pinned_limit(baseline, environment, name, source_hash)
             loaded = host_load() > BUSY_LOAD
+            if limit is not None and counter != "perf":
+                # A matching pin is a gate; another counter or wall time cannot discharge it.
+                raise AssertionError(f"pinned workload `{name}` needs perf instruction counts here: {perf_note}")
             if counter:
                 # Counted separately so the counter never enters the timed samples. Callgrind is
                 # exact, so one run suffices; perf varies slightly, so it takes the median.
@@ -334,7 +368,7 @@ def verify(h):
                 counts = [instructions(h, program, artifact / f"{name}.count.{index}.csv", counter) for index in range(runs)]
                 counted = statistics.median(counts)
                 measurement.update(counter=counter, instructions=counts, median_instructions=counted)
-                if limit is not None and counter == "perf":
+                if limit is not None:
                     comparison = pinned_comparison(limit, counted)
                     if comparison["status"] == "SLOWDOWN":
                         slowdowns.append(f"{name}: {counted:.0f} instructions > {limit}")
@@ -364,6 +398,9 @@ def verify(h):
 
 def verify_comparison(base):
     """Deterministic policy contracts, using isolated project-local history."""
+    assert perf_count("1234,,instructions:u,100.00,,\n") == 1234
+    assert perf_count("<not supported>,,instructions:u,0,100.00,,\n") is None
+    assert perf_count("Error:\nNo supported events found.\n") is None
     pinned = {"comparison_environment": {}, "measurements": [
         {"workload": "w", "source_sha256": "hash", "median_instructions": 1000}]}
     assert pinned_limit(pinned, {}, "w", "hash") == 1000
