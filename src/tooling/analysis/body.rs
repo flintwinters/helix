@@ -269,8 +269,22 @@ impl<'g> Checker<'g> {
                 })
             }
             "lt" | "le" | "gt" | "ge" => {
+                // Each operand is a number or a string, and both must be the same kind.
                 let ordered = Ty::Union(vec![Ty::Int, Ty::Float, Ty::Str]);
-                operands.iter().for_each(|&operand| drop(self.expect(operand, actor.name, &ordered)));
+                let types = operands.iter().map(|&operand| self.expect(operand, actor.name, &ordered)).collect::<Vec<_>>();
+                if let [Some(a), Some(b)] = types.as_slice() {
+                    if a.below(&ordered) && b.below(&ordered) {
+                        let same = |kind: &Ty| a.below(kind) && b.below(kind);
+                        let may_share = |kind: &Ty| a.overlaps(kind) && b.overlaps(kind);
+                        if !may_share(&number) && !may_share(&Ty::Str) {
+                            self.error(id, format!("`{}` compares two numbers or two strings, got {} and {}; \
+                                convert one operand with `int`, `float` or `str`", actor.name, a.name(), b.name()));
+                        } else if !same(&number) && !same(&Ty::Str) {
+                            self.unchecked(id, format!("`{}` compares two numbers or two strings; {} and {} may be one of each",
+                                actor.name, a.name(), b.name()));
+                        }
+                    }
+                }
                 Some(Ty::Bool)
             }
             "not" | "and" | "or" => {
@@ -826,6 +840,9 @@ impl<'g> Checker<'g> {
                     ("map_of", 1) => Some(describe("map", [("of", self.type_value(args[0], depth + 1)?)])),
                     ("map_of", 2) => Some(describe("map", [("of", self.type_value(args[0], depth + 1)?), ("keys", self.type_value(args[1], depth + 1)?)])),
                     ("optional", 1) => Some(describe("optional", [("of", self.type_value(args[0], depth + 1)?)])),
+                    ("default", 2) => Some(describe("default", [("of", self.type_value(args[0], depth + 1)?), ("default", self.data_value(args[1], depth + 1)?)])),
+                    // A secret handle is a value, not a type; describing it lets the parser reject it as the runtime does.
+                    ("secret", 1) => Some(describe("secret", [("ref", self.scalar(args[0])?)])),
                     ("union", 1..) => Some(describe("union", [("of", Value::Array(args.iter().map(|&arg| self.type_value(arg, depth + 1)).collect::<Option<Vec<_>>>()?.into()))])),
                     ("intersection", 1..) => Some(describe("intersection", [("of", Value::Array(args.iter().map(|&arg| self.type_value(arg, depth + 1)).collect::<Option<Vec<_>>>()?.into()))])),
                     ("tuple_of", _) => Some(describe("tuple", [("of", Value::Array(args.iter().map(|&arg| self.type_value(arg, depth + 1)).collect::<Option<Vec<_>>>()?.into()))])),

@@ -2,12 +2,9 @@
 
 ## Static checker disagrees with or duplicates the runtime (`src/tooling/analysis/`)
 
-- `lt`/`le`/`gt`/`ge` check each operand against `union(integer, float, string)` independently
-  (`body.rs` `infer_call`), so `!call [lt, "a", 1]` passes `check --complete` with no obligation
-  though it always faults at runtime (`src/builtins/number.rs` only orders same-kind pairs).
 - `type_constructor` (`body.rs`) re-encodes the descriptor constructors that
-  `std/type_descriptor.yaml` owns; it already lacks `default` and `secret`, which fall to
-  `_ => None` and become unchecked. A third encoder, `search_type`, mirrors `src/builtins/typing`.
+  `std/type_descriptor.yaml` owns, so a new constructor must be added there by hand or it falls
+  to `_ => None` and becomes unchecked. A third encoder, `search_type`, mirrors `src/builtins/typing`.
 - `prototype` (`body.rs`) translates builtin `types` strings via the hand-written `find::Ty`
   parser and `panic!`s on any shape besides `number`/`type`/names/`union`/`list_of`; only a unit
   test guards adding a builtin whose prototype uses `map_of`, `optional` or `function_of`.

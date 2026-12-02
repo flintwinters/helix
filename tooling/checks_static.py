@@ -449,6 +449,14 @@ def verify_raw_descriptors(ctx):
     default = {'type': 'record', 'fields': {'value': {'type': 'default', 'of': 'integer', 'default': 'bad'}}}
     code, report = static_report(ctx, json.dumps(call('expect', {'value': 1}, default)))
     assert code == 0 and not report['diagnostics'] and any('default' in row['message'] for row in report['unchecked']), report
+    # Constructed field defaults and secret handles reach the descriptor parser like raw data:
+    # a defaulted field's type is checked, and a secret handle is definitely not a type.
+    defaulted = call('record', 'value', call('default', 'integer', 1))
+    code, report = static_report(ctx, json.dumps(call('expect', {'value': 'text'}, defaulted)))
+    assert code == 1 and any(row['kind'] == 'type' for row in report['diagnostics']), report
+    code, report = static_report(ctx, json.dumps(call('expect', 1, call('secret', 'vault/key'))))
+    assert code == 1 and any(path_of(row) == '/$call/2' and 'invalid type declaration' in row['message']
+                             for row in report['diagnostics']), report
     oversized = {'type': 'literal', 'value': 'x' * 1_000_001}
     code, report = static_report(ctx, json.dumps(call('expect', 'x', {'$literal': oversized})))
     assert code == 0 and not report['diagnostics'] and report['unchecked'], report
@@ -832,6 +840,16 @@ def verify_complete(ctx):
     code, report = complete(mismatched)
     assert code == 1 and report['status'] == 'error', report
     assert [path_of(item) for item in report['diagnostics']] == ['/$call/2/$call/2'], report
+    # Ordering compares two numbers or two strings: each operand fitting alone is not enough.
+    either = ['x', {'$call': ['union', 'integer', 'string']}]
+    for program, code_, diagnostics, unchecked in (
+            ({'$call': ['lt', 'a', 1]}, 1, ['/'], []),
+            ({'$call': ['ge', 1.5, 1]}, 0, [], []),
+            ({'$call': ['gt', 'a', 'b']}, 0, [], []),
+            ({'$call': ['fn', [either], {'$call': ['le', {'$ref': 'x'}, 1]}]}, 1, [], ['/$call/2'])):
+        code, report = complete(json.dumps(program))
+        assert code == code_ and [path_of(item) for item in report['diagnostics']] == diagnostics, (program, report)
+        assert [path_of(item) for item in report['unchecked']] == unchecked, (program, report)
 
 
 def verify_record_boundaries(ctx):
