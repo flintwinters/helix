@@ -282,15 +282,33 @@ impl<'g> Checker<'g> {
                 let (then, otherwise) = (self.infer(operands[1]), self.infer(operands[2]));
                 Some(Ty::Union(vec![then?, otherwise?]))
             }
+            "cond" if operands.len() % 2 == 1 => {
+                let (pairs, default) = operands.split_at(operands.len() - 1);
+                let mut results = Vec::new();
+                for pair in pairs.chunks(2) {
+                    self.expect(pair[0], "cond", &Ty::Bool);
+                    results.push(self.infer(pair[1]));
+                }
+                results.push(self.infer(default[0]));
+                Some(Ty::Union(results.into_iter().collect::<Option<Vec<_>>>()?))
+            }
+            "vm" | "refine" => { self.callbacks(actor.name, operands); self.prototype(actor, operands) }
             "expect" => self.annotated_value(operands[0], operands[1], "the value of `expect`"),
             "let" => self.infer(operands[1]),
             "type_time" => self.infer(operands[0]),
             "map" | "filter" => self.collection(actor.name, operands[0], operands[1]),
+            "each" => { self.collection(actor.name, operands[0], operands[1]); Some(Ty::Null) }
+            "call" => {
+                let name = match self.graph.syntax(operands[0]) { Syntax::Reference(name) => name, _ => "the computed callee" };
+                let signature = self.infer(operands[0]);
+                self.apply(id, name, signature, &operands[1..])
+            }
             // Collection results refine the prototype, which still checks every operand.
             "get" => { let declared = self.prototype(actor, operands); self.element(operands).or(declared) }
             "keys" | "values" => { let declared = self.prototype(actor, operands); self.entries(actor.name, operands[0]).or(declared) }
             "set" if operands.len() == 3 => { let declared = self.prototype(actor, operands); self.record_set(operands).or(declared) }
-            "concat" | "slice" | "append" | "list" | "finally" | "try" | "fold" | "until" | "call" => {
+            "concat" | "slice" | "append" | "list" | "finally" | "try" | "fold" | "until" => {
+                self.callbacks(actor.name, operands);
                 let declared = self.prototype(actor, operands);
                 self.polymorphic(actor.name, operands).or(declared)
             }
@@ -325,12 +343,58 @@ impl<'g> Checker<'g> {
                 list(join(first.into_iter().chain(types)))
             }
             "finally" => self.infer(operands[0]),
-            "call" => self.result_of(operands[0]),
             "try" => Some(join([self.infer(operands[0])?, self.result_of(operands[1])?])),
             "fold" => Some(join([self.infer(operands[1])?, self.result_of(operands[0])?])),
             "until" => Some(join([self.infer(operands[2])?, self.result_of(operands[1])?])),
             _ => None,
         }
+    }
+
+    /// The functions `fold`, `until`, `try`, `vm` and `refine` invoke, checked against the values
+    /// they receive: the accumulator or state joins its initial value with the step result it is
+    /// fed back, a machine's function takes nothing, and a refinement predicate answers a boolean.
+    fn callbacks(&mut self, actor: &str, operands: &[NodeId]) {
+        match actor {
+            "fold" => {
+                let state = self.infer(operands[1]).zip(self.result_of(operands[0])).map(|(initial, result)| join([initial, result]));
+                let element = match self.infer(operands[2]) { Some(Ty::List(element)) => Some(*element), _ => None };
+                self.invoked(actor, operands[0], &[state, element]);
+            }
+            "until" => {
+                let state = self.infer(operands[2]).zip(self.result_of(operands[1])).map(|(initial, result)| join([initial, result]));
+                if let Some(done) = self.invoked(actor, operands[0], &[state.clone()]) {
+                    self.callback_type(operands[0], actor, "result", &done, &Ty::Bool, false);
+                }
+                self.invoked(actor, operands[1], &[state]);
+            }
+            "try" => drop(self.invoked(actor, operands[1], &[Some(Ty::Map(Box::new(Ty::Any), Box::new(Ty::Str)))])),
+            "vm" => drop(self.invoked(actor, operands[0], &[])),
+            "refine" => if let Some(result) = self.invoked(actor, operands[1], &[None]) {
+                self.callback_type(operands[1], actor, "result", &result, &Ty::Bool, false);
+            },
+            _ => {}
+        }
+    }
+
+    /// A callback a form may invoke with values of the given types: an unknown signature, an arity
+    /// mismatch or an argument it may not accept is an obligation, since the form need not invoke it.
+    fn invoked(&mut self, actor: &str, callback: NodeId, args: &[Option<Ty>]) -> Option<Ty> {
+        let Some(Ty::Fn(params, result, _)) = self.infer(callback) else {
+            self.unchecked(callback, format!("`{actor}` callback has no known callable signature"));
+            return None;
+        };
+        if params.len() != args.len() {
+            self.unchecked(callback, format!("`{actor}` callback takes {} arguments, expected {}", params.len(), args.len()));
+            return Some(*result);
+        }
+        for (arg, param) in args.iter().zip(&params) {
+            match arg {
+                Some(arg) => self.callback_type(callback, actor, "argument", arg, param, false),
+                None if *param == Ty::Any => {}
+                None => self.unchecked(callback, format!("`{actor}` callback argument has no static type; expected {}", param.name())),
+            }
+        }
+        Some(*result)
     }
 
     /// The result type of a function-typed expression.
@@ -448,7 +512,7 @@ impl<'g> Checker<'g> {
             self.callback_type(callback, actor, "result", &result, &Ty::Bool, nonempty);
             Some(Ty::List(element))
         } else {
-            if *result == Ty::Any {
+            if actor == "map" && *result == Ty::Any {
                 self.unchecked(callback, "`map` callback result has no more specific static type than any".into());
             }
             Some(Ty::List(result))
@@ -480,26 +544,40 @@ impl<'g> Checker<'g> {
 
     /// A call of a function the source declares, or of a parameter typed as a function.
     fn infer_user_call(&mut self, id: NodeId, items: &[NodeId]) -> Option<Ty> {
-        let name = self.graph.identifier(items[0])?;
-        let callee = match self.graph.lexical_base(items[0], name)? {
-            (Site::Parameter(function, index), None) => self.parameter_type(function, index)?,
-            (Site::Parameter(..), Some(_)) => return None,
-            (Site::Entry(_), _) => {
-                let target = self.named_node(items[0], name)?;
-                self.function_type_of(target)?
-            }
-        };
-        let Ty::Fn(params, result, _) = callee else {
+        let name = self.graph.identifier(items[0]).unwrap_or("the computed callee");
+        let signature = self.callee(items[0]);
+        self.apply(id, name, signature, &items[1..])
+    }
+
+    /// Check a call's arguments against its callee's signature. A callee without a known
+    /// signature leaves its arguments unchecked, which is itself an obligation.
+    fn apply(&mut self, id: NodeId, name: &str, signature: Option<Ty>, args: &[NodeId]) -> Option<Ty> {
+        let Some(Ty::Fn(params, result, _)) = signature else {
+            self.unchecked(id, format!("`{name}` has no known signature, so its arguments are not checked; \
+                call a declared `fn` or annotate the parameter with a function type"));
             return None;
         };
-        if params.len() != items.len() - 1 {
-            self.error(id, format!("`{name}` takes {} argument{}, got {}", params.len(), if params.len() == 1 { "" } else { "s" }, items.len() - 1));
+        if params.len() != args.len() {
+            self.error(id, format!("`{name}` takes {} argument{}, got {}", params.len(), if params.len() == 1 { "" } else { "s" }, args.len()));
             return Some(*result);
         }
-        for (position, (&arg, expected)) in items[1..].iter().zip(&params).enumerate() {
+        for (position, (&arg, expected)) in args.iter().zip(&params).enumerate() {
             self.argument(arg, &format!("argument {} of `{name}`", position + 1), expected);
         }
         Some(*result)
+    }
+
+    /// The type of a call head: a declared function, a parameter's annotation, or a computed head.
+    fn callee(&mut self, head: NodeId) -> Option<Ty> {
+        let Some(name) = self.graph.identifier(head) else { return self.infer(head) };
+        match self.graph.lexical_base(head, name)? {
+            (Site::Parameter(function, index), None) => self.parameter_type(function, index),
+            (Site::Parameter(..), Some(_)) => None,
+            (Site::Entry(_), _) => {
+                let target = self.named_node(head, name)?;
+                self.function_type_of(target)
+            }
+        }
     }
 
     fn argument(&mut self, arg: NodeId, what: &str, expected: &Ty) {

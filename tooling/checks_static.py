@@ -785,6 +785,53 @@ def verify_complete(ctx):
     assert code == 1 and report['status'] == 'error' and report['diagnostics'], report
     code, report = complete(json.dumps({'$call': ['expect', 1, 'integer']}))
     assert code == 0 and report['status'] == 'ok' and report['unchecked'] == [], report
+    # A call creates an obligation even when nothing types its callee: an unannotated
+    # parameter's arguments are unchecked, so --complete cannot pass over them.
+    for callee in (None, 'function'):
+        param = ['f', callee] if callee else 'f'
+        apply = json.dumps({'$call': ['fn', [param], {'$call': ['f', 1]}]})
+        code, report = complete(apply)
+        assert code == 1 and report['status'] == 'incomplete', report
+        assert [path_of(item) for item in report['unchecked']] == ['/$call/2'], report
+    typed = json.dumps({'$call': ['fn', [['f', {'$call': ['function_of', ['integer'], 'integer']}]],
+                                  {'$call': ['f', 1]}, 'integer']})
+    code, report = complete(typed)
+    assert code == 0 and report['status'] == 'ok', report
+    # Forms that invoke a function operand check it like a call: an unknown signature is an
+    # obligation, a known one checks the values the form passes it. An unknown `until` step
+    # also leaves the state its predicate receives unknown.
+    def function_of(params, result):
+        return {'$call': ['function_of', params, result]}
+    xs = {'$ref': 'xs'}
+    f = {'$ref': 'f'}
+    forms = [(['call', f, 1], function_of(['integer'], 'integer'), ['/$call/2']),
+             (['fold', f, 0, xs], function_of(['integer', 'integer'], 'integer'), ['/$call/2/$call/1']),
+             (['each', f, xs], function_of(['integer'], 'null'), ['/$call/2/$call/1']),
+             (['until', {'$call': ['fn', [['x', 'integer']], True, 'boolean']}, f, 0],
+              function_of(['integer'], 'integer'), ['/$call/2/$call/1', '/$call/2/$call/2']),
+             (['try', 1, f], function_of(['map'], 'integer'), ['/$call/2/$call/2'])]
+    for form, signature, paths in forms:
+        for callee, expected in ((None, paths), (signature, [])):
+            program = json.dumps({'$call': ['fn', [['xs', {'$call': ['list_of', 'integer']}], ['f', callee] if callee else 'f'],
+                                            {'$call': form}]})
+            code, report = complete(program)
+            assert [path_of(item) for item in report['unchecked']] == expected and not report['diagnostics'], (form, report)
+            assert code == (1 if expected else 0), (form, report)
+    # `cond` tests are booleans like `if`'s; a machine's function takes no arguments; a
+    # refinement predicate answers a boolean.
+    unary = {'$call': ['fn', [['x', 'integer']], {'$ref': 'x'}, 'integer']}
+    for form, paths in ((['cond', {'$ref': 'x'}, 1, 2], ['/$call/2/$call/1']), (['cond', True, 1, 2], []),
+                        (['vm', unary], ['/$call/2/$call/1']), (['vm', {'$call': ['fn', [], 1]}], []),
+                        (['refine', 'integer', unary], ['/$call/2/$call/2'] * 2),
+                        (['refine', 'integer', {'$call': ['fn', ['n'], True]}], [])):
+        code, report = complete(json.dumps({'$call': ['fn', ['x'], {'$call': form}]}))
+        assert [path_of(item) for item in report['unchecked']] == paths and not report['diagnostics'], (form, report)
+    code, report = complete(json.dumps({'$call': ['cond', 1, 1, 2]}))
+    assert code == 1 and [path_of(item) for item in report['diagnostics']] == ['/$call/1'], report
+    mismatched = json.dumps({'$call': ['fn', [['f', function_of(['integer'], 'integer')]], {'$call': ['call', f, 'x']}]})
+    code, report = complete(mismatched)
+    assert code == 1 and report['status'] == 'error', report
+    assert [path_of(item) for item in report['diagnostics']] == ['/$call/2/$call/2'], report
 
 
 def verify_record_boundaries(ctx):
@@ -940,11 +987,15 @@ def verify_computed_heads(ctx):
         assert code == 1 and any(d['kind'] == 'type' and path_of(d) == path for d in report['diagnostics']), report
     for source in (
         {'$literal': examples[0][0]},
-        {'$call': [{'$literal': bad_function}]},
         {'$call': [{'$call': ['fn', [], {'$call': ['div', 1, 0]}]}]},
     ):
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], report
+    # Literal data is never checked as source, but calling it is an obligation with no signature.
+    code, report = static_report(ctx, json.dumps({'$call': [{'$literal': bad_function}]}))
+    assert code == 0 and report['diagnostics'] == [], report
+    assert [(item['kind'], path_of(item)) for item in report['unchecked']] == [('unchecked', '/')], report
+    assert 'no known signature' in report['unchecked'][0]['message'], report
 
 
 def verify_retired_closure(ctx):

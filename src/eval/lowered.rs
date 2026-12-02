@@ -95,7 +95,7 @@ pub(crate) fn run(graph: &Graph, root: NodeId) -> Option<Value> {
         let Kind::Seq(params) = graph.kind(*f.get(1)?) else { return None };
         arities.push(params.len());
     }
-    let mut lower = Lower { graph, functions: bindings.iter().map(|(n, _)| n.clone()).collect(), arities };
+    let lower = Lower { graph, functions: bindings.iter().map(|(n, _)| n.clone()).collect(), arities };
     let mut functions = Vec::new();
     let names = lower.functions.clone();
     if names.iter().any(|n| crate::builtins::descriptor(n).is_some() || n == "if") { return None; }
