@@ -1,0 +1,1209 @@
+format: helix-execution
+version: 3
+runtime: "0.1.0"
+machine: machine-0
+objects:
+  evaluator-1:
+    kind: evaluator
+    value:
+      program: program-2
+      environment:
+        - function:
+            source: "<root>"
+            path:
+              - stock
+          args:
+            - map:
+                name:
+                  string: bolt
+          born: 0
+      memo:
+        - node:
+            source: "<root>"
+            path:
+              - stock
+          value:
+            function: function-3
+        - node:
+            source: "<root>"
+            path:
+              - items
+          value:
+            list:
+              - map:
+                  name:
+                    string: bolt
+              - map:
+                  name:
+                    string: nut
+                  stock:
+                    integer: 2
+              - map:
+                  name:
+                    string: washer
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 0
+          value:
+            map:
+              name:
+                string: bolt
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 0
+              - name
+          value:
+            string: bolt
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 1
+          value:
+            map:
+              name:
+                string: nut
+              stock:
+                integer: 2
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 1
+              - name
+          value:
+            string: nut
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 1
+              - stock
+          value:
+            integer: 2
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 2
+          value:
+            map:
+              name:
+                string: washer
+        - node:
+            source: "<root>"
+            path:
+              - items
+              - 2
+              - name
+          value:
+            string: washer
+      active:
+        - node:
+            source: "<root>"
+            path: []
+          depth: 0
+        - node:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+          depth: 1
+        - node:
+            source: "<root>"
+            path:
+              - result
+          depth: 0
+      requests:
+        - kind: Finish
+          node:
+            source: "<root>"
+            path: []
+          depth: 0
+          local: false
+        - kind: Collect
+          site:
+            source: "<root>"
+            path: []
+          actor: ~
+          nodes:
+            - source: "<root>"
+              path:
+                - items
+            - source: "<root>"
+              path:
+                - result
+            - source: "<root>"
+              path:
+                - stock
+          keys:
+            - items
+            - result
+            - stock
+          values:
+            - list:
+                - map:
+                    name:
+                      string: bolt
+                - map:
+                    name:
+                      string: nut
+                    stock:
+                      integer: 2
+                - map:
+                    name:
+                      string: washer
+        - kind: Finish
+          node:
+            source: "<root>"
+            path:
+              - result
+          depth: 0
+          local: false
+        - kind: Iterated
+          iteration:
+            site:
+              source: "<root>"
+              path:
+                - result
+            name: map
+            args:
+              - source: "<root>"
+                path:
+                  - result
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - result
+                  - "$call"
+                  - 2
+            values:
+              - map:
+                  name:
+                    string: bolt
+              - map:
+                  name:
+                    string: nut
+                  stock:
+                    integer: 2
+              - map:
+                  name:
+                    string: washer
+            index: 0
+            output: []
+            state:
+              "null": true
+            count: 0
+          item:
+            map:
+              name:
+                string: bolt
+        - kind: CallTrace
+          site:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+              - 1
+          function: function-3
+        - kind: CallEnd
+          environment: []
+          program: program-2
+        - kind: BodyEnd
+          result_type: ~
+          body:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+        - kind: Finish
+          node:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+          depth: 1
+          local: true
+        - kind: Try
+          site:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+      answer:
+        error:
+          kind: missing
+          phase: ~
+          message: "map has no key `stock`"
+          hint: "members: name; pass a default as the third argument to tolerate absence"
+          file: ~
+          path: "/stock/$call/2/$call/1/$call/2"
+          reference:
+            - stock
+            - "$call"
+            - 2
+            - "$call"
+            - 1
+            - "$call"
+            - 2
+          span:
+            line: 4
+            col: 40
+          data: ~
+          calls: []
+          cause: ~
+      depth: 1
+      limits:
+        max_depth: 200
+        max_iterations: 100000
+        max_work: 2000000
+        max_values: 128000000
+        max_value_size: 1000000
+        max_eval_depth: 512
+      type_time: false
+      inherited_type_time: false
+      pending_effect: ~
+      effects: []
+      type_inputs: []
+      evaluated:
+        - map:
+            column:
+              integer: 16
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 0
+                    - string: name
+                source:
+                  string: "<root>"
+            value:
+              string: bolt
+        - map:
+            column:
+              integer: 9
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 0
+                source:
+                  string: "<root>"
+            value:
+              map:
+                name:
+                  string: bolt
+        - map:
+            column:
+              integer: 30
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 1
+                    - string: name
+                source:
+                  string: "<root>"
+            value:
+              string: nut
+        - map:
+            column:
+              integer: 42
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 1
+                    - string: stock
+                source:
+                  string: "<root>"
+            value:
+              integer: 2
+        - map:
+            column:
+              integer: 23
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 1
+                source:
+                  string: "<root>"
+            value:
+              map:
+                name:
+                  string: nut
+                stock:
+                  integer: 2
+        - map:
+            column:
+              integer: 53
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 2
+                    - string: name
+                source:
+                  string: "<root>"
+            value:
+              string: washer
+        - map:
+            column:
+              integer: 46
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                    - integer: 2
+                source:
+                  string: "<root>"
+            value:
+              map:
+                name:
+                  string: washer
+        - map:
+            column:
+              integer: 8
+            line:
+              integer: 5
+            location:
+              map:
+                path:
+                  list:
+                    - string: items
+                source:
+                  string: "<root>"
+            value:
+              list:
+                - map:
+                    name:
+                      string: bolt
+                - map:
+                    name:
+                      string: nut
+                    stock:
+                      integer: 2
+                - map:
+                    name:
+                      string: washer
+        - map:
+            column:
+              integer: 3
+            line:
+              integer: 2
+            location:
+              map:
+                path:
+                  list:
+                    - string: stock
+                source:
+                  string: "<root>"
+            runtime_values_omitted:
+              boolean: true
+            value:
+              map:
+                kind:
+                  string: function
+                location:
+                  map:
+                    path:
+                      list:
+                        - string: stock
+                    source:
+                      string: "<root>"
+        - map:
+            column:
+              integer: 40
+            line:
+              integer: 4
+            location:
+              map:
+                path:
+                  list:
+                    - string: stock
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 1
+                    - string: "$call"
+                    - integer: 2
+                source:
+                  string: "<root>"
+            value:
+              string: stock
+      evaluated_units: 800
+      evaluated_truncated: false
+      annotations: []
+      annotation_units: 0
+      annotations_truncated: false
+      region: ~
+      scopes: 1
+      effects_allowed: true
+      signal: ~
+      remaining_work: 1999982
+      remaining_values: 127999840
+  function-3:
+    kind: function
+    value:
+      program: program-2
+      node:
+        source: "<root>"
+        path:
+          - stock
+      environment: []
+  machine-0:
+    kind: machine
+    value:
+      promises: []
+      evaluator: evaluator-1
+      source_file: ~
+      status: running
+      result: ~
+      error: ~
+      checking: false
+      errors: []
+  program-2:
+    kind: program
+    value:
+      nodes:
+        - location:
+            source: "<root>"
+            path: []
+          span:
+            line: 1
+            col: 6
+          kind:
+            mapping:
+              - - items
+                - source: "<root>"
+                  path:
+                    - items
+              - - result
+                - source: "<root>"
+                  path:
+                    - result
+              - - stock
+                - source: "<root>"
+                  path:
+                    - stock
+        - location:
+            source: "<root>"
+            path:
+              - stock
+          span:
+            line: 2
+            col: 3
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - stock
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+          span:
+            line: 2
+            col: 3
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 0
+          span:
+            line: 2
+            col: 5
+          kind:
+            scalar:
+              string: fn
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 1
+          span:
+            line: 3
+            col: 5
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 1
+                  - 0
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 1
+              - 0
+          span:
+            line: 3
+            col: 6
+          kind:
+            scalar:
+              string: item
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+          span:
+            line: 4
+            col: 11
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - stock
+                    - "$call"
+                    - 2
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+          span:
+            line: 4
+            col: 11
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 0
+          span:
+            line: 4
+            col: 12
+          kind:
+            scalar:
+              string: try
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          span:
+            line: 4
+            col: 23
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - stock
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+          span:
+            line: 4
+            col: 23
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 0
+          span:
+            line: 4
+            col: 24
+          kind:
+            scalar:
+              string: get
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 1
+          span:
+            line: 4
+            col: 34
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - stock
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$call"
+                    - 1
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 1
+              - "$ref"
+          span:
+            line: 4
+            col: 34
+          kind:
+            scalar:
+              string: item
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+          span:
+            line: 4
+            col: 40
+          kind:
+            scalar:
+              string: stock
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          span:
+            line: 4
+            col: 54
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - stock
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+          span:
+            line: 4
+            col: 54
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 0
+          span:
+            line: 4
+            col: 55
+          kind:
+            scalar:
+              string: fn
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          span:
+            line: 4
+            col: 59
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - stock
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - 0
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - 0
+          span:
+            line: 4
+            col: 60
+          kind:
+            scalar:
+              string: error
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          span:
+            line: 4
+            col: 73
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - stock
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - stock
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$ref"
+          span:
+            line: 4
+            col: 73
+          kind:
+            scalar:
+              string: error
+        - location:
+            source: "<root>"
+            path:
+              - items
+          span:
+            line: 5
+            col: 8
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - items
+                  - 0
+              - source: "<root>"
+                path:
+                  - items
+                  - 1
+              - source: "<root>"
+                path:
+                  - items
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 0
+          span:
+            line: 5
+            col: 9
+          kind:
+            mapping:
+              - - name
+                - source: "<root>"
+                  path:
+                    - items
+                    - 0
+                    - name
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 0
+              - name
+          span:
+            line: 5
+            col: 16
+          kind:
+            scalar:
+              string: bolt
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 1
+          span:
+            line: 5
+            col: 23
+          kind:
+            mapping:
+              - - name
+                - source: "<root>"
+                  path:
+                    - items
+                    - 1
+                    - name
+              - - stock
+                - source: "<root>"
+                  path:
+                    - items
+                    - 1
+                    - stock
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 1
+              - name
+          span:
+            line: 5
+            col: 30
+          kind:
+            scalar:
+              string: nut
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 1
+              - stock
+          span:
+            line: 5
+            col: 42
+          kind:
+            scalar:
+              integer: 2
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 2
+          span:
+            line: 5
+            col: 46
+          kind:
+            mapping:
+              - - name
+                - source: "<root>"
+                  path:
+                    - items
+                    - 2
+                    - name
+        - location:
+            source: "<root>"
+            path:
+              - items
+              - 2
+              - name
+          span:
+            line: 5
+            col: 53
+          kind:
+            scalar:
+              string: washer
+        - location:
+            source: "<root>"
+            path:
+              - result
+          span:
+            line: 6
+            col: 15
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - result
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+          span:
+            line: 6
+            col: 15
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - result
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - result
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - result
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+              - 0
+          span:
+            line: 6
+            col: 16
+          kind:
+            scalar:
+              string: map
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+              - 1
+          span:
+            line: 6
+            col: 26
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - result
+                    - "$call"
+                    - 1
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+              - 1
+              - "$ref"
+          span:
+            line: 6
+            col: 26
+          kind:
+            scalar:
+              string: stock
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+              - 2
+          span:
+            line: 6
+            col: 38
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - result
+                    - "$call"
+                    - 2
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - "$call"
+              - 2
+              - "$ref"
+          span:
+            line: 6
+            col: 38
+          kind:
+            scalar:
+              string: items
+      linked: []
+      policies: {}
+      roots: []
+      visible_roots: []

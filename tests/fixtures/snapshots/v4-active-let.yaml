@@ -1,0 +1,1728 @@
+format: helix-execution
+version: 4
+runtime: "0.1.0"
+machine: machine-0
+objects:
+  evaluator-1:
+    kind: evaluator
+    value:
+      program: program-2
+      environment:
+        - function:
+            source: "<root>"
+            path:
+              - solve
+          args:
+            - integer: 10
+          born: 0
+        - function:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          args:
+            - integer: 1
+          born: 2
+      memo:
+        - node:
+            source: "<root>"
+            path:
+              - solve
+          value:
+            function: function-4
+        - node:
+            source: "<root>"
+            path:
+              - result
+              - 0
+              - "$call"
+              - 1
+          value:
+            integer: 10
+      active:
+        - node:
+            source: "<root>"
+            path: []
+          depth: 0
+        - node:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+          depth: 1
+        - node:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          depth: 1
+        - node:
+            source: "<root>"
+            path:
+              - result
+          depth: 0
+        - node:
+            source: "<root>"
+            path:
+              - result
+              - 0
+          depth: 0
+      requests:
+        - kind: Finish
+          node:
+            source: "<root>"
+            path: []
+          depth: 0
+          local: false
+        - kind: Collect
+          site:
+            source: "<root>"
+            path: []
+          actor: ~
+          nodes:
+            - source: "<root>"
+              path:
+                - result
+            - source: "<root>"
+              path:
+                - solve
+          keys:
+            - result
+            - solve
+          values: []
+        - kind: Finish
+          node:
+            source: "<root>"
+            path:
+              - result
+          depth: 0
+          local: false
+        - kind: Collect
+          site:
+            source: "<root>"
+            path:
+              - result
+          actor: ~
+          nodes:
+            - source: "<root>"
+              path:
+                - result
+                - 0
+            - source: "<root>"
+              path:
+                - result
+                - 1
+          keys: ~
+          values: []
+        - kind: Finish
+          node:
+            source: "<root>"
+            path:
+              - result
+              - 0
+          depth: 0
+          local: false
+        - kind: CallTrace
+          site:
+            source: "<root>"
+            path:
+              - result
+              - 0
+          function: function-4
+        - kind: CallEnd
+          environment: []
+          program: program-2
+        - kind: BodyEnd
+          result_type: ~
+          body:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+        - kind: Finish
+          node:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+          depth: 1
+          local: true
+        - kind: Finish
+          node:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          depth: 1
+          local: true
+        - kind: Iterated
+          iteration:
+            site:
+              source: "<root>"
+              path:
+                - solve
+                - "$call"
+                - 2
+                - "$call"
+                - 2
+            name: map
+            args:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+            values:
+              - integer: 0
+              - integer: 1
+              - integer: 2
+            index: 1
+            output:
+              - integer: 11
+            state:
+              "null": true
+            count: 0
+          item:
+            integer: 1
+        - kind: CallTrace
+          site:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          function: function-3
+        - kind: CallEnd
+          environment:
+            - function:
+                source: "<root>"
+                path:
+                  - solve
+              args:
+                - integer: 10
+              born: 0
+          program: program-2
+        - kind: BodyEnd
+          result_type: ~
+          body:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+        - kind: Eval
+          node:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+      answer: ~
+      depth: 2
+      limits:
+        max_depth: 200
+        max_iterations: 100000
+        max_work: 2000000
+        max_values: 128000000
+        max_value_size: 1000000
+        max_eval_depth: 512
+      type_time: false
+      inherited_type_time: false
+      pending_effect: ~
+      effects: []
+      type_inputs: []
+      evaluated:
+        - map:
+            column:
+              integer: 3
+            line:
+              integer: 2
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                source:
+                  string: "<root>"
+            runtime_values_omitted:
+              boolean: true
+            value:
+              map:
+                kind:
+                  string: function
+                location:
+                  map:
+                    path:
+                      list:
+                        - string: solve
+                    source:
+                      string: "<root>"
+        - map:
+            column:
+              integer: 24
+            line:
+              integer: 8
+            location:
+              map:
+                path:
+                  list:
+                    - string: result
+                    - integer: 0
+                    - string: "$call"
+                    - integer: 1
+                source:
+                  string: "<root>"
+            value:
+              integer: 10
+        - map:
+            column:
+              integer: 73
+            line:
+              integer: 7
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - integer: 0
+                source:
+                  string: "<root>"
+            value:
+              integer: 0
+        - map:
+            column:
+              integer: 76
+            line:
+              integer: 7
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - integer: 1
+                source:
+                  string: "<root>"
+            value:
+              integer: 1
+        - map:
+            column:
+              integer: 79
+            line:
+              integer: 7
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - integer: 2
+                source:
+                  string: "<root>"
+            value:
+              integer: 2
+        - map:
+            column:
+              integer: 72
+            line:
+              integer: 7
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                source:
+                  string: "<root>"
+            value:
+              list:
+                - integer: 0
+                - integer: 1
+                - integer: 2
+        - map:
+            column:
+              integer: 27
+            line:
+              integer: 7
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 1
+                source:
+                  string: "<root>"
+            runtime_values_omitted:
+              boolean: true
+            value:
+              map:
+                kind:
+                  string: function
+                location:
+                  map:
+                    path:
+                      list:
+                        - string: solve
+                        - string: "$call"
+                        - integer: 2
+                        - string: "$call"
+                        - integer: 2
+                        - string: "$call"
+                        - integer: 1
+                    source:
+                      string: "<root>"
+        - map:
+            column:
+              integer: 35
+            line:
+              integer: 6
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 1
+                    - string: shared
+                    - string: "$call"
+                    - integer: 1
+                source:
+                  string: "<root>"
+            value:
+              integer: 10
+        - map:
+            column:
+              integer: 38
+            line:
+              integer: 6
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 1
+                    - string: shared
+                    - string: "$call"
+                    - integer: 2
+                source:
+                  string: "<root>"
+            value:
+              integer: 1
+        - map:
+            column:
+              integer: 24
+            line:
+              integer: 6
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 1
+                    - string: shared
+                source:
+                  string: "<root>"
+            value:
+              integer: 11
+        - map:
+            column:
+              integer: 43
+            line:
+              integer: 7
+            location:
+              map:
+                path:
+                  list:
+                    - string: solve
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 2
+                    - string: "$call"
+                    - integer: 1
+                    - string: "$call"
+                    - integer: 2
+                source:
+                  string: "<root>"
+            value:
+              integer: 11
+      evaluated_units: 1032
+      evaluated_truncated: false
+      annotations: []
+      annotation_units: 0
+      annotations_truncated: false
+      region: ~
+      scopes: 3
+      effects_allowed: true
+      signal: ~
+      remaining_work: 1999981
+      remaining_values: 127999983
+  function-3:
+    kind: function
+    value:
+      program: program-2
+      node:
+        source: "<root>"
+        path:
+          - solve
+          - "$call"
+          - 2
+          - "$call"
+          - 2
+          - "$call"
+          - 1
+      environment:
+        - function:
+            source: "<root>"
+            path:
+              - solve
+          args:
+            - integer: 10
+          born: 0
+  function-4:
+    kind: function
+    value:
+      program: program-2
+      node:
+        source: "<root>"
+        path:
+          - solve
+      environment: []
+  machine-0:
+    kind: machine
+    value:
+      promises: []
+      evaluator: evaluator-1
+      source_file: ~
+      status: running
+      result: ~
+      error: ~
+      checking: false
+      errors: []
+  program-2:
+    kind: program
+    value:
+      nodes:
+        - location:
+            source: "<root>"
+            path: []
+          span:
+            line: 1
+            col: 6
+          kind:
+            mapping:
+              - - result
+                - source: "<root>"
+                  path:
+                    - result
+              - - solve
+                - source: "<root>"
+                  path:
+                    - solve
+        - location:
+            source: "<root>"
+            path:
+              - solve
+          span:
+            line: 2
+            col: 3
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+          span:
+            line: 2
+            col: 3
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 0
+          span:
+            line: 2
+            col: 5
+          kind:
+            scalar:
+              string: fn
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 1
+          span:
+            line: 3
+            col: 5
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 1
+                  - 0
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 1
+              - 0
+          span:
+            line: 3
+            col: 6
+          kind:
+            scalar:
+              string: x
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+          span:
+            line: 5
+            col: 7
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+          span:
+            line: 5
+            col: 7
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 0
+          span:
+            line: 5
+            col: 9
+          kind:
+            scalar:
+              string: let
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          span:
+            line: 6
+            col: 9
+          kind:
+            mapping:
+              - - shared
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - shared
+              - - unused
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - unused
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - shared
+          span:
+            line: 6
+            col: 24
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - shared
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - shared
+              - "$call"
+          span:
+            line: 6
+            col: 24
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - shared
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - shared
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - shared
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - shared
+              - "$call"
+              - 0
+          span:
+            line: 6
+            col: 25
+          kind:
+            scalar:
+              string: add
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - shared
+              - "$call"
+              - 1
+          span:
+            line: 6
+            col: 35
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - shared
+                    - "$call"
+                    - 1
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - shared
+              - "$call"
+              - 1
+              - "$ref"
+          span:
+            line: 6
+            col: 35
+          kind:
+            scalar:
+              string: x
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - shared
+              - "$call"
+              - 2
+          span:
+            line: 6
+            col: 38
+          kind:
+            scalar:
+              integer: 1
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - unused
+          span:
+            line: 6
+            col: 56
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - unused
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - unused
+              - "$call"
+          span:
+            line: 6
+            col: 56
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - unused
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - unused
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - unused
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - unused
+              - "$call"
+              - 0
+          span:
+            line: 6
+            col: 57
+          kind:
+            scalar:
+              string: div
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - unused
+              - "$call"
+              - 1
+          span:
+            line: 6
+            col: 62
+          kind:
+            scalar:
+              integer: 1
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - unused
+              - "$call"
+              - 2
+          span:
+            line: 6
+            col: 65
+          kind:
+            scalar:
+              integer: 0
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          span:
+            line: 7
+            col: 15
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+          span:
+            line: 7
+            col: 15
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 0
+          span:
+            line: 7
+            col: 16
+          kind:
+            scalar:
+              string: map
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          span:
+            line: 7
+            col: 27
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+          span:
+            line: 7
+            col: 27
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 0
+          span:
+            line: 7
+            col: 28
+          kind:
+            scalar:
+              string: fn
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 1
+          span:
+            line: 7
+            col: 32
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 1
+                  - 0
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 1
+              - 0
+          span:
+            line: 7
+            col: 33
+          kind:
+            scalar:
+              string: x
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+          span:
+            line: 7
+            col: 43
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$call"
+                    - 2
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+              - "$call"
+          span:
+            line: 7
+            col: 43
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 1
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+              - "$call"
+              - 0
+          span:
+            line: 7
+            col: 44
+          kind:
+            scalar:
+              string: add
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+          span:
+            line: 7
+            col: 54
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$ref"
+          span:
+            line: 7
+            col: 54
+          kind:
+            scalar:
+              string: shared
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          span:
+            line: 7
+            col: 67
+          kind:
+            mapping:
+              - - "$ref"
+                - source: "<root>"
+                  path:
+                    - solve
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 1
+                    - "$call"
+                    - 2
+                    - "$call"
+                    - 2
+                    - "$ref"
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 1
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$ref"
+          span:
+            line: 7
+            col: 67
+          kind:
+            scalar:
+              string: x
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+          span:
+            line: 7
+            col: 72
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - 0
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - 1
+              - source: "<root>"
+                path:
+                  - solve
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - "$call"
+                  - 2
+                  - 2
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - 0
+          span:
+            line: 7
+            col: 73
+          kind:
+            scalar:
+              integer: 0
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - 1
+          span:
+            line: 7
+            col: 76
+          kind:
+            scalar:
+              integer: 1
+        - location:
+            source: "<root>"
+            path:
+              - solve
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - "$call"
+              - 2
+              - 2
+          span:
+            line: 7
+            col: 79
+          kind:
+            scalar:
+              integer: 2
+        - location:
+            source: "<root>"
+            path:
+              - result
+          span:
+            line: 8
+            col: 9
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - result
+                  - 0
+              - source: "<root>"
+                path:
+                  - result
+                  - 1
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 0
+          span:
+            line: 8
+            col: 16
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - result
+                    - 0
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 0
+              - "$call"
+          span:
+            line: 8
+            col: 16
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - result
+                  - 0
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - result
+                  - 0
+                  - "$call"
+                  - 1
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 0
+              - "$call"
+              - 0
+          span:
+            line: 8
+            col: 17
+          kind:
+            scalar:
+              string: solve
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 0
+              - "$call"
+              - 1
+          span:
+            line: 8
+            col: 24
+          kind:
+            scalar:
+              integer: 10
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 1
+          span:
+            line: 8
+            col: 35
+          kind:
+            mapping:
+              - - "$call"
+                - source: "<root>"
+                  path:
+                    - result
+                    - 1
+                    - "$call"
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 1
+              - "$call"
+          span:
+            line: 8
+            col: 35
+          kind:
+            sequence:
+              - source: "<root>"
+                path:
+                  - result
+                  - 1
+                  - "$call"
+                  - 0
+              - source: "<root>"
+                path:
+                  - result
+                  - 1
+                  - "$call"
+                  - 1
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 1
+              - "$call"
+              - 0
+          span:
+            line: 8
+            col: 36
+          kind:
+            scalar:
+              string: solve
+        - location:
+            source: "<root>"
+            path:
+              - result
+              - 1
+              - "$call"
+              - 1
+          span:
+            line: 8
+            col: 43
+          kind:
+            scalar:
+              integer: 20
+      linked: []
+      policies: {}
+      roots: []
+      visible_roots: []

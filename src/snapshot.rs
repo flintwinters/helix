@@ -321,6 +321,9 @@ impl Vm {
         if version < 4 {
             drop_error_paths(&mut doc["objects"]);
         }
+        if version < 5 {
+            reject_shared_bindings(&doc["objects"])?;
+        }
         let objects = field(&doc, "objects")?
             .as_object()
             .ok_or("expected objects map")?;
@@ -390,6 +393,20 @@ fn drop_error_paths(j: &mut J) {
         J::Array(items) => items.iter_mut().for_each(drop_error_paths),
         _ => {}
     }
+}
+/// Version 5 added shared lazy bindings as `ShareBinding` and `SharedBodyEnd` continuations.
+/// Earlier evaluators keep plain `BodyEnd`, which still decodes; a pre-5 document naming
+/// either new continuation is rejected.
+fn reject_shared_bindings(objects: &J) -> R<()> {
+    let requests = objects.as_object().into_iter().flat_map(|rows| rows.values())
+        .filter(|row| row["kind"] == "evaluator")
+        .filter_map(|row| row["value"]["requests"].as_array()).flatten();
+    for request in requests {
+        if matches!(request["kind"].as_str(), Some("ShareBinding" | "SharedBodyEnd")) {
+            return Err("version 1-4 snapshot contains version 5 shared binding".into());
+        }
+    }
+    Ok(())
 }
 fn to_yaml(j: &J) -> R<yaml_rust2::Yaml> {
     use yaml_rust2::Yaml;

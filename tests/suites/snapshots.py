@@ -246,6 +246,34 @@ result: !call [run]
     expected_error = yaml.safe_load((h.root / 'tests/fixtures/snapshots/v1-error.expected.yaml').read_text())
     assert restored_error == expected_error, restored_error
 
+    # Checkpoints written by the real version 3 and 4 runtimes (sources beside them),
+    # each paused inside an active call. Version 3 holds an in-flight caught error
+    # that still has its slash `path`; version 4 holds plain `BodyEnd` continuations
+    # where version 5 would share bindings. Each must finish as an uninterrupted run.
+    fixtures = h.root / 'tests/fixtures/snapshots'
+    stock_hint = 'members: name; pass a default as the third argument to tolerate absence'
+    for name, version, check in (
+            ('v3-caught-error', 3, lambda root: [row if row == 2 else (row['kind'], row['hint']) for row in root['result']]
+                == [('missing', stock_hint), 2, ('missing', stock_hint)]),
+            ('v4-active-let', 4, lambda root: root['result'] == [[11, 12, 13], [21, 22, 23]])):
+        saved = (fixtures / f'{name}.yaml').read_text()
+        assert saved.startswith(f'format: helix-execution\nversion: {version}\n'), name
+        _, ordinary = invoke('run', (fixtures / f'{name}.source.yaml').read_text())
+        result, restored = invoke('restore', saved)
+        assert result.returncode == 0 and restored == ordinary and check(restored['root']), (name, restored)
+        # Labelled one version later, the same document skips a migration it needs.
+        if version < 4:
+            forged = saved.replace(f'version: {version}\n', f'version: {version + 1}\n', 1)
+            _, report = invoke('restore', forged)
+            assert report['errors'][0]['kind'] == 'snapshot', (name, report)
+    # Shared-binding continuations exist only from version 5; an older label is refused.
+    shared_source = (fixtures / 'v4-active-let.source.yaml').read_text()
+    shared_checkpoint = next(saved for steps in range(20, 80)
+                             for saved in [invoke('snapshot', shared_source, '--steps', str(steps))[0].stdout]
+                             if 'kind: SharedBodyEnd' in saved)
+    _, report = invoke('restore', shared_checkpoint.replace('version: 5\n', 'version: 4\n', 1))
+    assert report['errors'][0]['kind'] == 'snapshot' and 'version 5' in report['errors'][0]['message'], report
+
     # Sample established language interactions against the ordinary run oracle.
     for name in ('types_function_signatures', 'class_constraints', 'std_convergence',
                  'std_typing', 'types_type_time_preflight_forms', 'types_annotations',

@@ -1,0 +1,6 @@
+stock: !call
+  - fn
+  - [item]
+  - !call [try, !call [get, !ref item, stock], !call [fn, [error], !ref error]]
+items: [{name: bolt}, {name: nut, stock: 2}, {name: washer}]
+result: !call [map, !ref stock, !ref items]
