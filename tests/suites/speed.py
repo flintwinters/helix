@@ -284,6 +284,34 @@ def instructions(h, program, record, counter):
         "`sudo sysctl kernel.perf_event_paranoid=2` (persist it in /etc/sysctl.d/)")
 
 
+def cpu_model():
+    """The CPU model name: `platform.processor()` is empty on Linux, and the model decides
+    which library code paths (and so how many instructions) a run takes."""
+    try:
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor()
+
+
+def comparison_environment():
+    """What must match for counts and timings to compare, pins included. The kernel release
+    is left out: routine upgrades change it without changing the program's instructions, and
+    matching it silently retired every pin on the first upgrade."""
+    libc, version = platform.libc_ver()
+    return {"system": platform.system(), "machine": platform.machine(), "cpu": cpu_model(),
+            "libc": f"{libc} {version}".strip(), "host": platform.node(),
+            "profile": PROFILE, "samples": SAMPLES, "warmups": WARMUPS}
+
+
+def pin_mismatch(baseline, environment):
+    """The comparison keys on which the pinned baseline differs from here, so an unenforced pin is visible."""
+    pinned = baseline["comparison_environment"]
+    return sorted(key for key in pinned.keys() | environment.keys() if pinned.get(key) != environment.get(key))
+
+
 def host_load():
     return os.getloadavg()[0] / (os.cpu_count() or 1)
 
@@ -316,12 +344,12 @@ def verify(h):
                    "perf_unavailable": perf_note},
         "run_directory": str(artifact), "measurements": [],
     }
-    report["comparison_environment"] = {
-        "platform": platform.platform(), "host": platform.node(),
-        "machine": platform.machine(), "processor": platform.processor(),
-        "profile": PROFILE, "samples": SAMPLES, "warmups": WARMUPS,
-    }
+    report["comparison_environment"] = comparison_environment()
     baseline = yaml.safe_load((h.root / "tests" / "fixtures" / "speed-baseline.yaml").read_text())
+    report["pin_mismatch"] = pin_mismatch(baseline, report["comparison_environment"])
+    if report["pin_mismatch"]:
+        print(f"speed: pinned instruction limits not enforced: environment differs in {', '.join(report['pin_mismatch'])}",
+              flush=True)
     slowdowns = []
     report["host_load_start"] = host_load()
     try:
@@ -404,6 +432,8 @@ def verify_comparison(base):
     pinned = {"comparison_environment": {}, "measurements": [
         {"workload": "w", "source_sha256": "hash", "median_instructions": 1000}]}
     assert pinned_limit(pinned, {}, "w", "hash") == 1000
+    assert pin_mismatch(pinned, {}) == [] and pin_mismatch(pinned, {"host": "other"}) == ["host"]
+    assert "platform" not in comparison_environment(), "the kernel release must not retire pins"
     for median, status in ((999, "ok"), (1000, "ok"), (1001, "SLOWDOWN")):
         assert pinned_comparison(1000, median)["status"] == status
     assert pinned_limit(pinned, {"host": "other"}, "w", "hash") is None

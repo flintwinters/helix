@@ -1,8 +1,9 @@
 comparison_environment:
-  platform: Linux-7.3.0-10-generic-x86_64-with-glibc2.44
-  host: felix-wolf
+  system: Linux
   machine: x86_64
-  processor: ''
+  cpu: Intel(R) Xeon(R) E-2136 CPU @ 3.30GHz
+  libc: glibc 2.44
+  host: felix-wolf
   profile: dev-opt1
   samples: 5
   warmups: 1

@@ -418,7 +418,9 @@ about 0.1% even on a busy host. Wall time is informational. When the host load p
 report records start/end load. Without any counter the suite falls back to wall time alone.
 Wall-time reports flag `SLOWDOWN` when median time exceeds the earliest five compatible runs
 by more than 20% and three median absolute deviations of observed noise. Matching
-host/environment, sampling settings and workload source keep comparisons relevant;
+host, CPU model, libc, profile, sampling settings and workload source keep comparisons
+relevant; the kernel release is deliberately excluded so routine upgrades keep pins
+enforced, and a pin whose environment differs is reported as `pin_mismatch`;
 the fixed early baseline reveals cumulative drift. Changing the Cargo dev profile changes `PROFILE` in `tests/suites/speed.py` and requires re-pinning. First runs establish history.
 The two mutation-planning workloads pin median retired user-space instructions
 (`perf stat -e instructions:u`, separate untimed runs) in
