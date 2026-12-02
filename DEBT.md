@@ -2,8 +2,6 @@
 
 ## Static type checking (`src/tooling/analysis/body.rs`)
 
-- Builtin prototypes are monomorphic (`concat` returns `string | list` even for two lists of
-  integers), so results through polymorphic builtins lose element types.
 - `check` has no mode that rejects unknown types outside the `--strict` scalar fragment.
 - Unchecked-obligation counts across `std/` and `tests/` are measured only by hand; there is no
   routinized coverage report to show progress.

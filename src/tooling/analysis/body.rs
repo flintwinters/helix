@@ -72,6 +72,32 @@ fn type_cost(ty: &Ty, limit: usize, byte_limit: usize) -> Option<(usize, usize)>
     Some((size, bytes))
 }
 
+/// The type of a value of any of `types`, in order, such as a list's elements: adjacent repeats
+/// collapse, and beyond the alternative or shape budget it widens to `any`.
+fn join(types: impl IntoIterator<Item = Ty>) -> Ty {
+    let mut members = Vec::new();
+    let mut remaining = MAX_TYPE_SHAPE_NODES - 2; // list and possible union
+    let mut remaining_bytes = crate::model::MAX_VALUE_SIZE;
+    // A `never` element produces no value, so it adds no alternative.
+    for ty in types.into_iter().filter(|ty| *ty != Ty::Never) {
+        // Compact homogeneous runs without quadratic shape comparisons.
+        if members.last() == Some(&ty) {
+            continue;
+        }
+        let Some((nodes, bytes)) = type_cost(&ty, remaining, remaining_bytes).filter(|_| members.len() < MAX_SEQUENCE_ALTERNATIVES) else {
+            return Ty::Any;
+        };
+        remaining -= nodes;
+        remaining_bytes -= bytes;
+        members.push(ty);
+    }
+    match members.len() {
+        0 => Ty::Never,
+        1 => members.pop().unwrap(),
+        _ => Ty::Union(members),
+    }
+}
+
 /// What the checks found: definite failures, and obligations they could not settle.
 #[derive(Default)]
 pub(super) struct Findings {
@@ -186,35 +212,9 @@ impl<'g> Checker<'g> {
             Syntax::Reference(name) => self.named_node(id, name).and_then(|target| self.infer(target)),
             Syntax::Call(items) => self.infer_call(id, items),
             Syntax::Sequence(items) => {
-                let mut members = Vec::new();
-                let mut widened = false;
-                let mut remaining = MAX_TYPE_SHAPE_NODES - 2; // list and possible union
-                let mut remaining_bytes = crate::model::MAX_VALUE_SIZE;
-                for &item in items {
-                    let ty = self.infer(item).unwrap_or(Ty::Any);
-                    // Continue checking every item after widening, retaining
-                    // diagnostics without collecting further alternatives.
-                    if widened { continue; }
-                    // Compact homogeneous runs without quadratic shape comparisons.
-                    if members.last() != Some(&ty) {
-                        let cost = type_cost(&ty, remaining, remaining_bytes);
-                        if members.len() == MAX_SEQUENCE_ALTERNATIVES || cost.is_none() {
-                            members.clear();
-                            members.push(Ty::Any);
-                            widened = true;
-                        } else {
-                            let (nodes, bytes) = cost.unwrap();
-                            remaining -= nodes;
-                            remaining_bytes -= bytes;
-                            members.push(ty);
-                        }
-                    }
-                }
-                Some(Ty::List(Box::new(match members.len() {
-                    0 => Ty::Never,
-                    1 => members.pop().unwrap(),
-                    _ => Ty::Union(members),
-                })))
+                // Every item is checked, even past the alternatives the join retains.
+                let types = items.iter().map(|&item| self.infer(item).unwrap_or(Ty::Any)).collect::<Vec<_>>();
+                Some(Ty::List(Box::new(join(types))))
             }
             Syntax::Mapping(entries) => {
                 let mut fields = Vec::new();
@@ -290,8 +290,54 @@ impl<'g> Checker<'g> {
             "get" => { let declared = self.prototype(actor, operands); self.element(operands).or(declared) }
             "keys" | "values" => { let declared = self.prototype(actor, operands); self.entries(actor.name, operands[0]).or(declared) }
             "set" if operands.len() == 3 => { let declared = self.prototype(actor, operands); self.record_set(operands).or(declared) }
+            "concat" | "slice" | "append" | "list" | "finally" | "try" | "fold" | "until" | "call" => {
+                let declared = self.prototype(actor, operands);
+                self.polymorphic(actor.name, operands).or(declared)
+            }
             "fn" => self.function_type(id),
             _ => self.prototype(actor, operands),
+        }
+    }
+
+    /// Builtins whose prototype result is only an upper bound: the result built from the operand
+    /// types they combine, when those are known. Callbacks contribute their declared or inferred
+    /// result, and an accumulator its initial value, since zero iterations return it unchanged.
+    fn polymorphic(&mut self, actor: &str, operands: &[NodeId]) -> Option<Ty> {
+        let list = |element| Some(Ty::List(Box::new(element)));
+        match actor {
+            "concat" => {
+                let types = operands.iter().map(|&operand| self.infer(operand)).collect::<Vec<_>>().into_iter().collect::<Option<Vec<_>>>()?;
+                if types.iter().all(|ty| ty.below(&Ty::Str)) {
+                    return Some(Ty::Str);
+                }
+                list(join(types.into_iter().map(|ty| match ty { Ty::List(element) => Some(*element), _ => None }).collect::<Option<Vec<_>>>()?))
+            }
+            "slice" => match self.infer(operands[0])? {
+                ty if ty.below(&Ty::Str) => Some(Ty::Str),
+                ty @ Ty::List(_) => Some(ty),
+                _ => None,
+            },
+            "append" | "list" => {
+                // Every operand is inferred, even past the alternatives the join retains.
+                let types = operands.iter().map(|&operand| self.infer(operand)).collect::<Vec<_>>();
+                let mut types = types.into_iter().map(|ty| ty.unwrap_or(Ty::Any));
+                let first = match actor { "append" => match types.next()? { Ty::List(element) => Some(*element), _ => return None }, _ => None };
+                list(join(first.into_iter().chain(types)))
+            }
+            "finally" => self.infer(operands[0]),
+            "call" => self.result_of(operands[0]),
+            "try" => Some(join([self.infer(operands[0])?, self.result_of(operands[1])?])),
+            "fold" => Some(join([self.infer(operands[1])?, self.result_of(operands[0])?])),
+            "until" => Some(join([self.infer(operands[2])?, self.result_of(operands[1])?])),
+            _ => None,
+        }
+    }
+
+    /// The result type of a function-typed expression.
+    fn result_of(&mut self, function: NodeId) -> Option<Ty> {
+        match self.infer(function)? {
+            Ty::Fn(_, result, _) => Some(*result),
+            _ => None,
         }
     }
 

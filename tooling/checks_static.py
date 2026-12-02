@@ -29,6 +29,7 @@ def check(ctx):
         verify_name_resolution(ctx)
         verify_dotted_bindings(ctx)
         verify_imported_signatures(ctx)
+        verify_polymorphic_results(ctx)
         verify_record_boundaries(ctx)
         verify_annotation_bounds(ctx)
         verify_numeric_enum_overlap(ctx)
@@ -703,6 +704,42 @@ def verify_imported_signatures(ctx):
     result = ctx.helix('check', str((directory / 'helper.yaml').relative_to(ctx.root)))
     report = yaml.safe_load(result.stdout)
     assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/broken/$call/2/$call/2'], report
+
+
+def verify_polymorphic_results(ctx):
+    """Builtins whose prototypes only bound their result keep the operand types they combine.
+    Each definite mismatch is confirmed by running the program, which fails at the same `expect`."""
+    def call(actor, *args):
+        return {'$call': [actor, *args]}
+
+    def first(xs):
+        return call('get', xs, 0)
+
+    callback = call('fn', [['acc', 'integer'], 'x'], call('add', {'$ref': 'acc'}, 1))
+    cases = {
+        'concat_lists': (first(call('concat', [1], [2, 3])), 'integer'),
+        'concat_strings': (call('concat', 'a', 'b'), 'string'),
+        'slice_list': (first(call('slice', [1, 2], 0, 1)), 'integer'),
+        'slice_string': (call('slice', 'abc', 0, 1), 'string'),
+        'append': (first(call('append', [1], 2)), 'integer'),
+        'list': (first(call('list', 1, 2)), 'integer'),
+        'finally': (call('finally', 1, 'cleanup'), 'integer'),
+        'try': (call('try', 1, call('fn', ['error'], 2)), 'integer'),
+        'fold': (call('fold', callback, 0, [1, 2]), 'integer'),
+        'until': (call('until', call('fn', [['n', 'integer']], call('ge', {'$ref': 'n'}, 3)), call('fn', [['n', 'integer']], call('add', {'$ref': 'n'}, 1)), 0), 'integer'),
+        'call': (call('call', call('fn', [], 1)), 'integer'),
+    }
+    for name, (expression, declared) in cases.items():
+        wrong = 'boolean'
+        source = json.dumps(call('expect', expression, wrong))
+        code, report = static_report(ctx, source)
+        assert code == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('type', '/$call/1')], (name, report)
+        process = ctx.helix('run', '-', stdin=source)
+        assert process.returncode == 1 and yaml.safe_load(process.stdout)['error']['kind'] == 'type', (name, process)
+        source = json.dumps(call('expect', expression, declared))
+        code, report = static_report(ctx, source)
+        assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], (name, report)
+        assert ctx.helix('run', '-', stdin=source).returncode == 0, name
 
 
 def verify_record_boundaries(ctx):
