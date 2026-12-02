@@ -55,6 +55,24 @@ pub(crate) fn write_record(out: &mut impl Write, value: &Yaml) -> io::Result<()>
     writeln!(out, "...")?;
     out.flush()
 }
+/// Create a new stream file that observers may poll, refusing an existing one. NFSv3 performs an
+/// exclusive create as CREATE then SETATTR, so a file created in place is briefly visible without
+/// permissions and a concurrent reader fails with EACCES. The file is therefore created under a
+/// hidden sibling name and hard-linked into place: `link` refuses an existing target atomically.
+/// Filesystems without hard links fall back to creating the file in place.
+pub(crate) fn create_new(path: &Path) -> io::Result<std::fs::File> {
+    let create = |path: &Path| std::fs::OpenOptions::new().write(true).create_new(true).open(path);
+    let (Some(name), parent) = (path.file_name(), path.parent().unwrap_or(Path::new(""))) else { return create(path) };
+    let hidden = parent.join(format!(".{}.{}.new", name.to_string_lossy(), std::process::id()));
+    let file = create(&hidden)?;
+    let linked = std::fs::hard_link(&hidden, path);
+    std::fs::remove_file(&hidden)?;
+    match linked {
+        Ok(()) => Ok(file),
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Err(error),
+        Err(_) => create(path),
+    }
+}
 pub(crate) fn read(path: &str) -> Result<String, String> {
     read_bounded(path, MAX_INPUT_BYTES)
 }

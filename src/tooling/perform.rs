@@ -69,7 +69,7 @@ pub fn run(args: &[String]) -> ExitCode {
             "--server-connections" => match value.parse() { Ok(n) => host.server_policy.connections = n, Err(_) => return usage("invalid connection capacity") },
             "--server-deadline-ms" => match value.parse() { Ok(n) => host.server_policy.deadline_ms = n, Err(_) => return usage("invalid request deadline") },
             "--server-progress" => {
-                let mut file = match std::fs::OpenOptions::new().write(true).create_new(true).open(value) {
+                let mut file = match super::stream::create_new(Path::new(value)) {
                     Ok(file) => file, Err(error) => return usage(&error.to_string()),
                 };
                 host.server_progress = Some(Box::new(move |event| {
@@ -214,7 +214,7 @@ fn progress_sink(path: std::path::PathBuf) -> crate::ProgressCallback {
     Box::new(move |event| {
         let mut write = || -> std::io::Result<()> {
             if file.is_none() {
-                file = Some(std::fs::OpenOptions::new().write(true).create_new(true).open(&path)?);
+                file = Some(super::stream::create_new(&path)?);
             }
             let record = serde_json::json!({
                 "version": 1, "effect_id": event.effect_id, "attempt": event.attempt,
