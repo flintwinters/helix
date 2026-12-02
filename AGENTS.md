@@ -4,6 +4,8 @@ Think like a mathematician would.
 
 ## Motivation
 
+All new builtins require confirmation from a human before adding.
+
 Make execution as readable and explicit as source. Helix is an experimental Rust
 runtime whose YAML representation graphs describe immutable execution values and
 machines. Retaining a machine must preserve its meaning while another advances.
