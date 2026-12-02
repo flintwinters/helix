@@ -1,14 +1,16 @@
 //! Static checking of function bodies and call sites without running anything. It covers a
 //! deliberately small fragment: literals, annotated parameters, arithmetic and comparison,
 //! conditions, sequences, declared map/filter callbacks, structural records and constant-key
-//! access/update, calls of named functions with annotated parameters, and annotation expressions
+//! access/update, builtin calls against their registered prototypes, calls of named functions
+//! with annotated parameters, and annotation expressions
 //! made of literal type constructors.
 //! Unknown record fields retain `any`; other unsupported expressions have no static type.
 //!
 //! A finding is an `error` only when the program is certain to fail: the inferred type and the
 //! expected type have no value in common. When they might agree at run time, or an expression
 //! has no static type, the obligation is reported `unchecked` instead of passing silently.
-use crate::builtins::{self, describe, function_type, Field, Ty};
+use crate::builtins::{self, describe, function_type, Descriptor, Evaluation, Field, Ty};
+use crate::tooling::find;
 use crate::graph::{Effects, Graph, NodeId, Site, Syntax, ROOT};
 use crate::model::{string as s, HelixError};
 use crate::value::{Hash, Value};
@@ -266,29 +268,84 @@ impl Checker<'_> {
             "let" => self.infer(operands[1]),
             "type_time" => self.infer(operands[0]),
             "map" | "filter" => self.collection(actor.name, operands[0], operands[1]),
-            "get" if operands.len() == 2 => {
-                let Value::String(key) = self.scalar(operands[1])? else { return None };
-                let Ty::Record(fields) = self.infer(operands[0])? else { return None };
-                fields.into_iter().find(|(name, field)| name == &key && field.required).map(|(_, field)| field.ty)
-            }
-            "set" if operands.len() == 3 => {
-                let Value::String(key) = self.scalar(operands[1])? else { return None };
-                let Ty::Record(mut fields) = self.infer(operands[0])? else { return None };
-                let field = Field { ty: self.infer(operands[2]).unwrap_or(Ty::Any), required: true, default: None };
-                if let Some((_, previous)) = fields.iter_mut().find(|(name, _)| name == &key) {
-                    *previous = field;
-                } else {
-                    fields.push((key, field));
-                }
-                Some(Ty::Record(fields))
-            }
-            "eq" | "ne" | "is" | "has" | "subtype" | "equivalent" => Some(Ty::Bool),
-            "str" | "type" => Some(Ty::Str),
-            "int" | "len" => Some(Ty::Int),
-            "float" => Some(Ty::Float),
+            // Collection results refine the prototype, which still checks every operand.
+            "get" => { let declared = self.prototype(actor, operands); self.element(operands).or(declared) }
+            "keys" | "values" => { let declared = self.prototype(actor, operands); self.entries(actor.name, operands[0]).or(declared) }
+            "set" if operands.len() == 3 => { let declared = self.prototype(actor, operands); self.record_set(operands).or(declared) }
             "fn" => self.function_type(id),
-            _ => None,
+            _ => self.prototype(actor, operands),
         }
+    }
+
+    /// `get` yields a list element, a map value or a record field, or fails with `missing`, so
+    /// without a default its result is the element type; a default joins its own type.
+    fn element(&mut self, operands: &[NodeId]) -> Option<Ty> {
+        let element = match self.infer(operands[0])? {
+            Ty::List(item) => {
+                self.argument(operands[1], "argument 2 of `get` on a list", &Ty::Int);
+                *item
+            }
+            Ty::Map(value, _) => *value,
+            Ty::Record(mut fields) => {
+                let Value::String(key) = self.scalar(operands[1])? else { return None };
+                match fields.iter().position(|(name, _)| name == &key) {
+                    Some(at) => fields.swap_remove(at).1.ty,
+                    // A closed record never carries an undeclared field, so only the default remains.
+                    None if operands.len() == 3 => return self.infer(operands[2]),
+                    None => {
+                        let names = fields.iter().map(|(name, _)| format!("`{name}`")).collect::<Vec<_>>().join(", ");
+                        let has = if names.is_empty() { "no fields".into() } else { format!("only {names}") };
+                        self.error(operands[1], format!("`get` of field `{key}` always fails with `missing`: the record has {has}; use a declared field or pass a default as argument 3"));
+                        Ty::Never
+                    }
+                }
+            }
+            _ => return None,
+        };
+        match operands.get(2) {
+            None => Some(element),
+            Some(&default) => Some(Ty::Union(vec![element, self.infer(default)?])),
+        }
+    }
+
+    /// The `keys` or `values` of a map or record, each a list of their element type.
+    fn entries(&mut self, actor: &str, operand: NodeId) -> Option<Ty> {
+        let element = match (actor, self.infer(operand)?) {
+            ("keys", Ty::Map(_, keys)) => *keys,
+            ("values", Ty::Map(value, _)) => *value,
+            (_, Ty::Record(fields)) if fields.is_empty() => Ty::Never,
+            ("keys", Ty::Record(fields)) => Ty::Enum(fields.into_iter().map(|(name, _)| s(&name)).collect()),
+            ("values", Ty::Record(fields)) => Ty::Union(fields.into_iter().map(|(_, field)| field.ty).collect()),
+            _ => return None,
+        };
+        Some(Ty::List(Box::new(element)))
+    }
+
+    fn record_set(&mut self, operands: &[NodeId]) -> Option<Ty> {
+        let Value::String(key) = self.scalar(operands[1])? else { return None };
+        let Ty::Record(mut fields) = self.infer(operands[0])? else { return None };
+        let field = Field { ty: self.infer(operands[2]).unwrap_or(Ty::Any), required: true, default: None };
+        if let Some((_, previous)) = fields.iter_mut().find(|(name, _)| name == &key) {
+            *previous = field;
+        } else {
+            fields.push((key, field));
+        }
+        Some(Ty::Record(fields))
+    }
+
+    /// The registered prototype of a builtin: eagerly evaluated operands are checked against its
+    /// parameter types like the arguments of a declared function, and the call has its declared
+    /// result. Forms decide how their operands are evaluated, so only their result is used.
+    fn prototype(&mut self, actor: &Descriptor, operands: &[NodeId]) -> Option<Ty> {
+        let (params, result) = prototype(actor);
+        if !matches!(actor.evaluation, Evaluation::Form(_)) {
+            for (position, &operand) in operands.iter().enumerate() {
+                // Outside forms a variadic parameter is always last and covers the remaining operands.
+                let Some((expected, _)) = params.get(position).filter(|(_, variadic)| !variadic).or(params.last()) else { break };
+                self.argument(operand, &format!("argument {} of `{}`", position + 1, actor.name), expected);
+            }
+        }
+        (result != Ty::Any).then_some(result)
     }
 
     /// Iteration calls its callback only when an element exists. Collection
@@ -707,6 +764,31 @@ impl Checker<'_> {
     }
 }
 
+/// A builtin's written `types` as checker types: each parameter, marked when variadic, then the
+/// result. The notation becomes a type descriptor for the authoritative descriptor parser.
+fn prototype(actor: &Descriptor) -> (Vec<(Ty, bool)>, Ty) {
+    fn descriptor(written: &find::Ty) -> Value {
+        let all = |args: &[find::Ty]| Value::Array(args.iter().map(descriptor).collect::<Vec<_>>().into());
+        match written {
+            find::Ty::Name(name) if name == "number" => describe("union", [("of", Value::Array(vec![s("integer"), s("float")].into()))]),
+            // Type descriptors are ordinary values of several shapes.
+            find::Ty::Name(name) if name == "type" => s("any"),
+            find::Ty::Name(name) => s(name),
+            find::Ty::App(head, args) if head == "union" => describe("union", [("of", all(args))]),
+            find::Ty::App(head, args) if head == "list_of" && args.len() == 1 => describe("list", [("of", descriptor(&args[0]))]),
+            other => panic!("builtin type `{other}` has no type descriptor"),
+        }
+    }
+    let read = |text: &str| find::Ty::parse(text).ok().and_then(|written| Ty::parse(&descriptor(&written)).ok())
+        .unwrap_or_else(|| panic!("`{}` declares type `{text}`, which is not a type", actor.name));
+    let (params, result) = actor.parameter_types();
+    let params = params.into_iter().map(|param| match param.strip_suffix("...") {
+        Some(param) => (read(param), true),
+        None => (read(param), false),
+    }).collect();
+    (params, read(result))
+}
+
 /// Search evidence uses the checker's bounded annotation and inference rules.
 pub(crate) fn evidence(graph: &Graph, function: NodeId) -> Yaml {
     let mut checker = Checker { graph, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() };
@@ -742,4 +824,14 @@ fn search_type(ty: &Ty) -> Option<Value> {
         Ty::Class(..) | Ty::Refine(..) | Ty::Promise(..) => return None,
         _ => s(&ty.name()),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_builtin_prototype_is_a_type() {
+        for name in crate::builtins::names() {
+            super::prototype(crate::builtins::descriptor(name).unwrap());
+        }
+    }
 }

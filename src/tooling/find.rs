@@ -35,7 +35,7 @@ impl Ty {
     }
 
     /// `list_of(string)`, `string` or `_`; arguments are separated by commas.
-    fn parse(text: &str) -> Result<Ty, String> {
+    pub(crate) fn parse(text: &str) -> Result<Ty, String> {
         let chars: Vec<char> = text.chars().collect();
         let mut at = 0;
         let ty = Self::parse_at(&chars, &mut at)?;

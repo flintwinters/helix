@@ -746,6 +746,9 @@ pub(super) fn subtype(a: &Ty, b: &Ty, pred: &mut Pred) -> bool {
         (Ty::List(x), Ty::List(y)) => subtype(x, y, pred),
         (Ty::Map(x, kx), Ty::Map(y, ky)) => subtype(x, y, pred) && subtype(kx, ky, pred),
         (Ty::Record(fa) | Ty::Class(fa, ..), Ty::Record(fb)) => record_subtype(fa, fb, pred),
+        // A record is a map whose keys are its field names.
+        (Ty::Record(fa) | Ty::Class(fa, ..), Ty::Map(value, keys)) =>
+            subtype(&Ty::Enum(fa.iter().map(|(name, _)| s(name)).collect()), keys, pred) && fa.iter().all(|(_, f)| subtype(&f.ty, value, pred)),
         (Ty::Class(fa, xa, ca), Ty::Class(fb, xb, cb)) => {
             record_subtype(fa, fb, pred) && xb.iter().all(|(n, v)| xa.iter().any(|(m, w)| m == n && equal(v, w))) && cb.iter().all(|c| ca.iter().any(|a| same_predicate(a, c)))
         }

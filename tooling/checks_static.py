@@ -184,12 +184,20 @@ def verify_bodies(ctx):
     possible ones and unanalyzable code are listed as unchecked."""
     def fn(params, body, result=None):
         return {'$call': ['fn', params, body] + ([result] if result else [])}
+    integers = {'$call': ['list_of', 'integer']}
     ok = {
         'literal result': fn([], 1, 'integer'),
         'parameter result': fn([['x', 'integer']], {'$ref': 'x'}, 'integer'),
         'arithmetic widening': fn([['x', 'integer']], {'$call': ['add', {'$ref': 'x'}, 1.5]}, 'float'),
         'branches': fn([['x', 'boolean']], {'$call': ['if', {'$ref': 'x'}, 1, 'no']}, {'$call': ['union', 'integer', 'string']}),
         'call': {'f': fn([['x', 'integer']], {'$ref': 'x'}, 'integer'), 'v': {'$call': ['f', 2]}},
+        # Builtin calls have their registered prototypes; collection reads keep element types.
+        'builtin result': fn([], {'$call': ['len', [1, 2]]}, 'integer'),
+        'record is a map': fn([], {'$call': ['len', {'a': 1}]}, 'integer'),
+        'list element': fn([['xs', integers]], {'$call': ['get', {'$ref': 'xs'}, 0]}, 'integer'),
+        'map value': fn([['m', {'$call': ['map_of', 'integer', 'string']}]], {'$call': ['get', {'$ref': 'm'}, 'k']}, 'integer'),
+        'record values': fn([], {'$call': ['values', {'a': 1, 'b': 2}]}, integers),
+        'absent field default': fn([], {'$call': ['get', {'a': 1}, 'b', 'x']}, 'string'),
     }
     for name, source in ok.items():
         code, report = static_report(ctx, json.dumps(source))
@@ -200,6 +208,10 @@ def verify_bodies(ctx):
         'argument mismatch': ({'f': fn([['x', 'integer']], {'$ref': 'x'}), 'v': {'$call': ['f', 'no']}}, 'type'),
         'call arity': ({'f': fn([['x', 'integer']], {'$ref': 'x'}), 'v': {'$call': ['f', 1, 2]}}, 'type'),
         'effect in region': ({'$call': ['type_time', {'$call': ['effect', 'read_file', 'x']}]}, 'type'),
+        'builtin argument': (fn([], {'$call': ['len', 7]}), 'type'),
+        'list index': (fn([['xs', integers]], {'$call': ['get', {'$ref': 'xs'}, 'a']}), 'type'),
+        'element result': (fn([['xs', integers]], {'$call': ['get', {'$ref': 'xs'}, 0]}, 'string'), 'type'),
+        'undeclared field': (fn([], {'$call': ['get', {'a': 1}, 'b']}), 'type'),
     }
     for name, (source, kind) in bad.items():
         code, report = static_report(ctx, json.dumps(source))
@@ -434,11 +446,14 @@ def verify_iteration_callbacks(ctx):
         report = yaml.safe_load(process.stdout)
         findings = report['diagnostics'] if definite else report['unchecked']
         relevant = [item for item in findings if path_of(item) == callback_path]
-        assert process.returncode == int(definite) and report['mode'] == 'static' and relevant, (label, report)
+        # An integer parameter also makes `result`'s own body certainly fail (`set`, `has`, `get`
+        # on an integer), so the process fails either way; only the callback obligation differs.
+        assert process.returncode == 1 and report['mode'] == 'static' and relevant, (label, report)
         assert all(item['kind'] == ('type' if definite else 'unchecked') and
                    (item['line'], item['column']) == location(source, callback_path) for item in relevant), relevant
         if not definite:
-            assert report['diagnostics'] == [], report
+            assert report['diagnostics'] and all(path_of(item).startswith('/result/$call/2/')
+                                                 for item in report['diagnostics']), report
 
     def call(actor, *args):
         return {'$call': [actor, *args]}
