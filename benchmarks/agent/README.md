@@ -12,10 +12,11 @@ The [catalog](catalog.yaml) indexes checked-in reports and consequential
 improvements; reports remain authoritative for measurements. Add completed runs
 and consequential improvements to the catalog, then regenerate the review with
 `./manage.py quality agent-bench review`. The offline suite checks report coverage.
-The latest focused v5 follow-ups scored 10/10 each on host-range expansion and
-JSON Lines aggregation after targeted prompt and public-example clarifications.
-The broader five-task v5 run scored 43/50. These results and the earlier v4,
-workspace and final-chat measurements are described below.
+The latest results are the protocol v6 follow-ups. Earlier focused v5 follow-ups
+scored 10/10 each on host-range expansion and JSON Lines aggregation after targeted
+prompt and public-example clarifications, and the broader five-task v5 run scored
+43/50. These results and the earlier v4, workspace and final-chat measurements
+are described below.
 
 The [high-cost v5 follow-up](followup-high-cost-flow-hint-v5.yaml) reran the five
 tasks with the highest mean reported API cost in the local 55-task v5 run

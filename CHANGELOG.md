@@ -6,6 +6,10 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
+- Executable snapshots are version 5: version 4 drops slash-joined error `path`
+  strings and version 5 shares lazy data bindings within their activation.
+  Versions 1–3 migrate on restore; restoration still requires the matching runtime.
+
 - Errors carry an optional advisory `hint` derived from the builtin registry,
   lexical scope, standard-module exports and reached map members: builtins used as
   values, unimported std exports, misspelled names and members, module maps used as

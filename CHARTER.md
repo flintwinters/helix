@@ -96,8 +96,8 @@ Completed, with evidence in `snapshots`, `library`, `execution`, `memory` and th
 
 - Explicit `snapshot`/`restore` continue complete bounded execution in fresh
   processes, from the checkpoint and a compatible runtime alone (original source
-  and imports deleted). Format version 2 is written as canonical block YAML and
-  JSON checkpoints still load; version 1 migrates explicitly; unsupported
+  and imports deleted). The current format (version 5) is written as canonical block YAML and
+  JSON checkpoints still load; versions 1–3 migrate explicitly; unsupported
   versions are rejected. Future incompatible changes need a migration or
   documented rejection, and must extend the committed fixtures.
 - All five statuses (`ready`, `running`, `finished`, `error`, `signaled`)

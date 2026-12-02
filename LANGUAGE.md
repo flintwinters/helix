@@ -452,7 +452,7 @@ budgets; this migration does not add observation, application or disk recovery.
 
 ## Error kinds
 
-`permission` (a denied file import), `effect` (a host input forbidden at type time), `import` (module loading or circular dependency), `parse`, `unbound`, `type`, `predicate` (a type predicate raised or returned a non-boolean), `conflict` (incompatible class parents), `abstract` (unfilled required fields on realization), `arity`, `cycle`, `overflow`, `divide_by_zero`, `missing`, `range`, `conversion`, `unsupported`, `depth` (syntax/value, call, dependency or import nesting), `limit` (work/data/graph or iteration budgets), `assertion` (failed `assert`), plus any kind chosen by user code with `raise`.
+`permission` (a denied file import), `effect` (a host input forbidden at type time), `import` (module loading or circular dependency), `parse`, `unbound`, `type`, `predicate` (a type predicate raised or returned a non-boolean), `conflict` (incompatible class parents), `abstract` (unfilled required fields on realization), `arity`, `cycle`, `overflow`, `divide_by_zero`, `missing`, `range`, `conversion`, `unsupported`, `depth` (syntax/value, call, dependency or import nesting), `limit` (work/data/graph or iteration budgets), `assertion` (failed `assert`), `promise` (an operation outside a promised machine's bounds or effect policy), plus any kind chosen by user code with `raise`.
 
 An error may carry an advisory `hint` string naming the likely correction. Hints are derived
 only from authoritative sources: the builtin registry, lexical scope, standard-module exports,
@@ -659,7 +659,7 @@ an unpromised external system still requires the existing host effect contracts.
 `./manage.py runtime snapshot program.yaml --steps 20` emits a versioned
 executable checkpoint. `./manage.py runtime restore checkpoint.json` runs it in a
 fresh process; adding `--steps N` saves another checkpoint after at most N
-transitions. block YAML is the canonical spelling written for version 3. The loader accepts that
+transitions. Block YAML is the canonical spelling written for the current version 5. The loader accepts that
 and the JSON flow spelling earlier checkpoints used, within snapshot byte, object and
 nesting budgets; anchors, aliases and tags are refused. Mapping presentation order has no execution meaning. Existing `step`/`inspect` documents
 remain observational, and `resume` still means pure source recovery. Without
@@ -676,12 +676,13 @@ from the embedded graph. A live parameter's `environment` argument values can be
 edited; doing so branches the computation. Completed memoized work is retained,
 so editing source alone does not invalidate dependent completed work.
 
-Version 3 requires the matching runtime package version and rejects unknown
+Restoration requires the matching runtime package version and rejects unknown
 formats, fields, references, cycles, invalid graph topology and out-of-bounds
 continuations. Compatibility fixtures live in `tests/fixtures/snapshots/`.
 Version 1 execution documents migrate with empty promise and evaluated-value
 evidence fields; their existing continuations are preserved. Version 1 and 2
-documents migrate their error records with no `hint`. Ordinary inspection
+documents migrate their error records with no `hint`; versions 1–3 drop the removed
+error `path` strings. Ordinary inspection
 and pure recovery documents are rejected. Future incompatible schema changes require a
 version increment and an explicit migration or rejection path. Snapshot budgets
 are 32 MiB, 100,000 shared objects and 128 codec levels; these supplement existing
@@ -722,8 +723,8 @@ Default excluded directory names are `.git`, `.hg`, `.svn`, `.worktrees`,
 `.claude`, `.codex`, `target`, `runtime`, `node_modules`, `vendor`, `.venv`,
 `venv`, `__pycache__`, `dist` and `build`. `--no-default-excludes` disables them;
 an explicitly selected directory is always visited. `search parse FILE_OR_STDIN`
-reflects one source without linking imports. Both operations emit version 1
-a stream of YAML documents. Index emits source, function, call, reference and documentation records,
+reflects one source without linking imports. Both operations emit a stream of YAML documents, each
+with `version: 1`. Index emits source, function, call, reference and documentation records,
 individual diagnostic records and a final completeness summary. Incomplete
 scans exit 1, argument errors exit 2; a complete empty selection succeeds.
 No indexing operation evaluates annotations, function bodies or host effects.
@@ -736,23 +737,38 @@ Example pipeline (query files return a function):
 
 ```sh
 helix search index std --no-std \
-  | helix exec --stream --file queries/functions.yaml \
-  | helix exec --stream --file queries/named.yaml
+  | helix exec --stream --file examples/search/functions.yaml \
+  | helix exec --stream --file examples/search/named.yaml
 ```
 
-`queries/functions.yaml`:
+[examples/search/functions.yaml](examples/search/functions.yaml):
 
 ```yaml
-!call [let, {s: !call [import, 'std:search']},
-  !call [fn, [record], !call [s.keep, !ref record, !ref s.functions]]]
+!call
+  - let
+  - {search: !call [import, "std:search"]}
+  - !call
+      - fn
+      - [record]
+      - !call [search.keep, !ref record, !ref search.functions]
 ```
 
-`queries/named.yaml`:
+[examples/search/named.yaml](examples/search/named.yaml):
 
 ```yaml
-!call [let, {s: !call [import, 'std:search']},
-  !call [fn, [record], !call [s.keep, !ref record,
-    !call [fn, [candidate], !call [s.name_matches, !ref candidate, 'map|filter']]]]]
+!call
+  - let
+  - {search: !call [import, "std:search"]}
+  - !call
+      - fn
+      - [record]
+      - !call
+          - search.keep
+          - !ref record
+          - !call
+              - fn
+              - [candidate]
+              - !call [search.name_matches, !ref candidate, "map|filter"]
 ```
 
 `helix search probe --cases examples.yaml [--harness harness.yaml] [--root PATH]`
@@ -760,7 +776,7 @@ reads selected function records on stdin. Other records pass through. Each case
 is `{args: [...], expected: VALUE}`; `expected` is optional. The default adapter
 loads the module and selects the exported function through its result record.
 Internal source definitions are unsupported. A harness is a function receiving
-the selected function and argument list, returning a zero-argument thunk; it can
+the selected function and argument list, returning a zero-argument function; it can
 adapt an exported factory to a captured closure. Module setup, harness setup and
 invocation share a 2,000,000-transition allowance per example, in addition to the
 ordinary evaluator bounds. Each example starts afresh. Imports require explicit

@@ -107,7 +107,7 @@ fn checked_response(value: Value, policy: &ServerPolicy, roots: &[std::path::Pat
         if header_bytes > policy.headers { return Err("response headers exceed policy".into()); }
         let name = hyper::header::HeaderName::from_bytes(pair[0].as_str().ok_or("header name must be text")?.as_bytes()).map_err(|e| e.to_string())?;
         if matches!(name.as_str(), "connection" | "content-length" | "transfer-encoding" | "trailer" | "upgrade") {
-            return Err("transport framing headers are caller-owned".into());
+            return Err("transport framing headers are transport-owned".into());
         }
         let value = hyper::header::HeaderValue::from_str(pair[1].as_str().ok_or("header value must be text")?).map_err(|e| e.to_string())?;
         result.headers_mut().append(name, value);

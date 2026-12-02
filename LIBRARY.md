@@ -85,7 +85,7 @@ Callbacks are checked as functions even for empty lists. Predicates must return 
 Browse level by level instead of reading whole modules: `./manage.py std` lists modules with a
 summary, `./manage.py std math` lists one module's signatures and comment summaries,
 `./manage.py std math.abs` shows one export's source and import line, and `--source` prints a whole
-module. `--format yaml` (or the binary's `helix std ... --yaml`) returns the same levels as data.
+module. `./manage.py --format yaml std ...` (or the binary's `helix std ... --yaml`) returns the same levels as data.
 An export lookup includes its import and, for functions, a call template whose placeholders
 must be replaced with arguments.
 

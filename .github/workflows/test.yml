@@ -40,9 +40,9 @@ jobs:
         with:
           name: trust-measurements
           path: |
-            runtime/memory/report.json
-            runtime/coverage/actors.json
-            runtime/mutants/report.json
+            runtime/memory/report.yaml
+            runtime/coverage/actors.yaml
+            runtime/mutants/report.yaml
           if-no-files-found: ignore
       - name: Retain speed benchmark reports
         uses: actions/upload-artifact@v4

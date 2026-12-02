@@ -33,14 +33,16 @@ recovered: !call [try, !call [div, 1, 0], !call [fn, [error], !call [get, !ref e
 
 ## Status
 
-Experimental. The language, Rust API and snapshot format may change. The only
-real-world workload so far is a scoped Docker nginx deployment; general fleet and
-machine management is future work.
+Experimental. The language, Rust API and snapshot format may change. Qualified
+workloads are scoped, disposable Docker/SSH fixtures (nginx, Debian host resources
+and mutually configuring peers, Ubuntu facts); production use, general fleets and
+machine management are future work.
 
 ## Documentation
 
 - [Language](LANGUAGE.md): syntax, evaluation, types, imports, recovery
 - [Standard libraries](LIBRARY.md)
 - [Host operations](HOST.md): effects, grants, command and SSH lifecycle
+- [HTTP servers](HTTP.md): `std:http` listeners and handlers
 - [Charter](CHARTER.md): design principles and roadmap
 - [Testing](tests/README.md) and [AGENTS.md](AGENTS.md): working on Helix

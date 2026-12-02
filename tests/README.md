@@ -267,7 +267,7 @@ Local timing evidence does not establish hosted CI timing guarantees.
 Each module exports a `report` built with `std:test`. Assertions, tables,
 properties, and nested failure aggregation run inside Helix; Python discovers
 files, checks process/state integrity, and saves replayable inputs and states
-under `runtime/dogfood/`. This suite runs in fast CI and the default test run.
+under `runtime/dogfood/`. This suite is part of the fast CI step and the default test run.
 
 Start a new module from [string_slices.yaml](dogfood/string_slices.yaml), a small
 property test, or [reports.yaml](dogfood/reports.yaml) for named cases and
@@ -367,7 +367,7 @@ failed predicates and purity errors.
 
 `semantics` records successful scenario counts per actor and rejects missing witnesses when the builtin registry changes. `type_algebra` checks independent membership judgments over nested descriptions and mixed values, plus ordered violations, class diamonds, and numeric literal subtype implications with independent equality-class witnesses, and predicate identity across inheritance and reconstruction, and parent-order independence for distinguishable inherited representations. This is evidence for the implemented structural fragment; section 8 retains normalization, recursive types and formal proof obligations. Declarative contracts live in `declarative_diagnostics.py`, `declarative_violations.py`, `raw_defaults.py` and `annotation_evidence.py`, all reached through `type_algebra`: declaration-first default validation, individual argument and predicate blame, complete nested violation data, and bounded source-preserving evidence. `execution` tests retained annotation histories; `errors` tests source-based annotated recovery. The static suite checks literal YAML declarations and applies the production mutation generator to annotated source; it asserts explicit unresolved obligations rather than treating a clean diagnostic list as proof.
 
-`memory` requires Linux and GNU `/usr/bin/time`. It measures only interpreter peak RSS (KiB), records platform/Python/debug-profile metadata, and saves exact sources and states. Workloads use 1,001/4,001/10,001-node arithmetic maps (each under two seconds and 192 MiB), with a broad 12x-plus-16-MiB scaling allowance, and compare 999 versus 99,999 constant-state iterations (at most 8 MiB extra RSS). The `scale` suite enforces a 0.8-second 10k-node bound, including Python YAML decoding. These tolerances catch large regressions while allowing allocator and host noise; they are not a historical statistical baseline. Linux CI runs these measurements and compiled mutation checks in the weekly/manual full sweep and uploads the reports even on success.
+`memory` requires Linux and GNU `/usr/bin/time`. It measures only interpreter peak RSS (KiB), records platform/Python/debug-profile metadata, and saves exact sources and states. Workloads use 1,001/4,001/10,001-node arithmetic maps (each under two seconds and 192 MiB), with a broad 12x-plus-16-MiB scaling allowance, and compare 999 versus 99,999 constant-state iterations (at most 8 MiB extra RSS). The `scale` suite enforces a 0.8-second 10k-node bound, including Python YAML decoding. These tolerances catch large regressions while allowing allocator and host noise; they are not a historical statistical baseline. The manually dispatched full CI sweep runs these measurements and compiled mutation checks on Linux and uploads the reports even on success.
 
 ### Localizing slow evaluation
 
@@ -427,7 +427,7 @@ so they cannot carry a zero-tolerance gate. Counts vary by about 0.1%, so a pin 
 the worst observed median plus 0.5% headroom. In a matching benchmark environment,
 a median above it fails the suite, and so does a missing `perf` counter (install `perf`;
 `kernel.perf_event_paranoid` at most 2). A pinned workload whose source changed
-fails until re-pinned. Historical flags for other comparisons are observational. Normal interpreter timeouts still apply. The weekly/manual full CI sweep includes this suite.
+fails until re-pinned. Historical flags for other comparisons are observational. Normal interpreter timeouts still apply. The manually dispatched full CI sweep includes this suite.
 
 Workload epochs in `tests/suites/speed.py` separate fixed historical baselines.
 Advance only the affected epochs after measured improvements, and retain the
