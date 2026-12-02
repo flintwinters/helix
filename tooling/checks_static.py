@@ -30,6 +30,7 @@ def check(ctx):
         verify_dotted_bindings(ctx)
         verify_imported_signatures(ctx)
         verify_polymorphic_results(ctx)
+        verify_complete(ctx)
         verify_record_boundaries(ctx)
         verify_annotation_bounds(ctx)
         verify_numeric_enum_overlap(ctx)
@@ -740,6 +741,26 @@ def verify_polymorphic_results(ctx):
         code, report = static_report(ctx, source)
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], (name, report)
         assert ctx.helix('run', '-', stdin=source).returncode == 0, name
+
+
+def verify_complete(ctx):
+    """`check --complete` keeps the plain report but fails while any obligation is unproved;
+    a definite error still reports `error`, and a fully checked program passes."""
+    def complete(source):
+        result = ctx.helix('check', '--complete', '-', stdin=source)
+        return result.returncode, yaml.safe_load(result.stdout)
+
+    possible = json.dumps({'$call': ['fn', [['xs', 'list']],
+                                     {'$call': ['expect', {'$call': ['get', {'$ref': 'xs'}, 0]}, 'integer']}]})
+    code, plain = static_report(ctx, possible)
+    assert code == 0 and plain['status'] == 'ok' and len(plain['unchecked']) == 1, plain
+    code, report = complete(possible)
+    assert code == 1 and report['mode'] == 'static-complete' and report['status'] == 'incomplete', report
+    assert report['unchecked'] == plain['unchecked'] and report['diagnostics'] == [], report
+    code, report = complete(json.dumps({'$call': ['expect', 1, 'string']}))
+    assert code == 1 and report['status'] == 'error' and report['diagnostics'], report
+    code, report = complete(json.dumps({'$call': ['expect', 1, 'integer']}))
+    assert code == 0 and report['status'] == 'ok' and report['unchecked'] == [], report
 
 
 def verify_record_boundaries(ctx):

@@ -2,7 +2,8 @@
 
 ## Static type checking (`src/tooling/analysis/body.rs`)
 
-- `check` has no mode that rejects unknown types outside the `--strict` scalar fragment.
+- `check --complete` rejects only listed obligations: unsupported expressions that create no
+  obligation (literal data, some computed calls) stay invisible to it.
 - Unchecked-obligation counts across `std/` and `tests/` are measured only by hand; there is no
   routinized coverage report to show progress.
 

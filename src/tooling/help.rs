@@ -35,7 +35,7 @@ pub const COMMANDS: &[Command] = &[
     ]),
     entry("find", "learn", &[("[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in builtins|std|MODULE] [--limit N] [--examples] [--compact | --signatures-only] [--yaml]", "ranked search of builtins and std; --examples includes available runnable examples; --takes/--returns match written parameter/result types such as list_of(string); `_` matches any")]),
     entry("schema", "learn", &[("", "print program JSON Schema")]),
-    entry("check", "write and run", &[("[--evaluate | --strict [--function NAME]] <file.yaml | ->", "static checks; --evaluate collects runtime errors; --strict checks the supported scalar function fragment")]),
+    entry("check", "write and run", &[("[--evaluate | --complete | --strict [--function NAME]] <file.yaml | ->", "static checks; --evaluate collects runtime errors; --complete also fails on unchecked obligations; --strict checks the supported scalar function fragment")]),
     Command {
         name: "fmt", group: "write and run",
         forms: &[("<file.yaml | ->", "canonical tagged source on stdout")],

@@ -16,10 +16,11 @@ pub fn dispatch(args: &[String]) -> Option<ExitCode> {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     Some(match words.as_slice() {
         ["check", "--evaluate", _] | ["check", _, "--evaluate"] => return None,
-        ["check", "--strict", "--function", name, path] | ["check", "--strict", path, "--function", name] => source(path, false, true, Some(name)),
-        ["check", "--strict", path] | ["check", path, "--strict"] => source(path, false, true, None),
-        ["check", path] => source(path, false, false, None),
-        ["fmt", path] => source(path, true, false, None),
+        ["check", "--strict", "--function", name, path] | ["check", "--strict", path, "--function", name] => source(path, Source::Strict(Some(name))),
+        ["check", "--strict", path] | ["check", path, "--strict"] => source(path, Source::Strict(None)),
+        ["check", "--complete", path] | ["check", path, "--complete"] => source(path, Source::Check { complete: true }),
+        ["check", path] => source(path, Source::Check { complete: false }),
+        ["fmt", path] => source(path, Source::Format),
         ["schema"] => {
             print!("{}", analysis::schema());
             ExitCode::SUCCESS
@@ -69,7 +70,16 @@ fn usage(message: &str) -> ExitCode {
     ExitCode::from(2)
 }
 
-fn source(path: &str, format: bool, strict: bool, selected: Option<&str>) -> ExitCode {
+/// What a source command does with the file it reads.
+enum Source<'a> {
+    Format,
+    /// Plain static check; `complete` also fails on any `unchecked` or `exhausted` obligation.
+    Check { complete: bool },
+    /// The strict scalar fragment, optionally for one selected function.
+    Strict(Option<&'a str>),
+}
+
+fn source(path: &str, mode: Source) -> ExitCode {
     let input = if path == "-" {
         std::io::read_to_string(std::io::stdin())
     } else {
@@ -82,7 +92,7 @@ fn source(path: &str, format: bool, strict: bool, selected: Option<&str>) -> Exi
             return ExitCode::from(2);
         }
     };
-    if format {
+    if let Source::Format = mode {
         match analysis::format(&input) {
             Ok(output) => {
                 print!("{output}");
@@ -94,7 +104,11 @@ fn source(path: &str, format: bool, strict: bool, selected: Option<&str>) -> Exi
             }
         }
     } else {
-        let (output, valid) = if strict { analysis::strict(&input, selected) } else { analysis::check(&input, (path != "-").then(|| std::path::Path::new(path))) };
+        let (output, valid) = match mode {
+            Source::Strict(selected) => analysis::strict(&input, selected),
+            Source::Check { complete } => analysis::check(&input, (path != "-").then(|| std::path::Path::new(path)), complete),
+            Source::Format => unreachable!(),
+        };
         print!("{output}");
         if valid {
             ExitCode::SUCCESS

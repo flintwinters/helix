@@ -30,6 +30,11 @@ milestones, not stable releases; compatibility boundaries live in
   are checked statically, and unsupported expressions or unresolved obligations
   fail rather than stay `unchecked`. It does not establish termination.
 
+- Plain `check` links imports as `run` does, checks builtin calls against their
+  prototypes (refining results of `concat`, `fold` and other polymorphic builtins
+  from their operands), and `check --complete` fails while any obligation stays
+  `unchecked` or `exhausted`.
+
 - Promised machines compose reversible bounds and effect restrictions; coordinated
   peers checkpoint and restore jointly, and tampered delivery receipts are refused.
   Independent remote restoration and fencing remain open.

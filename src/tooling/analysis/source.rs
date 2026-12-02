@@ -106,22 +106,27 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
 
 /// Collect source-local syntax, arity, missing-name and bounded type diagnostics.
 /// No expression is run; dynamic member lookup and unsupported types remain unresolved.
-pub fn check(source: &str, file: Option<&Path>) -> (String, bool) {
+/// `complete` also rejects every listed `unchecked` or `exhausted` obligation as `incomplete`;
+/// expressions that create no obligation stay invisible to it.
+pub fn check(source: &str, file: Option<&Path>, complete: bool) -> (String, bool) {
     let (errors, unchecked) = analyze(source, Some(file));
     let warnings = literal_warnings(source);
-    let valid = errors.is_empty();
+    let status = if !errors.is_empty() {
+        "error"
+    } else if complete && !unchecked.is_empty() {
+        "incomplete"
+    } else {
+        "ok"
+    };
     let report = object([
         ("version", Yaml::Integer(1)),
-        ("mode", Yaml::String("static".into())),
-        (
-            "status",
-            Yaml::String(if valid { "ok" } else { "error" }.into()),
-        ),
+        ("mode", Yaml::String(if complete { "static-complete" } else { "static" }.into())),
+        ("status", Yaml::String(status.into())),
         ("diagnostics", Yaml::Array(errors)),
         ("warnings", Yaml::Array(warnings)),
         ("unchecked", Yaml::Array(unchecked)),
     ]);
-    (crate::emit::document(&report), valid)
+    (crate::emit::document(&report), status == "ok")
 }
 
 /// Fail closed on a deliberately small, source-local scalar function fragment.
