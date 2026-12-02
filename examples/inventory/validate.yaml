@@ -1,0 +1,205 @@
+# Helix explicit syntax.
+#
+# WHAT THIS PROGRAM DOES
+# ----------------------
+# You have a list of services, each one running on some machine and listening
+# on a network port. Before deploying, you want to know whether the list is
+# sane. This program reads the list and finds three kinds of mistake:
+#
+#   1. A service entry that is malformed: a missing field, a port number that
+#      is not a real port, or a protocol other than "tcp" or "udp".
+#   2. Two entries with the same name.
+#   3. Two services trying to listen on the same port, on the same machine,
+#      using the same protocol. Only one program can own a port, so this is a
+#      real clash. (Same port with a different protocol is fine.)
+#
+# It never stops at the first mistake. It collects all of them, and the last
+# entry in this file, `report`, is the answer. Nothing is changed or contacted;
+# the program only reads the list below and computes a result.
+#
+# HOW TO RUN IT
+# -------------
+#   python manage.py run   examples/inventory/validate.yaml   # compute the result
+#   python manage.py check examples/inventory/validate.yaml   # look for mistakes in this file itself
+#
+# `run` prints every named value in this file, including the helper values.
+# The one you want is `report`.
+#
+# HOW TO READ THIS FILE
+# ---------------------
+# Each top-level name below (like `services:` or `report:`) is a named value.
+# Order does not matter: a name can use another name defined above or below it.
+# `!call [f, a, b]` means "apply f to a and b". `!ref x` means "the value named x".
+
+# Load the library of list helpers. We use its `duplicates` and `group_by`.
+l: !call [import, "std:list"]
+
+# ---- 1. What a valid service looks like -----------------------------------
+
+# A valid port number is a whole number from 1 to 65535.
+# "refine" means: take the type `integer`, and additionally require that the
+# test function returns true. The function receives the candidate number as `p`.
+port_type: !call
+  - refine
+  - !ref integer
+  - !call
+      - fn
+      - [p]
+      - !call [and, !call [ge, !ref p, 1], !call [le, !ref p, 65535]]
+
+# A valid service has exactly these four fields and nothing else:
+#   name      text
+#   host      text   (the machine it runs on)
+#   port      a valid port number, as defined just above
+#   protocol  either "tcp" or "udp"
+# A missing field, an extra field, or a wrong value counts as a mistake.
+service_type: !call
+  - record
+  - name
+  - !ref string
+  - host
+  - !ref string
+  - port
+  - !ref port_type
+  - protocol
+  - !call [enum, tcp, udp]
+
+# ---- 2. The list to check --------------------------------------------------
+# Replace this with your own data. Each line below is one service. The comments
+# say which mistake each deliberately bad entry is meant to trigger.
+
+services:
+  - {name: web,     host: node-a, port: 443,   protocol: tcp}
+  - {name: api,     host: node-a, port: 8080,  protocol: tcp}
+  - {name: metrics, host: node-a, port: 8080,  protocol: tcp}    # same machine, port and protocol as "api": clash
+  - {name: dns,     host: node-b, port: 53,    protocol: udp}
+  - {name: dns-tcp, host: node-b, port: 53,    protocol: tcp}    # same port as "dns" but different protocol: fine
+  - {name: api,     host: node-b, port: 8080,  protocol: tcp}    # the name "api" is already used above: duplicate name
+  - {name: cache,   host: node-b, port: 70000, protocol: tcp}    # 70000 is not a real port: malformed
+  - {name: syslog,  host: node-b, port: 514,   protocol: icmp}   # "icmp" is not tcp or udp: malformed
+  - {name: broken,  host: node-c, port: 22}                      # no protocol given: malformed
+
+# ---- 3. Check each entry on its own ----------------------------------------
+
+# Given an entry, return its name, or "<unnamed>" if it has none. Used only to
+# make messages readable, even for an entry that is badly broken.
+label: !call
+  - fn
+  - [s]
+  - !call [get, !ref s, name, "<unnamed>"]
+
+# Given an entry, compare it against `service_type`. Returns a small record:
+#   service     the entry's name
+#   record      the entry itself
+#   violations  a list of everything wrong with it (empty list = entry is fine)
+check_one: !call
+  - fn
+  - [s]
+  - !call
+      - dict
+      - service
+      - !call [call, !ref label, !ref s]
+      - record
+      - !ref s
+      - violations
+      - !call [violations, !ref s, !ref service_type]
+
+# True if a checked entry has at least one thing wrong with it.
+has_problems: !call
+  - fn
+  - [c]
+  - !call [gt, !call [len, !call [get, !ref c, violations]], 0]
+
+# Run `check_one` on every entry in the list.
+all_checked: !call [map, !ref check_one, !ref services]
+
+# Entries with at least one problem, together with the list of problems.
+malformed: !call [filter, !ref has_problems, !ref all_checked]
+
+# Entries with no problems. The clash check below looks only at these, so that
+# a half-broken entry (say, with no port) cannot cause a confusing false clash.
+well_formed: !call
+  - filter
+  - !call
+      - fn
+      - [s]
+      - !call [eq, !call [len, !call [violations, !ref s, !ref service_type]], 0]
+  - !ref services
+
+# ---- 4. Check the entries against each other -------------------------------
+
+# Every entry's name, in order. Names that appear more than once are listed
+# once each in `duplicate_names`. This looks at all entries, broken or not.
+names: !call [map, !ref label, !ref services]
+duplicate_names: !call [l.duplicates, !ref names]
+
+# Build a text key that identifies "which port, on which machine, with which
+# protocol" an entry wants. For example: "node-a:8080/tcp". Two entries with
+# the same key are fighting over the same port.
+port_key: !call
+  - fn
+  - [s]
+  - !call
+      - concat
+      - !call [get, !ref s, host]
+      - ":"
+      - !call [str, !call [get, !ref s, port]]
+      - "/"
+      - !call [get, !ref s, protocol]
+
+# Sort the well-formed entries into groups, one group per key.
+# The result looks like: {"node-a:443/tcp": [web], "node-a:8080/tcp": [api, metrics], ...}
+entries_by_port: !call [l.group_by, !ref well_formed, !ref port_key]
+
+# Keep only the keys whose group has more than one entry. Those are clashes.
+clashing_keys: !call
+  - filter
+  - !call
+      - fn
+      - [k]
+      - !call [gt, !call [len, !call [get, !ref entries_by_port, !ref k]], 1]
+  - !call [keys, !ref entries_by_port]
+
+# For each clashing key, produce a small record saying which port is contested
+# and the names of the services fighting over it.
+clashes: !call
+  - map
+  - !call
+      - fn
+      - [k]
+      - !call
+          - dict
+          - port
+          - !ref k
+          - claimed_by
+          - !call [map, !ref label, !call [get, !ref entries_by_port, !ref k]]
+  - !ref clashing_keys
+
+# ---- 5. The answer ----------------------------------------------------------
+
+# The final summary. Read this one.
+#   ok               true only if there are no malformed entries, no duplicate
+#                    names and no clashes; false if anything was found
+#   total            how many entries were in the list
+#   well_formed      how many of them passed the entry check
+#   malformed        the entries that failed, each with the reasons
+#   duplicate_names  names used more than once
+#   clashes          ports claimed by more than one service
+report: !call
+  - dict
+  - ok
+  - !call
+      - and
+      - !call [eq, !call [len, !ref malformed], 0]
+      - !call [eq, !call [len, !ref duplicate_names], 0]
+      - !call [eq, !call [len, !ref clashes], 0]
+  - total
+  - !call [len, !ref services]
+  - well_formed
+  - !call [len, !ref well_formed]
+  - malformed
+  - !ref malformed
+  - duplicate_names
+  - !ref duplicate_names
+  - clashes
+  - !ref clashes
