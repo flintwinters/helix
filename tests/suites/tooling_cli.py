@@ -130,7 +130,7 @@ def verify(h):
         extra = {"run": ["-"], "check": ["-"], "recover": ["-"], "resume": ["-"],
                  "fmt": ["-"], "format": ["std"], "step": ["-"], "snapshot": ["-"], "restore": ["-"], "system-snapshot": ["-"], "system-restore": ["-"], "checkpoint": ["checkpoint.json"], "target-release": ["target.lock"], "reconcile": ["checkpoint.json", "observed.yaml"], "profile": ["-"], "trace": ["-"], "watch": ["example.yaml"],
                  "state": ["-"], "sandbox": ["-", "-"], "eval": ["--", "-42"], "cli": ["--help", "--unknown"],
-                 "lint": ["--format=text"], "test": ["--suite", "cli"], "migrate-syntax": ["tests/cases"],
+                 "lint": ["--format=text"], "test": ["--suite", "cli"],
                  "docker-nginx": ["describe"], "agent-bench": ["list"]}.get(name, [])
         short, full = parse([name, *extra]), parse([*path, *extra])
         assert {k: v for k, v in vars(short).items() if k != "help_parser"} == {

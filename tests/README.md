@@ -304,14 +304,6 @@ do not log, and the installed `helix` binary or `target/` executables invoked di
 bypass the log. The log is written by `tooling/usage_log.yaml`, a Helix program using
 `std:sqlite`, so a build is needed to log but not to report; a failed write only warns.
 
-## Syntax migration
-
-Legacy actor-first arrays are no longer executable. Convert old source with
-`./manage.py runtime migrate-syntax --write FILE` and review the result; without
-`--write` it reports files that would change. Compare migrated outcomes with prior golden
-expectations via `./manage.py quality migration-audit --baseline REV` and review
-`runtime/migration-audit/report.yaml` before blessing new expectations.
-
 ## Installing the CLI
 
 `cargo install --path . --locked` installs `helix`. `helix --help` lists commands

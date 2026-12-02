@@ -269,21 +269,8 @@ def main() -> int:
             for name, description in SUITES.items():
                 print(f"{name}: {description}" if args.describe else name)
         return 0
-    if command == "migrate-syntax":
-        from tooling.syntax_migration import migrate_files
-        results = migrate_files([Path(path) for path in args.paths], write=args.write)
-        if args.format == "yaml":
-            emit({"command": command, "status": "ok", "written": args.write, "files": results})
-        else:
-            for result in results:
-                print(f"{result['status']}: {result['path']}" + (f": {result['reason']}" if "reason" in result else ""))
-        return 2 if any(result["status"] == "error" for result in results) else 0
     # Discovery and bootstrap commands stay independent of Helix execution.
 
-    if command == "migration-audit":
-        from tooling.syntax_migration import audit_golden
-        with frozen_test_context(test_context(), args.format) as (frozen, code):
-            return code or audit_golden(frozen, args.baseline, args.format)
     if command == "lint":
         return lint(args.extra)
     if command == "build":

@@ -232,10 +232,6 @@ def parser():
     usage.add_argument("--sql", help="read-only SQL over table calls (see --schema)")
     usage.add_argument("--schema", action="store_true", help="print the calls table definition")
     usage.add_argument("--limit", type=int, default=10, help="recent calls to list in the summary (default: %(default)s)")
-    migration = command(runtime, "migrate-syntax", "Convert legacy YAML source offline to explicit syntax",
-                        ["runtime", "migrate-syntax"], "runtime migrate-syntax --write std tests/cases")
-    migration.add_argument("paths", nargs="+", metavar="PATH", help="source files or directories (expected outputs excluded)")
-    migration.add_argument("--write", action="store_true", help="rewrite source files; default only reports changes")
     formatting = command(runtime, "format", "Check or rewrite source files with structured width-aware YAML and retained comments",
                          ["runtime", "format"], "runtime format --write std")
     formatting.add_argument("paths", nargs="+", metavar="PATH", help="YAML files or recursively searched directories")
@@ -246,9 +242,6 @@ def parser():
     docker.add_argument("action", choices=("describe", "cleanup"))
     docker.add_argument("run_id", nargs="?", help="32-character run ID required for cleanup; only matching labeled resources are removed")
     docker.epilog += "\nRun: ./manage.py test --suite docker_nginx. HELIX_DOCKER_NGINX_SCENARIO selects one scenario; HELIX_DOCKER_NGINX_REPEAT defaults to 2; HELIX_DOCKER_NGINX_KEEP_FAILED=1 retains failed containers."
-    audit = command(quality, "migration-audit", "Compare migrated source outcomes against existing golden expectations",
-            ["quality", "migration-audit"], "quality migration-audit")
-    audit.add_argument("--baseline", help="read golden expectations from a Git revision instead of the working tree")
     bench = command(quality, "agent-bench", "Measure repeated one-shot coding with objective oracles and CLI timings",
                     ["quality", "agent-bench"], "quality agent-bench run --trials 10")
     bench.add_argument("action", choices=("list", "models", "run", "score", "report", "review"))

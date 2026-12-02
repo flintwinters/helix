@@ -74,8 +74,6 @@
 - `tooling/test_policy.py` re-encodes planning/rerun rules that `tooling/test_policy.yaml`
   states (e.g. rerun of `golden`/`robustness` after `standard_library`); changes must be made
   twice. Unclear whether this duplication is deliberate independent validation.
-- `tooling/syntax_migration.py` (+ `runtime migrate-syntax`, `quality migration-audit`, a
-  tests/README section) remains although legacy syntax no longer executes; decide whether to retire.
 - `tests/programs/facts_observe.yaml` is referenced only by prose in LIBRARY.md; no suite runs it.
 - `.github/workflows/test.yml` triggers only on `workflow_dispatch`, so its "Fast regression
   contracts" step (`if: … != 'workflow_dispatch'`) can never run.

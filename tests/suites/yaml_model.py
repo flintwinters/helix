@@ -21,7 +21,6 @@ def representations(value):
 
 
 def verify(h):
-    verify_migration()
     for source, expected in [
         ('!call [add, 20, 22]', 42),
         ('!call [let, {"42": 7}, !ref 42]', 7),
@@ -117,45 +116,3 @@ def verify(h):
             result = h.helix("perform", "--allow-stdout", str(path))
             state = yaml.safe_load(result.stderr)
             assert result.returncode == 0 and result.stdout == "AZ" and state["status"] == "finished", result
-
-
-def verify_migration():
-    """Offline conversion is explicit, repeatable, and respects old lexical contexts."""
-    from tooling.source_format import SourceLoader
-    from tooling.syntax_migration import migrate_source
-    cases = [
-        ('[add, x, "x"]', {"$call": ["add", {"$ref": "x"}, "x"]}),
-        ('[fn, [x], [add, x, 1]]', {"$call": ["fn", ["x"], {"$call": ["add", {"$ref": "x"}, 1]}]}),
-        ('[[fn, [x], x], 1]', {"$call": [{"$call": ["fn", ["x"], {"$ref": "x"}]}, 1]}),
-        ('["add", 1, 2]', ["add", 1, 2]),
-        ('x: unbound', {"x": "unbound"}),
-        ('[list, 1e308, "1e20", TRUE]', {"$call": ["list", 1e308, "1e20", True]}),
-        ('[list, "a\\x85b"]', {"$call": ["list", "a\x85b"]}),
-        ('[let, {f: [fn, [x], x]}, [f, 42]]',
-         {"$call": ["let", {"f": {"$call": ["fn", ["x"], {"$ref": "x"}]}}, {"$call": ["f", 42]}]}),
-        ('[closure, {n: 2}, [fn, [x], [add, x, n]]]',
-         {"$call": ["let", {"n": 2}, {"$call": ["fn", ["x"], {"$call": ["add", {"$ref": "x"}, {"$ref": "n"}]}]}]}),
-        ('[[closure, {n: 2}, [fn, [], n]]]',
-         {"$call": [{"$call": ["let", {"n": 2}, {"$call": ["fn", [], {"$ref": "n"}]}]}]}),
-        ('["closure", {n: 2}, "fn"]', ["closure", {"n": 2}, "fn"]),
-        ('{"$literal": [closure, {n: 2}, [fn, [], n]]}',
-         {"$literal": ["closure", {"n": 2}, ["fn", [], "n"]]}),
-        ('[let, {closure: [fn, [value], value]}, [closure, 42]]',
-         {"$call": ["let", {"closure": {"$call": ["fn", ["value"], {"$ref": "value"}]}}, {"$call": ["closure", 42]}]}),
-        ('[fn, [closure], [closure, 42]]',
-         {"$call": ["fn", ["closure"], {"$call": ["closure", 42]}]}),
-        ('[fn, [closure], [closure, {n: 2}, [n, 42]]]',
-         {"$call": ["fn", ["closure"], {"$call": ["closure", {"n": 2}, ["n", 42]]}]}),
-    ]
-    for source, expected in cases:
-        converted = migrate_source(source)
-        assert yaml.load(converted, SourceLoader) == expected, converted
-        assert migrate_source(converted) == converted
-    assert yaml.load(migrate_source("[closure, 42]", names=["closure"]), SourceLoader) == {"$call": ["closure", 42]}
-    for source in ('a: 1\na: 2', 'a: &value 1\nb: *value', '&cycle [*cycle]'):
-        try:
-            migrate_source(source)
-        except (ValueError, yaml.YAMLError):
-            pass
-        else:
-            raise AssertionError(f"ambiguous legacy input was rewritten: {source}")
