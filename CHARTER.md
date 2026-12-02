@@ -44,16 +44,9 @@ general machine application, a real playbook migration, secret-safe arbitrary
 data, remote fencing, fleet recovery, independently distributed reversibility,
 formal type-system proofs or daily-driver adoption.
 
-**Current focus** (AGENTS.md owns the live task list):
-
-0. First-class errors are a founding paradigm and take priority: every failure
-   should say what was rejected, where, and the concrete correction (section 4–5).
-1. Measured development feedback on production policy workloads; harden the
-   qualified Linux/Docker workloads. A real playbook migration must declare its
-   supported scope before any provider expansion (section 11).
-2. Derive, enforce and inspect closed / explicitly bound / open dependency
-   boundaries for a concrete workload (section 2).
-3. Extend the type algebra only where a workload needs it (section 8).
+**Current focus:** the "Current big tasks" in [AGENTS.md](AGENTS.md) are the live
+list. First-class errors take priority throughout: every failure says what was
+rejected, where, and the concrete correction (sections 4–5).
 
 Everything else open in sections 8–11 is a deferred possibility, not an
 automatic next task. Building a UI is out of scope; execution remains accessible

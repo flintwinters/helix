@@ -12,7 +12,7 @@ main: !call
   - !call [fn, [request], !call [http.text, 200, Hello]]
 ```
 
-Run with `python manage.py perform --allow-listen 127.0.0.1:8080 program.yaml`.
+Run with `./manage.py perform --allow-listen 127.0.0.1:8080 program.yaml`.
 A listener grant is an exact numeric loopback socket address. Port zero must be
 explicitly granted as `127.0.0.1:0`; readiness metadata reports the chosen port.
 Outbound HTTP grants do not authorize listening. Each connection serves one request.
@@ -102,6 +102,6 @@ Caller flags are `--server-connections`, `--server-handlers`, `--server-actors`,
 execution and source cannot raise them. A handler or static transfer retains its
 capacity until started blocking work settles, even if its client disconnects.
 
-Run `python manage.py test --suite effects` for independent HTTP, actor, persistence,
+Run `./manage.py test --suite effects` for independent HTTP, actor, persistence,
 static containment, promise, retention and lifecycle acceptance. Broader compatibility
 checks live in the existing library, snapshot, execution, golden and static suites.

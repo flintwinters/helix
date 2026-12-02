@@ -19,8 +19,8 @@
 #
 # HOW TO RUN IT
 # -------------
-#   python manage.py run   examples/inventory/validate.yaml   # compute the result
-#   python manage.py check examples/inventory/validate.yaml   # look for mistakes in this file itself
+#   ./manage.py run   examples/inventory/validate.yaml   # compute the result
+#   ./manage.py check examples/inventory/validate.yaml   # look for mistakes in this file itself
 #
 # `run` prints every named value in this file, including the helper values.
 # The one you want is `report`.
