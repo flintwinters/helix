@@ -63,6 +63,14 @@
           - !ref args
           - !call [data, !ref reviewed]
           - !call [membership, review, !ref reviewed, !ref review_type]
+    apply_contract: !call
+      - fn
+      - [contract, before, args, reviewed, descriptor_check]
+      - !call
+          - if
+          - !call [eq, !call [get, !ref descriptor_check, status], accepted]
+          - !call [apply_bound, !ref contract, !ref before, !ref args, !ref reviewed]
+          - !call [report, !call [list, !ref descriptor_check]]
     apply_review: !call
       - fn
       - [reviewed, current]
@@ -97,7 +105,13 @@
           - !call [stale]
           - !call [eq, !call [get, !ref shape, status], unknown]
           - !call [report, !call [list, !ref shape]]
-          - !call [apply_bound, !ref contract, !ref before, !ref args, !ref reviewed]
+          - !call
+              - apply_contract
+              - !ref contract
+              - !ref before
+              - !ref args
+              - !ref reviewed
+              - !call [membership, descriptor, !ref contract, !ref descriptor]
     check: !call
       - fn
       - [contract, before, args, after]

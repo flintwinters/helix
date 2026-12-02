@@ -97,6 +97,8 @@ report: !call
           - !call [t.equal, !call [get, !call [x.apply, !ref bad, !ref base, 2, !call [set, !call [x.propose, !ref bad, !ref base, 2, !ref change], status, accepted]], status], rejected]
     - name: malformed acceptance report rejects before callbacks
       run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], !ref base, 2, {status: accepted}], status], rejected]]
+    - name: malformed current contract rejects
+      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, {}, !ref base, 2, !ref proposal], status], rejected]]
     - name: changed callbacks are rerun
       run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], false]], !ref base, 2, !ref proposal], status], rejected]]
     - name: changed callback error remains unknown
