@@ -7,9 +7,10 @@
 
 ## Test environment
 
-- `./manage.py test --suite effects` fails on HEAD `371f167` in this environment: a `perform
-  --allow-read` run times out after 10s, and one rerun hit `PermissionError` on an
-  `runtime/http-*/progress-1.yaml` fixture. Cause not yet diagnosed.
+- An effects-suite rerun once hit `PermissionError` on `runtime/http-*/progress-1.yaml`; it has
+  not reproduced in six later runs. The only candidate found is a stale `drwx------`
+  `runtime/http-8b58tcez` owned by another uid (1004, like the rest of `runtime/`); no suite
+  code globs those directories, so the path that read it is unknown.
 - The `speed` instruction pins match the exact `platform.platform()` string, which includes the
   kernel release, so a routine kernel upgrade silently retires the gate (pinned on
   `7.3.0-10`; this host now runs `7.3.0-11` with `perf_event_paranoid=4`, so nothing is enforced).

@@ -1,5 +1,6 @@
 """Controlled host-effect contracts. All temporary files stay under runtime/."""
 import contextlib
+from dataclasses import replace
 import http.server
 import json
 import os
@@ -39,9 +40,10 @@ def verify(h):
     with tempfile.TemporaryDirectory(dir=h.root / 'runtime', prefix='effects-') as directory:
         base = Path(directory)
         program = base / 'program.yaml'
-        def run(source, *flags, stdin=None):
+        def run(source, *flags, stdin=None, timeout=None):
             program.write_text(source)
-            result = h.helix('perform', *flags, str(program), stdin=stdin)
+            runner = h if timeout is None else replace(h, timeout=max(h.timeout, timeout))
+            result = runner.helix('perform', *flags, str(program), stdin=stdin)
             state = yaml.safe_load(result.stderr)
             assert isinstance(state, dict), result
             return result, state
@@ -115,8 +117,8 @@ def verify(h):
         (tree / 'b' / 'd' / 'e.txt').write_text('e')
         (tree / 'out').symlink_to(target)
         (tree / 'loop').symlink_to(tree / 'b')
-        def listing(payload, *flags):
-            return run(f'{{"$call": ["effect", "dir_list", {json.dumps(payload)}]}}', *flags)
+        def listing(payload, *flags, **options):
+            return run(f'{{"$call": ["effect", "dir_list", {json.dumps(payload)}]}}', *flags, **options)
         denied(f'{{"$call": ["effect", "dir_list", {json.dumps(str(tree))}]}}')
         result, state = listing(str(tree), '--allow-read', str(allowed))
         assert result.returncode == 0 and state['root'] == [
@@ -135,7 +137,9 @@ def verify(h):
         crowded.mkdir()
         for index in range(10_001):
             (crowded / f'f{index}').touch()
-        result, state = listing(str(crowded), '--allow-read', str(allowed))
+        # The first listing of 10,001 fresh entries is filesystem-bound (seconds of
+        # cold dirent I/O here, more under parallel suites), not interpreter work.
+        result, state = listing(str(crowded), '--allow-read', str(allowed), timeout=60)
         assert result.returncode == 1 and state['error']['kind'] == 'resource', state
         result, state = run('{"$call": ["try", {"$call": ["effect", "time", null]}, {"$call": ["fn", ["error"], {"$call": ["get", {"$ref": "error"}, "kind"]}]}]}')
         assert result.returncode == 0 and state['root'] == 'capability', state
