@@ -28,6 +28,7 @@ def check(ctx):
         verify_iteration_callbacks(ctx)
         verify_name_resolution(ctx)
         verify_dotted_bindings(ctx)
+        verify_imported_signatures(ctx)
         verify_record_boundaries(ctx)
         verify_annotation_bounds(ctx)
         verify_numeric_enum_overlap(ctx)
@@ -50,7 +51,11 @@ def verify_checks(ctx):
     assert all(w['kind'] == 'literal-data' and 'will not execute' in w['message'] for w in report['warnings']), report
     clean = yaml.safe_load(ctx.helix('check', '-', stdin='!literal {value: 2}').stdout)
     assert clean['warnings'] == [], clean
-    for source in ('{"$call": ["div", 1, 0]}', '{"$call": ["import", "does-not-exist.yaml"]}',
+    # Check links imports as run does, so a missing module is rejected even where unreached.
+    result = ctx.helix('check', '-', stdin='{"$call": [{"$call": ["fn", [], {"$call": ["import", "does-not-exist.yaml"]}]}]}')
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('import', '/$call/0/$call/2/$call/1')], result
+    for source in ('{"$call": ["div", 1, 0]}',
                    '{"$call": ["until", {"$call": ["fn", ["x"], false]}, {"$call": ["fn", ["x"], {"$ref": "x"}]}, 0]}',
                    '{"$call": ["fn", ["add"], 42]}', '["add", 1]'):
         result = ctx.helix('check', '-', stdin=source)
@@ -617,7 +622,7 @@ def verify_name_resolution(ctx):
         'dotted_parameter': call('fn', ['row'], ref('row.member')),
         'parameter_callback': call('fn', ['callback'], call('callback', 1)),
         'captured_parameter': call('fn', ['outer'], call('fn', ['inner'], call('add', ref('outer'), ref('inner')))),
-        'imported_member': call('let', {'module': call('import', 'not-read-by-static-check.yaml')}, ref('module.member')),
+        'imported_member': call('let', {'module': call('import', 'std:math')}, ref('module.member')),
         'computed_member': call('let', {'record': call('if', True, {'member': 1}, {})}, ref('record.member')),
         'builtin_values': [ref('integer'), call('add', 1, 2), call('list_of', ref('string'))],
         'literal_references': {'$literal': [ref('missing'), call('missing_callback'), {'$literal': ref('also_missing')}]},
@@ -664,6 +669,40 @@ def verify_dotted_bindings(ctx):
     source = call('fn', [['callback', signature]], call('callback.member', 'unknown member input'), 'string')
     code, report = static_report(ctx, json.dumps(source))
     assert code == 0 and report['diagnostics'] == [] and report['unchecked'], report
+
+
+def verify_imported_signatures(ctx):
+    """Check links imports without running them: calls into a module meet its declared
+    signatures, while the module's own findings stay with checking that module."""
+    def call(actor, *args):
+        return {'$call': [actor, *args]}
+
+    std = call('let', {'l': call('import', 'std:list')}, call('l.drop', [1], 'x'))
+    code, report = static_report(ctx, json.dumps(std))
+    assert code == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('type', '/$call/2/$call/2')], report
+    process = ctx.helix('run', '-', stdin=json.dumps(std))
+    assert process.returncode == 1 and yaml.safe_load(process.stdout)['error']['kind'] == 'type', process
+    good = call('let', {'l': call('import', 'std:list')}, call('l.drop', [1, 2], 1))
+    code, report = static_report(ctx, json.dumps(good))
+    assert code == 0 and report['diagnostics'] == [], report
+
+    # A file-relative module: its signature types the caller's member reference and call,
+    # and its own mistake is reported where it is written, not where it is imported.
+    directory = ctx.root / 'runtime' / 'static-imports'
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / 'helper.yaml').write_text(json.dumps({
+        'twice': call('fn', [['n', 'integer']], call('mul', {'$ref': 'n'}, 2), 'integer'),
+        'broken': call('fn', [], call('add', 1, 'one')),
+        'limit': 3}))
+    (directory / 'main.yaml').write_text(json.dumps(call('let', {'h': call('import', './helper.yaml')},
+        [call('h.twice', 'two'), call('concat', {'$ref': 'h.limit'}, 'x')])))
+    result = ctx.helix('check', str((directory / 'main.yaml').relative_to(ctx.root)))
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/$call/2/0/$call/1', '/$call/2/1/$call/1'], report
+    assert all('file' not in d for d in report['diagnostics'] + report['unchecked']), report
+    result = ctx.helix('check', str((directory / 'helper.yaml').relative_to(ctx.root)))
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/broken/$call/2/$call/2'], report
 
 
 def verify_record_boundaries(ctx):
@@ -821,7 +860,6 @@ def verify_computed_heads(ctx):
         {'$literal': examples[0][0]},
         {'$call': [{'$literal': bad_function}]},
         {'$call': [{'$call': ['fn', [], {'$call': ['div', 1, 0]}]}]},
-        {'$call': [{'$call': ['import', 'does-not-exist.yaml']}]},
     ):
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], report

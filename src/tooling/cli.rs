@@ -94,7 +94,7 @@ fn source(path: &str, format: bool, strict: bool, selected: Option<&str>) -> Exi
             }
         }
     } else {
-        let (output, valid) = if strict { analysis::strict(&input, selected) } else { analysis::check(&input) };
+        let (output, valid) = if strict { analysis::strict(&input, selected) } else { analysis::check(&input, (path != "-").then(|| std::path::Path::new(path))) };
         print!("{output}");
         if valid {
             ExitCode::SUCCESS

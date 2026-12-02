@@ -2,9 +2,6 @@
 
 ## Static type checking (`src/tooling/analysis/body.rs`)
 
-- Plain `check` never links imports, so dotted calls into imported modules (`std:*`) have no
-  static type and their arguments are unchecked. Resolving them needs a non-executing static
-  link (`src/link.rs`) feeding `Graph::named_node`.
 - Builtin prototypes are monomorphic (`concat` returns `string | list` even for two lists of
   integers), so results through polymorphic builtins lose element types.
 - `check` has no mode that rejects unknown types outside the `--strict` scalar fragment.

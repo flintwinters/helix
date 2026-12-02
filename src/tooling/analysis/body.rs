@@ -12,7 +12,7 @@
 use crate::builtins::{self, describe, function_type, Descriptor, Evaluation, Field, Ty};
 use crate::tooling::find;
 use crate::graph::{Effects, Graph, NodeId, Site, Syntax, ROOT};
-use crate::model::{string as s, HelixError};
+use crate::model::{string as s, HelixError, Modules};
 use crate::value::{Hash, Value};
 use std::collections::{HashMap, HashSet};
 use yaml_rust2::Yaml;
@@ -79,13 +79,15 @@ pub(super) struct Findings {
     pub unchecked: Vec<HelixError>,
 }
 
-pub(super) fn check(graph: &Graph) -> Findings {
-    check_roots(graph, &[ROOT])
+/// Check the program from its root. `modules` maps each import to the module it links, so calls
+/// into imported modules check against their declared signatures; [`Modules::default`] links nothing.
+pub(super) fn check(graph: &Graph, modules: &Modules) -> Findings {
+    check_roots(graph, modules, &[ROOT])
 }
 
 /// Analyze selected source roots using the same checker and inference cache.
-pub(super) fn check_roots(graph: &Graph, roots: &[NodeId]) -> Findings {
-    let mut checker = Checker { graph, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() };
+pub(super) fn check_roots(graph: &Graph, modules: &Modules, roots: &[NodeId]) -> Findings {
+    let mut checker = Checker::new(graph, modules);
     let mut pending = roots.to_vec();
     while let Some(id) = pending.pop() {
         match graph.syntax(id) {
@@ -109,6 +111,7 @@ pub(super) fn check_roots(graph: &Graph, roots: &[NodeId]) -> Findings {
 
 struct Checker<'g> {
     graph: &'g Graph,
+    modules: &'g Modules,
     memo: HashMap<NodeId, Option<Ty>>,
     active: HashSet<NodeId>,
     findings: Findings,
@@ -117,19 +120,33 @@ struct Checker<'g> {
     exhausted: HashSet<NodeId>,
 }
 
-impl Checker<'_> {
+impl<'g> Checker<'g> {
+    fn new(graph: &'g Graph, modules: &'g Modules) -> Self {
+        Checker { graph, modules, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() }
+    }
+    /// Imported module bodies are inferred only to type calls into them; their own findings
+    /// belong to checking that module, not the importing program.
+    fn local(&self, at: NodeId) -> bool {
+        self.graph.source(at).is_none()
+    }
+    /// The node a possibly dotted name denotes, following imports into the modules they link.
+    fn named_node(&self, from: NodeId, name: &str) -> Option<NodeId> {
+        self.graph.named_node(from, name, &|node| self.modules.root_of(node).unwrap_or(node))
+    }
     fn error(&mut self, at: NodeId, message: String) {
-        self.findings.errors.push(self.graph.error(at, "type", message));
+        if self.local(at) {
+            self.findings.errors.push(self.graph.error(at, "type", message));
+        }
     }
     /// A bound of the analysis, not of the program, made a result unknown. Reported as its own
     /// `exhausted` kind in the `unchecked` list so it is never mistaken for an unsupported form.
     fn exhaust(&mut self, at: NodeId, message: &str) {
-        if self.exhausted.insert(at) {
+        if self.exhausted.insert(at) && self.local(at) {
             self.findings.unchecked.push(self.graph.error(at, "exhausted", message.into()));
         }
     }
     fn unchecked(&mut self, at: NodeId, message: String) {
-        self.findings.unchecked.push(self.graph.error(at, "unchecked", message));
+        if self.local(at) { self.findings.unchecked.push(self.graph.error(at, "unchecked", message)); }
     }
 
     /// The static type of an expression, checking its operands on the way. Each node is checked once.
@@ -166,6 +183,7 @@ impl Checker<'_> {
                 Site::Parameter(function, index) => self.parameter_type(function, index),
                 Site::Entry(target) => self.infer(target),
             },
+            Syntax::Reference(name) => self.named_node(id, name).and_then(|target| self.infer(target)),
             Syntax::Call(items) => self.infer_call(id, items),
             Syntax::Sequence(items) => {
                 let mut members = Vec::new();
@@ -421,7 +439,7 @@ impl Checker<'_> {
             (Site::Parameter(function, index), None) => self.parameter_type(function, index)?,
             (Site::Parameter(..), Some(_)) => return None,
             (Site::Entry(_), _) => {
-                let target = self.graph.named_node(items[0], name, &|node| node)?;
+                let target = self.named_node(items[0], name)?;
                 self.function_type_of(target)?
             }
         };
@@ -790,8 +808,8 @@ fn prototype(actor: &Descriptor) -> (Vec<(Ty, bool)>, Ty) {
 }
 
 /// Search evidence uses the checker's bounded annotation and inference rules.
-pub(crate) fn evidence(graph: &Graph, function: NodeId) -> Yaml {
-    let mut checker = Checker { graph, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() };
+pub(crate) fn evidence(graph: &Graph, modules: &Modules, function: NodeId) -> Yaml {
+    let mut checker = Checker::new(graph, modules);
     let signature = checker.function_type(function);
     let rendered = signature.as_ref().map(|t| s(&t.name())).unwrap_or(Value::Null);
     let declared = signature.as_ref().and_then(search_type).unwrap_or(Value::Null);
@@ -801,8 +819,8 @@ pub(crate) fn evidence(graph: &Graph, function: NodeId) -> Yaml {
 }
 
 /// Evidence for a checked expression uses the same bounded inference rules.
-pub(super) fn expression_evidence(graph: &Graph, expression: NodeId) -> Yaml {
-    let mut checker = Checker { graph, memo: HashMap::new(), active: HashSet::new(), findings: Findings::default(), type_memo: HashMap::new(), invalid_annotations: HashSet::new(), exhausted: HashSet::new() };
+pub(super) fn expression_evidence(graph: &Graph, modules: &Modules, expression: NodeId) -> Yaml {
+    let mut checker = Checker::new(graph, modules);
     let inferred = checker.infer(expression).and_then(|ty| search_type(&ty)).unwrap_or(Value::Null);
     Value::Hash([(s("inferred_result"), inferred),
         (s("unresolved"), Value::Array(checker.findings.unchecked.iter().chain(checker.findings.errors.iter()).map(|e| e.to_value()).collect()))].into_iter().collect()).plain_yaml().unwrap()

@@ -1,6 +1,9 @@
-//! Non-executing source tools. These passes never link files or construct an evaluator.
+//! Non-executing source tools. These passes never construct an evaluator. Plain checking links
+//! imports through the same linker execution uses, which reads module files but runs nothing.
 use super::body;
 use crate::graph::{Graph, Kind, ROOT};
+use crate::model::Modules;
+use std::path::Path;
 use yaml_rust2::Yaml;
 
 /// The schema covers YAML's data shape; expression semantics belong to the checker.
@@ -17,18 +20,29 @@ fn object(entries: impl IntoIterator<Item = (&'static str, Yaml)>) -> Yaml {
     )
 }
 
-/// Definite failures, as the LSP reports them.
+/// Definite failures, as the LSP reports them. The editor opens no workspace files, so imports
+/// stay unlinked and calls into them unchecked.
 pub(super) fn diagnostics(source: &str) -> Vec<Yaml> {
-    analyze(source).0
+    analyze(source, None).0
 }
 
-/// Definite failures, then obligations the static fragment could not settle.
-fn analyze(source: &str) -> (Vec<Yaml>, Vec<Yaml>) {
-    let graph = match Graph::parse(source) {
+/// Definite failures, then obligations the static fragment could not settle. With `link`, imports
+/// resolve relative to its file, or the working directory as `run` resolves standard input. A
+/// failed link is itself a diagnostic; checking continues with nothing linked, as search does.
+fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) {
+    let mut graph = match Graph::parse(source) {
         Ok(graph) => graph,
         Err(error) => return (vec![error.to_value().plain_yaml().unwrap()], Vec::new()),
     };
     let mut errors = Vec::new();
+    let modules = match link.map(|file| crate::link::link(&mut graph, file, None)) {
+        Some(Ok(modules)) => modules,
+        Some(Err(error)) => {
+            errors.push(error.to_value().plain_yaml().unwrap());
+            Modules::default()
+        }
+        None => Modules::default(),
+    };
     let mut pending = vec![ROOT];
     while let Some(id) = pending.pop() {
         match graph.syntax(id) {
@@ -84,7 +98,7 @@ fn analyze(source: &str) -> (Vec<Yaml>, Vec<Yaml>) {
             _ => {}
         }
     }
-    let found = body::check(&graph);
+    let found = body::check(&graph, &modules);
     let yaml = |list: Vec<crate::model::HelixError>| list.into_iter().map(|e| e.to_value().plain_yaml().unwrap());
     errors.extend(yaml(found.errors));
     (errors, yaml(found.unchecked).collect())
@@ -92,8 +106,8 @@ fn analyze(source: &str) -> (Vec<Yaml>, Vec<Yaml>) {
 
 /// Collect source-local syntax, arity, missing-name and bounded type diagnostics.
 /// No expression is run; dynamic member lookup and unsupported types remain unresolved.
-pub fn check(source: &str) -> (String, bool) {
-    let (errors, unchecked) = analyze(source);
+pub fn check(source: &str, file: Option<&Path>) -> (String, bool) {
+    let (errors, unchecked) = analyze(source, Some(file));
     let warnings = literal_warnings(source);
     let valid = errors.is_empty();
     let report = object([
@@ -202,14 +216,14 @@ pub fn strict(source: &str, selected: Option<&str>) -> (String, bool) {
                     }
                 }
                 let roots: Vec<_> = functions.iter().map(|(_, node)| *node).collect();
-                let findings = body::check_roots(&graph, &roots);
+                let findings = body::check_roots(&graph, &Modules::default(), &roots);
                 errors.extend(findings.errors.into_iter().map(|e| e.to_value().plain_yaml().unwrap()));
                 unchecked.extend(findings.unchecked.into_iter().map(|e| e.to_value().plain_yaml().unwrap()));
                 if errors.is_empty() && unchecked.is_empty() {
                     functions.sort_by(|a, b| a.0.cmp(&b.0));
                     contracts = functions.iter().map(|(name, node)| object([
                         ("function", Yaml::String(name.clone())),
-                        ("evidence", body::evidence(&graph, *node)),
+                        ("evidence", body::evidence(&graph, &Modules::default(), *node)),
                     ])).collect();
                     calls.sort_by_key(|(node, _, _)| *node);
                     call_evidence = calls.iter().map(|(node, owner, actor)| {
@@ -219,7 +233,7 @@ pub fn strict(source: &str, selected: Option<&str>) -> (String, bool) {
                             ("call", Yaml::String(actor.clone())),
                             ("line", Yaml::Integer(span.line as i64)),
                             ("column", Yaml::Integer(span.col as i64)),
-                            ("evidence", body::expression_evidence(&graph, *node)),
+                            ("evidence", body::expression_evidence(&graph, &Modules::default(), *node)),
                         ])
                     }).collect();
                 }

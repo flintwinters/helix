@@ -89,7 +89,7 @@ pub(crate) fn reflect(graph: &Graph, source: &str, modules: &Modules) -> Result<
                     .unwrap_or(J::Null);
                 if graph.form(id) == Some("fn") {
                     node["parameters"]=json!(graph.parameters(id).ok().map(|p|p.into_iter().map(|(n,a)|json!({"name":n,"annotation":a.map(|n|reference(graph,n,source))})).collect::<Vec<_>>()));
-                    node["types"] = json(&super::analysis::evidence(graph, id));
+                    node["types"] = json(&super::analysis::evidence(graph, modules, id));
                     node["body"] = items
                         .get(2)
                         .map(|&n| reference(graph, n, source))
