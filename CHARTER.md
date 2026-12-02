@@ -336,8 +336,8 @@ web01: !call [inherit, !call [server, !ref has_ssh], {hostname: web01, packages:
   run-time step; recorded `type_time_inputs` name run-time values read.
 
 Bounds: records are closed. Saved annotation evidence is bounded and may be
-truncated. Inspection is not executable restoration. Regions inside `try`, a
-`vm` thunk, an unreached function or reading a parameter keep ordinary order.
+truncated. Inspection is not executable restoration. Regions inside `try`, the
+function given to `vm`, an unreached function or reading a parameter keep ordinary order.
 
 ### Static checking and inference — complete within the documented fragment
 

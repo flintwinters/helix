@@ -5,8 +5,8 @@
 //! and every operand of every form: untaken branches and `let` bindings that are never referenced
 //! included, so such a region is checked whether or not the run would reach it. Two boundaries
 //! stay out of the direct scan, both because a failure there can be caught or deferred at run time:
-//! - a `try` is the explicit catch boundary, so regions inside it keep ordinary order; a `vm`
-//!   thunk runs in a child machine whose failure is an observable value, so it is the same;
+//! - a `try` is the explicit catch boundary, so regions inside it keep ordinary order; the
+//!   function given to `vm` runs in a child machine whose failure is an observable value, so it is the same;
 //! - a function body runs when the function is called and may read the call's arguments.
 //! A function body is entered only through a function the scan reaches (a name that resolves to a
 //! `fn` in a scanned position, or a `fn` literal used as an operand or computed call head), and only
