@@ -446,7 +446,10 @@ stay in `runtime/`. Evaluation golden fixtures under `tests/check/` explicitly
 use `check --evaluate`; plain `check` never evaluates a program. The static suite
 also checks every production YAML module in `std/` and `tooling/`, retaining
 reports in `runtime/static/`. Diagnostics fail the gate; `unchecked` obligations
-remain visible and do not claim proven correctness. Structural controls cover optional
+remain visible and do not claim proven correctness. `./manage.py inspect coverage`
+shares that measurement over `std/`, `tooling/` and `tests/` (expected outputs
+excluded), counting unproved obligations per file and kind into
+`runtime/static/coverage.yaml`; rejected test programs are counted, not failed. Structural controls cover optional
 fields, unknown siblings/keys, literal data and secret handles; bounded annotation
 controls cover long aliases, cycles and expanded descriptor limits. Literal-inference
 controls cover UTF-8 byte boundaries, sequence alternatives, shared alias trees and

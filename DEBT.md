@@ -4,8 +4,6 @@
 
 - `check --complete` rejects only listed obligations: unsupported expressions that create no
   obligation (literal data, some computed calls) stay invisible to it.
-- Unchecked-obligation counts across `std/` and `tests/` are measured only by hand; there is no
-  routinized coverage report to show progress.
 
 ## Test environment
 

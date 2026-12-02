@@ -2,10 +2,11 @@
 import json
 import re
 import subprocess
+from pathlib import Path
 
 import yaml
 
-from tooling import checks_docs
+from tooling import checks_docs, coverage
 from tooling.source_format import SourceLoader
 
 
@@ -37,6 +38,7 @@ def check(ctx):
         verify_unannotated_inference(ctx)
         verify_computed_heads(ctx)
         verify_retired_closure(ctx)
+        verify_coverage(ctx)
         verify_repository_modules(ctx)
         verify_format(ctx)
         verify_source_spelling(ctx)
@@ -159,31 +161,53 @@ def static_report(ctx, source):
     return result.returncode, yaml.safe_load(result.stdout)
 
 
+def verify_coverage(ctx):
+    """`inspect coverage` counts per file and kind, skips recorded expectations, keeps
+    rejected programs as counted `error` files and records a file with no report."""
+    fixture = ctx.root / 'runtime' / 'static-coverage'
+    fixture.mkdir(parents=True, exist_ok=True)
+    for stale in fixture.iterdir():
+        stale.unlink()
+    (fixture / 'clean.yaml').write_text('!call [expect, 1, integer]\n')
+    (fixture / 'clean.expected.yaml').write_text('not: [a program\n')
+    (fixture / 'possible.yaml').write_text('!call [fn, [[xs, list]], !call [expect, !call [get, !ref xs, 0], integer]]\n')
+    (fixture / 'rejected.yaml').write_text('!call [expect, 1, string]\n')
+    (fixture / 'missing.yaml').symlink_to('does-not-exist.yaml')
+    files = {Path(f['path']).name: f for f in coverage.measure(ctx, ('runtime/static-coverage',))}
+    assert sorted(files) == ['clean.yaml', 'missing.yaml', 'possible.yaml', 'rejected.yaml'], files
+    counts = {name: (f['status'], f.get('diagnostics'), f.get('unchecked')) for name, f in files.items()}
+    assert counts == {'clean.yaml': ('ok', 0, 0), 'possible.yaml': ('ok', 0, 1), 'rejected.yaml': ('error', 1, 0),
+                      'missing.yaml': ('unreported', None, None)}, counts
+    assert files['missing.yaml']['exit_code'] == 2, files['missing.yaml']
+    totals = coverage.summary(list(files.values()))
+    assert (totals['complete'], totals['unchecked'], totals['statuses']) == (1, 1, {'error': 1, 'ok': 2, 'unreported': 1}), totals
+
+
 def verify_repository_modules(ctx):
     """Exercise the checker on the policy that develops Helix, including unused bodies.
 
     Unproved obligations remain visible in the saved reports; they are not failures
-    or claims that the module has been proved safe.
+    or claims that the module has been proved safe. Measurement is shared with
+    `inspect coverage`, so the gate and the report cannot disagree about a file.
     """
     destination = ctx.root / 'runtime' / 'static'
     destination.mkdir(exist_ok=True)
-    sources = sorted((ctx.root / 'std').glob('*.yaml')) + sorted((ctx.root / 'tooling').glob('*.yaml'))
-    assert sources, 'no repository Helix modules discovered'
+    files = coverage.measure(ctx, ('std', 'tooling'))
+    assert files, 'no repository Helix modules discovered'
     failures = []
-    unchecked = 0
-    for source in sources:
-        relative = source.relative_to(ctx.root)
-        result = ctx.helix('check', str(relative))
-        artifact = destination / f'{source.parent.name}-{source.stem}.yaml'
-        artifact.write_text(result.stdout)
-        report = yaml.safe_load(result.stdout)
-        assert isinstance(report, dict) and report.get('version') == 1 and report.get('mode') == 'static', (relative, result)
-        assert isinstance(report.get('diagnostics'), list) and isinstance(report.get('unchecked'), list), (relative, report)
-        unchecked += len(report['unchecked'])
-        if result.returncode != 0 or report.get('status') != 'ok' or report['diagnostics']:
-            failures.append(f'{relative}: {report["diagnostics"]}; report: {artifact.relative_to(ctx.root)}')
+    for item in files:
+        relative = Path(item['path'])
+        artifact = destination / f'{relative.parent.name}-{relative.stem}.yaml'
+        if item['status'] == 'unreported':
+            failures.append(f'{relative}: no static report (exit {item["exit_code"]}): {item["stderr"]}')
+            continue
+        artifact.write_text(yaml.safe_dump(item['report'], allow_unicode=True, sort_keys=False))
+        if item['status'] != 'ok' or item['diagnostics']:
+            failures.append(f'{relative}: {item["report"]["diagnostics"]}; report: {artifact.relative_to(ctx.root)}')
     assert not failures, '\n'.join(failures)
-    print(f'static: {len(sources)} repository modules checked; {unchecked} unproved obligations; reports: runtime/static/')
+    totals = coverage.summary(files)
+    print(f'static: {totals["files"]} repository modules checked; {totals["unchecked"] + totals["exhausted"]} unproved obligations; '
+          'reports: runtime/static/; `inspect coverage` adds tests/')
 
 
 def verify_bodies(ctx):

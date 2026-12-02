@@ -141,6 +141,7 @@ def parser():
                                help="include evaluation annotations (omitted by default; the count is reported as annotations_omitted)")
     check_mode = leaves["check"].add_mutually_exclusive_group()
     check_mode.add_argument("--evaluate", action="store_true", help="execute and collect independent runtime errors")
+    check_mode.add_argument("--complete", action="store_true", help="also fail while any obligation stays unchecked or exhausted")
     check_mode.add_argument("--strict", action="store_true", help="require the supported scalar function fragment and resolved type obligations")
     leaves["check"].add_argument("--function", help="select a root module function for strict analysis")
     for name, description in {
@@ -222,6 +223,10 @@ def parser():
     builtins.add_argument("name", nargs="?", metavar="NAME", help="one builtin; std exports are redirected to `inspect std`")
     command(inspect, "inventory", "Report source files grouped through Helix; save replay artifacts in runtime/",
             ["inspect", "inventory"], "inspect inventory")
+    measured = command(inspect, "coverage", "Count unproved static obligations per source file; save the full report in runtime/static/",
+                       ["inspect", "coverage"], "inspect coverage std")
+    measured.add_argument("paths", nargs="*", metavar="PATH", help="files or directories (default: std tooling tests)")
+    measured.add_argument("--top", type=int, default=10, help="files with the most unproved obligations to list (default: %(default)s)")
     usage = command(inspect, "usage", "Summarize or query the log of runtime invocations made through manage.py",
                     ["inspect", "usage"], "inspect usage --sql 'SELECT command, COUNT(*) FROM calls GROUP BY 1'")
     usage.add_argument("--sql", help="read-only SQL over table calls (see --schema)")
