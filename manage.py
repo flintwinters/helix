@@ -271,6 +271,9 @@ def main() -> int:
         return 0
     # Discovery and bootstrap commands stay independent of Helix execution.
 
+    if command == "prune":
+        from tooling.runtime_prune import prune
+        return prune(ROOT, older_than_days=args.older_than, delete=args.delete, sizes=args.sizes, output_format=args.format)
     if command == "lint":
         return lint(args.extra)
     if command == "build":

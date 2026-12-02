@@ -242,6 +242,11 @@ def parser():
     docker.add_argument("action", choices=("describe", "cleanup"))
     docker.add_argument("run_id", nargs="?", help="32-character run ID required for cleanup; only matching labeled resources are removed")
     docker.epilog += "\nRun: ./manage.py test --suite docker_nginx. HELIX_DOCKER_NGINX_SCENARIO selects one scenario; HELIX_DOCKER_NGINX_REPEAT defaults to 2; HELIX_DOCKER_NGINX_KEEP_FAILED=1 retains failed containers."
+    prune = command(quality, "prune", "List stale top-level runtime/ entries; delete them only with --delete",
+                    ["quality", "prune"], "quality prune --older-than 14 --sizes")
+    prune.add_argument("--older-than", type=int, default=14, metavar="DAYS", help="candidate age by modification time (default: %(default)s)")
+    prune.add_argument("--sizes", action="store_true", help="measure candidate bytes (walks every file; slow on large trees)")
+    prune.add_argument("--delete", action="store_true", help="remove the listed candidates; default only lists them")
     bench = command(quality, "agent-bench", "Measure repeated one-shot coding with objective oracles and CLI timings",
                     ["quality", "agent-bench"], "quality agent-bench run --trials 10")
     bench.add_argument("action", choices=("list", "models", "run", "score", "report", "review"))

@@ -75,12 +75,8 @@
   states (e.g. rerun of `golden`/`robustness` after `standard_library`); changes must be made
   twice. Unclear whether this duplication is deliberate independent validation.
 - `tests/programs/facts_observe.yaml` is referenced only by prose in LIBRARY.md; no suite runs it.
-- `.github/workflows/test.yml` triggers only on `workflow_dispatch`, so its "Fast regression
-  contracts" step (`if: … != 'workflow_dispatch'`) can never run.
 - Three overlapping YAML loaders (`test_policy.ReportLoader`, `source_format.SourceLoader`,
   `test_runner.load_yaml`) plus ~25 raw `yaml.safe_load` calls; duplicate keys are rejected only
   in some paths.
 - `cargo clippy --all-targets`: ~200 warnings, dominated by 131 `result_large_err` (the
   `Err` type is large, so every `Result` is), and 31 collapsible `if`s.
-- `runtime/` holds 28 GB across ~290 entries, including stale November artifacts
-  (`manage.before.py`, `stage-imports.patch`, checkpoint dirs) owned by another uid; nothing prunes it.

@@ -43,6 +43,7 @@ def verify(h):
     assert "--command-timeout-ms" in performed.stdout and "--command-progress" in performed.stdout
     verify_usage_log(h)
     verify_failed_suite_reruns(h)
+    verify_prune(h)
     help_result = invoke("--help")
     assert help_result.returncode == 0
     assert "eval" in help_result.stdout and "cli" in help_result.stdout
@@ -140,6 +141,32 @@ def verify(h):
     assert parse(["--format=text", "cli", "--", "--format=yaml"]).extra == ["--format=yaml"]
     with contextlib.redirect_stdout(io.StringIO()):
         assert parse(["lint", "--help"]) is None
+
+
+def verify_prune(h):
+    """Pruning lists stale entries by default, keeps durable state, and deletes only on request."""
+    from tooling.runtime_prune import KEPT, prune
+
+    with tempfile.TemporaryDirectory(dir=h.root / "runtime", prefix="prune-") as temporary:
+        runtime = Path(temporary) / "runtime"
+        (runtime / "stale-dir" / "nested").mkdir(parents=True)
+        (runtime / "stale-dir" / "nested" / "data").write_text("12345")
+        for name in ("stale.log", "fresh.log", KEPT[0]):
+            (runtime / name).write_text("x")
+        old = 40 * 86400
+        for name in ("stale-dir", "stale.log", KEPT[0]):
+            stamp = (runtime / name).stat().st_mtime - old
+            os.utime(runtime / name, (stamp, stamp))
+        stale = ["runtime/stale-dir", "runtime/stale.log"]
+        for delete in (False, True):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = prune(temporary, older_than_days=14, delete=delete, sizes=True, output_format="yaml")
+            report = yaml.safe_load(out.getvalue())
+            assert code == 0 and [entry["path"] for entry in report["candidates"]] == stale, report
+            assert report["candidate_bytes"] == 6, report  # file bytes: nested/data and stale.log
+            assert all(entry.get("deleted", False) == delete for entry in report["candidates"]), report
+            assert (runtime / "stale.log").exists() != delete, report
+        assert sorted(path.name for path in runtime.iterdir()) == sorted(["fresh.log", KEPT[0]])
 
 
 def verify_failed_suite_reruns(h):
