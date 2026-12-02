@@ -30,8 +30,7 @@ Resolve and validate desired configuration purely, then observe, review and appl
 through caller-authorized effects. Daily scripting and readable saved execution
 must make that foundation useful in practice.
 
-**Audited status (2026-11-16):** sections 0–7 are complete within stated bounds
-(section 4–5's errors-that-teach list reopened 2026-11-20):
+**Audited status (2026-12-02):** sections 0–7 are complete within stated bounds:
 core language, bounded reversible machines, host adapters, CLI/editor tooling
 and runtime trust contracts. Versioned snapshots restore execution;
 caller-owned journals refuse uncertain effect replay. Qualified workloads: Docker
@@ -39,7 +38,10 @@ nginx locally and over SSH with controller-death recovery; typed Debian resource
 (`std:linux`) including two mutually configuring container peers; typed Ubuntu
 facts. The type algebra has intersections, tuples, typed map keys, function
 signatures, purity contracts and named recursive types, with a bounded static
-checker that infers within a documented fragment. None of this establishes
+checker that infers within a documented fragment and a fail-closed strict scalar
+mode. Bounded evidence includes checked transformation receipts (`std:transform`),
+replayable subtype derivations (`std:proof`) and exhaustive finite-domain checks.
+None of this establishes
 general machine application, a real playbook migration, secret-safe arbitrary
 data, remote fencing, fleet recovery, independently distributed reversibility,
 formal type-system proofs or daily-driver adoption.
@@ -90,8 +92,10 @@ Completed, with evidence in `snapshots`, `library`, `execution`, `memory` and th
 - Explicit `snapshot`/`restore` continue complete bounded execution in fresh
   processes, from the checkpoint and a compatible runtime alone (original source
   and imports deleted). The current format (version 5) is written as canonical block YAML and
-  JSON checkpoints still load; versions 1–3 migrate explicitly; unsupported
-  versions are rejected. Future incompatible changes need a migration or
+  JSON checkpoints still load; versions 1–4 migrate explicitly (error hints at
+  3, slash error paths dropped at 4, shared lazy bindings at 5), each pinned by a
+  checkpoint from its historical runtime. Unsupported versions and documents using
+  fields or continuations newer than their version are rejected. Future incompatible changes need a migration or
   documented rejection, and must extend the committed fixtures.
 - All five statuses (`ready`, `running`, `finished`, `error`, `signaled`)
   round-trip. Positions persist as source-qualified root-relative paths; object
@@ -102,6 +106,9 @@ Completed, with evidence in `snapshots`, `library`, `execution`, `memory` and th
   continuation replay is deterministic; future effect replies are external inputs.
 - Joint promised systems keep exact delivery receipts, idempotent duplicates and
   both participants on failed delivery.
+- `std:transform.strengthen` adds a promise to a retained machine through `mixin`
+  admission; transformation receipts bind one reviewed transition, not history
+  (`transform_checks`).
 - Latest evaluated-value evidence carries producing paths/spans in bounded,
   explicitly truncated summaries. This is not a per-invocation trace.
 - Canonical key order, byte-stable zero-step restoration and bounded transition diffs.
@@ -205,7 +212,8 @@ workload that needs it (section 12); the others stay deferred.
 
 ## 3. Talking to the world — complete within supported adapter bounds
 
-Caller-authorized file I/O, arguments/exit codes, environment, standard streams,
+Caller-authorized file I/O, bounded directory listing, SQLite queries and
+transactions, arguments/exit codes, environment, standard streams,
 command capture, HTTP, time/randomness and JSON/YAML/CSV codecs. Pending effects
 are explicit machine state; host events interrupt and resume in-memory
 execution. Evidence: `effects`, `permissions`, `execution`, `semantics`,
@@ -255,8 +263,11 @@ flow sequences. These regressions measure diagnostic behavior.
 
 `run`, REPL, canonical formatter, non-executing `check`, step/trace, saved-state
 inspection, content-based watch, JSON Schema/LSP and
-`cargo install`; `std:test` supplies composable in-language assertions, comparisons
-and reports used by golden checks. Evidence: `interactive`, `inspection`, `static`, `cli`.
+`cargo install`; agent-first command and library discovery with `helix find`
+(shell completion was removed); `std:test` supplies composable in-language
+assertions, comparisons and reports used by golden checks. Evidence: `interactive`,
+`inspection`, `static`, `cli`, `tooling_cli`, `find`, `search`, `source_reflection`,
+`pipeline`, `workbook`, `editor`.
 
 Bounds: plain `check` neither evaluates nor opens imports; value-dependent
 failures belong to `check --evaluate`. Inspection reads saved states and
@@ -265,7 +276,9 @@ supervision remain host duties.
 
 ## 7. Trust — complete within current runtime bounds
 
-Performance and bounded memory (`scale`, `speed`, `memory`, `resources`), parser
+Performance and bounded memory (`scale`, `speed` counting instructions rather than
+gating on wall time, `memory`, `resources`), differential lowering through YAML
+readback (`lowering`), parser
 and evaluator fuzzing (`fuzz`, `robustness`, `mutants`), a capability model for
 current effects (boundaries, not OS isolation), a stability promise, language
 reference, tutorial and broad-strokes changelog.
@@ -583,7 +596,7 @@ language feedback, not code volume. Preserve an independent build bootstrap and
 independent host failure detection.
 
 Complete, each with a production caller and its replaced Rust policy removed:
-`std:math`, `std:list`, `std:map`, `std:text`, `std:group`, `std:diff`,
+`std:math`, `std:list` (including the former `duplicates` builtin), `std:map`, `std:text`, `std:group`, `std:diff`,
 `std:validation`, `std:dependency`, `std:type_descriptor` (descriptor assembly),
 `std:convergence` (drift/plan policy), and test policy (`std:test`,
 `std:fuzz.plan`, general `std:test` assertions and reports composed for golden
@@ -610,9 +623,10 @@ sequencing. Reconsider only against a measured failing caller.
 - [ ] Further test/task feedback improvements against a measured target; filesystem
   discovery, process supervision and build/lint invocation stay host-owned
 
-Recorded friction: output-map fields shadow same-named enclosing bindings; lazy
-bindings can repeat work in callbacks. Distinct names, `dict` and eager function
-arguments address both without new evaluation rules.
+Recorded friction: output-map fields shadow same-named enclosing bindings; distinct
+names and `dict` address it without new evaluation rules. Lazy data bindings
+repeating work in callbacks is resolved: bindings are shared within their
+activation (snapshot version 5).
 
 **Migration bar:** move one complete responsibility at a time. The Helix module
 becomes authoritative, production callers use it, and the replaced Rust policy
@@ -790,7 +804,8 @@ create a parallel approval system or feature ledger.
 - Every new public concept, builtin, evaluation rule or protocol must name a
   concrete failing workload, show the closest solution using existing
   facilities, and explain why it is insufficient. Hypothetical extensibility and
-  parity with another language are insufficient reasons.
+  parity with another language are insufficient reasons. A new builtin also needs
+  explicit human confirmation before it is added.
 - Prefer ordinary functions and explicit composition. A new runtime mechanism
   must identify the semantic or measured resource requirement existing modules
   cannot meet. Moving an implementation into Helix does not by itself simplify

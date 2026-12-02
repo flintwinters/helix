@@ -6,16 +6,48 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
-- Executable snapshots are version 5: version 4 drops slash-joined error `path`
-  strings and version 5 shares lazy data bindings within their activation.
-  Versions 1–3 migrate on restore; restoration still requires the matching runtime.
+- Executable snapshots are version 5: version 3 adds error hints, version 4 drops
+  slash-joined error `path` strings and version 5 shares lazy data bindings within
+  their activation. Versions 1–4 migrate on restore and are pinned by checkpoints
+  from the historical runtimes; a document using fields or continuations newer
+  than its version is refused. Restoration still requires the matching runtime.
+
+- `std:transform` checks relational contracts (preconditions, postconditions and a
+  mandatory frame) and reports accepted, rejected or unknown obligations.
+  `propose` binds a review to the contract, base, arguments and candidate; `apply`
+  rechecks it under the current contract (rejecting a malformed one before any
+  callback runs) and returns a round-trippable receipt. `strengthen` adds a
+  promise to a retained machine through `mixin` admission. Receipts are not
+  signatures and grant no host authority.
+
+- `std:proof` derives and independently verifies bounded structural subtype
+  certificates; unsupported relationships stay `unknown`. `std:test` adds
+  `finite_values` and `product` for exhaustive checks over finite domains under
+  `type_time`.
+
+- `check --strict [--function NAME]` fails closed over a restricted scalar fragment:
+  an annotated function and its reachable local scalar functions and constants
+  are checked statically, and unsupported expressions or unresolved obligations
+  fail rather than stay `unchecked`. It does not establish termination.
+
+- Promised machines compose reversible bounds and effect restrictions; coordinated
+  peers checkpoint and restore jointly, and tampered delivery receipts are refused.
+  Independent remote restoration and fencing remain open.
+
+- `run` prints compact results by default; `--details` restores the object graph.
+  Discovery is agent-first: one command table, hierarchical help and library
+  browsing, and `helix find` over typed builtin signatures. Shell completion was
+  removed. The `duplicates` builtin became the ordinary `std:list.duplicates`.
+
+- Dotted self-references report cycle errors instead of exhausting work. Host
+  effects add a bounded `dir_list` and atomic SQLite `transaction`; text adds
+  `regex_replace`, `std:text.replace` and `std:text.matches`.
 
 - Errors carry an optional advisory `hint` derived from the builtin registry,
   lexical scope, standard-module exports and reached map members: builtins used as
   values, unimported std exports, misspelled names and members, module maps used as
   call actors and unsupported tags such as `!if`. Messages name the rejected tag or
-  actor. Executable snapshots move to version 3; versions 1–2 migrate with no hint.
-  Type failures now show a bounded excerpt of the rejected value and name the builtin
+  actor. Type failures now show a bounded excerpt of the rejected value and name the builtin
   argument or form operand; arity failures name the parameters; `get` names the
   missing key or list length; YAML parse failures hint at their structural cause;
   LSP diagnostics and `try`-caught values carry the hint.
