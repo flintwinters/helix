@@ -357,6 +357,8 @@ pub(crate) enum Kind {
 pub(crate) struct Node {
     pub(crate) kind: Kind,
     pub(crate) parent: Option<NodeId>,
+    /// Index of this node among its parent's children (0 for a root), so locating a node costs its depth.
+    pub(crate) slot: usize,
     pub(crate) span: Span,
 }
 

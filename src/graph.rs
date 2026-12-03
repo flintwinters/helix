@@ -87,11 +87,16 @@ impl Graph {
         let mut parts = Vec::new();
         let mut cur = id;
         while let Some(parent) = self.parent(cur) {
+            let slot = self.nodes[cur].slot;
             parts.push(match self.kind(parent) {
                 Kind::Map(entries) => {
-                    Segment::Key(entries.iter().find(|(_, c)| *c == cur).unwrap().0.clone())
+                    debug_assert_eq!(entries[slot].1, cur);
+                    Segment::Key(entries[slot].0.clone())
                 }
-                Kind::Seq(items) => Segment::Index(items.iter().position(|c| *c == cur).unwrap()),
+                Kind::Seq(items) => {
+                    debug_assert_eq!(items[slot], cur);
+                    Segment::Index(slot)
+                }
                 _ => unreachable!(),
             });
             cur = parent;
@@ -320,9 +325,13 @@ impl Builder<'_> {
     fn add(&mut self, kind: Kind, at: Marker) -> NodeId {
         let id = self.graph.nodes.len();
         let parent = self.stack.last().map(|(p, _)| *p);
+        let mut slot = 0;
         if let Some(parent) = parent {
             match &mut self.graph.nodes[parent].kind {
-                Kind::Seq(items) => items.push(id),
+                Kind::Seq(items) => {
+                    slot = items.len();
+                    items.push(id);
+                }
                 Kind::Map(entries) => {
                     let key = self
                         .stack
@@ -337,6 +346,7 @@ impl Builder<'_> {
         self.graph.nodes.push(Node {
             kind,
             parent,
+            slot,
             span: span(&at),
         });
         id
@@ -595,6 +605,10 @@ impl MarkedEventReceiver for Builder<'_> {
                 if let Some((id, _)) = self.stack.pop() {
                     if let Kind::Map(entries) = &mut self.graph.nodes[id].kind {
                         entries.sort_by(|a, b| a.0.cmp(&b.0));
+                        let children: Vec<NodeId> = entries.iter().map(|(_, child)| *child).collect();
+                        for (slot, child) in children.into_iter().enumerate() {
+                            self.graph.nodes[child].slot = slot;
+                        }
                     }
                 }
             }

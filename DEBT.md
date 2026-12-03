@@ -24,8 +24,6 @@
   which are reachable from a crafted snapshot is unmeasured. Fuzz restore to find out.
 - `http_serve` is special-cased inline in `eval.rs`'s `Apply` arm (re-extracts options with
   `unwrap`, passes the site as fake argument nodes) instead of living with the effects.
-- `Graph::segments` linearly scans each parent's children to find a child's key/index, making
-  `location()` O(depth × fanout); annotation and error locating over wide nodes is quadratic.
 
 ## Promised systems (`src/vm/peers.rs`)
 
@@ -37,8 +35,11 @@
 
 ## Host effects (`src/vm/effects/`)
 
-- Local `file_write` and `sqlite` check a canonicalized path and then reopen it by name, so a
-  concurrent swap of a parent directory still escapes the root (no `openat`/`O_NOFOLLOW` walk).
+- Local file effects (`file_read`, `directory_list`, `file_write`, `sqlite`, static serving) check a
+  canonicalized path and then reopen it by name, so a concurrent swap of a parent directory still
+  escapes the root. A fix needs `openat2(RESOLVE_BENEATH)` from an opened root (Linux-only; it
+  rejects absolute in-root symlinks that are accepted today), and SQLite opens its journal/WAL by
+  name beside the database, so `sqlite` would also need a custom VFS.
 
 ## Standard library coverage
 

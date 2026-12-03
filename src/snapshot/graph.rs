@@ -124,6 +124,7 @@ fn get_program(j: &J, d: &mut Decoder) -> R<Program> {
         g.nodes.push(Node {
             kind,
             parent: None,
+            slot: 0,
             span,
         });
     }
@@ -133,11 +134,12 @@ fn get_program(j: &J, d: &mut Decoder) -> R<Program> {
             Kind::Map(v) => v.iter().map(|(_, n)| *n).collect(),
             _ => vec![],
         };
-        for child in children {
+        for (slot, child) in children.into_iter().enumerate() {
             // Runtime graph construction is preorder, including grafted modules.
             if child <= n || g.nodes[child].parent.replace(n).is_some() {
                 return Err("cyclic or multiply-parented source graph".into());
             }
+            g.nodes[child].slot = slot;
         }
     }
     for n in 0..g.nodes.len() {
