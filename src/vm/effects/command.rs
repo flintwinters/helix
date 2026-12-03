@@ -16,7 +16,7 @@ pub struct CommandPolicy {
 }
 impl Default for CommandPolicy {
     fn default() -> Self {
-        Self { timeout_ms: 10_000, output_limit: 1024 * 1024, max_attempts: 1,
+        Self { timeout_ms: 10_000, output_limit: super::LIMIT, max_attempts: 1,
             retry_delay_ms: 0, retry_exit_codes: BTreeSet::new() }
     }
 }
@@ -25,8 +25,8 @@ impl CommandPolicy {
         if !(1..=86_400_000).contains(&self.timeout_ms) {
             return Err(fault("policy", "command timeout must be 1..86400000 milliseconds"));
         }
-        if !(1..=16 * 1024 * 1024).contains(&self.output_limit) {
-            return Err(fault("policy", "command output limit must be 1..16777216 bytes per stream"));
+        if !(1..=super::LIMIT).contains(&self.output_limit) {
+            return Err(fault("policy", &format!("command output limit must be 1..{} bytes per stream", super::LIMIT)));
         }
         if !(1..=32).contains(&self.max_attempts) || self.retry_delay_ms > 60_000 {
             return Err(fault("policy", "command attempts must be 1..32 and retry delay at most 60000 milliseconds"));

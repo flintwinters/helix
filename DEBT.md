@@ -37,10 +37,6 @@
 
 ## Host effects (`src/vm/effects/`)
 
-- Two ceilings overlap: effect text is capped at 1 MiB (`LIMIT`, `resource`), but each effect record
-  (request plus reply) must fit one runtime value (`MAX_VALUE_SIZE` = 1,000,000 units, `limit`), and command policy allows up to
-  16 MiB per stream. Results between the bounds are fetched or read, then discarded. One budget
-  should be derived from the other.
 - Local `file_write` and `sqlite` check a canonicalized path and then reopen it by name, so a
   concurrent swap of a parent directory still escapes the root (no `openat`/`O_NOFOLLOW` walk).
 

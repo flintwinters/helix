@@ -222,7 +222,7 @@ def verify(h):
             {"$call": ["s.transaction", %s, [{"sql": "UPDATE t SET name = ? WHERE id = ?", "params": ["z", 3]}, {"sql": "SELECT name FROM t WHERE id = 3", "params": []}]]}]}""" % db, *rw)
         assert result.returncode == 0 and state['root'] == [{'rows': [], 'changes': 1}, {'rows': [{'name': 'z'}], 'changes': 0}], state
         huge = base / 'huge'
-        huge.write_bytes(b'x' * (1024 * 1024 + 1))
+        huge.write_bytes(b'x' * 1_000_001)
         result, state = run(f'{{"$call": ["effect", "file_read", {json.dumps(str(huge))}]}}', '--allow-read', str(base))
         assert result.returncode == 1 and state['error']['kind'] == 'resource', state
 
@@ -252,11 +252,12 @@ def verify(h):
             assert seen['headers']['content-type'] == 'application/json' and seen['body'] == '{}', seen
             big = 'x' * 400_000
             assert echo({'method': 'POST', 'body': big})['body'] == big
-            # Two ceilings meet a response: the effect record (request plus reply) must fit one runtime
-            # value of 1,000,000 units (`limit`), and curl refuses bodies over 1 MiB (`resource`).
+            # Bodies that would not fit the 1,000,000-byte effect ceiling beside curl's status line are stopped by
+            # curl (`resource`); one that fits is read, but its effect record (request plus reply) overflows the same
+            # runtime value budget (`limit`).
             result, state = fetch(f'{origin}/bytes/999000')
             assert result.returncode == 0 and len(state['root']['body']) == 999_000, str(state)[:400]
-            for size, kind in [(1_000_000, 'limit'), (1 << 20, 'limit'), ((1 << 20) + 1, 'resource')]:
+            for size, kind in [(999_996, 'limit'), (999_997, 'resource'), (1 << 20, 'resource')]:
                 result, state = fetch(f'{origin}/bytes/{size}')
                 assert result.returncode == 1 and state['error']['kind'] == kind, (size, str(state)[:400])
             for request, kind in [({'url': origin, 'method': 'TRACE'}, 'type'), ({'url': origin, 'method': 'get'}, 'type'),

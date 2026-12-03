@@ -697,7 +697,7 @@ Each claim is bounded by its operator contract; none is general machine manageme
 - **SSH adapter** (`ssh_host`; [contract](HOST.md#ssh-remote-commands)). Strict
   host-key verification against caller-supplied `known_hosts`, non-interactive
   key/agent authentication, jump hosts, connection reuse, caller-granted
-  `become`, byte-exact argument/stdin/file transport (UTF-8 text up to 1 MiB),
+  `become`, byte-exact argument/stdin/file transport (UTF-8 text up to the 1,000,000-byte effect ceiling),
   and prerequisite check/bootstrap by observation.
 - **Long commands, journals, locks** (`long_commands`, `durable_effects`,
   `target_coordination`). Caller-controlled deadlines, capture budgets, progress,

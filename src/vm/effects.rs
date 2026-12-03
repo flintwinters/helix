@@ -31,11 +31,13 @@ pub use command::{CommandPolicy, CommandProgress, ProgressCallback};
 use yaml_rust2::Yaml;
 use crate::model::{Status, Vm};
 
-/// Byte ceiling on effect text in either direction: file, stdin/stdout and command stdin text,
-/// HTTP request and response bodies, SQLite results and secret sources.
-const LIMIT: usize = 1024 * 1024;
+/// Byte ceiling on effect text in either direction: file, stdin/stdout and command stdin/output text,
+/// HTTP request and response bodies, SQLite results and secret sources. Every such text reaches the
+/// program inside one effect record, which must fit one runtime value, so larger text could only be
+/// fetched and then discarded; the record's own overhead can still exceed the budget (`limit`).
+const LIMIT: usize = crate::model::MAX_VALUE_SIZE;
 fn oversized(what: &str) -> Failure {
-    fault("resource", &format!("{what} exceeds the {LIMIT}-byte ({} MiB) effect limit", LIMIT >> 20))
+    fault("resource", &format!("{what} exceeds the {LIMIT}-byte effect limit (the runtime value budget)"))
 }
 
 impl EffectHost {
@@ -153,14 +155,14 @@ impl EffectHost {
                 require(self.http_origins.contains(origin), "HTTP origin")?;
                 // No redirects, proxies, curl config files, cookies or URL globbing. Grant is exact origin.
                 // Method, headers and body travel as a config on stdin, never argv.
-                // The body may fill LIMIT; the output ceiling leaves room for the appended status line.
+                // The body plus the appended status line ("\n" and three digits) fits the LIMIT output ceiling.
                 const STATUS_SUFFIX: &str = "\n%{http_code}";
-                let max_filesize = LIMIT.to_string();
+                let max_filesize = (LIMIT - "\n000".len()).to_string();
                 let mut args = vec!["-q", "--silent", "--show-error", "--globoff", "--noproxy", "*", "--proto", "=http,https", "--max-time", "8", "--max-filesize", &max_filesize, "--write-out", STATUS_SUFFIX];
                 if !request.config.is_empty() { args.extend(["--config", "-"]); }
                 args.extend(["--url", request.url]);
                 // Outbound HTTP has its own fixed ceilings and reports no command progress.
-                let policy = CommandPolicy { output_limit: LIMIT + "\n000".len(), ..CommandPolicy::default() };
+                let policy = CommandPolicy::default();
                 let (code, mut output, error) = command::capture("curl", &args, command::Control { policy: &policy, progress: &mut None,
                     ..self.control(effect_id, (!request.config.is_empty()).then_some(request.config.as_bytes())) })?;
                 // curl exit 63: the response exceeded --max-filesize.

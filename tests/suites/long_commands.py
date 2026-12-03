@@ -51,7 +51,7 @@ def verify(h):
         prepare(f'open({str(marker)!r}, "w").write("bad")')
         invalid = [('--command-timeout-ms', '0'), ('--command-timeout-ms', '86400001'),
                    ('--command-timeout-ms', '-1'), ('--command-output-limit', '0'),
-                   ('--command-output-limit', '16777217'), ('--command-attempts', '0'),
+                   ('--command-output-limit', '1000001'), ('--command-attempts', '0'),
                    ('--command-attempts', '33'), ('--command-retry-delay-ms', '60001'),
                    ('--command-retry-exit-code', '0'), ('--command-retry-exit-code', '256')]
         for flag, value in invalid:
