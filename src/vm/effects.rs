@@ -89,7 +89,8 @@ impl EffectHost {
                 let path = authorized(text(&payload["path"])?, &self.write_roots, true)?;
                 let content = text(&payload["text"])?;
                 if content.len() > LIMIT { return Err(fault("resource", "file content exceeds 1 MiB")); }
-                std::fs::write(path, content).map_err(io_fault)?;
+                let permissions = std::fs::metadata(&path).ok().map(|metadata| metadata.permissions());
+                host::replace(&path, content.as_bytes(), 0o666, permissions).map_err(io_fault)?;
                 Ok(Yaml::Null)
             }
             "sqlite" => {

@@ -86,6 +86,31 @@ pub(super) fn urandom<const N: usize>() -> Result<[u8; N], Failure> {
 pub(super) fn object<const N: usize>(fields: [(&str, Yaml); N]) -> Yaml {
     Yaml::Hash(fields.into_iter().map(|(key, value)| (Yaml::String(key.into()), value)).collect())
 }
+/// Replace `path` with `bytes` through a hidden sibling that is synced and renamed into place, so a
+/// reader sees the old or the new content, never a partial file, and a failure leaves the old file.
+/// `permissions` carry over an existing file's mode; a new file gets `create_mode` less the umask.
+/// The rename replaces a symlink at `path` instead of writing through it and detaches hard links.
+pub(super) fn replace(path: &Path, bytes: &[u8], create_mode: u32, permissions: Option<std::fs::Permissions>) -> std::io::Result<()> {
+    use std::io::Write;
+    let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let name = path.file_name().ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "missing filename"))?;
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let temporary = parent.join(format!(".{}.{}.{stamp}.tmp", name.to_string_lossy(), std::process::id()));
+    let result = (|| {
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, create_mode);
+        let mut file = options.open(&temporary)?;
+        if let Some(permissions) = permissions { file.set_permissions(permissions)?; }
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        std::fs::rename(&temporary, path)?;
+        std::fs::File::open(parent)?.sync_all()
+    })();
+    if result.is_err() { let _ = std::fs::remove_file(&temporary); }
+    result
+}
 pub(super) fn authorized(path: &str, roots: &[PathBuf], write: bool) -> Result<PathBuf, Failure> {
     let path = Path::new(path);
     let resolved = if write && matches!(std::fs::symlink_metadata(path), Err(ref error) if error.kind() == std::io::ErrorKind::NotFound) {

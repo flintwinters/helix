@@ -3,8 +3,8 @@
 use super::EffectHost;
 use crate::{EffectRequest, Status, Vm};
 use serde_json::Value as J;
-use std::fs::{File, OpenOptions};
-use std::io::{Read, Write};
+use std::fs::File;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use yaml_rust2::Yaml;
 const MAX_BYTES: u64 = 40 * 1024 * 1024;
@@ -136,39 +136,7 @@ impl Checkpoint {
         if text.len() as u64 > MAX_BYTES {
             return Err("effect checkpoint exceeds byte budget".into());
         }
-        let parent = self
-            .path
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        let name = self.path.file_name().unwrap().to_string_lossy();
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_err(|e| e.to_string())?
-            .as_nanos();
-        let temporary = parent.join(format!(".{name}.{}.{stamp}.tmp", std::process::id()));
-        let result = (|| -> Result<(), String> {
-            let mut options = OpenOptions::new();
-            options.write(true).create_new(true);
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::OpenOptionsExt;
-                options.mode(0o600);
-            }
-            let mut file = options.open(&temporary).map_err(|e| e.to_string())?;
-            file.write_all(&text)
-                .and_then(|_| file.sync_all())
-                .map_err(|e| e.to_string())?;
-            std::fs::rename(&temporary, &self.path).map_err(|e| e.to_string())?;
-            File::open(parent)
-                .and_then(|f| f.sync_all())
-                .map_err(|e| e.to_string())?;
-            Ok(())
-        })();
-        if result.is_err() {
-            let _ = std::fs::remove_file(&temporary);
-        }
-        result
+        super::host::replace(&self.path, &text, 0o600, None).map_err(|e| e.to_string())
     }
     /// The caller supplies an independently observed outcome for this exact request.
     /// This records the outcome; it never executes the uncertain effect itself.

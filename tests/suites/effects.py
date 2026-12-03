@@ -110,6 +110,21 @@ def verify(h):
         (allowed / 'dangling').symlink_to(missing)
         result, state = run(f"""{{"$call": ["effect", "file_write", {{"path": {json.dumps(str(allowed / 'dangling'))}, "text": "changed"}}]}}""", '--allow-write', str(allowed))
         assert result.returncode == 1 and not missing.exists(), state
+        # file_write replaces through a renamed sibling: the mode carries over, a hard link keeps the
+        # old content, an in-root symlink still names the updated file, and nothing staged remains.
+        def write(path, text):
+            return run(f'{{"$call": ["effect", "file_write", {{"path": {json.dumps(str(path))}, "text": {json.dumps(text)}}}]}}', '--allow-write', str(allowed))
+        staged = allowed / 'staged.txt'
+        staged.write_text('old')
+        staged.chmod(0o640)
+        (allowed / 'staged.link').hardlink_to(staged)
+        (allowed / 'staged.alias').symlink_to(staged)
+        result, state = write(allowed / 'staged.alias', 'new')
+        assert result.returncode == 0 and staged.read_text() == 'new' and (allowed / 'staged.alias').is_symlink(), state
+        assert staged.stat().st_mode & 0o777 == 0o640 and (allowed / 'staged.link').read_text() == 'old', staged.stat()
+        result, state = write(allowed / 'absent' / 'x.txt', 'x')
+        assert result.returncode == 1 and state['error']['kind'] == 'io', state
+        assert not [p.name for p in allowed.iterdir() if p.name.endswith('.tmp')], list(allowed.iterdir())
         tree = allowed / 'tree'
         (tree / 'b' / 'd').mkdir(parents=True)
         (tree / 'a.txt').write_text('a')
