@@ -88,7 +88,7 @@ impl Statement<'_> {
     /// `size` accumulates across a transaction so the whole reply stays within the result limit.
     fn run(&self, connection: &Connection, write: bool, size: &mut usize) -> Result<Yaml, Failure> {
         let mut prepared = connection.prepare(self.sql).map_err(sql_fault)?;
-        let columns: Vec<String> = prepared.column_names().into_iter().map(String::from).collect();
+        let columns: Vec<String> = prepared.column_names().map(String::from).collect();
         let before = connection.total_changes();
         let mut rows = Vec::new();
         let mut cursor = prepared.query(rusqlite::params_from_iter(&self.params)).map_err(sql_fault)?;

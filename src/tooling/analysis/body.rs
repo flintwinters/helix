@@ -264,7 +264,7 @@ impl<'g> Checker<'g> {
                 let types = operands.iter().map(|&operand| self.expect(operand, actor.name, &number)).collect::<Vec<_>>();
                 Some(match types.into_iter().collect::<Option<Vec<_>>>() {
                     Some(all) if all.iter().all(|t| *t == Ty::Int) => Ty::Int,
-                    Some(all) if all.iter().any(|t| *t == Ty::Float) && all.iter().all(|t| t.below(&number)) => Ty::Float,
+                    Some(all) if all.contains(&Ty::Float) && all.iter().all(|t| t.below(&number)) => Ty::Float,
                     _ => number,
                 })
             }

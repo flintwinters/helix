@@ -74,7 +74,7 @@ fn replace(re: &regex::Regex, text: &str, replacement: &Value) -> Result<Value, 
     if out.len() > crate::model::MAX_VALUE_SIZE {
         return Err(Fault::whole("limit", "regex replacement result exceeds the value size limit".into()));
     }
-    Ok(Value::String(out.into()))
+    Ok(Value::String(out))
 }
 
 /// Compilation is a pure function of the pattern, so successful compiles are reused;

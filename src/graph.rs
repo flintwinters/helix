@@ -521,7 +521,7 @@ impl MarkedEventReceiver for Builder<'_> {
                 Event::Scalar(..) | Event::SequenceStart(..) | Event::MappingStart(..)
             )
         {
-            return self.fail("limit", &format!("graph exceeds {MAX_NODES} nodes"), at);
+            return self.fail("limit", format!("graph exceeds {MAX_NODES} nodes"), at);
         }
         let closes_node = matches!(ev, Event::Scalar(..) | Event::SequenceEnd | Event::MappingEnd);
         match ev {
@@ -583,7 +583,7 @@ impl MarkedEventReceiver for Builder<'_> {
                 if self.stack.len() >= MAX_NESTING {
                     return self.fail(
                         "depth",
-                        &format!("syntax nested deeper than {MAX_NESTING} containers"),
+                        format!("syntax nested deeper than {MAX_NESTING} containers"),
                         at,
                     );
                 }

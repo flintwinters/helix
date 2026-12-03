@@ -125,7 +125,7 @@ pub fn checkpoint(path: &str) -> ExitCode {
 /// Explicit acknowledgement of independently established target quiescence.
 pub fn target_release(path: &str) -> ExitCode {
     match crate::vm::effects::locks::TargetGuard::acknowledge(Path::new(path)) {
-        Ok(()) => { print!("status: released\n"); ExitCode::SUCCESS }
+        Ok(()) => { println!("status: released"); ExitCode::SUCCESS }
         Err(message) => error(&message),
     }
 }

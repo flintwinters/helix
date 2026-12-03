@@ -145,7 +145,7 @@ pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Op
             other => return Err(Fault::expected(0, "a non-empty string reference", other)),
         },
         "record" => {
-            if args.len() % 2 != 0 {
+            if !args.len().is_multiple_of(2) {
                 return Err(Fault::whole("arity", "`record` takes alternating field names and types".into()));
             }
             let mut names = std::collections::BTreeSet::new();

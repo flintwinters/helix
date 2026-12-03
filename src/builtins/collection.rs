@@ -213,7 +213,7 @@ fn set(args: &[Value]) -> Result<Value, Fault> {
             let at = index(args, 1)?;
             let mut out = v.clone();
             *out.get_mut(at).ok_or_else(|| Fault::at(1, "range", format!("index {at} is out of range for length {}", v.len())))? = args[2].clone();
-            Ok(Value::Array(out.into()))
+            Ok(Value::Array(out))
         }
         Value::Hash(h) => {
             // Replacing an existing key keeps its position; `insert` alone would move it to the end.
@@ -265,7 +265,7 @@ fn values(value: &Value) -> Result<Value, Fault> {
 
 /// `[dict, key, value, key, value, ...]`: a map whose keys and values are evaluated expressions.
 fn dict(args: &[Value]) -> Result<Value, Fault> {
-    if args.len() % 2 != 0 {
+    if !args.len().is_multiple_of(2) {
         return Err(Fault::whole("arity", "`dict` takes alternating keys and values".into()));
     }
     let mut out = crate::value::Hash::new();
