@@ -249,10 +249,12 @@ pub fn strict(source: &str, selected: Option<&str>) -> (String, bool) {
     }
     functions.sort_by(|a, b| a.0.cmp(&b.0));
     let valid = errors.is_empty() && unchecked.is_empty();
+    // The same status vocabulary as `check --complete`: definite errors outrank open obligations.
+    let status = if !errors.is_empty() { "error" } else if valid { "ok" } else { "incomplete" };
     let report = object([
         ("version", Yaml::Integer(1)),
         ("mode", Yaml::String("strict-scalar".into())),
-        ("status", Yaml::String(if valid { "ok" } else { "incomplete" }.into())),
+        ("status", Yaml::String(status.into())),
         ("claim", Yaml::String("source-local scalar annotation compatibility conditional on successful evaluation".into())),
         ("functions", Yaml::Array(if valid { functions.into_iter().map(|(name, _)| Yaml::String(name)).collect() } else { Vec::new() })),
         ("contracts", Yaml::Array(contracts)),

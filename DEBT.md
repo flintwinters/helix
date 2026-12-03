@@ -9,8 +9,6 @@
 - Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` classes:
   `strict` (`source.rs`, scalar builtins and `integer|float|boolean`), `infer_call` (~25 arms),
   `eval.rs` engine dispatch and `snapshot/validate.rs` (`map|filter|each|fold|until`).
-- `check --strict` reports `status: incomplete` for definite errors and `mode: strict-scalar`;
-  LANGUAGE.md documents neither (plain/`--complete` use `error`).
 - `strict()` (`source.rs`) is a ~125-line walk with six parallel accumulators; its scoping and
   form-position logic is copied in `analyze` and `literal_warnings`, and `analyze`'s `fn`
   detection skips the shadowing check that `strict` performs.

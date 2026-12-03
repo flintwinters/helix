@@ -112,7 +112,8 @@ def verify_strict(ctx):
         if source in accepted:
             assert result.returncode == 0 and report['status'] == 'ok' and not report['unchecked'] and not report['diagnostics'], (source, report)
         else:
-            assert result.returncode == 1 and report['status'] == 'incomplete' and (report['unchecked'] or report['diagnostics']), (source, report)
+            assert result.returncode == 1 and (report['unchecked'] or report['diagnostics']), (source, report)
+            assert report['status'] == ('error' if report['diagnostics'] else 'incomplete'), (source, report)
 
 
 def verify_strict_selection(ctx):
@@ -140,7 +141,8 @@ unrelated: !call [effect, clock, ~]
     for source in bad_modules:
         result = ctx.helix('check', '--strict', '--function', 'outer', '-', stdin=source)
         report = yaml.safe_load(result.stdout)
-        assert result.returncode == 1 and report['status'] == 'incomplete' and not report['functions'], (source, report)
+        assert result.returncode == 1 and not report['functions'], (source, report)
+        assert report['status'] == ('error' if report['diagnostics'] else 'incomplete'), (source, report)
     absent = ctx.helix('check', '--strict', '--function', 'missing', '-', stdin=module)
     assert absent.returncode == 1 and yaml.safe_load(absent.stdout)['unchecked'], absent
     recursive = """f: !call [fn, [[x, !ref integer]], !call [if, !call [eq, !ref x, 0], 0, !call [f, !call [sub, !ref x, 1]]], !ref integer]
