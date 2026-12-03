@@ -41,9 +41,6 @@
   `--max-filesize 1048576` (documented, but unconfigurable). The 1 MiB body cap plus the appended
   `\n%{http_code}` can exceed the 1 MiB output limit, so a body near 1 MiB faults as `resource`.
   The 1 MiB limit appears as `LIMIT`, `RESULT_LIMIT`, a literal and ~8 hand-written messages.
-- SSH `close_all` runs `ssh -O exit` via bare `std::process::Command` (no timeout, process group
-  or cancellation; result discarded). `ConnectTimeout=10`/`ControlPersist=30s` are undocumented.
-  `known_hosts`/`identity` paths are not checked for whitespace or `%` before going into `-o`.
 - Local `file_write` truncates in place after a canonicalizing check (non-atomic, symlink-swap
   window), unlike the staged and renamed `ssh_file_write`.
 - std:ssh `tools`, the Rust remote scripts and HOST.md each list required remote tools separately.

@@ -321,7 +321,10 @@ def verify(h):
 
             # Grants cannot smuggle options or omit host-key verification.
             for bad in [f'box,host=-oProxyCommand=x,known_hosts={known}', 'box,host=127.0.0.1',
-                        f'box,host=127.0.0.1,known_hosts={known},surprise=1', f'bad alias,host=h,known_hosts={known}']:
+                        f'box,host=127.0.0.1,known_hosts={known},surprise=1', f'bad alias,host=h,known_hosts={known}',
+                        # OpenSSH would expand `%` tokens or split the file list on whitespace.
+                        'box,host=127.0.0.1,known_hosts=/k/%d', 'box,host=127.0.0.1,known_hosts=/a /b',
+                        f'box,host=127.0.0.1,known_hosts={known},identity=/id/%u']:
                 program.write_text(call('ssh_command', {'host': 'box', 'program': 'true', 'args': []}))
                 result = h.helix('perform', '--allow-ssh', bad, str(program))
                 assert result.returncode == 2, (bad, result)

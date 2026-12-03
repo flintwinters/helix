@@ -55,6 +55,15 @@ impl SshTarget {
                 return Err(format!("SSH {name} contains option-like or whitespace characters"));
             }
         }
+        // OpenSSH expands `%` tokens in both paths (and in the jump ProxyCommand) and splits
+        // UserKnownHostsFile on whitespace, so such paths would name other files than granted.
+        for (name, path) in [("known_hosts", Some(&target.known_hosts)), ("identity", target.identity.as_ref())] {
+            let Some(path) = path else { continue };
+            let path = path.to_str().ok_or_else(|| format!("SSH {name} path must be UTF-8"))?;
+            if path.chars().any(|c| c == '%' || c == '"' || c.is_whitespace() || c.is_control()) {
+                return Err(format!("SSH {name} path `{path}` contains `%`, a quote or whitespace, which OpenSSH would reinterpret; use a path without them"));
+            }
+        }
         if let Some(jump) = &target.jump {
             let (user, host, port) = split_jump(jump);
             if host.is_empty() || user.is_some_and(str::is_empty) || port.is_some_and(|port| port.parse::<u16>().map_or(true, |port| port == 0)) {
@@ -232,13 +241,17 @@ cat > \"$tmp\"; [ \"$(wc -c < \"$tmp\")\" -eq \"$3\" ]; chmod -- \"$2\" \"$tmp\"
 }
 
 /// Tear down persistent masters at the end of a host session; failures only mean nothing was running.
+/// Best-effort teardown under the default command bounds (timeout, process group). It ignores the
+/// session's cancellation, which has usually fired by now; a master that survives a failed
+/// teardown still exits after `ControlPersist`.
 pub(super) fn close_all(targets: &std::collections::BTreeMap<String, SshTarget>, dir: &Path) {
+    let policy = command::CommandPolicy::default();
     for target in targets.values() {
         let mut argv = base_argv(target, Mux { dir: Some(dir) });
         argv.extend(["-O".into(), "exit".into(), "--".into(), target.host.clone()]);
-        let _ = std::process::Command::new("ssh").args(&argv).current_dir(dir)
-            .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null())
-            .status();
+        let args = argv.iter().map(String::as_str).collect::<Vec<_>>();
+        let _ = command::capture("ssh", &args, Control { policy: &policy, cancellation: &Default::default(),
+            cancellation_signal: None, progress: &mut None, effect_id: 0, cwd: Some(dir), stdin: None });
     }
 }
 
