@@ -713,8 +713,8 @@ fn signal_data_obeys_graph_node_limits_without_counting_map_keys() {
     assert_eq!(at_limit.status(), Status::Signaled);
     let oversized = ready.signal(Yaml::Array(vec![Yaml::Null; 100_000]));
     assert_eq!(oversized.status(), Status::Error);
-    assert_eq!(oversized.state()["error"]["kind"].as_str(), Some("type"));
-    assert_eq!(oversized.state()["error"]["message"].as_str(), Some("effect data exceeds runtime limits"));
+    assert_eq!(oversized.state()["error"]["kind"].as_str(), Some("limit"));
+    assert!(oversized.state()["error"]["message"].as_str().unwrap().starts_with("host data exceeds runtime limits (1000000 size units"));
     let fields = (0..50_000).map(|index| (Yaml::String(index.to_string()), Yaml::Null)).collect();
     assert_eq!(ready.signal(Yaml::Hash(fields)).status(), Status::Signaled);
 }

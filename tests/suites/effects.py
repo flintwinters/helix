@@ -25,6 +25,13 @@ def verify(h):
                 self.end_headers()
                 self.wfile.write(reply)
                 return
+            if self.path.startswith('/bytes/'):
+                reply = b'x' * int(self.path.removeprefix('/bytes/'))
+                self.send_response(200)
+                self.send_header('Content-Length', str(len(reply)))
+                self.end_headers()
+                self.wfile.write(reply)
+                return
             if self.path == '/redirect':
                 self.send_response(302)
                 self.send_header('Location', 'http://127.0.0.1:1/private')
@@ -245,6 +252,13 @@ def verify(h):
             assert seen['headers']['content-type'] == 'application/json' and seen['body'] == '{}', seen
             big = 'x' * 400_000
             assert echo({'method': 'POST', 'body': big})['body'] == big
+            # Two ceilings meet a response: the effect record (request plus reply) must fit one runtime
+            # value of 1,000,000 units (`limit`), and curl refuses bodies over 1 MiB (`resource`).
+            result, state = fetch(f'{origin}/bytes/999000')
+            assert result.returncode == 0 and len(state['root']['body']) == 999_000, str(state)[:400]
+            for size, kind in [(1_000_000, 'limit'), (1 << 20, 'limit'), ((1 << 20) + 1, 'resource')]:
+                result, state = fetch(f'{origin}/bytes/{size}')
+                assert result.returncode == 1 and state['error']['kind'] == kind, (size, str(state)[:400])
             for request, kind in [({'url': origin, 'method': 'TRACE'}, 'type'), ({'url': origin, 'method': 'get'}, 'type'),
                                   ({'url': origin, 'body': 'x'}, 'type'), ({'url': origin, 'bogus': 1}, 'type'),
                                   ({'url': origin, 'method': 'POST', 'body': 5}, 'type'), ({'url': origin, 'headers': ['a']}, 'type'),

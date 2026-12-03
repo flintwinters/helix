@@ -109,7 +109,7 @@ impl Evaluator {
         };
         let mut outcome = match result {
             Ok(data) => crate::value::from_host_yaml(&data)
-                .map_err(|why| self.err(site, "type", why))
+                .map_err(|why| self.err(site, why.kind, why.message))
                 .and_then(|value| {
                     self.charge_value(site, &value)?;
                     Ok(value)

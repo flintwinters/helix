@@ -214,7 +214,7 @@ fn example(
         .iter()
         .map(crate::value::from_host_yaml)
         .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| ("execution_error", e))?;
+        .map_err(|e| ("execution_error", e.message))?;
     let mut vm = if let Some((file, source)) = harness {
         let mut h = Vm::load_sandboxed(source, Some(file), roots);
         drive(&mut h, &mut remaining)?;
@@ -250,7 +250,7 @@ fn example(
         .as_hash()
         .and_then(|m| m.get(&Yaml::String("expected".into())));
     let status = if let Some(expected) = expected {
-        if *value == crate::value::from_host_yaml(expected).map_err(|e| ("execution_error", e))? {
+        if *value == crate::value::from_host_yaml(expected).map_err(|e| ("execution_error", e.message))? {
             "matched"
         } else {
             "mismatch"

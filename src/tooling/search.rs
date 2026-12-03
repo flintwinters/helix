@@ -37,7 +37,7 @@ struct Index<W: Write> {
 }
 impl<W: Write> Index<W> {
     fn emit(&mut self, mut record: J) -> io::Result<()> {
-        if let Err(message) = crate::value::from_host_yaml(&super::source::yaml(&record)) {
+        if let Err(crate::value::HostDataError { message, .. }) = crate::value::from_host_yaml(&super::source::yaml(&record)) {
             self.complete = false;
             record = json!({"version":1,"kind":"diagnostic","source":record["source"],"reference":record["reference"],"location":record["location"],"error":{"kind":"limit","message":message},"message":"index evidence exceeds ordinary-data bounds"});
         }

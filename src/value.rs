@@ -516,9 +516,25 @@ impl PartialEq for crate::model::Program {
     }
 }
 
+/// Why host data is not a runtime value: `kind` is `limit` for an exceeded runtime budget and
+/// `type` for data no runtime value can hold. Converts into the plain message where only text fits.
+#[derive(Debug)]
+pub(crate) struct HostDataError {
+    pub(crate) kind: &'static str,
+    pub(crate) message: String,
+}
+impl std::fmt::Display for HostDataError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(&self.message) }
+}
+impl From<HostDataError> for String {
+    fn from(error: HostDataError) -> Self { error.message }
+}
+
 /// Validate host data before conversion: YAML aliases, non-string keys and invalid floats
 /// are not runtime values. Bound traversal before the recursive conversion.
-pub(crate) fn from_host_yaml(data: &yaml_rust2::Yaml) -> Result<Value, String> {
+pub(crate) fn from_host_yaml(data: &yaml_rust2::Yaml) -> Result<Value, HostDataError> {
+    use crate::model::{MAX_NESTING, MAX_NODES, MAX_VALUE_SIZE};
+    let invalid = |message: &str| HostDataError { kind: "type", message: message.into() };
     use yaml_rust2::Yaml;
     let mut pending = vec![(data, 0, true)];
     let mut units = 0;
@@ -529,18 +545,17 @@ pub(crate) fn from_host_yaml(data: &yaml_rust2::Yaml) -> Result<Value, String> {
             Yaml::String(s) => 1 + s.len(),
             _ => 1,
         };
-        if depth > crate::model::MAX_NESTING
-            || units > crate::model::MAX_VALUE_SIZE
-            || nodes > crate::model::MAX_NODES
-        {
-            return Err("effect data exceeds runtime limits".into());
+        if depth > MAX_NESTING || units > MAX_VALUE_SIZE || nodes > MAX_NODES {
+            return Err(HostDataError { kind: "limit", message: format!(
+                "host data exceeds runtime limits ({MAX_VALUE_SIZE} size units, one per value plus string bytes; \
+                 {MAX_NODES} values; nesting {MAX_NESTING}); request or send less data per call") });
         }
         match value {
             Yaml::Array(values) => pending.extend(values.iter().map(|v| (v, depth + 1, true))),
             Yaml::Hash(fields) => {
                 for (key, value) in fields {
                     if !matches!(key, Yaml::String(_)) {
-                        return Err("effect data requires string map keys".into());
+                        return Err(invalid("host data requires string map keys"));
                     }
                     pending.push((key, depth + 1, false));
                     pending.push((value, depth + 1, true));
@@ -548,7 +563,7 @@ pub(crate) fn from_host_yaml(data: &yaml_rust2::Yaml) -> Result<Value, String> {
             }
             Yaml::Real(value) if value.parse::<f64>().is_ok_and(f64::is_finite) => {}
             Yaml::Null | Yaml::Boolean(_) | Yaml::Integer(_) | Yaml::String(_) => {}
-            _ => return Err("effect data must contain only finite ordinary values".into()),
+            _ => return Err(invalid("host data must contain only finite ordinary values")),
         }
     }
     Ok(Value::from_yaml(data))

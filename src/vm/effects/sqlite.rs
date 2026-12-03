@@ -5,7 +5,6 @@ use yaml_rust2::Yaml;
 use super::failure::{Failure, fault, io_fault};
 
 /// Bounds the bytes a result may carry so a query cannot exceed the VM data budget unchecked.
-pub(super) const RESULT_LIMIT: usize = 1024 * 1024;
 
 pub(super) struct Statement<'a> { pub sql: &'a str, pub params: Vec<Sql> }
 
@@ -100,7 +99,7 @@ impl Statement<'_> {
                 *size += match &cell { Yaml::String(text) => text.len(), _ => 8 };
                 cells.push(cell);
             }
-            if *size > RESULT_LIMIT { return Err(fault("resource", "sqlite result exceeds 1 MiB")); }
+            if *size > super::LIMIT { return Err(super::oversized("sqlite result")); }
             rows.push(Yaml::Array(cells));
         }
         drop(cursor);

@@ -53,7 +53,7 @@ pub(super) fn parse(payload: &Yaml) -> Result<Request<'_>, Failure> {
     match &payload["body"] {
         Yaml::BadValue | Yaml::Null => {}
         Yaml::String(_) if method == "GET" => return Err(fault("type", "http GET cannot carry a body; set method to POST, PUT, PATCH or DELETE")),
-        Yaml::String(body) if body.len() > LIMIT => return Err(fault("resource", "http body exceeds 1 MiB")),
+        Yaml::String(body) if body.len() > LIMIT => return Err(super::oversized("http request body")),
         Yaml::String(body) if body.contains('\0') => return Err(fault("type", "http body cannot contain NUL")),
         // data-raw never treats a leading '@' as a file to upload.
         Yaml::String(body) => config.push_str(&format!("data-raw = \"{}\"\n", escape(body))),

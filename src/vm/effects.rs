@@ -31,7 +31,12 @@ pub use command::{CommandPolicy, CommandProgress, ProgressCallback};
 use yaml_rust2::Yaml;
 use crate::model::{Status, Vm};
 
+/// Byte ceiling on effect text in either direction: file, stdin/stdout and command stdin text,
+/// HTTP request and response bodies, SQLite results and secret sources.
 const LIMIT: usize = 1024 * 1024;
+fn oversized(what: &str) -> Failure {
+    fault("resource", &format!("{what} exceeds the {LIMIT}-byte ({} MiB) effect limit", LIMIT >> 20))
+}
 
 impl EffectHost {
     /// Stop persistent SSH connections this host may have started; call once when the session ends.
@@ -88,7 +93,7 @@ impl EffectHost {
             "file_write" => {
                 let path = authorized(text(&payload["path"])?, &self.write_roots, true)?;
                 let content = text(&payload["text"])?;
-                if content.len() > LIMIT { return Err(fault("resource", "file content exceeds 1 MiB")); }
+                if content.len() > LIMIT { return Err(oversized("file_write text")); }
                 let permissions = std::fs::metadata(&path).ok().map(|metadata| metadata.permissions());
                 host::replace(&path, content.as_bytes(), 0o666, permissions).map_err(io_fault)?;
                 Ok(Yaml::Null)
@@ -118,7 +123,7 @@ impl EffectHost {
             "stdout" => {
                 require(self.allow_stdout, "stdout")?;
                 let value = text(payload)?;
-                if value.len() > LIMIT { return Err(fault("resource", "stdout content exceeds 1 MiB")); }
+                if value.len() > LIMIT { return Err(oversized("stdout text")); }
                 let mut output = std::io::stdout().lock();
                 output.write_all(value.as_bytes()).map_err(io_fault)?;
                 output.flush().map_err(io_fault)?;
@@ -148,12 +153,18 @@ impl EffectHost {
                 require(self.http_origins.contains(origin), "HTTP origin")?;
                 // No redirects, proxies, curl config files, cookies or URL globbing. Grant is exact origin.
                 // Method, headers and body travel as a config on stdin, never argv.
-                let mut args = vec!["-q", "--silent", "--show-error", "--globoff", "--noproxy", "*", "--proto", "=http,https", "--max-time", "8", "--max-filesize", "1048576", "--write-out", "\n%{http_code}"];
+                // The body may fill LIMIT; the output ceiling leaves room for the appended status line.
+                const STATUS_SUFFIX: &str = "\n%{http_code}";
+                let max_filesize = LIMIT.to_string();
+                let mut args = vec!["-q", "--silent", "--show-error", "--globoff", "--noproxy", "*", "--proto", "=http,https", "--max-time", "8", "--max-filesize", &max_filesize, "--write-out", STATUS_SUFFIX];
                 if !request.config.is_empty() { args.extend(["--config", "-"]); }
                 args.extend(["--url", request.url]);
                 // Outbound HTTP has its own fixed ceilings and reports no command progress.
-                let (code, mut output, error) = command::capture("curl", &args, command::Control { policy: &CommandPolicy::default(), progress: &mut None,
+                let policy = CommandPolicy { output_limit: LIMIT + "\n000".len(), ..CommandPolicy::default() };
+                let (code, mut output, error) = command::capture("curl", &args, command::Control { policy: &policy, progress: &mut None,
                     ..self.control(effect_id, (!request.config.is_empty()).then_some(request.config.as_bytes())) })?;
+                // curl exit 63: the response exceeded --max-filesize.
+                if code == 63 { return Err(oversized("http response body")); }
                 if code != 0 { return Err(fault("http", &error)); }
                 let (body, status) = output.rsplit_once('\n').ok_or_else(|| fault("http", "missing HTTP status"))?;
                 let status = status.parse::<i64>().map_err(io_fault)?;
@@ -182,7 +193,7 @@ fn text(value: &Yaml) -> Result<&str, Failure> { value.as_str().ok_or_else(|| fa
 fn read_text(reader: impl Read) -> Result<String, Failure> {
     let mut bytes = Vec::new();
     reader.take((LIMIT + 1) as u64).read_to_end(&mut bytes).map_err(io_fault)?;
-    if bytes.len() > LIMIT { return Err(fault("resource", "effect input exceeds 1 MiB")); }
+    if bytes.len() > LIMIT { return Err(oversized("effect input")); }
     String::from_utf8(bytes).map_err(io_fault)
 }
 fn origin(url: &str) -> Result<&str, Failure> {
@@ -202,7 +213,7 @@ fn command_input(value: &Yaml) -> Result<Option<&[u8]>, Failure> {
     match value {
         Yaml::BadValue | Yaml::Null => Ok(None),
         Yaml::String(text) if text.len() <= LIMIT => Ok(Some(text.as_bytes())),
-        Yaml::String(_) => Err(fault("resource", "command stdin exceeds 1 MiB")),
+        Yaml::String(_) => Err(oversized("command stdin")),
         _ => Err(fault("type", "command stdin must be a string or granted secret handle")),
     }
 }

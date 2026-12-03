@@ -56,7 +56,7 @@ impl EffectHost {
             }
             let mut text = String::new();
             file.take(LIMIT as u64 + 1).read_to_string(&mut text).map_err(super::io_fault)?;
-            if text.len() > LIMIT { return Err(fault("resource", "secret source exceeds input budget")); }
+            if text.len() > LIMIT { return Err(super::oversized("secret source")); }
             let mut resolved = payload.clone();
             let Yaml::Hash(fields) = &mut resolved else { unreachable!() };
             fields.insert(Yaml::String(key.into()), Yaml::String(text));

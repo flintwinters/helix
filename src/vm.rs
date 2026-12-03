@@ -235,7 +235,7 @@ impl Vm {
                     Arc::make_mut(next.evaluator.as_mut().unwrap()).signal = Some(event);
                     next.status = Status::Signaled;
                 }
-                Err(message) => next.fail(next.evaluator.as_ref().unwrap().program.graph.error(ROOT, "type", message)),
+                Err(error) => next.fail(next.evaluator.as_ref().unwrap().program.graph.error(ROOT, error.kind, error.message)),
             }
         }
         next.enforce_promises((!self.promises.is_empty()).then(|| self.clone()));

@@ -221,7 +221,7 @@ pub(super) fn run(operation: &str, target: &SshTarget, mux: Mux<'_>, payload: &Y
         "ssh_file_write" => {
             let path = remote_path(payload)?;
             let text = string(payload, "text")?;
-            if text.len() > super::LIMIT { return Err(fault("resource", "ssh file content exceeds 1 MiB")); }
+            if text.len() > super::LIMIT { return Err(super::oversized("ssh_file_write text")); }
             let mode = match &payload["mode"] {
                 Yaml::BadValue | Yaml::Null => "0644",
                 Yaml::String(mode) if (3..=4).contains(&mode.len()) && mode.chars().all(|c| ('0'..='7').contains(&c)) => mode,
