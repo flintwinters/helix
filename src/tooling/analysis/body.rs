@@ -815,7 +815,11 @@ impl<'g> Checker<'g> {
             Syntax::Mapping(_) | Syntax::Sequence(_) | Syntax::Literal(_) => self.data_value(id, depth),
             Syntax::Call(items) => {
                 let args = &items[1..];
-                match (self.graph.identifier(items[0])?, args.len()) {
+                let head = self.graph.identifier(items[0])?;
+                if let Some(value) = structural(head, args.len(), |i| self.type_value(args[i], depth + 1)) {
+                    return Some(value);
+                }
+                match (head, args.len()) {
                     ("record", count) if count % 2 == 0 => {
                         let mut fields = Hash::new();
                         for pair in args.chunks_exact(2) {
@@ -836,16 +840,9 @@ impl<'g> Checker<'g> {
                         fields.insert(name, self.type_value(args[2], depth + 1)?);
                         Some(describe("record", [("fields", Value::Hash(fields))]))
                     }
-                    ("list_of", 1) => Some(describe("list", [("of", self.type_value(args[0], depth + 1)?)])),
-                    ("map_of", 1) => Some(describe("map", [("of", self.type_value(args[0], depth + 1)?)])),
-                    ("map_of", 2) => Some(describe("map", [("of", self.type_value(args[0], depth + 1)?), ("keys", self.type_value(args[1], depth + 1)?)])),
-                    ("optional", 1) => Some(describe("optional", [("of", self.type_value(args[0], depth + 1)?)])),
                     ("default", 2) => Some(describe("default", [("of", self.type_value(args[0], depth + 1)?), ("default", self.data_value(args[1], depth + 1)?)])),
                     // A secret handle is a value, not a type; describing it lets the parser reject it as the runtime does.
                     ("secret", 1) => Some(describe("secret", [("ref", self.scalar(args[0])?)])),
-                    ("union", 1..) => Some(describe("union", [("of", Value::Array(args.iter().map(|&arg| self.type_value(arg, depth + 1)).collect::<Option<Vec<_>>>()?.into()))])),
-                    ("intersection", 1..) => Some(describe("intersection", [("of", Value::Array(args.iter().map(|&arg| self.type_value(arg, depth + 1)).collect::<Option<Vec<_>>>()?.into()))])),
-                    ("tuple_of", _) => Some(describe("tuple", [("of", Value::Array(args.iter().map(|&arg| self.type_value(arg, depth + 1)).collect::<Option<Vec<_>>>()?.into()))])),
                     ("rec", 2) => {
                         let name @ Value::String(_) = self.scalar(args[0])? else { return None };
                         Some(describe("rec", [("name", name), ("of", self.type_value(args[1], depth + 1)?)]))
@@ -923,18 +920,35 @@ impl<'g> Checker<'g> {
     }
 }
 
+/// The descriptor of a constructor whose arguments are all types, as std/type_descriptor.yaml
+/// builds it; annotations and builtin prototypes share it and supply argument `i` their own way.
+/// `None` when `head` is no such constructor at this arity, or an argument has no descriptor.
+fn structural(head: &str, count: usize, mut arg: impl FnMut(usize) -> Option<Value>) -> Option<Value> {
+    let mut all = || (0..count).map(&mut arg).collect::<Option<Vec<_>>>().map(|args| Value::Array(args.into()));
+    Some(match (head, count) {
+        ("list_of", 1) => describe("list", [("of", arg(0)?)]),
+        ("map_of", 1) => describe("map", [("of", arg(0)?)]),
+        ("map_of", 2) => describe("map", [("of", arg(0)?), ("keys", arg(1)?)]),
+        ("optional", 1) => describe("optional", [("of", arg(0)?)]),
+        ("union", 1..) => describe("union", [("of", all()?)]),
+        ("intersection", 1..) => describe("intersection", [("of", all()?)]),
+        ("tuple_of", _) => describe("tuple", [("of", all()?)]),
+        _ => return None,
+    })
+}
+
 /// A builtin's written `types` as checker types: each parameter, marked when variadic, then the
 /// result. The notation becomes a type descriptor for the authoritative descriptor parser.
 fn prototype(actor: &Descriptor) -> (Vec<(Ty, bool)>, Ty) {
     fn descriptor(written: &find::Ty) -> Value {
-        let all = |args: &[find::Ty]| Value::Array(args.iter().map(descriptor).collect::<Vec<_>>().into());
         match written {
             find::Ty::Name(name) if name == "number" => describe("union", [("of", Value::Array(vec![s("integer"), s("float")].into()))]),
             // Type descriptors are ordinary values of several shapes.
             find::Ty::Name(name) if name == "type" => s("any"),
             find::Ty::Name(name) => s(name),
-            find::Ty::App(head, args) if head == "union" => describe("union", [("of", all(args))]),
-            find::Ty::App(head, args) if head == "list_of" && args.len() == 1 => describe("list", [("of", descriptor(&args[0]))]),
+            find::Ty::Any => s("any"),
+            find::Ty::App(head, args) => structural(head, args.len(), |i| Some(descriptor(&args[i])))
+                .unwrap_or_else(|| panic!("builtin type `{written}` has no type descriptor")),
             other => panic!("builtin type `{other}` has no type descriptor"),
         }
     }

@@ -3,11 +3,9 @@
 ## Static checker disagrees with or duplicates the runtime (`src/tooling/analysis/`)
 
 - `type_constructor` (`body.rs`) re-encodes the descriptor constructors that
-  `std/type_descriptor.yaml` owns, so a new constructor must be added there by hand or it falls
-  to `_ => None` and becomes unchecked. A third encoder, `search_type`, mirrors `src/builtins/typing`.
-- `prototype` (`body.rs`) translates builtin `types` strings via the hand-written `find::Ty`
-  parser and `panic!`s on any shape besides `number`/`type`/names/`union`/`list_of`; only a unit
-  test guards adding a builtin whose prototype uses `map_of`, `optional` or `function_of`.
+  `std/type_descriptor.yaml` owns (`structural` shares the type-only ones with builtin
+  prototypes), so a new constructor must be added there by hand or it becomes unchecked.
+  A third encoder, `search_type`, mirrors `src/builtins/typing`.
 - Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` classes:
   `strict` (`source.rs`, scalar builtins and `integer|float|boolean`), `infer_call` (~25 arms),
   `eval.rs` engine dispatch and `snapshot/validate.rs` (`map|filter|each|fold|until`).
