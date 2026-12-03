@@ -577,7 +577,8 @@ HELIX_DOCKER_SUDO=1 ./manage.py test --suite docker_facts
 
 `host_facts` is a normal suite covering schemas, pure parsers, selector admission,
 large package inventories against independent Python expectations, custom JSON
-facts, partial failures, command budgets and pure configuration/review equality.
+facts, partial failures, command budgets, pure configuration/review equality and the
+exact grants of the read-only example (from refusals, without observing the host).
 `docker_facts` is explicit opt-in authority for a digest-pinned Ubuntu 26.10 amd64
 image. It reuses supervised Docker commands, SSH keys and label-owned cleanup;
 checks local and real SSH observations independently; and exercises fixture

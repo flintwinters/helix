@@ -1,5 +1,6 @@
 """Facts parser, observation and dependency contracts with independent Python oracles."""
 import json
+import re
 import tempfile
 from pathlib import Path
 import yaml
@@ -85,6 +86,17 @@ def verify(h):
         assert result['status'] == 'inaccessible' and result['diagnostic'], (name, result)
     result = run('denied', c('facts.gather', None, lit(request)), perform=True)
     assert all(v['status'] == 'inaccessible' for v in result['facts'].values())
+    # The documented read-only example needs exactly these command grants. Without grants no
+    # observer runs (no host observation); each refusal names the grant that would admit it.
+    example = h.helix('perform', 'tests/programs/facts_observe.yaml')
+    (artifacts / 'facts_observe.state.yaml').write_text(example.stderr)
+    assert h.malformed_state(example.stderr, example.returncode) is None, example
+    gathered = yaml.safe_load(example.stderr)['root']['snapshot']
+    refusals = [*gathered['facts'].values(), gathered['started'], gathered['finished']]
+    assert all(v['status'] == 'inaccessible' and v['diagnostic']['kind'] == 'capability' for v in refusals), refusals
+    grants = {re.search(r'`(--allow-\S+ \S+)`$', v['diagnostic']['message']).group(1) for v in refusals}
+    assert grants == {f'--allow-command {program}' for program in
+                      ('getconf', 'awk', 'findmnt', 'ip', 'dpkg-query', 'sh', 'cat', 'date')}, grants
     # Trusted custom observers receive arguments byte-for-byte; no shell interpolation.
     payload = '$(touch runtime/facts-injection); `id`; " ; \\ newline\n'
     decl['value_type'] = r('string')

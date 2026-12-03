@@ -8,7 +8,7 @@ pub(crate) mod http;
 use failure::{Failure, Reply, fault, io_fault};
 #[path = "effects/host.rs"]
 mod host;
-use host::{require, object, authorized};
+use host::{require, denied, object, authorized};
 #[path = "effects/sqlite.rs"]
 mod sqlite;
 #[path = "effects/fetch.rs"]
@@ -114,16 +114,16 @@ impl EffectHost {
             }
             "env" => {
                 let name = text(payload)?;
-                require(self.env_names.contains(name), "environment variable")?;
+                require(self.env_names.contains(name), &format!("environment variable `{name}`"), &format!("`--allow-env {name}`"))?;
                 match std::env::var(name) {
                     Ok(value) => Ok(Yaml::String(value)),
                     Err(std::env::VarError::NotPresent) => Ok(Yaml::Null),
                     Err(error) => Err(io_fault(error)),
                 }
             }
-            "stdin" => { require(self.allow_stdin, "stdin")?; read_text(std::io::stdin()).map(Yaml::String) }
+            "stdin" => { require(self.allow_stdin, "stdin", "`--allow-stdin`")?; read_text(std::io::stdin()).map(Yaml::String) }
             "stdout" => {
-                require(self.allow_stdout, "stdout")?;
+                require(self.allow_stdout, "stdout", "`--allow-stdout`")?;
                 let value = text(payload)?;
                 if value.len() > LIMIT { return Err(oversized("stdout text")); }
                 let mut output = std::io::stdout().lock();
@@ -133,7 +133,7 @@ impl EffectHost {
             }
             "command" => {
                 let program = text(&payload["program"])?;
-                require(self.commands.contains(program), "command executable")?;
+                require(self.commands.contains(program), &format!("command executable `{program}`"), &format!("`--allow-command {program}`"))?;
                 let args = payload["args"].as_vec().ok_or_else(|| fault("type", "command args must be a list of strings"))?;
                 let args = args.iter().map(text).collect::<Result<Vec<_>, _>>()?;
                 let (code, stdout, stderr) = command::capture(program, &args, self.control(effect_id, command_input(&payload["stdin"])?))?;
@@ -141,7 +141,7 @@ impl EffectHost {
             }
             "ssh_command" | "ssh_file_read" | "ssh_file_write" => {
                 let alias = text(&payload["host"])?;
-                let target = self.ssh_targets.get(alias).ok_or_else(|| fault("capability", "SSH target capability not granted"))?;
+                let target = self.ssh_targets.get(alias).ok_or_else(|| denied(&format!("SSH target `{alias}`"), &format!("`--allow-ssh {alias},host=H,known_hosts=FILE`")))?;
                 ssh::run(operation, target, ssh::Mux { dir: self.ssh_control_dir.as_deref() }, payload, command::Control {
                     // Spelled out: `target` and the mux directory still borrow other fields of `self`.
                     policy: &self.command_policy, cancellation: &self.cancellation,
@@ -152,7 +152,7 @@ impl EffectHost {
             "http" => {
                 let request = fetch::parse(payload)?;
                 let origin = origin(request.url)?;
-                require(self.http_origins.contains(origin), "HTTP origin")?;
+                require(self.http_origins.contains(origin), &format!("HTTP origin `{origin}`"), &format!("`--allow-http {origin}`"))?;
                 // No redirects, proxies, curl config files, cookies or URL globbing. Grant is exact origin.
                 // Method, headers and body travel as a config on stdin, never argv.
                 // The body plus the appended status line ("\n" and three digits) fits the LIMIT output ceiling.
@@ -174,12 +174,12 @@ impl EffectHost {
                 Ok(object([("status", Yaml::Integer(status)), ("body", Yaml::String(output))]))
             }
             "time" => {
-                require(self.allow_time, "time")?;
+                require(self.allow_time, "time", "`--allow-time`")?;
                 let now = match self.fixed_time { Some(now) => now, None => SystemTime::now().duration_since(UNIX_EPOCH).map_err(io_fault)?.as_millis().try_into().map_err(io_fault)? };
                 Ok(Yaml::Integer(now))
             }
             "random" => {
-                require(self.allow_random, "random")?;
+                require(self.allow_random, "random", "`--allow-random`")?;
                 let value = if let Some(seed) = self.random_seed.as_mut() {
                     next_random(seed)
                 } else {

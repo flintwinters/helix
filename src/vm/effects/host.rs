@@ -73,8 +73,12 @@ impl EffectHost {
     }
 }
 
-pub(super) fn require(granted: bool, name: &str) -> Result<(), Failure> {
-    if granted { Ok(()) } else { Err(fault("capability", &format!("{name} capability not granted"))) }
+/// Refuses an ungranted capability, naming the caller grant that would admit it.
+pub(super) fn require(granted: bool, name: &str, grant: &str) -> Result<(), Failure> {
+    if granted { Ok(()) } else { Err(denied(name, grant)) }
+}
+pub(super) fn denied(name: &str, grant: &str) -> Failure {
+    fault("capability", &format!("{name} capability not granted; the caller grants it with {grant}"))
 }
 /// Operating-system randomness for effects that are not seeded.
 pub(super) fn urandom<const N: usize>() -> Result<[u8; N], Failure> {
@@ -117,6 +121,8 @@ pub(super) fn authorized(path: &str, roots: &[PathBuf], write: bool) -> Result<P
         let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
         parent.canonicalize().map_err(io_fault)?.join(path.file_name().ok_or_else(|| fault("io", "missing filename"))?)
     } else { path.canonicalize().map_err(io_fault)? };
-    require(roots.iter().any(|root| root.canonicalize().is_ok_and(|root| resolved.starts_with(root))), "file path")?;
+    let flag = if write { "--allow-write" } else { "--allow-read" };
+    require(roots.iter().any(|root| root.canonicalize().is_ok_and(|root| resolved.starts_with(root))),
+        &format!("file path `{}`", resolved.display()), &format!("`{flag} ROOT` for a directory containing it"))?;
     Ok(resolved)
 }

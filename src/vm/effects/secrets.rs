@@ -38,7 +38,7 @@ impl EffectHost {
                 return Err(fault("secret", "invalid secret handle"));
             }
             let name = handle["ref"].as_str().ok_or_else(|| fault("secret", "invalid secret handle"))?;
-            let path = self.secret_files.get(name).ok_or_else(|| fault("capability", "secret capability not granted"))?;
+            let path = self.secret_files.get(name).ok_or_else(|| super::denied(&format!("secret `{name}`"), &format!("`--allow-secret {name}=FILE`")))?;
             let mut options = std::fs::OpenOptions::new();
             options.read(true);
             #[cfg(unix)] {

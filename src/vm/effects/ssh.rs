@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use yaml_rust2::Yaml;
 use super::command::{self, Control};
 use super::failure::{Failure, fault};
-use super::host::{object, urandom};
+use super::host::{denied, object, urandom};
 
 /// One caller-authorized remote target, addressed from source only by its alias.
 #[derive(Clone, Debug, Default, Hash)]
@@ -151,7 +151,7 @@ fn execute<'a>(target: &SshTarget, mux: Mux<'a>, words: Vec<String>, become_user
     if words.iter().any(|word| word.contains('\0')) { return Err(fault("type", "remote arguments cannot contain NUL")); }
     if let Some(user) = become_user {
         if !target.become_users.contains(user) {
-            return Err(fault("capability", "SSH escalation identity not granted for this target"));
+            return Err(denied(&format!("SSH escalation identity `{user}` on this target"), &format!("`become={user}` in the target's `--allow-ssh` grant")));
         }
     }
     let nonce = nonce()?;

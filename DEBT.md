@@ -54,7 +54,6 @@
 - `tooling/test_policy.py` re-encodes planning/rerun rules that `tooling/test_policy.yaml`
   states (e.g. rerun of `golden`/`robustness` after `standard_library`); changes must be made
   twice. Unclear whether this duplication is deliberate independent validation.
-- `tests/programs/facts_observe.yaml` is referenced only by prose in LIBRARY.md; no suite runs it.
 - Three overlapping YAML loaders (`test_policy.ReportLoader`, `source_format.SourceLoader`,
   `test_runner.load_yaml`) plus ~25 raw `yaml.safe_load` calls; duplicate keys are rejected only
   in some paths.
