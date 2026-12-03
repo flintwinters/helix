@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use yaml_rust2::Yaml;
 use super::command::{self, Control};
 use super::failure::{Failure, fault};
+use super::host::{object, urandom};
 
 /// One caller-authorized remote target, addressed from source only by its alias.
 #[derive(Clone, Debug, Default, Hash)]
@@ -130,10 +131,7 @@ if [ -n "$user" ]; then
 else "$@"; rc=$?; printf '\n%s exit %s\n' "$nonce" "$rc"; fi"#;
 
 fn nonce() -> Result<String, Failure> {
-    use std::io::Read;
-    let mut bytes = [0; 16];
-    std::fs::File::open("/dev/urandom").and_then(|mut file| file.read_exact(&mut bytes)).map_err(super::failure::io_fault)?;
-    Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
+    Ok(urandom::<16>()?.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
 /// One remote execution: quoting, escalation, optional stdin, and classification of failures.
@@ -177,9 +175,6 @@ fn execute<'a>(target: &SshTarget, mux: Mux<'a>, words: Vec<String>, become_user
     })
 }
 
-fn object<const N: usize>(fields: [(&str, Yaml); N]) -> Yaml {
-    Yaml::Hash(fields.into_iter().map(|(key, value)| (Yaml::String(key.into()), value)).collect())
-}
 fn string<'a>(payload: &'a Yaml, field: &str) -> Result<&'a str, Failure> {
     payload[field].as_str().ok_or_else(|| fault("type", &format!("ssh payload `{field}` must be a string")))
 }

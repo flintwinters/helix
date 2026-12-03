@@ -51,6 +51,11 @@ pub struct CommandProgress {
 }
 pub type ProgressCallback = Box<dyn FnMut(&CommandProgress) -> Result<(), Failure> + Send>;
 
+/// Whether the host's own flag or the process-wide signal flag asks effects to stop.
+pub(super) fn cancelled(cancellation: &AtomicBool, signal: Option<&'static AtomicBool>) -> bool {
+    cancellation.load(Ordering::Relaxed) || signal.is_some_and(|flag| flag.load(Ordering::Relaxed))
+}
+
 pub(super) struct Control<'a> {
     pub policy: &'a CommandPolicy,
     pub cancellation: &'a AtomicBool,
@@ -79,8 +84,7 @@ impl Run<'_> {
         Ok(())
     }
     fn check(&mut self) -> Result<(), Failure> {
-        if self.control.cancellation.load(Ordering::Relaxed)
-            || self.control.cancellation_signal.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+        if cancelled(self.control.cancellation, self.control.cancellation_signal) {
             return Err(fault("cancelled", "command cancelled; external changes may already have occurred"));
         }
         if self.started.elapsed() >= Duration::from_millis(self.control.policy.timeout_ms) {

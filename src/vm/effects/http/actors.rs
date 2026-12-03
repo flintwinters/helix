@@ -77,7 +77,7 @@ pub(super) async fn start(options: &Value, parent_promises: &[Value], host: &Eff
                 let message = tokio::select! {
                     message = messages.recv() => match message { Some(message) => message, None => break },
                     _ = tokio::time::sleep(Duration::from_millis(10)) => {
-                        if cancelled(&host) { break; }
+                        if host.cancelled() { break; }
                         continue;
                     }
                 };

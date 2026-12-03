@@ -1,7 +1,7 @@
 //! Caller-owned grants, ceilings and shared file authorization, separate from dispatch.
 use std::{collections::{BTreeMap,BTreeSet}, path::{Path,PathBuf}, sync::{Arc,atomic::AtomicBool}};
 use yaml_rust2::Yaml;
-use super::{command::{CommandPolicy,ProgressCallback}, ssh::SshTarget, failure::{Reply,Failure,fault,io_fault}};
+use super::{command::{self,CommandPolicy,ProgressCallback}, ssh::SshTarget, failure::{Reply,Failure,fault,io_fault}};
 
 #[derive(Clone, Debug)]
 pub struct ServerPolicy {
@@ -63,8 +63,25 @@ pub struct EffectHost {
     pub exit_code: u8,
 }
 
+impl EffectHost {
+    pub(super) fn cancelled(&self) -> bool { command::cancelled(&self.cancellation, self.cancellation_signal) }
+    /// A child process under this host's command policy, cancellation and progress reporting.
+    pub(super) fn control<'a>(&'a mut self, effect_id: u64, stdin: Option<&'a [u8]>) -> command::Control<'a> {
+        command::Control { policy: &self.command_policy, cancellation: &self.cancellation,
+            cancellation_signal: self.cancellation_signal, progress: &mut self.command_progress,
+            effect_id, cwd: None, stdin }
+    }
+}
+
 pub(super) fn require(granted: bool, name: &str) -> Result<(), Failure> {
     if granted { Ok(()) } else { Err(fault("capability", &format!("{name} capability not granted"))) }
+}
+/// Operating-system randomness for effects that are not seeded.
+pub(super) fn urandom<const N: usize>() -> Result<[u8; N], Failure> {
+    use std::io::Read;
+    let mut bytes = [0; N];
+    std::fs::File::open("/dev/urandom").and_then(|mut file| file.read_exact(&mut bytes)).map_err(io_fault)?;
+    Ok(bytes)
 }
 pub(super) fn object<const N: usize>(fields: [(&str, Yaml); N]) -> Yaml {
     Yaml::Hash(fields.into_iter().map(|(key, value)| (Yaml::String(key.into()), value)).collect())

@@ -15,21 +15,26 @@ mod actors;
 #[path = "http/static_files.rs"]
 mod static_files;
 
+/// A request worker inherits the server's grants but neither serves, reads stdin, reports
+/// progress nor sets the exit code. The exhaustive destructuring makes every new grant a
+/// compile error here until it is decided.
 fn worker_host(parent: &EffectHost) -> EffectHost {
+    let EffectHost {
+        read_roots, write_roots, env_names, commands, secret_files, command_policy, cancellation,
+        cancellation_signal, http_origins, ssh_targets, ssh_control_dir, allow_stdout, allow_time,
+        allow_random, args, fixed_time, random_seed,
+        command_progress: _, listen_addresses: _, server_policy: _, server_progress: _,
+        allow_stdin: _, exit_code: _,
+    } = parent;
     EffectHost {
-        read_roots: parent.read_roots.clone(), write_roots: parent.write_roots.clone(),
-        env_names: parent.env_names.clone(), commands: parent.commands.clone(),
-        secret_files: parent.secret_files.clone(), command_policy: parent.command_policy.clone(),
-        cancellation: parent.cancellation.clone(), cancellation_signal: parent.cancellation_signal,
-        http_origins: parent.http_origins.clone(), ssh_targets: parent.ssh_targets.clone(),
-        ssh_control_dir: parent.ssh_control_dir.clone(), allow_stdout: parent.allow_stdout,
-        allow_time: parent.allow_time, allow_random: parent.allow_random, args: parent.args.clone(),
-        fixed_time: parent.fixed_time, random_seed: parent.random_seed,
+        read_roots: read_roots.clone(), write_roots: write_roots.clone(), env_names: env_names.clone(),
+        commands: commands.clone(), secret_files: secret_files.clone(), command_policy: command_policy.clone(),
+        cancellation: cancellation.clone(), cancellation_signal: *cancellation_signal,
+        http_origins: http_origins.clone(), ssh_targets: ssh_targets.clone(),
+        ssh_control_dir: ssh_control_dir.clone(), allow_stdout: *allow_stdout, allow_time: *allow_time,
+        allow_random: *allow_random, args: args.clone(), fixed_time: *fixed_time, random_seed: *random_seed,
         ..EffectHost::default()
     }
-}
-fn cancelled(host: &EffectHost) -> bool {
-    host.cancellation.load(Ordering::Relaxed) || host.cancellation_signal.is_some_and(|flag| flag.load(Ordering::Relaxed))
 }
 fn invoke(function: Arc<Function>, args: Vec<Value>, promises: &[Value]) -> Result<Vm, String> {
     validate_function(&function,args.len())?;
@@ -40,7 +45,7 @@ fn invoke(function: Arc<Function>, args: Vec<Value>, promises: &[Value]) -> Resu
 }
 async fn execute(mut vm: Vm, mut host: EffectHost, deadline: Instant, actors: Option<Arc<actors::Actors>>, owner: Option<String>) -> Result<Value, String> {
     loop {
-        if cancelled(&host) || Instant::now() >= deadline { return Err("worker cancelled or deadline exceeded".into()); }
+        if host.cancelled() || Instant::now() >= deadline { return Err("worker cancelled or deadline exceeded".into()); }
         // Bounded quanta let transport and other workers progress even on one core.
         for _ in 0..128 {
             if !matches!(vm.status(), Status::Ready | Status::Running) { break; }
@@ -151,7 +156,7 @@ pub(super) fn serve(host: &mut EffectHost, vm: &Vm) -> Reply {
         let mut workers = JoinSet::new();
         let (work_tx, mut work_rx) = tokio::sync::mpsc::channel::<(Vm, EffectHost, Instant, tokio::sync::oneshot::Sender<Result<(Value, tokio::sync::OwnedSemaphorePermit), String>>, tokio::sync::OwnedSemaphorePermit)>(policy.handlers);
         loop {
-            if cancelled(&template) || max_requests.is_some_and(|max| count.load(Ordering::Relaxed) >= max) { break; }
+            if template.cancelled() || max_requests.is_some_and(|max| count.load(Ordering::Relaxed) >= max) { break; }
             tokio::select! {
                 Some((machine, worker, deadline, reply, permit)) = work_rx.recv() => {
                     let actors = actors.clone();

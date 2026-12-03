@@ -1,7 +1,6 @@
 //! Caller-owned host capabilities. Source and saved state cannot grant authority.
 use std::io::{Read, Write};
 use std::time::{SystemTime, UNIX_EPOCH};
-use std::sync::atomic::Ordering;
 #[path = "effects/failure.rs"]
 mod failure;
 #[path = "effects/http.rs"]
@@ -56,8 +55,7 @@ impl EffectHost {
             return false;
         }
         let Some(request) = vm.pending_effect() else { return false; };
-        if self.cancellation.load(Ordering::Relaxed)
-            || self.cancellation_signal.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+        if self.cancelled() {
             *vm = vm.signal(object([("kind", Yaml::String("cancelled".into()))]));
             return false;
         }
@@ -130,17 +128,14 @@ impl EffectHost {
                 require(self.commands.contains(program), "command executable")?;
                 let args = payload["args"].as_vec().ok_or_else(|| fault("type", "command args must be a list of strings"))?;
                 let args = args.iter().map(text).collect::<Result<Vec<_>, _>>()?;
-                let (code, stdout, stderr) = command::capture(program, &args, command::Control {
-                    policy: &self.command_policy, cancellation: &self.cancellation,
-                    cancellation_signal: self.cancellation_signal, progress: &mut self.command_progress, effect_id,
-                    cwd: None, stdin: command_input(&payload["stdin"])?,
-                })?;
+                let (code, stdout, stderr) = command::capture(program, &args, self.control(effect_id, command_input(&payload["stdin"])?))?;
                 Ok(object([("code", Yaml::Integer(code)), ("stdout", Yaml::String(stdout)), ("stderr", Yaml::String(stderr))]))
             }
             "ssh_command" | "ssh_file_read" | "ssh_file_write" => {
                 let alias = text(&payload["host"])?;
                 let target = self.ssh_targets.get(alias).ok_or_else(|| fault("capability", "SSH target capability not granted"))?;
                 ssh::run(operation, target, ssh::Mux { dir: self.ssh_control_dir.as_deref() }, payload, command::Control {
+                    // Spelled out: `target` and the mux directory still borrow other fields of `self`.
                     policy: &self.command_policy, cancellation: &self.cancellation,
                     cancellation_signal: self.cancellation_signal, progress: &mut self.command_progress, effect_id,
                     cwd: None, stdin: None,
@@ -155,9 +150,9 @@ impl EffectHost {
                 let mut args = vec!["-q", "--silent", "--show-error", "--globoff", "--noproxy", "*", "--proto", "=http,https", "--max-time", "8", "--max-filesize", "1048576", "--write-out", "\n%{http_code}"];
                 if !request.config.is_empty() { args.extend(["--config", "-"]); }
                 args.extend(["--url", request.url]);
-                let (code, mut output, error) = command::capture("curl", &args, command::Control { policy: &CommandPolicy::default(),
-                    cancellation: &self.cancellation, cancellation_signal: self.cancellation_signal,
-                    progress: &mut None, effect_id, cwd: None, stdin: (!request.config.is_empty()).then_some(request.config.as_bytes()) })?;
+                // Outbound HTTP has its own fixed ceilings and reports no command progress.
+                let (code, mut output, error) = command::capture("curl", &args, command::Control { policy: &CommandPolicy::default(), progress: &mut None,
+                    ..self.control(effect_id, (!request.config.is_empty()).then_some(request.config.as_bytes())) })?;
                 if code != 0 { return Err(fault("http", &error)); }
                 let (body, status) = output.rsplit_once('\n').ok_or_else(|| fault("http", "missing HTTP status"))?;
                 let status = status.parse::<i64>().map_err(io_fault)?;
@@ -174,9 +169,7 @@ impl EffectHost {
                 let value = if let Some(seed) = self.random_seed.as_mut() {
                     next_random(seed)
                 } else {
-                    let mut bytes = [0; 8];
-                    std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut bytes)).map_err(io_fault)?;
-                    u64::from_le_bytes(bytes) >> 1
+                    u64::from_le_bytes(host::urandom()?) >> 1
                 };
                 Ok(Yaml::Integer(value as i64))
             }
