@@ -46,7 +46,7 @@ class Server:
 
 
 @contextmanager
-def loopback_sshd(base, sshd, name, authorized_pub):
+def loopback_sshd(base, sshd, name, authorized_pub, extra=()):
     """One unprivileged sshd; INFO logging records every accepted authentication for independent counting."""
     directory = base / name
     directory.mkdir()
@@ -59,7 +59,7 @@ def loopback_sshd(base, sshd, name, authorized_pub):
     config.write_text('\n'.join([
         f'Port {port}', 'ListenAddress 127.0.0.1', f'HostKey {host_key}', f'PidFile {directory / "sshd.pid"}',
         f'AuthorizedKeysFile {authorized}', 'PasswordAuthentication no', 'KbdInteractiveAuthentication no',
-        'PubkeyAuthentication yes', 'UsePAM no', 'StrictModes no', 'AllowTcpForwarding yes', 'LogLevel INFO', '']))
+        'PubkeyAuthentication yes', 'UsePAM no', 'StrictModes no', 'AllowTcpForwarding yes', 'LogLevel INFO', *extra, '']))
     log_path = directory / 'sshd.log'
     log = log_path.open('w')
     server = subprocess.Popen([sshd, '-D', '-e', '-f', str(config)], stdout=log, stderr=log)
@@ -295,6 +295,51 @@ def verify(h):
             # A prerequisite check that cannot reach the host is an error, never an empty gap list.
             result, state = run(json.dumps({'$call': ['let', {'s': {'$call': ['import', 'std:ssh']}}, helper('check', 'box', None, [])]}), *grant(identity=other_key))
             assert result.returncode == 1 and state['error']['kind'] == 'ssh_auth', state
+
+            # `std:ssh.tools` is exactly what the SSH file effects invoke remotely: against a server whose remote PATH holds only
+            # those tools a write/read round trip works, and withholding any one breaks it (and `check` names it).
+            tools = library({'$ref': 's.tools'})
+            toolsdir = base / 'tools'
+            toolsdir.mkdir()
+            def provide(name):
+                (toolsdir / name).symlink_to(shutil.which(name))
+            for name in tools:
+                provide(name)
+            with loopback_sshd(base, sshd, 'restricted', client_pub, extra=[f'SetEnv PATH={toolsdir}']) as restricted:
+                restricted_known = base / 'restricted_known_hosts'
+                restricted_known.write_text(restricted.known_line())
+                narrow = grant(known_hosts=restricted_known, target_port=restricted.port)
+                reply = ok({'host': 'box', 'program': 'sh', 'args': ['-c', 'echo "$PATH"']}, *narrow)
+                assert reply['stdout'] == f'{toolsdir}\n', ('sshd did not restrict the remote PATH', reply)
+                written = base / 'restricted-file'
+                def round_trip():
+                    result, state = run(json.dumps({'$call': ['list',
+                        {'$call': ['effect', 'ssh_file_write', {'$literal': {'host': 'box', 'path': str(written), 'text': 'tools'}}]},
+                        {'$call': ['effect', 'ssh_file_read', {'$literal': {'host': 'box', 'path': str(written)}}]}]}), *narrow)
+                    return result.returncode == 0 and state['root'] == [None, 'tools']
+                assert round_trip(), f'the SSH file effects need a remote tool missing from std:ssh.tools {tools}'
+                def leftovers():
+                    return sorted(path.name for path in base.glob('restricted-file.helix.*'))
+                for name in tools:
+                    (toolsdir / name).unlink()
+                    if name == 'rm':
+                        # `rm` runs only when a write fails after staging: withhold `mv` too and the temporary file stays behind.
+                        (toolsdir / 'mv').unlink()
+                        assert not round_trip() and leftovers(), leftovers()
+                        provide('mv')
+                        for path in base.glob('restricted-file.helix.*'):
+                            path.unlink()
+                    else:
+                        assert not round_trip(), f'withholding {name} did not break the SSH file effects; drop it from std:ssh.tools'
+                    if name != 'sh':
+                        result, state = run(json.dumps({'$call': ['let', {'s': {'$call': ['import', 'std:ssh']}}, helper('check', 'box', None, [])]}), *narrow)
+                        assert result.returncode == 0 and state['root']['missing'] == [name], (name, state)
+                    provide(name)
+                # With `rm` present, the same failed write cleans up after itself.
+                (toolsdir / 'mv').unlink()
+                assert not round_trip() and not leftovers(), leftovers()
+                provide('mv')
+                assert round_trip()
 
             # Agent authentication: with no identity grant, keys come from the caller's ssh-agent, never from source.
             agent_socket = control_parent / 'agent.sock'

@@ -114,5 +114,5 @@ run: !call
 script: "for tool do command -v \"$tool\" >/dev/null 2>&1 || printf '%s\\n' \"$tool\"; done"
 text: !call [import, "std:text"]
 # Tools the `ssh_file_read` and `ssh_file_write` effects invoke on the remote host (`sh` itself must exist
-# for any request to run). Escalation adds `sudo`.
+# for any request to run). Escalation adds `sudo`. The ssh_host suite proves the list exact against a restricted PATH.
 tools: [sh, cat, mktemp, wc, chmod, mv, rm]

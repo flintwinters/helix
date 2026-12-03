@@ -43,7 +43,6 @@
   should be derived from the other.
 - Local `file_write` and `sqlite` check a canonicalized path and then reopen it by name, so a
   concurrent swap of a parent directory still escapes the root (no `openat`/`O_NOFOLLOW` walk).
-- std:ssh `tools`, the Rust remote scripts and HOST.md each list required remote tools separately.
 
 ## Standard library coverage
 
