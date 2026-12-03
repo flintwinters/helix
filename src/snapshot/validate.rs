@@ -242,21 +242,46 @@ pub(crate) fn next(e: &Evaluator) -> R<()> {
     if matches!(e.answer, Some(Err(_))) {
         return Ok(());
     }
-    let needs = !matches!(
-        r,
+    // Exhaustive so that a new continuation must decide whether it consumes a result.
+    let needs = match r {
         Request::Eval(_)
-            | Request::Finish(..)
-            | Request::CallTrace(..)
-            | Request::CallEnd { .. }
-            | Request::Apply(..)
-            | Request::Call(..)
-            | Request::CallArgument(..)
-            | Request::Parameters { .. }
-            | Request::Iterate(_)
-            | Request::Atomic(_)
-            | Request::SignatureOf(..)
-            | Request::TypeEnd { .. }
-    );
+        | Request::Finish(..)
+        | Request::CallTrace(..)
+        | Request::CallEnd { .. }
+        | Request::Apply(..)
+        | Request::Call(..)
+        | Request::CallArgument(..)
+        | Request::Parameters { .. }
+        | Request::Iterate(_)
+        | Request::Atomic(_)
+        | Request::SignatureOf(..)
+        | Request::TypeEnd { .. } => false,
+        Request::Actor(..)
+        | Request::Project { .. }
+        | Request::Collect { .. }
+        | Request::Serve(..)
+        | Request::CallResolved(..)
+        | Request::ShareBinding { .. }
+        | Request::SharedBodyEnd { .. }
+        | Request::BodyEnd { .. }
+        | Request::ResultAnnotation(..)
+        | Request::ResultChecked(..)
+        | Request::ParameterType { .. }
+        | Request::ParameterChecked { .. }
+        | Request::Branch { .. }
+        | Request::Try(_)
+        | Request::Finally(_)
+        | Request::Cleanup(_)
+        | Request::Iterated { .. }
+        | Request::UntilTest(_)
+        | Request::UntilNext(_)
+        | Request::FormValue { .. }
+        | Request::Refine(..)
+        | Request::Refined(..)
+        | Request::PredicateEnd(..)
+        | Request::SignatureSlot(..)
+        | Request::AdvanceChild => true,
+    };
     if needs && e.answer.is_none() {
         return Err("continuation requires an intermediate result".into());
     }
@@ -266,9 +291,6 @@ pub(crate) fn next(e: &Evaluator) -> R<()> {
     ) && !matches!(e.answer, Some(Ok(Value::Array(_))))
     {
         return Err("annotation continuation requires violation data".into());
-    }
-    if matches!(r, Request::AdvanceChild) && !matches!(e.answer, Some(Ok(Value::Machine(_)))) {
-        return Err("child continuation requires a machine".into());
     }
     Ok(())
 }

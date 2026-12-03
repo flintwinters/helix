@@ -22,8 +22,6 @@
   lookups), `eval/atomic.rs` (policy lookups, `Request::Atomic` shapes), `vm.rs` (`evaluator`
   unwraps, `take_child`), `graph/scope.rs`. `snapshot/validate::next` covers only some of them;
   which are reachable from a crafted snapshot is unmeasured. Fuzz restore to find out.
-- `snapshot/validate.rs` repeats the `AdvanceChild` answer check, and decides "needs an answer"
-  by a negative `!matches!` list of `Request` variants, so a new variant silently needs one.
 - `http_serve` is special-cased inline in `eval.rs`'s `Apply` arm (re-extracts options with
   `unwrap`, passes the site as fake argument nodes) instead of living with the effects.
 - `Graph::segments` linearly scans each parent's children to find a child's key/index, making
