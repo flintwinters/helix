@@ -3,10 +3,10 @@ use super::{Status, Vm};
 use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
 use yaml_rust2::Yaml;
 use serde_json::{Value as J, json};
+use crate::snapshot::MAX_BYTES;
 
 const MAX_PARTICIPANTS: usize = 128;
 const MAX_DELIVERIES: usize = 100_000;
-const MAX_BYTES: usize = 32 * 1024 * 1024;
 
 /// Immutable participant versions and their committed message deliveries.
 #[derive(Clone, Debug)]
@@ -162,10 +162,11 @@ impl PromisedSystem {
             machines.insert(name.clone(), vm.snapshot_tree()?);
         }
         let text = serde_json::to_string_pretty(&json!({"format":"helix-promised-system", "version":1,
-            "machines":machines,"deliveries":self.deliveries,"cursor":self.cursor})).map_err(|e| e.to_string())?;
-        if text.len() >= MAX_BYTES { return Err("promised system exceeds snapshot byte budget".into()); }
+            "machines":machines,"deliveries":self.deliveries,"cursor":self.cursor})).map_err(|e| e.to_string())? + "\n";
+        // The same bound `restore` applies to the emitted text, so every snapshot restores.
+        if text.len() > MAX_BYTES { return Err("promised system exceeds snapshot byte budget".into()); }
         let _: J = serde_json::from_str(&text).map_err(|_| "promised system exceeds JSON nesting budget")?;
-        Ok(text + "\n")
+        Ok(text)
     }
     pub fn restore(text: &str) -> Result<Self, String> {
         if text.len() > MAX_BYTES { return Err("promised system exceeds snapshot byte budget".into()); }
