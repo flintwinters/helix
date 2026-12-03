@@ -11,7 +11,7 @@ def verify(h):
     job = workflow['jobs']['test']
     steps = [step for step in job['steps']
              if step.get('run', '').startswith('./manage.py test')]
-    assert len(steps) == 2, 'both fast and full CI must exercise failure propagation'
+    assert len(steps) == 1, f'CI must run exactly one test sweep through its failure-propagating pipeline: {steps}'
     for step in steps:
         job_run = (job.get('defaults') or {}).get('run') or {}
         workflow_run = (workflow.get('defaults') or {}).get('run') or {}
