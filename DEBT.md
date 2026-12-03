@@ -41,8 +41,6 @@
 
 ## Standard library coverage
 
-- `std:http` `route`/`dispatch` (contract in HTTP.md) and `std:source` `code_at`/
-  `enclosing_functions` have no direct test references; indirect coverage unverified.
 - `std:text.regex` is a contract-free alias of `regex_find` (charter §12 consolidation candidate).
 
 ## Test and tooling infrastructure

@@ -1,0 +1,36 @@
+# route/dispatch select the first exact, case-sensitive {method, path} match, else the
+# explicit fallback; no prefix matching. Handlers are pure functions of the request.
+!call
+  - let
+  - http: !call [import, "std:http"]
+    t: !call [import, "std:test"]
+    reply: !call
+      - fn
+      - [label]
+      - !call
+          - fn
+          - [request]
+          - !call [concat, !ref label, " ", !ref request.method, " ", !ref request.path]
+    routes:
+      - {method: GET, path: /items, handler: !call [reply, first]}
+      - {method: POST, path: /items, handler: !call [reply, post]}
+      - {method: GET, path: /items, handler: !call [reply, shadowed]}
+    handler: !call [http.route, !ref routes, !call [reply, fallback]]
+    request: !call
+      - fn
+      - [method, path]
+      - !call [call, !ref handler, !call [dict, method, !ref method, path, !ref path]]
+  - first_match: !call [t.equal, !call [request, GET, /items], first GET /items]
+    method_selects: !call [t.equal, !call [request, POST, /items], post POST /items]
+    method_case: !call [t.equal, !call [request, get, /items], fallback get /items]
+    path_case: !call [t.equal, !call [request, GET, /Items], fallback GET /Items]
+    no_prefix: !call [t.equal, !call [request, GET, /items/1], fallback GET /items/1]
+    no_trailing_slash: !call [t.equal, !call [request, GET, /items/], fallback GET /items/]
+    no_routes: !call
+      - t.equal
+      - !call [http.dispatch, [], !call [reply, fallback], {method: GET, path: /}]
+      - fallback GET /
+    route_is_dispatch: !call
+      - t.equal
+      - !call [http.dispatch, !ref routes, !call [reply, fallback], {method: POST, path: /items}]
+      - !call [request, POST, /items]
