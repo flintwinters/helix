@@ -56,11 +56,10 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
                 }
             } else {
                 let mut state = system.state();
-                if !stopped && !system.finished() {
-                    if let Yaml::Hash(fields) = &mut state {
+                if !stopped && !system.finished()
+                    && let Yaml::Hash(fields) = &mut state {
                         fields.insert(Yaml::String("status".into()), Yaml::String("budget_exhausted".into()));
                     }
-                }
                 print!("{}", crate::yaml_document(&state));
                 if system.finished() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
             }

@@ -49,11 +49,10 @@ impl Evaluator {
         let identity = (std::sync::Arc::as_ptr(&self.program) as usize, node);
         let limit = self.limits.max_value_size.min(MAX_ANNOTATION_UNITS);
         let cached = self.evaluated_index.nodes.get(&identity).map(|(index, _)| *index);
-        if let Some(index) = cached {
-            if self.refresh_flat_row(index, value) {
+        if let Some(index) = cached
+            && self.refresh_flat_row(index, value) {
                 return;
             }
-        }
         // Reserve small-row headroom. Once nearly full, avoid source-path
         // traversal for new nodes; existing entries still update.
         if cached.is_none() && limit.saturating_sub(self.evaluated_units) < 64 {

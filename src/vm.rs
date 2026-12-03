@@ -114,9 +114,8 @@ impl Vm {
                 };
                 if !self.allows_effect(operation) { return Err("effect history violates promise".into()); }
             }
-            if let Some(request) = self.pending_effect() {
-                if !self.allows_effect(&request.operation) { return Err("pending effect violates promise".into()); }
-            }
+            if let Some(request) = self.pending_effect()
+                && !self.allows_effect(&request.operation) { return Err("pending effect violates promise".into()); }
         }
         if !self.promises.iter().any(crate::builtins::typing::promise::reversible) { return Ok(()); }
         self.snapshot()?;
@@ -134,12 +133,11 @@ impl Vm {
         self.allows_effect(operation) && !self.promises.iter().any(crate::builtins::typing::promise::reversible)
     }
     fn enforce_promises(&mut self, previous: Option<Self>) {
-        if let Some(previous) = previous {
-          if self.verify_promises().is_err() {
+        if let Some(previous) = previous
+          && self.verify_promises().is_err() {
             *self = previous;
             self.promise_failure();
           }
-        }
     }
     fn advance(&mut self) {
         self.advance_with(Evaluator::transition);
@@ -312,8 +310,8 @@ impl Vm {
                 state.annotations_truncated = runner.annotations_truncated;
                 state.memo.extend(runner.memo.clone());
             }
-            if let Some(error) = machine.error.take() {
-                if !self.errors.iter().any(|e| {
+            if let Some(error) = machine.error.take()
+                && !self.errors.iter().any(|e| {
                     e.reference == error.reference
                         && e.kind == error.kind
                         && e.message == error.message
@@ -330,7 +328,6 @@ impl Vm {
                 }) {
                     self.errors.push(error)
                 }
-            }
         }
         self.evaluator = Some(evaluator);
         if self.errors.is_empty() {
@@ -424,11 +421,10 @@ impl Vm {
             crate::model::string("status"),
             crate::model::string(self.status.as_str()),
         );
-        if let Some(evaluator) = &self.evaluator {
-            if let Value::Hash(state) = evaluator.inspection() {
+        if let Some(evaluator) = &self.evaluator
+            && let Value::Hash(state) = evaluator.inspection() {
                 fields.extend(state)
             }
-        }
         self.effect_fields(&mut fields);
         if let Some(evaluator) = self.evaluator.as_ref().filter(|e| !e.type_inputs.is_empty()) {
             fields.insert(crate::model::string("type_time_inputs"), Value::Array(evaluator.type_inputs.clone().into()));
@@ -462,19 +458,18 @@ impl Vm {
     }
     pub fn recovery_state_string(&self) -> String {
         let mut state = self.state();
-        if self.status == Status::Error && self.evaluator.as_ref().is_none_or(|e| e.effects.is_empty()) {
-            if let (Some(evaluator), Yaml::Hash(fields)) = (&self.evaluator, &mut state) {
+        if self.status == Status::Error && self.evaluator.as_ref().is_none_or(|e| e.effects.is_empty())
+            && let (Some(evaluator), Yaml::Hash(fields)) = (&self.evaluator, &mut state) {
                 fields.insert(text("recovery"), text(&emit::recovery(&evaluator.program.graph, &evaluator.memo)));
                 if let Some(file) = &self.source_file {
                     fields.insert(text("recovery_file"), text(&file.to_string_lossy()));
                 }
             }
-        }
         emit::document(&state)
     }
     pub fn resume(src: &str) -> Self {
-        if let Ok(graph) = Graph::parse(src) {
-            if let Kind::Map(entries) = graph.kind(ROOT) {
+        if let Ok(graph) = Graph::parse(src)
+            && let Kind::Map(entries) = graph.kind(ROOT) {
                 let field = |name: &str| {
                     entries
                         .iter()
@@ -487,17 +482,15 @@ impl Vm {
                             _ => None,
                         })
                 };
-                if field("status") == Some("error") {
-                    if let Some(source) = field("recovery") {
+                if field("status") == Some("error")
+                    && let Some(source) = field("recovery") {
                         return Self::load_from(
                             source,
                             field("recovery_file").map(Path::new),
                             None,
                         );
                     }
-                }
             }
-        }
         let mut vm = Self::load("null");
         let graph = Graph::parse("null").unwrap();
         vm.fail(graph.error(

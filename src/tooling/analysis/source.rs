@@ -48,12 +48,11 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
         match graph.syntax(id) {
             crate::graph::Syntax::Call(items) => {
                 let actor = graph.form(id);
-                if let Some(name) = actor {
-                    if crate::builtins::arity(name).is_none() && graph.lexical_base(id, name).is_none() {
+                if let Some(name) = actor
+                    && crate::builtins::arity(name).is_none() && graph.lexical_base(id, name).is_none() {
                         errors.push(graph.unbound(items[0], name, true)
                             .to_value().plain_yaml().unwrap());
                     }
-                }
                 if let Some((message, hint)) =
                     actor.and_then(crate::builtins::descriptor).and_then(|found| found.misfit(items.len() - 1))
                 {
@@ -63,17 +62,15 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
                 // are still inspected, including bodies that will never be invoked.
                 if actor == Some("fn") {
                     pending.extend(items.iter().skip(2).rev().copied());
-                    if let Some(params) = items.get(1) {
-                        if let Kind::Seq(params) = graph.kind(*params) {
+                    if let Some(params) = items.get(1)
+                        && let Kind::Seq(params) = graph.kind(*params) {
                             for param in params.iter().rev() {
-                                if let Kind::Seq(pair) = graph.kind(*param) {
-                                    if let Some(annotation) = pair.get(1) {
+                                if let Kind::Seq(pair) = graph.kind(*param)
+                                    && let Some(annotation) = pair.get(1) {
                                         pending.push(*annotation);
                                     }
-                                }
                             }
                         }
-                    }
                 } else {
                     pending.extend(items.iter().rev().copied());
                 }

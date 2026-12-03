@@ -272,8 +272,8 @@ impl<'g> Checker<'g> {
                 // Each operand is a number or a string, and both must be the same kind.
                 let ordered = Ty::Union(vec![Ty::Int, Ty::Float, Ty::Str]);
                 let types = operands.iter().map(|&operand| self.expect(operand, actor.name, &ordered)).collect::<Vec<_>>();
-                if let [Some(a), Some(b)] = types.as_slice() {
-                    if a.below(&ordered) && b.below(&ordered) {
+                if let [Some(a), Some(b)] = types.as_slice()
+                    && a.below(&ordered) && b.below(&ordered) {
                         let same = |kind: &Ty| a.below(kind) && b.below(kind);
                         let may_share = |kind: &Ty| a.overlaps(kind) && b.overlaps(kind);
                         if !may_share(&number) && !may_share(&Ty::Str) {
@@ -284,7 +284,6 @@ impl<'g> Checker<'g> {
                                 actor.name, a.name(), b.name()));
                         }
                     }
-                }
                 Some(Ty::Bool)
             }
             "not" | "and" | "or" => {
@@ -655,11 +654,10 @@ impl<'g> Checker<'g> {
     fn function(&mut self, function: NodeId) {
         if let Ok(parameters) = self.graph.parameters(function) {
             for (_, annotation) in parameters {
-                if let Some(annotation) = annotation {
-                    if self.annotation(annotation).is_none() {
+                if let Some(annotation) = annotation
+                    && self.annotation(annotation).is_none() {
                         self.unchecked_annotation(annotation, "the parameter annotation is outside the supported static type fragment");
                     }
-                }
             }
         }
         let Some(items) = self.graph.call(function) else { return };

@@ -72,11 +72,10 @@ impl Graph {
                         None => &[0],
                     };
                     for &at in operands {
-                        if let Some(&callee) = items.get(at) {
-                            if !self.visible_callee(callee, &identity, &mut pending, all_bodies) {
+                        if let Some(&callee) = items.get(at)
+                            && !self.visible_callee(callee, &identity, &mut pending, all_bodies) {
                                 unproven = unproven.or(Some(id));
                             }
-                        }
                     }
                     pending.extend(items.iter().enumerate().skip(1)
                         .filter(|(index, _)| head != Some("fn") || *index != 2 || all_bodies || invoked)

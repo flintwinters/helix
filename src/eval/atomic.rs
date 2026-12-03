@@ -305,9 +305,8 @@ impl Evaluator {
                         f.message = format!("`{name}` argument {}: {}", i + 1, f.message);
                     }
                     let mut nodes = operation.nodes.clone();
-                    if matches!(name.as_str(), "is" | "violations" | "expect") && f.arg == Some(1) {
-                        if let Some(node) = nodes.get_mut(1) { *node = self.declaration_node(*node); }
-                    }
+                    if matches!(name.as_str(), "is" | "violations" | "expect") && f.arg == Some(1)
+                        && let Some(node) = nodes.get_mut(1) { *node = self.declaration_node(*node); }
                     self.from_fault(operation.site, &nodes, f)
                 }),
             Operation::Violations(value, ty) => builtins::violations(value, ty, &mut pred)
@@ -352,12 +351,11 @@ impl Evaluator {
         } else {
             if let Err(error) = &mut result {
                 if error.kind == "predicate" && error.cause.is_none() { error.cause = operation.cause; }
-            } else if let Operation::Builtin(name, args) = &operation.operation {
-                if name == "expect" {
+            } else if let Operation::Builtin(name, args) = &operation.operation
+                && name == "expect" {
                     self.note_annotation("expect", self.graph().reference(operation.nodes[0]),
                         operation.nodes[1], args[1].clone(), args[0].clone());
                 }
-            }
             self.answer = Some(result);
         }
         Ok(())

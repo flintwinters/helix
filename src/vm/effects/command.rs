@@ -186,12 +186,11 @@ fn attempt(program: &str, args: &[&str], run: &mut Run<'_>) -> Result<(i64, Stri
             if run.bytes == before { std::thread::sleep(Duration::from_millis(5)); }
         }
     })();
-    if result.is_err() && !child.reaped {
-        if let Err((_, cleanup)) = child.finish() {
+    if result.is_err() && !child.reaped
+        && let Err((_, cleanup)) = child.finish() {
             let (kind, message) = result.unwrap_err();
             return Err(fault("cleanup", &format!("{kind}: {message}; process-group cleanup failed: {cleanup}; command outcome is uncertain")));
         }
-    }
     result
 }
 

@@ -159,8 +159,8 @@ impl Checkpoint {
                     .ok_or("invalid reconciled exit code")?
                     as u8;
             }
-            if expected.operation == "random" {
-                if let Some(seed) = checkpoint.random_seed.as_mut() {
+            if expected.operation == "random"
+                && let Some(seed) = checkpoint.random_seed.as_mut() {
                     let next = super::next_random(seed);
                     if observed != &Yaml::Integer(next as i64) {
                         return Err(
@@ -169,7 +169,6 @@ impl Checkpoint {
                         );
                     }
                 }
-            }
         }
         let outcome = super::secrets::protect(&expected.operation, &expected.payload, outcome);
         let resolved = vm.resolve_effect(outcome);

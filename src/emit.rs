@@ -222,8 +222,8 @@ impl Encoded {
             return;
         }
         // A sequence's mapping entry can start directly after its dash.
-        if prefix == "- " {
-            if let Self::Map(entries) = self {
+        if prefix == "- "
+            && let Self::Map(entries) = self {
                 for (index, (key, value)) in entries.iter().enumerate() {
                     if index == 0 {
                         value.layout(indent, &format!("- {key}: "), out, key == "$call" && self.structural());
@@ -233,7 +233,6 @@ impl Encoded {
                 }
                 return;
             }
-        }
         let nested = if prefix.is_empty() {
             indent
         } else {

@@ -94,13 +94,12 @@ fn link_observed(
         allowed,
         files,
     };
-    if let Some(main) = main {
-        if let Ok(path) = main.canonicalize() {
+    if let Some(main) = main
+        && let Ok(path) = main.canonicalize() {
             linker
                 .stack
                 .push((path.display().to_string(), main.display().to_string()));
         }
-    }
     linker.scan(ROOT, &Origin::Dir(dir))?;
     // Presentation follows explicit imports, not implicit builtin implementation edges.
     let mut pending = vec![ROOT];
@@ -164,9 +163,8 @@ impl Linker<'_> {
             match self.graph.syntax(id) {
                 crate::graph::Syntax::Call(items) => {
                     let actor = self.graph.identifier(items[0]);
-                    if let Some(module) = actor.and_then(crate::builtins::policy_module) {
-                        if !policies.contains(&module) { policies.push(module); }
-                    }
+                    if let Some(module) = actor.and_then(crate::builtins::policy_module)
+                        && !policies.contains(&module) { policies.push(module); }
                     if actor == Some("import") && items.len() == 2 {
                         found.push(id);
                     }

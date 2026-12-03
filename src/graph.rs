@@ -602,15 +602,14 @@ impl MarkedEventReceiver for Builder<'_> {
                 }
             }
             Event::SequenceEnd | Event::MappingEnd => {
-                if let Some((id, _)) = self.stack.pop() {
-                    if let Kind::Map(entries) = &mut self.graph.nodes[id].kind {
+                if let Some((id, _)) = self.stack.pop()
+                    && let Kind::Map(entries) = &mut self.graph.nodes[id].kind {
                         entries.sort_by(|a, b| a.0.cmp(&b.0));
                         let children: Vec<NodeId> = entries.iter().map(|(_, child)| *child).collect();
                         for (slot, child) in children.into_iter().enumerate() {
                             self.graph.nodes[child].slot = slot;
                         }
                     }
-                }
             }
             Event::DocumentStart if !self.graph.nodes.is_empty() => {
                 self.fail("parse", "expected exactly one YAML document", at)
@@ -636,20 +635,18 @@ fn infer(text: &str) -> Yaml {
         ".inf" | ".Inf" | ".INF" | "+.inf" | "+.Inf" | "+.INF" | "-.inf" | "-.Inf" | "-.INF"
         | ".nan" | ".NaN" | ".NAN" => Yaml::BadValue,
         _ => {
-            if let Some(digits) = text.strip_prefix("0x") {
-                if !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_hexdigit()) {
+            if let Some(digits) = text.strip_prefix("0x")
+                && !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_hexdigit()) {
                     return i64::from_str_radix(digits, 16)
                         .map(Yaml::Integer)
                         .unwrap_or(Yaml::BadValue);
                 }
-            }
-            if let Some(digits) = text.strip_prefix("0o") {
-                if !digits.is_empty() && digits.bytes().all(|c| (b'0'..=b'7').contains(&c)) {
+            if let Some(digits) = text.strip_prefix("0o")
+                && !digits.is_empty() && digits.bytes().all(|c| (b'0'..=b'7').contains(&c)) {
                     return i64::from_str_radix(digits, 8)
                         .map(Yaml::Integer)
                         .unwrap_or(Yaml::BadValue);
                 }
-            }
             let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
             if !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit()) {
                 return text
@@ -657,15 +654,14 @@ fn infer(text: &str) -> Yaml {
                     .map(Yaml::Integer)
                     .unwrap_or(Yaml::BadValue);
             }
-            if let Ok(value) = text.parse::<f64>() {
-                if text.bytes().any(|b| b.is_ascii_digit()) {
+            if let Ok(value) = text.parse::<f64>()
+                && text.bytes().any(|b| b.is_ascii_digit()) {
                     return if value.is_finite() {
                         Yaml::Real(text.to_string())
                     } else {
                         Yaml::BadValue
                     };
                 }
-            }
             Yaml::String(text.to_string())
         }
     }

@@ -294,12 +294,11 @@ pub fn command(args: &[&str]) -> ExitCode {
         }
     };
     let all = entries();
-    if let Some(scope) = &query.scope {
-        if !all.iter().any(|entry| in_scope(entry, scope)) {
+    if let Some(scope) = &query.scope
+        && !all.iter().any(|entry| in_scope(entry, scope)) {
             let modules: Vec<String> = all.iter().filter_map(|entry| entry.module.clone()).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
             return catalog::unknown("scope", scope, modules.iter().map(String::as_str).chain(["builtins", "std"]), "use builtins, std, or a module name from `helix std`");
         }
-    }
     let structural = !query.takes.is_empty() || query.returns.is_some();
     let mut hits = Vec::new();
     let mut partial = Vec::new();

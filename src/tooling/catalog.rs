@@ -276,8 +276,8 @@ fn signature(graph: &Graph, name: &str, node: NodeId) -> String {
         Syntax::Reference(name) => name.to_string(),
         _ => crate::emit::flow(graph, id),
     };
-    if graph.form(node) == Some("fn") {
-        if let Ok(params) = graph.parameters(node) {
+    if graph.form(node) == Some("fn")
+        && let Ok(params) = graph.parameters(node) {
             let params: Vec<_> = params
                 .into_iter()
                 .map(|(param, ty)| ty.map_or_else(|| param.clone(), |ty| format!("{param}: {}", annotation(ty))))
@@ -285,7 +285,6 @@ fn signature(graph: &Graph, name: &str, node: NodeId) -> String {
             let result = graph.call(node).and_then(|items| items.get(3)).map_or_else(String::new, |&r| format!(" -> {}", annotation(r)));
             return format!("{name}({}){result}", params.join(", "));
         }
-    }
     let value = crate::emit::flow(graph, node);
     match value.char_indices().nth(SHOWN) {
         Some((cut, _)) => format!("{name}: {}…", &value[..cut]),

@@ -106,12 +106,11 @@ pub fn watch(path: &str, interval_ms: u64, iterations: Option<usize>) -> ExitCod
     let mut previous: Option<Snapshot> = None;
     let mut runs = 0;
     loop {
-        if let Some(old) = &previous {
-            if snapshot(old.keys().cloned()) == *old {
+        if let Some(old) = &previous
+            && snapshot(old.keys().cloned()) == *old {
                 std::thread::sleep(Duration::from_millis(interval_ms));
                 continue;
             }
-        }
         let bytes = std::fs::read(path);
         let source = bytes
             .as_ref()

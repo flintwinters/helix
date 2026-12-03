@@ -165,9 +165,8 @@ pub fn run(args: &[String]) -> ExitCode {
         let clean = vm.status() == Status::Finished
             && state["effects"].as_vec().is_none_or(|effects|
                 effects.iter().all(|effect| effect["status"].as_str() == Some("finished")));
-        if clean {
-            if let Err(error) = guard.release() { return checkpoint_error(&error); }
-        }
+        if clean
+            && let Err(error) = guard.release() { return checkpoint_error(&error); }
         // Errors and interruptions deliberately retain the uncertainty marker.
     }
     eprint!("{}", vm.state_string());

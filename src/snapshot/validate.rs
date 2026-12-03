@@ -213,15 +213,14 @@ pub(super) fn evaluator(e: &Evaluator) -> R<()> {
             _ => {}
         }
     }
-    if let Some((_, pending)) = &e.pending_effect {
-        if pending.id != e.effects.len() as u64 + 1
+    if let Some((_, pending)) = &e.pending_effect
+        && (pending.id != e.effects.len() as u64 + 1
             || e.type_time
             || e.inherited_type_time
-            || !e.effects_allowed
+            || !e.effects_allowed)
         {
             return Err("invalid pending effect identity or phase".into());
         }
-    }
     Ok(())
 }
 
