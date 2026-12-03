@@ -247,18 +247,7 @@ impl Evaluator {
                     "effect" => {
                         self.request_effect(site, &nodes, &values)?
                     }
-                    "http_serve" => {
-                        let Value::Function(handler) = &values[1] else {
-                            return Err(self.err(site, "type", "HTTP handler must be a function"));
-                        };
-                        crate::graph::http::validate_function(handler,1).map_err(|why| self.err(site,"type",why))?;
-                        crate::graph::http::validate_options(&values[0])
-                            .map_err(|why| self.err(site, "type", why))?;
-                        let Value::Hash(options) = &values[0] else { unreachable!() };
-                        let bind = options.get(&s("bind")).unwrap().clone();
-                        self.request_effect(site, &[site, site], &[s("http_serve"), bind])?;
-                        self.push(Request::Serve(site, values[0].clone(), handler.clone()));
-                    }
+                    "http_serve" => self.request_serve(site, &values)?,
                     "step" => {
                         let Value::Machine(child) = &values[0] else {
                             return Err(self.err(nodes[0], "type", "expected a vm"));

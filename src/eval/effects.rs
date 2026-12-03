@@ -1,5 +1,5 @@
 //! Engine/host handshake: phase gates, request admission and bounded result recording.
-use crate::model::{EffectRequest, Evaluator, HelixError, NodeId, Value, string as s};
+use crate::model::{EffectRequest, Evaluator, HelixError, NodeId, Request, Value, string as s};
 use yaml_rust2::Yaml;
 
 impl Evaluator {
@@ -9,6 +9,30 @@ impl Evaluator {
         nodes: &[NodeId],
         values: &[Value],
     ) -> Result<(), HelixError> {
+        self.admit_effect(site)?;
+        let Value::String(operation) = &values[0] else {
+            return Err(self.err(nodes[0], "type", "expected string effect operation"));
+        };
+        let payload = values[1]
+            .plain_yaml()
+            .ok_or_else(|| self.err(nodes[1], "type", "effect payload must be ordinary data"))?;
+        self.submit_effect(site, operation.clone(), payload)
+    }
+    /// `http_serve(options, handler)`: the listener is an ordinary effect on the options' `bind`;
+    /// serving starts once the host has answered it.
+    pub(super) fn request_serve(&mut self, site: NodeId, values: &[Value]) -> Result<(), HelixError> {
+        let Value::Function(handler) = &values[1] else {
+            return Err(self.err(site, "type", "HTTP handler must be a function"));
+        };
+        crate::graph::http::validate_function(handler, 1).map_err(|why| self.err(site, "type", why))?;
+        let bind = crate::graph::http::validate_options(&values[0]).map_err(|why| self.err(site, "type", why))?;
+        self.admit_effect(site)?;
+        self.submit_effect(site, "http_serve".into(), Yaml::String(bind.into()))?;
+        self.push(Request::Serve(site, values[0].clone(), handler.clone()));
+        Ok(())
+    }
+    /// Phase gates every effect request passes before it is recorded.
+    fn admit_effect(&mut self, site: NodeId) -> Result<(), HelixError> {
         self.interrupt_sharing();
         if self.type_time || self.inherited_type_time {
             return Err(self.err(site, "purity", "effects are forbidden during type time"));
@@ -16,17 +40,10 @@ impl Evaluator {
         if !self.effects_allowed {
             return Err(self.err(site, "effect", "checking cannot execute effects"));
         }
-        let Value::String(operation) = &values[0] else {
-            return Err(self.err(nodes[0], "type", "expected string effect operation"));
-        };
-        let payload = values[1]
-            .plain_yaml()
-            .ok_or_else(|| self.err(nodes[1], "type", "effect payload must be ordinary data"))?;
-        let request = EffectRequest {
-            id: self.effects.len() as u64 + 1,
-            operation: operation.clone(),
-            payload,
-        };
+        Ok(())
+    }
+    fn submit_effect(&mut self, site: NodeId, operation: String, payload: Yaml) -> Result<(), HelixError> {
+        let request = EffectRequest { id: self.effects.len() as u64 + 1, operation, payload };
         self.charge_value(site, &self.effect_view(site, &request))?;
         self.pending_effect = Some((site, request));
         self.answer = None;

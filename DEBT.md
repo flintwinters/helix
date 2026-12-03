@@ -22,8 +22,6 @@
   lookups), `eval/atomic.rs` (policy lookups, `Request::Atomic` shapes), `vm.rs` (`evaluator`
   unwraps, `take_child`), `graph/scope.rs`. `snapshot/validate::next` covers only some of them;
   which are reachable from a crafted snapshot is unmeasured. Fuzz restore to find out.
-- `http_serve` is special-cased inline in `eval.rs`'s `Apply` arm (re-extracts options with
-  `unwrap`, passes the site as fake argument nodes) instead of living with the effects.
 
 ## Promised systems (`src/vm/peers.rs`)
 

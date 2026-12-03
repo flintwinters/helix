@@ -8,7 +8,8 @@ pub(crate) fn validate_function(function: &Function, parameters: usize) -> Resul
     Ok(())
 }
 
-pub(crate) fn validate_options(options: &Value) -> Result<(), String> {
+/// Checks listener options and returns the `bind` address.
+pub(crate) fn validate_options(options: &Value) -> Result<&str, String> {
     let Value::Hash(fields) = options else { return Err("HTTP options must be a map".into()) };
     let Some(Value::String(bind)) = fields.get(&s("bind")) else { return Err("HTTP options require bind".into()) };
     let address: SocketAddr = bind.parse().map_err(|_| "bind must be a numeric loopback address")?;
@@ -22,7 +23,7 @@ pub(crate) fn validate_options(options: &Value) -> Result<(), String> {
             _ => return Err("unknown or invalid HTTP option".into()),
         }
     }
-    Ok(())
+    Ok(bind)
 }
 
 pub(crate) struct Definition {
