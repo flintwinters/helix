@@ -60,7 +60,7 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
                 }
                 // Parameter declarations are syntax, not calls. Annotations and the body
                 // are still inspected, including bodies that will never be invoked.
-                if actor == Some("fn") {
+                if actor == Some("fn") && graph.lexical_site(id, "fn").is_none() {
                     pending.extend(items.iter().skip(2).rev().copied());
                     if let Some(params) = items.get(1)
                         && let Kind::Seq(params) = graph.kind(*params) {

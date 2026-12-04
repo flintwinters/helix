@@ -68,6 +68,12 @@ def verify_checks(ctx):
     result = ctx.helix('check', '-', stdin='{"unused": {"$call": ["fn", [], {"$call": ["add", 1]}]}, "lazy": {"$call": ["if", true, 42, {"$call": ["sub", 1]}]}}')
     report = yaml.safe_load(result.stdout)
     assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/lazy/$call/3', '/unused/$call/2'], result
+    # A locally bound `fn` is an ordinary call; its list argument is not a
+    # parameter declaration and must be inspected for unbound references.
+    source = '!call [let, {fn: !call [fn, [x], !ref x]}, !call [fn, [!ref missing]]]'
+    result = ctx.helix('check', '-', stdin=source)
+    report = yaml.safe_load(result.stdout)
+    assert result.returncode == 1 and any('missing' in d['message'] for d in report['diagnostics']), report
     # Body inference must respect the source pass's arity rejection before
     # indexing operands, including special forms and collection operations.
     for operands in (['map'], ['filter', 42], ['if'], ['let'], ['type_time'],
