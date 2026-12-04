@@ -78,13 +78,6 @@ impl Evaluator {
         Self::start(function.program.clone(), function.environment.clone(),
             Request::Call(function.node, function, args, Vec::new()))
     }
-    pub fn child(function: Arc<Function>) -> Self {
-        Self::start(
-            function.program.clone(),
-            function.environment.clone(),
-            Request::Call(function.node, function, Vec::new(), Vec::new()),
-        )
-    }
     fn graph(&self) -> &Graph {
         &self.program.graph
     }

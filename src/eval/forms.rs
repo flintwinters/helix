@@ -194,8 +194,9 @@ impl Evaluator {
                         "`vm` requires a zero-argument function",
                     ));
                 }
-                self.finish(Value::Machine(Arc::new(Vm::from_function(
+                self.finish(Value::Machine(Arc::new(Vm::invoke(
                     function.clone(),
+                    Vec::new(),
                 ))));
             }
             _ => {

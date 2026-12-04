@@ -121,11 +121,7 @@ fn call_value(value: Value, args: Vec<Value>) -> Result<Vm, (&'static str, Strin
             "selected export is not a function".into(),
         ));
     };
-    let mut vm = Vm::from_function(function.clone());
-    vm.evaluator = Some(std::sync::Arc::new(crate::eval::Evaluator::invoke(
-        function, args,
-    )));
-    Ok(vm)
+    Ok(Vm::invoke(function, args))
 }
 fn example(
     candidate: &J,
@@ -229,10 +225,7 @@ fn example(
         call_value(value, args)?
     };
     vm.source_file = if let Some((file, _)) = harness {
-        if std::sync::Arc::ptr_eq(
-            &vm.evaluator.as_ref().unwrap().program,
-            &setup.evaluator.as_ref().unwrap().program,
-        ) {
+        if vm.shares_program(&setup) {
             standard.is_none().then(|| PathBuf::from(source))
         } else {
             Some(file.to_path_buf())

@@ -62,10 +62,11 @@ impl Vm {
         }
         vm
     }
-    pub(crate) fn from_function(function: Arc<Function>) -> Self {
+    /// Fresh execution state applying `function` to already-admitted Helix arguments.
+    pub(crate) fn invoke(function: Arc<Function>, arguments: Vec<Value>) -> Self {
         Self {
             promises: Vec::new(),
-            evaluator: Some(Arc::new(Evaluator::child(function))),
+            evaluator: Some(Arc::new(Evaluator::invoke(function, arguments))),
             source_file: None,
             status: Status::Ready,
             result: None,
@@ -80,12 +81,15 @@ impl Vm {
             return Err("completed result must be a function".into());
         };
         let arguments = arguments.iter().map(crate::value::from_host_yaml).collect::<Result<Vec<_>, _>>()?;
-        let mut next = Self::from_function(function.clone());
+        let mut next = Self::invoke(function.clone(), arguments);
         next.source_file = self.source_file.clone();
-        next.evaluator = Some(Arc::new(Evaluator::invoke(function.clone(), arguments)));
         Ok(next)
     }
 
+    /// Whether both machines execute the same linked program (not merely equal source).
+    pub(crate) fn shares_program(&self, other: &Self) -> bool {
+        matches!((&self.evaluator, &other.evaluator), (Some(a), Some(b)) if Arc::ptr_eq(&a.program, &b.program))
+    }
     pub fn status(&self) -> Status {
         self.status
     }

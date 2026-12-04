@@ -38,8 +38,7 @@ fn worker_host(parent: &EffectHost) -> EffectHost {
 }
 fn invoke(function: Arc<Function>, args: Vec<Value>, promises: &[Value]) -> Result<Vm, String> {
     validate_function(&function,args.len())?;
-    let mut vm = Vm::from_function(function.clone());
-    vm.evaluator = Some(Arc::new(crate::eval::Evaluator::invoke(function, args)));
+    let mut vm = Vm::invoke(function, args);
     for promise in promises { vm = vm.with_promise_value(promise.clone())?; }
     Ok(vm)
 }
