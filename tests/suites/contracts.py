@@ -525,12 +525,15 @@ def scale(h):
         print(f"scale: {1 + 4 * count} nodes, {elapsed:.3f}s (debug CLI + Python decode)")
         assert elapsed < (0.8 if count == 2500 else 10), "scale workload exceeded its time budget"
 
+# Rust integration tests owned by the `execution` suite; `library` runs every other tests/*.rs.
+EXECUTION_TESTS = ("execution", "execution_memory")
+
 def execution(h):
     import os
     import signal
     from manage import build_lock
     # Kill the whole Cargo/test process group on timeout, including a stuck test binary.
-    with build_lock(), subprocess.Popen(["cargo", "test", "--quiet", "--test", "execution", "--test", "execution_memory", "--", "--nocapture"],
+    with build_lock(), subprocess.Popen(["cargo", "test", "--quiet", *(arg for name in EXECUTION_TESTS for arg in ("--test", name)), "--", "--nocapture"],
                           cwd=h.root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, start_new_session=True) as process:
         try:

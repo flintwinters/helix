@@ -394,8 +394,10 @@ class TestContext:
 
         def library():
             from manage import build_lock
+            from tests.suites.contracts import EXECUTION_TESTS
+            tests = sorted(path.stem for path in (self.root / "tests").glob("*.rs") if path.stem not in EXECUTION_TESTS)
             with build_lock():
-                result = subprocess.run(["cargo", "test", "--quiet", "--lib", "--test", "vm", "--test", "snapshots"], cwd=self.root, timeout=120,
+                result = subprocess.run(["cargo", "test", "--quiet", "--lib", *(arg for name in tests for arg in ("--test", name))], cwd=self.root, timeout=120,
                                         capture_output=True, text=True)
             print(result.stdout, end="")
             print(result.stderr, end="", file=sys.stderr)
