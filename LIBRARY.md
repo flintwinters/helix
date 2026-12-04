@@ -20,6 +20,7 @@ Standard libraries are Helix source embedded in the executable:
 | `std:fuzz` | `plan(source)` (ordered damaged-source slice plans) |
 | `std:text` | `split(source, separator)` (literal, non-overlapping), `join(parts, separator)`, `repeat(text, count)`, `replace(source, from, to)` (literal), `matches(pattern, text)` (regex test), `regex(pattern, text)` |
 | `std:diff` | `compare(old, new)` (shallow configuration changes) |
+| `std:convergence` | `compare(wanted, observed)`, `plan(wanted, observed)` (pure policy behind the `drift`/`converge` builtins; [classes and drift](LANGUAGE.md#classes-machines-and-drift)) |
 | `std:validation` | `batch(values, validate)` (indexed validation and transformation reports) |
 | `std:transform` | `check(contract, before, args, after)`, `propose(contract, before, args, change)`, `apply(contract, before, args, reviewed)`, `strengthen(machine, obligation)` ([checked transitions](#checked-transformations)) |
 | `std:dependency` | `plan(tasks)` (stable dependency batches and blocked-task report) |

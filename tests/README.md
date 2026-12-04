@@ -38,6 +38,19 @@ text by default; `--format=yaml` opts into structured discovery. Usage/selection
 errors go to stderr and exit 2 in either format. Compilation failures report the
 build phase before tests run.
 
+## Layout
+
+- `suites/`: Python suite drivers (`./manage.py test --describe` lists them).
+- `cases/`: golden programs with `*.expected.yaml` beside each; `cases/modules/` holds
+  import targets (including vendored versions), not standalone cases.
+- `check/`: golden fixtures evaluated through `check --evaluate`.
+- `dogfood/`: standalone `std:test` modules run by the `dogfood` suite.
+- `programs/`: workload programs that suites run against real hosts or Docker; no
+  expectation files. `programs/vendor/` holds versioned modules they import.
+- `fixtures/`: non-program inputs: saved snapshots per format version, lowering
+  shapes (`fast/`), Docker contexts and `speed-baseline.yaml`.
+- `*.rs`: Rust integration tests (`execution*` in `execution`, the rest in `library`).
+
 ## Rerun failed suites
 
 Save the versioned YAML report, then use it to retry failed suites in the current

@@ -12,7 +12,7 @@ plain YAML you can read, diff and edit.**
   meaning. Versioned snapshots restore mid-execution (active calls, loops).
   Inspection YAML is read-only, not restorable.
 - **Permissioned effects.** File, process, HTTP, clock, randomness: program
-  requests, caller grants. Never source or saved state. Pending and completed effects
+  requests, [caller grants](HOST.md#host-effects-and-explicit-grants). Never source or saved state. Pending and completed effects
   visible in state; journals refuse to replay uncertain effects.
 - **Declarative machine configuration.** Pure resolve and validate, reviewed plan,
   then authorized apply.
