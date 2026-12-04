@@ -121,9 +121,8 @@ fn protected(source: &str) -> Vec<(usize, usize)> {
                 let mut chars = source[start + 1..].char_indices().peekable();
                 let mut end = source.len();
                 while let Some((offset, c)) = chars.next() {
-                    if c == '\\' && quote == '"' {
-                        chars.next();
-                    } else if c == quote && chars.peek().is_some_and(|(_, n)| *n == quote && quote == '\'') {
+                    if (c == '\\' && quote == '"')
+                        || (c == quote && chars.peek().is_some_and(|(_, n)| *n == quote && quote == '\'')) {
                         chars.next();
                     } else if c == quote {
                         end = start + 1 + offset + 1;

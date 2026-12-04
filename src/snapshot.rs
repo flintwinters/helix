@@ -99,7 +99,7 @@ impl Encoder {
             .ok_or("call without source program")?;
         self.location(&p.graph, *n)
     }
-    fn ns(&mut self, ns: &Vec<NodeId>) -> R<J> {
+    fn ns(&mut self, ns: &[NodeId]) -> R<J> {
         Ok(J::Array(ns.iter().map(|n| self.n(n)).collect::<R<_>>()?))
     }
     fn on(&mut self, n: &Option<NodeId>) -> R<J> {

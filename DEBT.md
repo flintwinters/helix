@@ -49,9 +49,6 @@
   `assert` (≈180 in `checks_static.py`), and `checks_interactive.py` does a golden comparison in
   Python, contrary to "comparisons are written in Helix with `std:test`". These modules are tests
   housed in `tooling/` and dispatched by a hardcoded name set in `tests/suites/contracts.py`.
-- `tooling/test_policy.py` re-encodes planning/rerun rules that `tooling/test_policy.yaml`
-  states (e.g. rerun of `golden`/`robustness` after `standard_library`); changes must be made
-  twice. Unclear whether this duplication is deliberate independent validation.
 - Three overlapping YAML loaders (`test_policy.ReportLoader`, `source_format.SourceLoader`,
   `test_runner.load_yaml`) plus ~25 raw `yaml.safe_load` calls; duplicate keys are rejected only
   in some paths.

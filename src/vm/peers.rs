@@ -31,8 +31,8 @@ impl PromisedSystem {
         let mut fields = yaml_rust2::yaml::Hash::new();
         let status = if self.finished() { "finished" }
             else if self.machines.values().any(|vm| vm.status() == Status::Error) { "error" }
-            else if self.machines.values().any(|vm| matches!(vm.status(), Status::Ready | Status::Running)) { "running" }
-            else if self.rendezvous().is_some() { "running" }
+            else if self.machines.values().any(|vm| matches!(vm.status(), Status::Ready | Status::Running))
+                || self.rendezvous().is_some() { "running" }
             else { "blocked" };
         fields.insert(Yaml::String("status".into()), Yaml::String(status.into()));
         fields.insert(Yaml::String("machines".into()), Yaml::Hash(machines));
