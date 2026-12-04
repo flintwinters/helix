@@ -8,7 +8,7 @@
   A third encoder, `search_type`, mirrors `src/builtins/typing`.
 - Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` classes:
   `strict` (`source.rs`, scalar builtins and `integer|float|boolean`), `infer_call` (~25 arms),
-  `eval.rs` engine dispatch and `snapshot/validate.rs` (`map|filter|each|fold|until`).
+  and `eval.rs` engine dispatch.
 - `strict()` (`source.rs`) is a ~125-line walk with six parallel accumulators; its scoping and
   form-position logic is copied in `analyze` and `literal_warnings`.
 - CLI forms live in three hand-synced tables (`tooling/cli.rs`, `main.rs`, `tooling/help.rs`);

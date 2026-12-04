@@ -1,6 +1,11 @@
 //! Structural continuation checks before accepting externally supplied execution state.
 use super::*;
-use crate::builtins::{Evaluation, descriptor};
+use crate::builtins::{Evaluation, Form, descriptor};
+
+fn iteration_form(name: &str) -> bool {
+    matches!(descriptor(name).map(|actor| actor.evaluation),
+        Some(Evaluation::Form(Form::Map | Form::Filter | Form::Each | Form::Fold | Form::Until)))
+}
 fn arity(name: &str, count: usize) -> R<()> {
     let actor = descriptor(name).ok_or_else(|| format!("unknown actor {name}"))?;
     if count < actor.arity.0 || actor.arity.1.is_some_and(|max| count > max) {
@@ -16,10 +21,7 @@ fn strict(name: &str, count: usize) -> R<()> {
     Ok(())
 }
 fn iteration(i: &Iteration) -> R<()> {
-    if !matches!(
-        i.name.as_str(),
-        "map" | "filter" | "each" | "fold" | "until"
-    ) {
+    if !iteration_form(&i.name) {
         return Err("unknown iteration form".into());
     }
     arity(&i.name, i.args.len())?;
@@ -175,9 +177,9 @@ pub(super) fn evaluator(e: &Evaluator) -> R<()> {
                 index,
                 ..
             } => {
-                if !matches!(
-                    name.as_str(),
-                    "call" | "vm" | "map" | "filter" | "each" | "fold" | "until"
+                if !iteration_form(name) && !matches!(
+                    descriptor(name).map(|actor| actor.evaluation),
+                    Some(Evaluation::Form(Form::Call | Form::Vm))
                 ) {
                     return Err("unknown operand form".into());
                 }
