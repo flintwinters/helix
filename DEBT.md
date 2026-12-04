@@ -55,6 +55,5 @@
 - Three overlapping YAML loaders (`test_policy.ReportLoader`, `source_format.SourceLoader`,
   `test_runner.load_yaml`) plus ~25 raw `yaml.safe_load` calls; duplicate keys are rejected only
   in some paths.
-- `cargo clippy --all-targets`: ~134 `result_large_err` warnings (the `Err` type is large, so every
-  `Result` is) plus ~30 misc lints whose `--fix` suggestions do not compile (e.g.
-  `redundant_closure`, `doc_lazy_continuation`) and need hand edits.
+- `cargo clippy --all-targets` reports many `result_large_err` warnings (the `Err` type is large,
+  so every `Result` is) and other lints that need individual review.

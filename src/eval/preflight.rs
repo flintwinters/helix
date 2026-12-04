@@ -8,6 +8,7 @@
 //! - a `try` is the explicit catch boundary, so regions inside it keep ordinary order; the
 //!   function given to `vm` runs in a child machine whose failure is an observable value, so it is the same;
 //! - a function body runs when the function is called and may read the call's arguments.
+//!
 //! A function body is entered only through a function the scan reaches (a name that resolves to a
 //! `fn` in a scanned position, or a `fn` literal used as an operand or computed call head), and only
 //! its closed regions are hoisted: those that read no parameter, directly or through bindings they use,

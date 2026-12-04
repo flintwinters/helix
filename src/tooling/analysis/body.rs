@@ -375,7 +375,7 @@ impl<'g> Checker<'g> {
             }
             "until" => {
                 let state = self.infer(operands[2]).zip(self.result_of(operands[1])).map(|(initial, result)| join([initial, result]));
-                if let Some(done) = self.invoked(actor, operands[0], &[state.clone()]) {
+                if let Some(done) = self.invoked(actor, operands[0], std::slice::from_ref(&state)) {
                     self.callback_type(operands[0], actor, "result", &done, &Ty::Bool, false);
                 }
                 self.invoked(actor, operands[1], &[state]);

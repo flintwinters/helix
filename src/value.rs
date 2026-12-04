@@ -154,10 +154,10 @@ impl Hash {
         self.0.iter().map(|(k, v)| (&k.0, v))
     }
     pub fn keys(&self) -> impl Iterator<Item = &Value> {
-        self.0.iter().map(|(k, _)| &k.0)
+        self.0.keys().map(|k| &k.0)
     }
     pub fn values(&self) -> impl Iterator<Item = &Value> {
-        self.0.iter().map(|(_, v)| v)
+        self.0.values()
     }
     pub fn get(&self, key: &Value) -> Option<&Value> {
         self.0.get(key.as_str()?)

@@ -4,8 +4,6 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior, hooks::{AuthAction, A
 use yaml_rust2::Yaml;
 use super::failure::{Failure, fault, io_fault};
 
-/// Bounds the bytes a result may carry so a query cannot exceed the VM data budget unchecked.
-
 pub(super) struct Statement<'a> { pub sql: &'a str, pub params: Vec<Sql> }
 
 impl<'a> Statement<'a> {
