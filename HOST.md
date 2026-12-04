@@ -564,5 +564,57 @@ fencing, rollback or an atomic observation of a concurrently changing host.
 
 ## Native HTTP listeners
 
-See [HTTP.md](HTTP.md) for `std:http`, exact loopback listener grants, supervised
-request machines and caller-owned transport ceilings.
+`std:http.serve` ([library contract](LIBRARY.md#http-and-actors)) runs whole-body
+HTTP/1.1 handlers inside ordinary `perform` execution. Transport is Rust; handlers
+are captured Helix functions run as supervised request machines. TLS, streaming,
+WebSockets and restoration of a live listener or client connection are unsupported.
+
+Run with `./manage.py perform --allow-listen 127.0.0.1:8080 program.yaml`.
+A listener grant is an exact numeric loopback socket address. Port zero must be
+explicitly granted as `127.0.0.1:0`; readiness metadata reports the chosen port.
+Outbound HTTP grants do not authorize listening. Each connection serves one request.
+Malformed transport input may close before reaching the service. Cancelling stops
+admission and settles started work. A request deadline does not cancel an already
+started blocking effect. Header names are normalized by the transport; header
+pairs are not a byte-for-byte wire reconstruction.
+
+The transport checks status, header syntax and caller-owned size bounds beyond the
+language response shape. Framing headers are transport-owned. HEAD returns the
+corresponding body length without transmitting the body. Handler errors produce a
+bounded 500 response; Helix errors never become response bodies. Capacity
+exhaustion returns 503 and request deadlines return 504 when a protocol response
+is still possible.
+
+The caller owns ceilings: 32 connections, 8 handlers, 8 actors, 64 queued messages
+per actor, 16 KiB headers, 256 KiB dynamic bodies, 1 MiB static files and 10 seconds
+per request by default. Caller flags are `--server-connections`, `--server-handlers`,
+`--server-actors`, `--server-mailbox`, `--server-header-limit`, `--server-body-limit`,
+`--server-static-limit` and `--server-deadline-ms`. Limits are validated before
+execution and source cannot raise them. A handler or static transfer retains its
+capacity until started blocking work settles, even if its client disconnects.
+Handler machines have independent existing execution budgets. Completed machines
+and their histories are retired; the server retains active work and summary
+counters. Worker code cannot start another server or perform process-wide
+stdin/exit operations.
+
+`--server-progress NEW_FILE` writes versioned YAML readiness and shutdown metadata,
+including the ephemeral address and failure counts. The file must not exist.
+Metadata omits request bodies. Program stdout and full-state stderr retain their
+usual `perform` contracts. Journaled server startup is rejected before binding;
+actor data persistence does not restore active requests, mailboxes or connections.
+
+Promises and grants remain independent. The parent VM's effect restrictions apply
+to workers and actors, and a handler or actor promise can narrow them.
+`{effects: []}` forbids effects; composed effect lists intersect. A receiving
+actor's restrictions govern its turn; caller grants still govern external targets.
+A reversible handler can compute a pure response; transport sends it outside that
+machine. Reversible snapshot verification also uses elapsed request time; large
+linked programs may need a larger caller deadline. Ordinary host dispatch from
+reversible machines remains forbidden.
+
+Static transport reads binary bytes directly without a language byte type. It
+requires an existing `--allow-read` grant covering the directory. Unix
+descriptor-relative traversal rejects all symlinks, dot segments, encoded paths,
+nonregular files and files exceeding the static ceiling. Failed transfers return a
+bounded 403. Directory listings are not provided. Static transport is currently
+qualified on Unix.

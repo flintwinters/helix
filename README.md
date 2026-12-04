@@ -42,7 +42,6 @@ machine management are future work.
 
 - [Language](LANGUAGE.md): syntax, evaluation, types, imports, recovery
 - [Standard libraries](LIBRARY.md)
-- [Host operations](HOST.md): effects, grants, command and SSH lifecycle
-- [HTTP servers](HTTP.md): `std:http` listeners and handlers
+- [Host operations](HOST.md): effects, grants, command, SSH and HTTP listener lifecycle
 - [Charter](CHARTER.md): design principles and roadmap
 - [Testing](tests/README.md) and [AGENTS.md](AGENTS.md): working on Helix

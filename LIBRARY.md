@@ -340,9 +340,54 @@ booted systemd services, or migrate this workstation's Ansible configuration.
 
 ## HTTP and actors
 
-[HTTP.md](HTTP.md) documents `std:http` response helpers, exact routing and static
-files, plus `std:actor` serialized turns and interchangeable persistence callbacks.
-Listening and external storage still require caller-owned host grants.
+`std:http` serves whole-body HTTP handlers; [native HTTP listeners](HOST.md#native-http-listeners)
+owns the listener grant, transport ceilings and promise/grant interaction.
+
+```yaml
+http: !call [import, 'std:http']
+main: !call
+  - http.serve
+  - {bind: '127.0.0.1:8080'}
+  - !call [fn, [request], !call [http.text, 200, Hello]]
+```
+
+`http.serve(options, handler)` accepts `bind`, optional positive `requests`, named
+`actors` and a handler `promise`. It returns listener address and summary counts
+after the request limit or cancellation. `requests` counts parsed service requests,
+including requests rejected for capacity or body bounds.
+
+Requests contain `method`, raw `target`, `path`, raw `query`, ordered `headers`
+pairs and a UTF-8 `body`. Duplicate header values survive.
+
+`http.respond(status, headers, body)` creates a text response;
+`http.text(status, body)` sets a plain UTF-8 content type, and
+`http.json_response(status, value)` uses `std:json.dump`. `http.validate(value)`
+checks the language response shape. Status must be 200 through 599.
+
+`http.route(routes, fallback)` returns a handler selecting the first exact
+`{method, path, handler}` match. Both method and path are case-sensitive. Every
+router has an explicit fallback; routes do not perform prefix matching.
+
+`http.static_directory(directory)` returns a GET/HEAD handler. A response may also
+use `body: {file: {directory: PATH, path: REQUEST_PATH}}`; the host's static
+transport serves it.
+
+`std:actor.make(initial, receive)` creates a definition, and `receive(state, message)`
+returns exactly `{state, reply}`. Register definitions by name in `serve`'s `actors`
+map. `actor.call(name, message)` suspends the calling machine while the receiving
+actor processes its bounded FIFO mailbox. Messages, state and replies must be
+ordinary data. Actor definitions may have a `promise`. Unknown actors, full
+mailboxes and actor wait cycles fail explicitly. An unsuccessful turn makes that
+actor unavailable for the remainder of the server session.
+
+`actor.persist(storage, definition)` composes a storage interface with `load(initial)`
+and `save(next)` functions. Loading finishes before listener readiness. A turn
+runs its original receive function, saves the resulting state, and then returns
+its transition. The supervisor publishes state and reply only when that whole
+function succeeds. Storage errors propagate; a timeout or lost reply cannot prove
+that a save failed. Storage supplies its own durability guarantees; the maintained
+acceptance uses JSON-file and SQLite storage through existing effects, neither
+built into the server nor required by another actor.
 
 ## Source search
 
