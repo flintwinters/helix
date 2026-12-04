@@ -1,10 +1,10 @@
 """Serves index.html and runs the helix CLI on posted source. Usage: python3 editor/web/serve.py [port]"""
 import http.server, json, re, pathlib, subprocess, sys, urllib.parse
 HERE = pathlib.Path(__file__).parent
-sys.path.insert(0, str(HERE))
-import workbook
-BIN = HERE.parents[1] / 'target' / 'debug' / 'helix'
 ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT)]
+import workbook
+from manage import BIN  # one binary location, honoring CARGO_TARGET_DIR
 LIBRARIES = ('examples', 'std')  # the only trees the browser may list and read
 
 IMPORT = re.compile(r'import,\s*"?std:(\w+)')
