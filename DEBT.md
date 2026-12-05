@@ -14,6 +14,33 @@
 - CLI forms live in three hand-synced tables (`tooling/cli.rs`, `main.rs`, `tooling/help.rs`);
   flag order is enumerated per form and `--strict --complete` cannot combine.
 
+## Ownership boundaries (`src/`)
+
+- The runtime depends on tooling: the `source_parse` builtin (`builtins/data.rs`) calls
+  `tooling::source::parse`. The parser view belongs below both.
+- Value equality depends on the evaluator: `value.rs` calls `Function::free_bindings`
+  (`eval/lexical.rs`), which builds a throwaway `Evaluator` to resolve names and keeps its own
+  parameter-shadowing walk beside `graph/scope.rs`.
+- `Vm::check` (`vm.rs`) merges a child's budgets, memo and evidence into the `Evaluator` field by
+  field; a new accumulator is silently dropped. The merge belongs on `Evaluator`.
+- `vm/peers.rs::resolve` writes the evaluator and `Vm::status` itself, a second effect-resolution
+  transition beside `Vm::resolve_effect`.
+- `graph/http.rs` validates runtime `Function`/`Value` data inside the source-graph module.
+- `model.rs` declares state types with crate-visible fields while their behavior lives in `eval`,
+  `vm`, `inspect` and `snapshot`, which is what permits the writes above.
+
+## Duplicated implementations
+
+- Dotted-name descent exists twice: `Evaluator::walk` and `Graph::named_node` (exact-then-root
+  selection plus member traversal through linked modules).
+- Effect-capable actor names (`effect`, `http_serve`, `step`) and callback operand positions are
+  hand-listed in `graph/effects.rs`, twice for the names, apart from the builtin registry.
+- The `reversible` promise literal is built by hand in `tooling/peers.rs` (and an HTTP test).
+- `tooling/{snapshots,peers}.rs` repeat input reading (unbounded, though `stream::read_bounded`
+  exists), error reporting and the 2,000,000 transition ceiling.
+- Snapshot `MAX_DEPTH` is defined in both `snapshot.rs` and `snapshot/yaml.rs`.
+- `std:search.text_matches` repeats `std:text.matches`.
+
 ## Runtime robustness (`src/`)
 
 - Edited snapshots are an explicit input class, yet many internal invariants are `unwrap`/
