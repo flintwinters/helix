@@ -332,6 +332,15 @@ def runtime(args, binary) -> int:
         return subprocess.call([str(binary), *forwarded], cwd=ROOT)
     if command == "search":
         return subprocess.call([str(binary), "search", *args.extra], cwd=ROOT)
+    if command == "find":
+        if args.format == "yaml":
+            import yaml
+
+            result = subprocess.run([str(binary), "find", *args.extra, *([] if "--yaml" in args.extra else ["--yaml"])], cwd=ROOT, capture_output=True, text=True)
+            emit({"command": command, "status": "failed" if result.returncode else "ok", "exit_code": result.returncode,
+                  "result": yaml.safe_load(result.stdout) if result.returncode == 0 else None, "stderr": result.stderr})
+            return result.returncode
+        return subprocess.call([str(binary), "find", *args.extra], cwd=ROOT)
     if command == "reconcile":
         return subprocess.call([str(binary), command, args.file, args.outcome], cwd=ROOT)
     if command == "eval":

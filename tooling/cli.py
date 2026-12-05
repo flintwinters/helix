@@ -221,6 +221,10 @@ def parser():
     builtins = command(inspect, "builtins", "List builtin actors by family with arity, then one builtin's documentation",
                        ["inspect", "builtins"], "inspect builtins get")
     builtins.add_argument("name", nargs="?", metavar="NAME", help="one builtin; std exports are redirected to `inspect std`")
+    find = command(inspect, "find", "Search builtins and standard library exports by words or types",
+                   ["inspect", "find"], "inspect find split --takes string")
+    find.add_argument("extra", nargs=argparse.REMAINDER,
+                      help="[WORDS...] [--takes TYPE]... [--returns TYPE] [--arity N] [--in SCOPE] [--limit N] [--examples] [--compact | --signatures-only] [--yaml]")
     command(inspect, "inventory", "Report source files grouped through Helix; save replay artifacts in runtime/",
             ["inspect", "inventory"], "inspect inventory")
     measured = command(inspect, "coverage", "Count unproved static obligations per source file; save the full report in runtime/static/",
@@ -345,7 +349,7 @@ def parse(argv):
     if argv and argv[0] in aliases:
         argv = [*aliases[argv[0]], *argv[1:]]
     # Forward unknown tool flags intact, while keeping local help discoverable.
-    for name in ("cli", "perform", "lint"):
+    for name in ("cli", "perform", "lint", "find"):
         path = aliases[name]
         if argv[:len(path)] == path:
             extra = argv[len(path):]

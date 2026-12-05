@@ -37,6 +37,15 @@ def verify(h):
         assert (forwarded.returncode, forwarded.stdout, forwarded.stderr) == (
             direct.returncode, direct.stdout, direct.stderr,
         )
+    find_args = ("--takes", "string", "split", "--in", "text")
+    direct = h.helix("find", *find_args)
+    for path in (("find",), ("inspect", "find")):
+        found = invoke(*path, *find_args)
+        assert (found.returncode, found.stdout, found.stderr) == (direct.returncode, direct.stdout, direct.stderr)
+    report = yaml.safe_load(invoke("--format=yaml", "find", *find_args).stdout)
+    expected = yaml.safe_load(h.helix("find", *find_args, "--yaml").stdout)
+    assert report["status"] == "ok" and report["result"] == expected
+    assert "--takes" in invoke("inspect", "find", "--help").stdout
     performed = invoke("runtime", "perform", "--", "--help")
     direct = h.helix("perform", "--help")
     assert (performed.returncode, performed.stdout, performed.stderr) == (direct.returncode, direct.stdout, direct.stderr)
