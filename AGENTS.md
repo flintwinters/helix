@@ -45,7 +45,8 @@ judged by recorded agent behavior.
   but YAML export must work wherever the machine is observable. Prove it with
   differential tests through `read`.
 - [src/vm.rs](src/vm.rs) owns public machine execution;
-  [src/snapshot.rs](src/snapshot.rs) owns versioned restoration (charter section 2).
+  [src/snapshot.rs](src/snapshot.rs) owns versioned machine restoration, while
+  [src/vm/peers.rs](src/vm/peers.rs) owns the coordinated-system envelope (charter section 2).
 - [HOST.md](HOST.md) owns capabilities, effects, command/SSH lifecycle and durable
   recovery. Authority comes from the caller's grants, never from source or saved state.
   Journals refuse to replay uncertain effects; process cleanup is not remote fencing,

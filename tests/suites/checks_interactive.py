@@ -5,6 +5,7 @@ import subprocess
 import threading
 
 import yaml
+from tooling.test_checks import compare
 
 
 def check(ctx):
@@ -29,7 +30,9 @@ def verify_repl(ctx):
     case = ctx.root / 'tests/cases/daily_interactive.yaml'
     result = ctx.helix('repl', stdin=':begin\n' + case.read_text() + ':end\n')
     assert result.returncode == 0, result
-    assert yaml.safe_load(result.stdout) == yaml.safe_load(case.with_suffix('.expected.yaml').read_text()), result
+    failures = compare(ctx, [{'name': 'repl golden', 'actual': yaml.safe_load(result.stdout),
+                              'expected': yaml.safe_load(case.with_suffix('.expected.yaml').read_text())}])
+    assert not failures, failures
 
 
 def verify_watch(ctx):
@@ -115,4 +118,6 @@ def verify_install(ctx):
     result = subprocess.run([str(binary), 'run', str(ctx.root / 'tests/cases/daily_interactive.yaml')],
                             cwd=destination, capture_output=True, text=True, timeout=ctx.timeout)
     assert result.returncode == 0, result
-    assert result.stdout == (ctx.root / 'tests/cases/daily_interactive.expected.yaml').read_text(), result
+    failures = compare(ctx, [{'name': 'installed binary golden', 'actual': result.stdout,
+                              'expected': (ctx.root / 'tests/cases/daily_interactive.expected.yaml').read_text()}])
+    assert not failures, failures

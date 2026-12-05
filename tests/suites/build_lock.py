@@ -165,6 +165,7 @@ def verify(h):
         reported = test_policy.report(h, [{"suite": "library", "failures": [], "stdout": "", "stderr": ""}])
         with patch.object(manage, 'ROOT', root), patch.object(subprocess, 'run', side_effect=run), \
              patch.object(subprocess, 'Popen', Process), \
+             patch('tests.suites.checks_interactive.compare', return_value=[]), \
              patch.object(test_policy, 'plan', return_value=planned), \
              patch.object(test_policy, 'report', return_value=reported):
             assert context.regression(False, ['library']) == 0
