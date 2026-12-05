@@ -37,10 +37,6 @@ quote: !call
               - !ref text
       - ""
   - !ref string
-regex: !call
-  - fn
-  - [pattern, text]
-  - !call [regex_find, !ref pattern, !ref text]
 # Repeat text without a per-character callback. Useful for padding and separators.
 repeat: !call
   - fn

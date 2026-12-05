@@ -38,10 +38,6 @@
   rejects absolute in-root symlinks that are accepted today), and SQLite opens its journal/WAL by
   name beside the database, so `sqlite` would also need a custom VFS.
 
-## Standard library coverage
-
-- `std:text.regex` is a contract-free alias of `regex_find` (charter §12 consolidation candidate).
-
 ## Test and tooling infrastructure
 
 - Contract checks in `tooling/checks_{static,interactive,inspection,find}.py` compare with Python

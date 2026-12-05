@@ -153,9 +153,6 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
 
 pub(crate) fn export_example(module: &str, export: &str) -> Option<String> {
     match (module, export) {
-        ("text", "regex") => super::docs::builtin_example("regex_find").map(|source| {
-            format!("text: !call [import, 'std:text']\n{}", source.replace("regex_find,", "text.regex,"))
-        }),
         ("csv", "dump") => super::docs::builtin_example("csv_dump").map(|source| {
             format!("codec: !call [import, 'std:csv']\n{}", source.replace("csv_dump,", "codec.dump,"))
         }),

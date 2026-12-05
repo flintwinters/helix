@@ -1202,7 +1202,7 @@ objects:
         - join
       source: "std:text"
     program:
-      ref: object7
+      ref: object6
   object1:
     bindings: {}
     code:
@@ -1226,7 +1226,7 @@ objects:
         - matches
       source: "std:text"
     program:
-      ref: object7
+      ref: object6
   object2:
     bindings:
       join:
@@ -1292,27 +1292,8 @@ objects:
         - quote
       source: "std:text"
     program:
-      ref: object7
+      ref: object6
   object3:
-    bindings: {}
-    code:
-      "$call":
-        - fn
-        - - pattern
-          - text
-        - "$call":
-            - regex_find
-            - "$ref": pattern
-            - "$ref": text
-    environment: []
-    kind: function
-    location:
-      path:
-        - regex
-      source: "std:text"
-    program:
-      ref: object7
-  object4:
     bindings: {}
     code:
       "$call":
@@ -1333,8 +1314,8 @@ objects:
         - repeat
       source: "std:text"
     program:
-      ref: object7
-  object5:
+      ref: object6
+  object4:
     bindings:
       quote:
         code:
@@ -1381,8 +1362,8 @@ objects:
         - replace
       source: "std:text"
     program:
-      ref: object7
-  object6:
+      ref: object6
+  object5:
     bindings: {}
     code:
       "$call":
@@ -1405,8 +1386,8 @@ objects:
         - split
       source: "std:text"
     program:
-      ref: object7
-  object7:
+      ref: object6
+  object6:
     kind: program
     sources:
       - code:
@@ -1697,15 +1678,6 @@ objects:
                           - "$ref": text
                   - ""
               - "$ref": string
-          regex:
-            "$call":
-              - fn
-              - - pattern
-                - text
-              - "$call":
-                  - regex_find
-                  - "$ref": pattern
-                  - "$ref": text
           repeat:
             "$call":
               - fn
@@ -1804,14 +1776,12 @@ root:
       ref: object1
     quote:
       ref: object2
-    regex:
-      ref: object3
     repeat:
-      ref: object4
+      ref: object3
     replace:
-      ref: object5
+      ref: object4
     split:
-      ref: object6
+      ref: object5
   unicode:
     - ""
     - "é"

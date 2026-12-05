@@ -18,7 +18,7 @@ Standard libraries are Helix source embedded in the executable:
 | `std:facts` | Explicit typed Ubuntu observations, pure fact projection and reviewed provider configuration ([facts contracts](#ubuntu-facts-and-reviewed-configuration)) |
 | `std:inventory` | `resolve(document, dynamic, selection)` (validated host inventory, explicit connection overrides with provenance, and a reviewable target list) |
 | `std:fuzz` | `plan(source)` (ordered damaged-source slice plans) |
-| `std:text` | `split(source, separator)` (literal, non-overlapping), `join(parts, separator)`, `repeat(text, count)`, `replace(source, from, to)` (literal), `matches(pattern, text)` (regex test), `regex(pattern, text)` |
+| `std:text` | `split(source, separator)` (literal, non-overlapping), `join(parts, separator)`, `repeat(text, count)`, `replace(source, from, to)` (literal), `matches(pattern, text)` (regex test) |
 | `std:diff` | `compare(old, new)` (shallow configuration changes) |
 | `std:convergence` | `compare(wanted, observed)`, `plan(wanted, observed)` (pure policy behind the `drift`/`converge` builtins; [classes and drift](LANGUAGE.md#classes-machines-and-drift)) |
 | `std:validation` | `batch(values, validate)` (indexed validation and transformation reports) |
@@ -422,13 +422,15 @@ source reference and location; repeated captures require ordinary equality.
 Executable call/reference/literal wrappers are distinct from mapping shapes.
 Matching establishes syntax, not behavioral equivalence.
 
-`regex_find(pattern, text)` and `std:text.regex` return UTF-8 byte spans and
+`regex_find(pattern, text)` returns UTF-8 byte spans and
 capture text/spans (unmatched groups are null). The full match is capture zero.
 Patterns are limited to 16 KiB, text to 1 MB, compiled automata to 1 MB each,
 nesting to 64 and results to 4096 matches. Invalid patterns raise `regex`;
 exceeded bounds raise `limit`. `regex_replace(pattern, text, replacement)` replaces every
 non-overlapping match; the replacement (at most 16 KiB) expands `$1`, `${name}` and `$$`,
 and the result is bounded by the value size limit. `std:text.matches` tests for any match.
+The former `std:text.regex` forwarding alias has been removed; replace calls to it
+with `regex_find` using the same arguments and result handling.
 
 Source-aware pipelines can use `function_candidates(source)` and
 `select_functions(source, predicate)` to retain the source's shared code while

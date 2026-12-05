@@ -285,7 +285,6 @@ def builtin_catalog(h):
     listing = h.helix("builtins", "--yaml")
     for command, name, expected in (
         ("builtins", "regex_find", {"whole": "<x>", "group": "x"}),
-        ("std", "text.regex", {"whole": "<x>", "group": "x"}),
         ("builtins", "csv_dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
         ("std", "csv.dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
         ("builtins", "text_starts_with", {"match": True}),
