@@ -58,14 +58,14 @@ impl Graph {
     }
 
     pub(super) fn lexical_site_uncached(&self, from: NodeId, name: &str) -> Option<Site> {
-        self.declarations(from, false, |declared, site| (declared == name).then_some(site))
+        self.declarations(from, false, Some(name), |_, site| Some(site))
     }
 
     /// The declaration of `head` as the root of a dotted name `head.member`. A member of the
     /// entry being defined is a sibling, not the entry itself, so `{fields: {a: !ref fields.b}}`
     /// sees its own entry.
     pub(crate) fn root_site(&self, from: NodeId, head: &str) -> Option<Site> {
-        self.declarations(from, true, |declared, site| (declared == head).then_some(site))
+        self.declarations(from, true, Some(head), |_, site| Some(site))
     }
 
     /// The entry named `name` whose own value contains `from` outside any function body: the
@@ -80,32 +80,35 @@ impl Graph {
     /// Every lexical name visible from `from`, innermost scope first.
     pub(crate) fn visible_names(&self, from: NodeId) -> Vec<String> {
         let mut names = Vec::new();
-        self.declarations(from, false, |declared, _| {
+        self.declarations(from, false, None, |declared, _| {
             names.push(declared.to_string());
             None::<()>
         });
         names
     }
 
-    /// Visit the declarations enclosing `from` innermost scope first, stopping at the first
-    /// `Some` from `visit`. An entry whose own value contains `from` outside any function body
+    /// Visit the declarations enclosing `from` (only those called `wanted`, if given)
+    /// innermost scope first, stopping at the first `Some` from `visit`. An entry whose own value contains `from` outside any function body
     /// is not visible unless `own` asks for it: reading it whole could only be a cycle, so
     /// `{name: !ref name}` names the enclosing `name`. Inside a function body the entry stays
     /// visible, which is recursion.
-    fn declarations<T>(&self, from: NodeId, own: bool, mut visit: impl FnMut(&str, Site) -> Option<T>) -> Option<T> {
+    fn declarations<T>(&self, from: NodeId, own: bool, wanted: Option<&str>, mut visit: impl FnMut(&str, Site) -> Option<T>) -> Option<T> {
         let mut child = from;
         let mut deferred = false;
         while let Some(id) = self.lexical_parent(child) {
             let found = match self.syntax(id) {
-                Syntax::Mapping(entries) => entries
-                    .iter()
-                    .filter(|(_, v)| own || deferred || *v != child)
-                    .find_map(|(k, v)| visit(k, Site::Entry(*v))),
+                Syntax::Mapping(entries) => self.visit_entries(id, entries, wanted, |k, v| {
+                    (own || deferred || v != child).then(|| visit(k, Site::Entry(v))).flatten()
+                }),
                 Syntax::Call(items) if items.get(2) == Some(&child) => match (self.form(id), self.kind(items[1])) {
                     (Some("fn"), _) => self.params(id).ok().and_then(|params| {
-                        params.iter().enumerate().find_map(|(index, (n, _))| visit(n, Site::Parameter(id, index)))
+                        params.iter().enumerate()
+                            .filter(|(_, (n, _))| wanted.is_none_or(|name| name == n))
+                            .find_map(|(index, (n, _))| visit(n, Site::Parameter(id, index)))
                     }),
-                    (Some("let"), Kind::Map(entries)) => entries.iter().find_map(|(k, v)| visit(k, Site::Entry(*v))),
+                    (Some("let"), Kind::Map(entries)) => {
+                        self.visit_entries(items[1], entries, wanted, |k, v| visit(k, Site::Entry(v)))
+                    }
                     _ => None,
                 },
                 _ => None,
@@ -117,6 +120,14 @@ impl Graph {
             child = id;
         }
         None
+    }
+
+    fn visit_entries<T>(&self, map: NodeId, entries: &[(String, NodeId)], wanted: Option<&str>,
+        mut visit: impl FnMut(&str, NodeId) -> Option<T>) -> Option<T> {
+        match wanted {
+            Some(name) => self.entry(map, name).and_then(|value| visit(name, value)),
+            None => entries.iter().find_map(|(key, value)| visit(key, *value)),
+        }
     }
 
     /// Select the lexical base without evaluating member access. An exact name anywhere
@@ -138,10 +149,11 @@ impl Graph {
             return None;
         };
         for part in rest.into_iter().flat_map(|rest| rest.split('.')) {
-            let Syntax::Mapping(entries) = self.syntax(module(node)) else {
+            let map = module(node);
+            let Syntax::Mapping(_) = self.syntax(map) else {
                 return None;
             };
-            node = entries.iter().find(|(key, _)| key == part)?.1;
+            node = self.entry(map, part)?;
         }
         Some(node)
     }

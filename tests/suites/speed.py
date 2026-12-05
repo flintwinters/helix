@@ -30,6 +30,9 @@ def repeated(expression, expected, count, bindings):
 
 
 def workloads():
+    # One wide mapping read by name: parsing and lookup must stay linear in its size.
+    wide = {**{f"v{i}": i for i in range(4000)}, **{f"r{i}": {"$ref": f"v{i}"} for i in range(4000)}}
+    yield "wide-references", json.dumps(wide), {f"{p}{i}": i for p in "vr" for i in range(4000)}, 8000
     yield "arithmetic-map", json.dumps({f"v{i}": {"$call": ["add", i, 1]} for i in range(1000)}), {f"v{i}": i + 1 for i in range(1000)}, 1000
     yield "function-loop", repeated('{"$call": ["sub", {"$call": ["add", {"$ref": "n"}, 1]}, {"$ref": "n"}]}', "1", 2000, {}), 2000, 2000
     values = {f"value{i}": i for i in range(100)}

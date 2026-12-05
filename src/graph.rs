@@ -266,6 +266,8 @@ struct Builder<'src> {
     stack: Vec<(NodeId, Option<String>)>,
     error: Option<HelixError>,
     tag_wrappers: Vec<NodeId>,
+    /// Keys seen per mapping, so duplicate rejection stays linear in the mapping's size.
+    keys: std::collections::HashSet<(NodeId, String)>,
 }
 
 impl Builder<'_> {
@@ -367,12 +369,7 @@ impl Builder<'_> {
         let target = match target {
             Anchor::Key(key) => {
                 if self.awaiting_key() {
-                    let parent = self.stack.last().unwrap().0;
-                    if matches!(self.graph.kind(parent), Kind::Map(entries) if entries.iter().any(|(name, _)| name == &key))
-                    {
-                        return self.fail("parse", "duplicate mapping key", at);
-                    }
-                    self.stack.last_mut().unwrap().1 = Some(key);
+                    self.claim_key(key, at);
                 } else {
                     self.add(
                         Kind::Scalar {
@@ -396,13 +393,7 @@ impl Builder<'_> {
                 return self.fail("unsupported", "mapping keys must be strings", at);
             };
             let key = key.clone();
-            let parent = self.stack.last().unwrap().0;
-            if matches!(self.graph.kind(parent), Kind::Map(entries) if entries.iter().any(|(name, _)| name == &key))
-            {
-                return self.fail("parse", "duplicate mapping key", at);
-            }
-            self.stack.last_mut().unwrap().1 = Some(key);
-            return;
+            return self.claim_key(key, at);
         }
         enum Copy {
             Node(NodeId),
@@ -450,6 +441,15 @@ impl Builder<'_> {
                 }
             }
         }
+    }
+
+    /// Make `key` the pending key of the open mapping; every key enters through here.
+    fn claim_key(&mut self, key: String, at: Marker) {
+        let parent = self.stack.last().expect("a key has an open mapping").0;
+        if !self.keys.insert((parent, key.clone())) {
+            return self.fail("parse", "duplicate mapping key", at);
+        }
+        self.stack.last_mut().unwrap().1 = Some(key);
     }
 
     /// Whether the open container is a map whose next scalar is a key.
@@ -563,15 +563,10 @@ impl MarkedEventReceiver for Builder<'_> {
                     let Yaml::String(key) = value else {
                         return self.fail("unsupported", "mapping keys must be strings", at);
                     };
-                    let id = self.stack.last().unwrap().0;
-                    if matches!(self.graph.kind(id), Kind::Map(entries) if entries.iter().any(|(other, _)| other == &key))
-                    {
-                        return self.fail("parse", "duplicate mapping key", at);
-                    }
                     if anchor != 0 {
                         self.anchors.insert(anchor, Anchor::Key(key.clone()));
                     }
-                    self.stack.last_mut().unwrap().1 = Some(key);
+                    self.claim_key(key, at);
                     return;
                 }
                 let id = self.add(Kind::Scalar { value }, at);

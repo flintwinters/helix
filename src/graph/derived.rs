@@ -6,9 +6,10 @@
 //! serialized, inspected or compared, so deleting the cache changes no behavior.
 use super::scope::Site;
 use super::syntax::Class;
-use super::{Graph, NodeId};
+use super::{Graph, Kind, NodeId};
 use crate::builtins::{self, Descriptor};
 use crate::model::HelixError;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 pub(crate) type Parameters = Vec<(String, Option<NodeId>)>;
@@ -33,6 +34,8 @@ pub(crate) struct Tables {
     parameters: Vec<OnceLock<Result<Parameters, HelixError>>>,
     /// Enclosing `fn` nodes: the frames a closure created here captures.
     ancestors: Vec<OnceLock<Box<[NodeId]>>>,
+    /// Mapping values by key, so name lookup does not scan the mapping.
+    entries: Vec<OnceLock<HashMap<String, NodeId>>>,
 }
 
 /// Lazily built per graph; reset by every mutation. Clones start empty; equality and debug
@@ -73,6 +76,7 @@ impl Graph {
             sites: cells(self.nodes.len()),
             parameters: cells(self.nodes.len()),
             ancestors: cells(self.nodes.len()),
+            entries: cells(self.nodes.len()),
         })
     }
 
@@ -110,6 +114,15 @@ impl Graph {
     /// Parameters of the `fn` at `function`, parsed once.
     pub(crate) fn params(&self, function: NodeId) -> Result<&Parameters, &HelixError> {
         self.tables().parameters[function].get_or_init(|| self.parameters_uncached(function)).as_ref()
+    }
+
+    /// The value under `key` when `map` is a mapping.
+    pub(crate) fn entry(&self, map: NodeId, key: &str) -> Option<NodeId> {
+        let Kind::Map(entries) = self.kind(map) else { return None };
+        self.tables().entries[map]
+            .get_or_init(|| entries.iter().cloned().collect())
+            .get(key)
+            .copied()
     }
 
     /// The `fn` nodes enclosing `node`, innermost first.

@@ -395,7 +395,7 @@ measurements. The profile contract runs through `./manage.py test --suite inspec
 Speed benchmarks run through `./manage.py test --suite speed` and the default full
 suite. They measure the debug-profile CLI, built at `opt-level = 1` with optimized dependencies per `Cargo.toml` (startup, loading, evaluation and emission),
 excluding compilation and Python YAML decoding. Each workload gets one warmup
-and five measured runs, checked against its expected result. Arithmetic maps,
+and five measured runs, checked against its expected result. Wide referenced mappings, arithmetic maps,
 function loops, ASCII/Unicode slicing, and long-key map reads/replacements run
 alongside actual `std:types.from_fields` reconstruction, `std:types.redeclare` over
 16 concrete `std:machine` declarations, production test-report assembly, and

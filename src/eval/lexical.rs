@@ -198,8 +198,8 @@ impl Evaluator {
                             members: parts[index..].iter().map(|s| (*s).to_string()).collect(),
                         }, frame));
                     };
-                    match entries.iter().find(|(k, _)| k == part) {
-                        Some((_, id)) => Binding::Node(*id),
+                    match self.graph().entry(node, part) {
+                        Some(id) => Binding::Node(id),
                         None => return missing(&|| Ok(entries.iter().map(|(k, _)| k.clone()).collect())),
                     }
                 }
@@ -232,13 +232,6 @@ impl Evaluator {
         self.graph().named_node(from, name, &|node| self.program.modules.root_of(node).unwrap_or(node))
     }
     pub(super) fn in_function(&self, id: NodeId) -> bool {
-        let mut node = self.graph().parent(id);
-        while let Some(parent) = node {
-            if self.graph().form(parent) == Some("fn") {
-                return true;
-            }
-            node = self.graph().parent(parent)
-        }
-        false
+        !self.graph().enclosing_functions(id).is_empty()
     }
 }
