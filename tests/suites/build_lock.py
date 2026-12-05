@@ -128,7 +128,7 @@ def verify(h):
 
         # Cargo test/install can rebuild the same target as ordinary manage builds.
         from tests.suites.contracts import execution
-        from tooling.checks_interactive import verify_install
+        from tests.suites.checks_interactive import verify_install
         fixture = root / 'tests' / 'cases' / 'daily_interactive.expected.yaml'
         fixture.parent.mkdir(parents=True)
         fixture.write_text('status: finished\nroot: 42\n')

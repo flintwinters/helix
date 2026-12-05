@@ -441,7 +441,7 @@ def run(name, h):
     try:
         if name in {"static", "interactive", "inspection", "find", "editor", "workbook"}:
             from importlib import import_module
-            return import_module(f"tooling.checks_{name}").check(h)
+            return import_module(f"tests.suites.checks_{name}").check(h)
         if name in globals():
             globals()[name](h)
         else:

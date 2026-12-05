@@ -40,10 +40,10 @@
 
 ## Test and tooling infrastructure
 
-- Contract checks in `tooling/checks_{static,interactive,inspection,find}.py` compare with Python
+- Contract checks in `tests/suites/checks_{static,interactive,inspection,find}.py` compare with Python
   `assert` (≈180 in `checks_static.py`), and `checks_interactive.py` does a golden comparison in
   Python, contrary to "comparisons are written in Helix with `std:test`". These modules are tests
-  housed in `tooling/` and dispatched by a hardcoded name set in `tests/suites/contracts.py`.
+  dispatched by a hardcoded name set in `tests/suites/contracts.py`.
 - Three overlapping YAML loaders (`test_policy.ReportLoader`, `source_format.SourceLoader`,
   `test_runner.load_yaml`) plus ~25 raw `yaml.safe_load` calls; duplicate keys are rejected only
   in some paths.

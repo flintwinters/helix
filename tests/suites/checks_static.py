@@ -6,7 +6,8 @@ from pathlib import Path
 
 import yaml
 
-from tooling import checks_docs, coverage
+from tests.suites import checks_docs
+from tooling import coverage
 from tooling.source_format import SourceLoader
 
 
