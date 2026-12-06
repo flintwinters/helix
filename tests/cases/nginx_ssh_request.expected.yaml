@@ -2344,19 +2344,20 @@ pending_effect:
     path:
       - "$call"
       - 1
-      - host_command
+      - dispatch
       - "$call"
       - 2
       - "$call"
-      - 2
-    source: "std:nginx"
+      - 3
+    source: "std:helper"
   operation: ssh_command
   payload:
     args:
       - observe
-      - "{\"port\":8080}\n"
+      - "-"
     host: fixture
     program: /usr/local/bin/helix-nginx-host
+    stdin: "{\"port\":8080}\n"
 status: signaled
 type_time_inputs:
   - location:

@@ -264,8 +264,9 @@ def execute(operation, payload):
 def main():
     try:
         if len(sys.argv) != 3:
-            raise ValueError('usage: helix-nginx-host OP JSON')
-        payload = json.loads(sys.argv[2])
+            raise ValueError('usage: helix-nginx-host OP JSON|-')
+        encoded = sys.stdin.read() if sys.argv[2] == '-' else sys.argv[2]
+        payload = json.loads(encoded)
         if not isinstance(payload, dict):
             raise ValueError('payload must be an object')
         result = execute(sys.argv[1], payload)

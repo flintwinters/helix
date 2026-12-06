@@ -880,6 +880,8 @@ complete. The reference manuals and suites keep the detail; these decisions stan
 - [ ] Migrate `std:nginx` onto the shared `std:helper` framing that `std:linux`
   already uses. Its goldens and qualification digests are pinned, so this is a
   deliberate consolidation with requalification, not incidental cleanup.
+  Code and goldens are migrated (stdin framing via `std:helper`); the Docker
+  and SSH nginx qualification digests still need a rerun on a Docker host.
 
 ---
 

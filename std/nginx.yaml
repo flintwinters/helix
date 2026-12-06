@@ -45,14 +45,6 @@
         content: !call [get, !ref before.files, !ref content_path]
         package: !ref before.package_version
         service: !call [service_before, !ref config, !ref before]
-    capability: !call
-      - fn
-      - [config]
-      - !call
-          - if
-          - !call [has, !ref config, ssh_target]
-          - ssh_command
-          - command
     check: !call
       - fn
       - [config]
@@ -102,21 +94,9 @@
       - fn
       - [config]
       - allow_remove: !call [eq, !ref config.state, absent]
-        capabilities: [!call [capability, !ref config]]
+        capabilities: [!call [helper.capability, !call [get, !ref config, ssh_target, ~]]]
         managed: true
         platform: debian-container
-    # Expose partial host progress without losing the raw command evidence.
-    # A malformed failure payload must not replace the original command failure.
-    decode_host_error: !call
-      - fn
-      - [text]
-      - !call
-          - try
-          - !call [expect, !call [get, !call [json_parse, !ref text], error, ~], !ref map]
-          - !call
-              - fn
-              - [ignored]
-              - ~
     # The full observation (including target identity) participates in review matching.
     descriptor:
       apply: !ref execute
@@ -252,41 +232,17 @@
               - [package, configuration, content]
         version: 1
     # Command errors remain source-linked Helix errors with the complete host reply.
+    helper: !call [import, "std:helper"]
     host: !call
       - fn
       - [config, operation, payload]
       - !call
-          - host_reply
+          - helper.call
+          - nginx_host
+          - !call [get, !ref config, ssh_target, ~]
+          - /usr/local/bin/helix-nginx-host
           - !ref operation
-          - !call
-              - host_command
-              - !ref config
-              - args: !call [list, !ref operation, !call [json_dump, !ref payload]]
-                program: /usr/local/bin/helix-nginx-host
-    host_command: !call
-      - fn
-      - [config, request]
-      - !call
-          - if
-          - !call [has, !ref config, ssh_target]
-          - !call [effect, ssh_command, !call [set, !ref request, host, !ref config.ssh_target]]
-          - !call [effect, command, !ref request]
-    host_reply: !call
-      - fn
-      - [operation, reply]
-      - !call
-          - if
-          - !call [eq, !ref reply.code, 0]
-          - !call [json_parse, !ref reply.stdout]
-          - !call
-              - raise
-              - nginx_host
-              - !call [concat, "nginx host operation failed: ", !ref operation]
-              - !call
-                  - set
-                  - !call [set, !ref reply, operation, !ref operation]
-                  - host_error
-                  - !call [decode_host_error, !ref reply.stdout]
+          - !ref payload
     input: !call
       - record
       - package_version
