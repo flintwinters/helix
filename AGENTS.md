@@ -68,7 +68,8 @@ judged by recorded agent behavior.
 - Host effects are served by registered `EffectLibrary` values (`Libraries::default()` is the
   standard set; `Libraries::none()` refuses everything), not a fixed operation match.
 - Core versus hosted libraries: Cargo features `http`, `sqlite`, `regex` (all default) gate the
-  third-party-backed drivers; `./manage.py build --core` must keep passing without them, and an
+  third-party-backed drivers and, for `http`
+  and `sqlite`, their `std:` modules (absent, so imports fail statically); `./manage.py build --core` must keep passing without them, and an
   omitted library fails with a rebuild instruction, never silently. Core still depends on
   `yaml-rust2` (the `Yaml` value is pervasive), `serde_json` and `libc`, and on `std`.
 
