@@ -33,6 +33,39 @@ impl ServerPolicy {
 }
 pub type ServerProgress = Box<dyn FnMut(&serde_json::Value) -> Reply + Send>;
 
+/// One host library: the effect operation names it claims and the function serving them.
+/// Libraries are the extension point of the effect interface: the evaluator only submits
+/// `(operation, payload)` requests, and the caller decides which libraries answer them.
+#[derive(Clone)]
+pub struct EffectLibrary {
+    pub name: &'static str,
+    pub operations: &'static [&'static str],
+    pub handle: Arc<dyn Fn(&mut EffectHost, u64, &str, &Yaml) -> Reply + Send + Sync>,
+}
+impl EffectLibrary {
+    pub fn new(name: &'static str, operations: &'static [&'static str],
+        handle: impl Fn(&mut EffectHost, u64, &str, &Yaml) -> Reply + Send + Sync + 'static) -> Self {
+        Self { name, operations, handle: Arc::new(handle) }
+    }
+}
+
+/// The registered libraries. `Default` is the standard hosted set; `none` is an empty host
+/// that refuses every operation until libraries are registered.
+#[derive(Clone)]
+pub struct Libraries(Vec<EffectLibrary>);
+impl Default for Libraries {
+    fn default() -> Self { Self(super::standard::all()) }
+}
+impl Libraries {
+    pub fn none() -> Self { Self(Vec::new()) }
+    /// Add a library; a later registration of the same operation shadows an earlier one.
+    pub fn register(&mut self, library: EffectLibrary) { self.0.push(library); }
+    pub fn names(&self) -> impl Iterator<Item = &'static str> + '_ { self.0.iter().map(|library| library.name) }
+    pub(super) fn serving(&self, operation: &str) -> Option<Arc<dyn Fn(&mut EffectHost, u64, &str, &Yaml) -> Reply + Send + Sync>> {
+        self.0.iter().rev().find(|library| library.operations.contains(&operation)).map(|library| library.handle.clone())
+    }
+}
+
 /// A host is deliberately separate from immutable machine values. Grants never come from source.
 #[derive(Default)]
 pub struct EffectHost {
@@ -61,6 +94,7 @@ pub struct EffectHost {
     pub fixed_time: Option<i64>,
     pub random_seed: Option<u64>,
     pub exit_code: u8,
+    pub libraries: Libraries,
 }
 
 impl EffectHost {

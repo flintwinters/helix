@@ -22,7 +22,7 @@ fn worker_host(parent: &EffectHost) -> EffectHost {
     let EffectHost {
         read_roots, write_roots, env_names, commands, secret_files, command_policy, cancellation,
         cancellation_signal, http_origins, ssh_targets, ssh_control_dir, allow_stdout, allow_time,
-        allow_random, args, fixed_time, random_seed,
+        allow_random, args, fixed_time, random_seed, libraries,
         command_progress: _, listen_addresses: _, server_policy: _, server_progress: _,
         allow_stdin: _, exit_code: _,
     } = parent;
@@ -32,7 +32,7 @@ fn worker_host(parent: &EffectHost) -> EffectHost {
         cancellation: cancellation.clone(), cancellation_signal: *cancellation_signal,
         http_origins: http_origins.clone(), ssh_targets: ssh_targets.clone(),
         ssh_control_dir: ssh_control_dir.clone(), allow_stdout: *allow_stdout, allow_time: *allow_time,
-        allow_random: *allow_random, args: args.clone(), fixed_time: *fixed_time, random_seed: *random_seed,
+        allow_random: *allow_random, args: args.clone(), fixed_time: *fixed_time, random_seed: *random_seed, libraries: libraries.clone(),
         ..EffectHost::default()
     }
 }

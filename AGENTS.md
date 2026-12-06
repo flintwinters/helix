@@ -65,6 +65,8 @@ judged by recorded agent behavior.
   tooling. Reuse the authoritative parser and scoping rules. Static analysis never
   executes and reports what it cannot decide as unknown. Provenance stays bounded.
 
+- Host effects are served by registered `EffectLibrary` values (`Libraries::default()` is the
+  standard set; `Libraries::none()` refuses everything), not a fixed operation match.
 - Core versus hosted libraries: Cargo features `http`, `sqlite`, `regex` (all default) gate the
   third-party-backed drivers; `./manage.py build --core` must keep passing without them, and an
   omitted library fails with a rebuild instruction, never silently. Core still depends on
@@ -88,9 +90,10 @@ progressively discoverable, with complete versioned YAML reports.
    restoration boundary" checklist.
 4. Keep the explicit YAML model and bounded source evidence as syntax and tooling
    evolve; provenance must not grow into unbounded execution history.
-5. Finish the core/host split: gate POSIX drivers (command, ssh, locks, secrets, perform) behind
-   a `posix` feature, route host operations through a registered provider interface instead of
-   `EffectHost`'s fixed match, replace `Yaml` in the core with the internal `Value`, then move to
-   `core`/`alloc` only (`no_std`) and separate tooling/CLI packages. Each step keeps `--core` green.
+5. Deferred by decision: bare-metal core. It needs `yaml-rust2`'s `Yaml` replaced by a core-owned
+   type (parse events through a frontend trait; keep `yaml-rust2` as an optional hosted
+   frontend, no home-grown parser), `serde_json` out of snapshots, `no_std` shims for
+   `HashMap`/`OnceLock`/`Mutex`/`thread_local`, and a `posix` feature. Resume only when an
+   embedded workload exists; each step must keep `./manage.py build --core` green.
 6. Strengthen bounded type evidence against runtime behavior; formal soundness
    remains open (charter section 8).

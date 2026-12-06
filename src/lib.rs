@@ -19,6 +19,6 @@ pub use emit::{document as yaml_document, json_document};
 
 
 pub mod tooling;
-pub use vm::effects::{EffectHost, ServerPolicy, ServerProgress, SshTarget, CommandPolicy, CommandProgress, ProgressCallback};
+pub use vm::effects::{EffectHost, EffectLibrary, Libraries, ServerPolicy, ServerProgress, SshTarget, CommandPolicy, CommandProgress, ProgressCallback};
 
 pub use vm::peers::PromisedSystem;
