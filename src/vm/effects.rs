@@ -3,12 +3,14 @@ use std::io::{Read, Write};
 use std::time::{SystemTime, UNIX_EPOCH};
 #[path = "effects/failure.rs"]
 mod failure;
+#[cfg(feature = "http")]
 #[path = "effects/http.rs"]
 pub(crate) mod http;
 use failure::{Failure, Reply, fault, io_fault};
 #[path = "effects/host.rs"]
 mod host;
 use host::{require, denied, object, authorized};
+#[cfg(feature = "sqlite")]
 #[path = "effects/sqlite.rs"]
 mod sqlite;
 #[path = "effects/fetch.rs"]
@@ -67,7 +69,10 @@ impl EffectHost {
             return false;
         }
         let reply = if request.operation == "http_serve" {
-            http::serve(self, vm)
+            #[cfg(feature = "http")]
+            { http::serve(self, vm) }
+            #[cfg(not(feature = "http"))]
+            { Err(unavailable("http", "http_serve")) }
         } else {
             self.handle_secret(request.id, &request.operation, &request.payload)
         };
@@ -100,6 +105,9 @@ impl EffectHost {
                 host::replace(&path, content.as_bytes(), 0o666, permissions).map_err(io_fault)?;
                 Ok(Yaml::Null)
             }
+            #[cfg(not(feature = "sqlite"))]
+            "sqlite" => Err(unavailable("sqlite", "sqlite")),
+            #[cfg(feature = "sqlite")]
             "sqlite" => {
                 let write = match &payload["write"] {
                     Yaml::BadValue | Yaml::Null => false,
@@ -190,6 +198,11 @@ impl EffectHost {
             _ => Err(fault("effect", &format!("unknown effect operation `{operation}`"))),
         }
     }
+}
+/// An operation whose optional host library was not compiled in; the fix is a build choice, never source.
+#[cfg(any(not(feature = "http"), not(feature = "sqlite")))]
+fn unavailable(feature: &str, operation: &str) -> Failure {
+    fault("effect", &format!("effect `{operation}` needs the `{feature}` library, which this build omits; rebuild with `--features {feature}`"))
 }
 fn text(value: &Yaml) -> Result<&str, Failure> { value.as_str().ok_or_else(|| fault("type", "effect payload must be a string")) }
 fn read_text(reader: impl Read) -> Result<String, Failure> {

@@ -7,6 +7,21 @@ pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
         let right = super::Ty::parse(&args[1]).map_err(|e| Fault::at(1, "type", e))?;
         return Ok(Value::Boolean(left.below(&right)));
     }
+    regex_apply(actor, args)
+}
+
+#[cfg(not(feature = "regex"))]
+fn regex_apply(actor: &str, _: &[Value]) -> Result<Value, Fault> {
+    Err(Fault::whole("effect", format!("`{actor}` needs the `regex` library, which this build omits; rebuild with `--features regex`")))
+}
+
+#[cfg(feature = "regex")]
+use regex_library::apply as regex_apply;
+
+#[cfg(feature = "regex")]
+mod regex_library {
+use super::*;
+pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
     let Value::String(pattern) = &args[0] else {
         return Err(Fault::expected(0, "string", &args[0]));
     };
@@ -109,4 +124,6 @@ fn compiled(pattern: &str) -> Result<regex::Regex, Fault> {
         cache.insert(pattern.to_owned(), re.clone());
     });
     Ok(re)
+}
+
 }

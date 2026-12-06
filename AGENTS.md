@@ -65,6 +65,11 @@ judged by recorded agent behavior.
   tooling. Reuse the authoritative parser and scoping rules. Static analysis never
   executes and reports what it cannot decide as unknown. Provenance stays bounded.
 
+- Core versus hosted libraries: Cargo features `http`, `sqlite`, `regex` (all default) gate the
+  third-party-backed drivers; `./manage.py build --core` must keep passing without them, and an
+  omitted library fails with a rebuild instruction, never silently. Core still depends on
+  `yaml-rust2` (the `Yaml` value is pervasive), `serde_json` and `libc`, and on `std`.
+
 Follow these entrypoints instead of duplicating inventories or procedures here. Keep
 the [README](README.md) concise. Tool output is agent-first: scoped, actionable,
 progressively discoverable, with complete versioned YAML reports.
@@ -83,5 +88,9 @@ progressively discoverable, with complete versioned YAML reports.
    restoration boundary" checklist.
 4. Keep the explicit YAML model and bounded source evidence as syntax and tooling
    evolve; provenance must not grow into unbounded execution history.
-5. Strengthen bounded type evidence against runtime behavior; formal soundness
+5. Finish the core/host split: gate POSIX drivers (command, ssh, locks, secrets, perform) behind
+   a `posix` feature, route host operations through a registered provider interface instead of
+   `EffectHost`'s fixed match, replace `Yaml` in the core with the internal `Value`, then move to
+   `core`/`alloc` only (`no_std`) and separate tooling/CLI packages. Each step keeps `--core` green.
+6. Strengthen bounded type evidence against runtime behavior; formal soundness
    remains open (charter section 8).

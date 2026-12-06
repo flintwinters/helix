@@ -125,7 +125,9 @@ def parser():
         leaves[name] = leaf
         return leaf
 
-    command(top, "build", "Compile the Rust crate with Cargo", ["build"], "build")
+    build = command(top, "build", "Compile the Rust crate with Cargo", ["build"], "build")
+    build.add_argument("--core", action="store_true",
+                       help="build the language core only (no http/sqlite/regex libraries) into target/core to prove it stands alone")
     runtime = group("runtime", "Evaluate YAML programs and work with recovery state")
     for name, description in {
         "run": "Evaluate a YAML file or stdin and emit VM state",

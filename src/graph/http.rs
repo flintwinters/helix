@@ -26,6 +26,8 @@ pub(crate) fn validate_options(options: &Value) -> Result<&str, String> {
     Ok(bind)
 }
 
+/// Validated by the core (evaluation and restoration); only the optional `http` driver reads the fields.
+#[cfg_attr(not(feature = "http"), allow(dead_code))]
 pub(crate) struct Definition {
     pub(crate) initial: Value,
     pub(crate) receive: Arc<Function>,

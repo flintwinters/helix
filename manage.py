@@ -13,13 +13,17 @@ BIN = ROOT / os.environ.get("CARGO_TARGET_DIR", "target") / "debug" / "helix"
 HYPERLINTER = ROOT / "hyperlinter"
 
 
-def _build_unlocked(*, report=False, output_format=DEFAULT_FORMAT) -> int:
+CORE_ARGS = ["--no-default-features", "--target-dir", str(ROOT / "target" / "core")]
+
+
+def _build_unlocked(*, report=False, output_format=DEFAULT_FORMAT, core=False) -> int:
     import subprocess
 
+    argv = ["cargo", "build", "--quiet", *(CORE_ARGS if core else [])]
     try:
-        result = subprocess.run(["cargo", "build", "--quiet"], cwd=ROOT, capture_output=True, text=True)
+        result = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
     except OSError as error:
-        result = subprocess.CompletedProcess(["cargo", "build", "--quiet"], 2, "", str(error))
+        result = subprocess.CompletedProcess(argv, 2, "", str(error))
     if output_format == "text":
         if report:
             print(f"build: {'failed' if result.returncode else 'passed'} (exit {result.returncode})")
@@ -53,9 +57,9 @@ def build_lock():
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
-def build(*, report=False, output_format=DEFAULT_FORMAT) -> int:
+def build(*, report=False, output_format=DEFAULT_FORMAT, core=False) -> int:
     with build_lock():
-        return _build_unlocked(report=report, output_format=output_format)
+        return _build_unlocked(report=report, output_format=output_format, core=core)
 
 
 def lint(extra: list[str]) -> int:
@@ -277,7 +281,7 @@ def main() -> int:
     if command == "lint":
         return lint(args.extra)
     if command == "build":
-        return build(report=True, output_format=args.format)
+        return build(report=True, output_format=args.format, core=args.core)
     if command == "test":
         return test(args.bless, args.suite, args.jobs, args.case, args.format, args.rerun_failed)
     if command == "usage":

@@ -3,17 +3,24 @@ name = "helix"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+# `default` reproduces the hosted runtime. `--no-default-features` builds the language core
+# without the HTTP, SQLite and regex libraries (see AGENTS.md "Core and hosted libraries").
+default = ["http", "sqlite", "regex"]
+http = ["dep:tokio", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:bytes"]
+sqlite = ["dep:rusqlite"]
+regex = ["dep:regex"]
+
 [dependencies]
-regex = "1"
 yaml-rust2 = "0.13.0"
 serde_json = { version = "1.0", features = ["preserve_order", "arbitrary_precision"] }
-rusqlite = { version = "0.42", features = ["bundled", "hooks"] }
-
-hyper = { version = "1", features = ["server", "http1"] }
-hyper-util = { version = "0.1", features = ["tokio"] }
-http-body-util = "0.1"
-bytes = "1"
-tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util"] }
+regex = { version = "1", optional = true }
+rusqlite = { version = "0.42", features = ["bundled", "hooks"], optional = true }
+hyper = { version = "1", features = ["server", "http1"], optional = true }
+hyper-util = { version = "0.1", features = ["tokio"], optional = true }
+http-body-util = { version = "0.1", optional = true }
+bytes = { version = "1", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util"], optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
