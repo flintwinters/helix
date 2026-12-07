@@ -22,6 +22,18 @@ use crate::model::{Outcome, Vm};
 use crate::model::{Actor, Program, Request, Scope};
 pub(crate) use crate::model::{Evaluator, Function};
 impl Evaluator {
+    /// Carry shared budgets and evidence forward after checking an independent node.
+    pub(crate) fn merge_check(&mut self, runner: &Self) {
+        self.remaining_work = runner.remaining_work;
+        self.remaining_values = runner.remaining_values;
+        self.scopes = runner.scopes;
+        self.type_inputs = runner.type_inputs.clone();
+        self.annotations = runner.annotations.clone();
+        self.annotation_units = runner.annotation_units;
+        self.annotations_truncated = runner.annotations_truncated;
+        self.memo.extend(runner.memo.clone());
+    }
+
     pub fn new(
         mut graph: Graph,
         main: Option<&Path>,

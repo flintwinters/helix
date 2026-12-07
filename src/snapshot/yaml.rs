@@ -9,8 +9,6 @@ use yaml_rust2::{
     scanner::{Marker, TScalarStyle},
 };
 
-const MAX_DEPTH: usize = 128;
-
 #[derive(Default)]
 struct Builder {
     stack: Vec<(J, Option<String>)>,

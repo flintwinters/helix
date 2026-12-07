@@ -295,15 +295,7 @@ impl Vm {
             };
             machine.run();
             if let Some(runner) = &machine.evaluator {
-                let state = Arc::make_mut(&mut evaluator);
-                state.remaining_work = runner.remaining_work;
-                state.remaining_values = runner.remaining_values;
-                state.scopes = runner.scopes;
-                state.type_inputs = runner.type_inputs.clone();
-                state.annotations = runner.annotations.clone();
-                state.annotation_units = runner.annotation_units;
-                state.annotations_truncated = runner.annotations_truncated;
-                state.memo.extend(runner.memo.clone());
+                Arc::make_mut(&mut evaluator).merge_check(runner);
             }
             if let Some(error) = machine.error.take()
                 && !self.errors.iter().any(|e| {
