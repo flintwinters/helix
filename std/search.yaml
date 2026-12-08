@@ -614,7 +614,5 @@ signature_matches: !call
       - !ref pattern
       - !call [get, !call [get, !ref record, types, {}], signature, ""]
 sources: !call [import, "std:source"]
-text_matches: !call
-  - fn
-  - [pattern, text]
-  - !call [gt, !call [len, !call [regex_find, !ref pattern, !ref text]], 0]
+text: !call [import, "std:text"]
+text_matches: !ref text.matches

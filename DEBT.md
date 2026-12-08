@@ -36,7 +36,6 @@
 - The `reversible` promise literal is built by hand in `tooling/peers.rs` (and an HTTP test).
 - `tooling/{snapshots,peers}.rs` repeat input reading (unbounded, though `stream::read_bounded`
   exists), error reporting and the 2,000,000 transition ceiling.
-- `std:search.text_matches` repeats `std:text.matches`.
 
 ## Runtime robustness (`src/`)
 
