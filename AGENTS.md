@@ -15,13 +15,16 @@ saved state neither invalidates completed work nor certifies the edited values.
 Errors are first-class data and the main way users and agents learn Helix: every
 failure should say what was rejected, where, and how to fix it.
 
-The north star is a real machine configuration that a person or agent can specify,
-review and apply, then understand and resume from readable saved state when work
-fails. The proving ground and decision filter live in [CHARTER.md](CHARTER.md):
-choose work that advances a qualified real playbook migration. Building Helix must
-not require running Helix. Expose APIs and CLI tooling; a UI is out of scope.
-Complexity must earn its place under the charter's admission and consolidation
-rules (section 12).
+**Development gate:** No development proceeds unless it can be justifiably shown
+to further the [north star](NORTH_STAR.md) directionally. State the connection to
+the defining workflow or its trustworthy operation when deciding what to work on;
+apply the north star's decision filter and the admission rules in
+[CHARTER.md](CHARTER.md) section 12. Correctness, security and diagnostic repairs
+remain part of trustworthy operation. The proving ground is a qualified real
+playbook migration.
+
+Building Helix must not require running Helix. Expose APIs and CLI tooling; a UI
+is out of scope.
 
 Dogfood real development work in Helix, both to get it done and to improve Helix
 from the feedback. Dogfood need not be shorter than host code. Compose ordinary

@@ -1,30 +1,7 @@
 # Helix Charter Cockpit
 
-**North star:** A person or agent can use Helix to specify, review and safely
-apply a real machine configuration, then understand and resume the work from
-readable saved state when something goes wrong.
-
-The proving ground is a declared real playbook migration: an operator can carry
-out routine changes and recover an interrupted deployment with Helix alone,
-within a scope qualified by independent observations. The migration has not yet
-been selected or completed. Existing Docker and SSH fixtures are evidence for
-bounded pieces of this outcome, not evidence that the north star has been reached.
-
-This outcome joins the language, types, errors, tooling, providers and runtime:
-configuration is expressed and validated as ordinary Helix data; effects require
-caller authority and review; execution and uncertainty remain legible; recovery
-respects the actual external boundary. Agents should be able to discover and use
-these facilities, and learn from failures. Daily scripting and dogfooding expose
-friction in the same language and help make the defining workflow practical.
-
-**Decision filter:** Prefer work that removes a demonstrated obstacle to that
-end-to-end workflow, its trustworthy recovery, or its independent qualification.
-Choose the next real migration and its supported scope before expanding provider
-coverage. Defer capabilities without a concrete connection to the active workload;
-retain correctness, security and diagnostic repairs. When alternatives compete,
-prefer the one that reduces concepts and obligations across the whole workflow,
-subject to the contracts and admission rules in section 12. A completed feature,
-fixture or benchmark is progress only for the specific evidence it supplies.
+The [north star](NORTH_STAR.md) governs development direction and the choice of
+work; this charter supplies its acceptance criteria and continuing rules.
 
 This charter records direction, open acceptance criteria and the bounds of completed work.
 [AGENTS.md](AGENTS.md) owns project architecture and current priorities;
@@ -47,7 +24,7 @@ the names of its evidence (suites and golden cases, discoverable with
 `./manage.py test --describe`). Stated limits are never compacted away: what a
 completed element does *not* establish stays written here.
 
-**Direction:** follow the north star above through first-class types, pure
+**Direction:** follow the north star through first-class types, pure
 resolution and validation, and caller-authorized effects.
 
 **Audited status (2026-12-02):** sections 0–7 are complete within stated bounds:
