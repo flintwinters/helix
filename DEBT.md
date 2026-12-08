@@ -44,10 +44,6 @@
   budget. Changing the machine snapshot limit silently changes which coordinated systems can
   be delivered or restored. Give the system envelope an explicitly owned budget and preserve
   the separate per-machine checks.
-- `Linker::scan` (`link.rs`) limits import-chain depth with `graph::MAX_NESTING`, which also
-  limits nested syntax and values. These are separately documented resource bounds: changing
-  the graph nesting limit silently changes accepted import chains while the linker's diagnostic
-  still says 64 modules. Give import depth its own limit and derive its diagnostic from it.
 - `tooling/snapshots.rs` uses `snapshot::MAX_BYTES` to bound both initial source input and the
   independently supplied reconciliation outcome, as well as restored snapshots; `tooling/peers.rs`
   also uses it for system manifests. A snapshot format budget change therefore alters unrelated

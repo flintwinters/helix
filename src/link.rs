@@ -17,6 +17,9 @@ use crate::graph::{Graph, Kind, NodeId, ROOT};
 use crate::library;
 use crate::model::HelixError;
 
+/// Maximum number of modules in an import chain, independent of syntax nesting.
+const MAX_IMPORT_DEPTH: usize = 64;
+
 /// The modules a program imports: each import form's module root, and which nodes are such roots.
 use crate::model::Modules;
 impl Modules {
@@ -132,11 +135,11 @@ struct Linker<'g> {
 impl Linker<'_> {
     /// Link the imports inside the subtree at `tree`, a file living at `origin`.
     fn scan(&mut self, tree: NodeId, origin: &Origin) -> Result<(), HelixError> {
-        if self.stack.len() > crate::graph::MAX_NESTING {
+        if self.stack.len() > MAX_IMPORT_DEPTH {
             return Err(self.graph.error(
                 tree,
                 "depth",
-                "imports nested deeper than 64 modules".into(),
+                format!("imports nested deeper than {MAX_IMPORT_DEPTH} modules"),
             ));
         }
         let (mut imports, policies) = self.dependencies(tree);
