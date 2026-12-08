@@ -39,11 +39,6 @@
   including its wildcard and source-matching conventions; a search syntax change can therefore
   break checker initialization or change its interpretation of builtin signatures. Put the
   shared written-type grammar below both consumers, keeping search matching policy in find.
-- `vm/peers.rs` imports `snapshot::MAX_BYTES` for the promised-system envelope, although
-  `snapshot.rs` owns the individual machine format and also uses that constant for its encoding
-  budget. Changing the machine snapshot limit silently changes which coordinated systems can
-  be delivered or restored. Give the system envelope an explicitly owned budget and preserve
-  the separate per-machine checks.
 - `tooling/snapshots.rs` uses `snapshot::MAX_BYTES` to bound both initial source input and the
   independently supplied reconciliation outcome, as well as restored snapshots; `tooling/peers.rs`
   also uses it for system manifests. A snapshot format budget change therefore alters unrelated
