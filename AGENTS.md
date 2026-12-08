@@ -15,11 +15,13 @@ saved state neither invalidates completed work nor certifies the edited values.
 Errors are first-class data and the main way users and agents learn Helix: every
 failure should say what was rejected, where, and how to fix it.
 
-The defining application is declarative machine configuration: resolve and validate
-purely, then apply explicitly authorized effects. Building Helix must not require
-running Helix. Expose APIs and CLI tooling; a UI is out of scope. Complexity must
-earn its place through concrete workloads under [CHARTER.md](CHARTER.md),
-especially its admission and consolidation rules (section 12).
+The north star is a real machine configuration that a person or agent can specify,
+review and apply, then understand and resume from readable saved state when work
+fails. The proving ground and decision filter live in [CHARTER.md](CHARTER.md):
+choose work that advances a qualified real playbook migration. Building Helix must
+not require running Helix. Expose APIs and CLI tooling; a UI is out of scope.
+Complexity must earn its place under the charter's admission and consolidation
+rules (section 12).
 
 Dogfood real development work in Helix, both to get it done and to improve Helix
 from the feedback. Dogfood need not be shorter than host code. Compose ordinary
