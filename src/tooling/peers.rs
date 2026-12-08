@@ -3,7 +3,7 @@ use crate::{PromisedSystem, Vm, graph::Graph};
 use std::{collections::BTreeMap, path::Path, process::ExitCode};
 use yaml_rust2::Yaml;
 
-const MAX_STEPS: usize = 2_000_000;
+use super::recovery::MAX_STEPS;
 
 fn load(input: &str, path: &str) -> Result<PromisedSystem, String> {
     let graph = Graph::parse_data(input).map_err(|error| error.message)?;
@@ -67,6 +67,5 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
     }
 }
 fn failure(message: &str) -> ExitCode {
-    super::source::print_report(&serde_json::json!({"status":"error","errors":[{"kind":"promised_system","message":message}]}));
-    ExitCode::FAILURE
+    super::recovery::error("promised_system", message)
 }

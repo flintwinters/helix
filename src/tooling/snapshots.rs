@@ -13,7 +13,7 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
             Vm::load_file(&input, Path::new(path))
         };
         if let Some(steps) = steps {
-            if steps > 2_000_000 {
+            if steps > super::recovery::MAX_STEPS {
                 return Err("snapshot transition count exceeds execution budget".into());
             }
             for _ in 0..steps {
@@ -49,8 +49,7 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
     }
 }
 fn error(message: &str) -> ExitCode {
-    super::source::print_report(&serde_json::json!({"status":"error","errors":[{"kind":"snapshot","message":message}]}));
-    ExitCode::FAILURE
+    super::recovery::error("snapshot", message)
 }
 
 /// Record an independently observed outcome; no effect is performed here.

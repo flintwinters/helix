@@ -34,7 +34,6 @@
 - Effect-capable actor names (`effect`, `http_serve`, `step`) and callback operand positions are
   hand-listed in `graph/effects.rs`, twice for the names, apart from the builtin registry.
 - The `reversible` promise literal is built by hand in `tooling/peers.rs` (and an HTTP test).
-- `tooling/{snapshots,peers}.rs` repeat error reporting and the 2,000,000 transition ceiling.
 
 ## Runtime robustness (`src/`)
 

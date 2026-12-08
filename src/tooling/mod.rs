@@ -12,6 +12,7 @@ pub mod perform;
 
 pub mod snapshots;
 pub mod peers;
+mod recovery;
 
 pub mod stream;
 pub mod source;
