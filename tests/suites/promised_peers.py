@@ -31,6 +31,19 @@ def verify(h):
         assert saved.returncode == 0 and not saved.stderr, saved
         source.unlink()
         original = saved.stdout
+        for field in ('machine', 'cursor'):
+            damaged = json.loads(original)
+            if field == 'machine':
+                damaged['machines']['client']['version'] = 999
+                expected = 'machines["client"]'
+            else:
+                damaged['cursor'] = len(damaged['machines'])
+                expected = 'cursor: expected a participant index from 0 to 1'
+            rejected = h.helix('system-restore', '-', stdin=json.dumps(damaged))
+            assert rejected.returncode == 1 and not rejected.stderr, rejected
+            message = yaml.safe_load(rejected.stdout)['errors'][0]['message']
+            assert expected in message, message
+            assert 'restore a complete, unmodified system checkpoint' in message, message
         accepted = None
         # Each transition is performed by a fresh process with only the joint state.
         for _ in range(150):

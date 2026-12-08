@@ -182,11 +182,15 @@ impl PromisedSystem {
         let saved_machines = document["machines"].as_object().ok_or("expected participant map")?;
         if saved_machines.is_empty() || saved_machines.len() > MAX_PARTICIPANTS { return Err("invalid participant count".into()); }
         for (name, saved) in saved_machines {
-            machines.insert(name.clone(), Vm::restore_tree(saved.clone())?);
+            machines.insert(name.clone(), Vm::restore_tree(saved.clone()).map_err(|error| format!(
+                "machines[{name:?}]: {error}; restore a complete, unmodified system checkpoint"
+            ))?);
         }
         validate_machines(&machines)?;
         let mut system = Self { machines, deliveries: Vec::new(), cursor: 0 };
-        system.cursor = document["cursor"].as_u64().and_then(|n| usize::try_from(n).ok()).filter(|n| *n < system.machines.len()).ok_or("invalid scheduler cursor")?;
+        system.cursor = document["cursor"].as_u64().and_then(|n| usize::try_from(n).ok()).filter(|n| *n < system.machines.len()).ok_or_else(|| format!(
+            "cursor: expected a participant index from 0 to {}; restore a complete, unmodified system checkpoint", system.machines.len() - 1
+        ))?;
         if document["deliveries"].as_array().is_none_or(|rows| rows.len()>MAX_DELIVERIES) {
             return Err("invalid delivery list or history limit".into());
         }
