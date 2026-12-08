@@ -705,6 +705,8 @@ Each claim is bounded by its operator contract; none is general machine manageme
 
 ### Open: one real host
 
+- Selected: the [workstation OpenSSH migration](MIGRATION.md), a real generated-play
+  responsibility with a declared initial scope and outstanding qualification.
 - [ ] Replace one real configuration playbook end to end: declare package, managed
   file and service; observe, plan, review, apply and independently verify; a
   second run mutates nothing and introduced drift gets only the necessary repair.
@@ -889,8 +891,8 @@ admission.
 
 - [ ] How should secret-bearing observations and external secret managers extend
   the opaque-input boundary without persisting plaintext (section 11)?
-- [ ] Which real migration workload justifies the next provider/platform scope,
-  and what recovery and target-coordination guarantees does it require?
+- [ ] Which recovery and target-coordination guarantees does the selected
+  [workstation OpenSSH migration](MIGRATION.md) require in practice?
 
 Decided in [LANGUAGE.md](LANGUAGE.md): actor declarations, explicit effect
 yield, opt-in annotations, type-time regions, structural class membership and

@@ -84,9 +84,9 @@ progressively discoverable, with complete versioned YAML reports.
 
 ## Current big tasks
 
-1. Harden the qualified Linux/Docker workloads (independent failure detection, exact
-   reviews, convergence, recovery) using feedback from real policy workloads. Before
-   expanding providers, a real playbook migration must declare what it supports.
+1. Advance the selected [workstation OpenSSH migration](MIGRATION.md), including its
+   integration, supported scope and independent recovery evidence. Expand providers
+   only for demonstrated needs of that workload.
 2. For a concrete workload, derive, enforce and inspect which dependencies are closed,
    explicitly bound or open (charter section 2). Shared immutable storage alone does
    not make an environment closed.
