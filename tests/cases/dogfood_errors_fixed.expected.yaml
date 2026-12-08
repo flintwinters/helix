@@ -2,24 +2,24 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - count
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - assert
-                    - "$call":
+                    - "!call":
                         - gt
-                        - "$ref": count
+                        - "!ref": count
                         - 0
                     - "allocate count must be positive; pass at least 1"
                 - ~
-            - "$call":
+            - "!call":
                 - mul
-                - "$ref": count
+                - "!ref": count
                 - 2
             - ~
     environment: []
@@ -35,31 +35,31 @@ objects:
     sources:
       - code:
           allocate:
-            "$call":
+            "!call":
               - fn
               - - count
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - assert
-                          - "$call":
+                          - "!call":
                               - gt
-                              - "$ref": count
+                              - "!ref": count
                               - 0
                           - "allocate count must be positive; pass at least 1"
                       - ~
-                  - "$call":
+                  - "!call":
                       - mul
-                      - "$ref": count
+                      - "!ref": count
                       - 2
                   - ~
           count: 1
           result:
-            "$call":
+            "!call":
               - allocate
-              - "$ref": count
+              - "!ref": count
         source: "<root>"
 root:
   allocate:

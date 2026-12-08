@@ -2,19 +2,19 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - let
             - sq:
-                "$call":
+                "!call":
                   - mul
-                  - "$ref": "n"
-                  - "$ref": "n"
-            - "$call":
+                  - "!ref": "n"
+                  - "!ref": "n"
+            - "!call":
                 - add
-                - "$ref": sq
+                - "!ref": sq
                 - 1
     environment: []
     kind: function
@@ -29,49 +29,49 @@ objects:
     sources:
       - code:
           area:
-            "$call":
+            "!call":
               - let
               - h: 4
                 half:
-                  "$call":
+                  "!call":
                     - div
-                    - "$call":
+                    - "!call":
                         - mul
-                        - "$ref": w
-                        - "$ref": h
+                        - "!ref": w
+                        - "!ref": h
                     - 2
                 w: 3
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": half
-                  - "$ref": w
+                  - "!ref": half
+                  - "!ref": w
           in_fn:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - let
                   - sq:
-                      "$call":
+                      "!call":
                         - mul
-                        - "$ref": "n"
-                        - "$ref": "n"
-                  - "$call":
+                        - "!ref": "n"
+                        - "!ref": "n"
+                  - "!call":
                       - add
-                      - "$ref": sq
+                      - "!ref": sq
                       - 1
           r:
-            "$call":
+            "!call":
               - in_fn
               - 5
           shadow:
             v:
-              "$call":
+              "!call":
                 - let
                 - w: 1
-                - "$call":
+                - "!call":
                     - add
-                    - "$ref": w
+                    - "!ref": w
                     - 1
             w: 100
         source: "<root>"

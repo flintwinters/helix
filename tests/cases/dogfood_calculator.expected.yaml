@@ -2,76 +2,76 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - op
           - xs
-        - "$call":
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - eq
-                - "$ref": op
+                - "!ref": op
                 - add
-            - "$call":
+            - "!call":
                 - fold
-                - "$call":
+                - "!call":
                     - fn
                     - - a
                       - b
-                    - "$call":
+                    - "!call":
                         - add
-                        - "$ref": a
-                        - "$ref": b
+                        - "!ref": a
+                        - "!ref": b
                 - 0
-                - "$ref": xs
-            - "$call":
+                - "!ref": xs
+            - "!call":
                 - eq
-                - "$ref": op
+                - "!ref": op
                 - mul
-            - "$call":
+            - "!call":
                 - fold
-                - "$call":
+                - "!call":
                     - fn
                     - - a
                       - b
-                    - "$call":
+                    - "!call":
                         - mul
-                        - "$ref": a
-                        - "$ref": b
+                        - "!ref": a
+                        - "!ref": b
                 - 1
-                - "$ref": xs
-            - "$call":
+                - "!ref": xs
+            - "!call":
                 - eq
-                - "$ref": op
+                - "!ref": op
                 - max
-            - "$call":
+            - "!call":
                 - fold
-                - "$call":
+                - "!call":
                     - fn
                     - - a
                       - b
-                    - "$call":
+                    - "!call":
                         - if
-                        - "$call":
+                        - "!call":
                             - gt
-                            - "$ref": a
-                            - "$ref": b
-                        - "$ref": a
-                        - "$ref": b
-                - "$call":
+                            - "!ref": a
+                            - "!ref": b
+                        - "!ref": a
+                        - "!ref": b
+                - "!call":
                     - get
-                    - "$ref": xs
+                    - "!ref": xs
                     - 0
-                - "$ref": xs
-            - "$call":
+                - "!ref": xs
+            - "!call":
                 - eq
-                - "$ref": op
+                - "!ref": op
                 - neg
-            - "$call":
+            - "!call":
                 - neg
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": xs
+                    - "!ref": xs
                     - 0
             - ~
     environment: []
@@ -95,30 +95,30 @@ objects:
             - calc
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - node
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - type
-                    - "$ref": node
+                    - "!ref": node
                 - integer
-            - "$ref": node
-            - "$call":
+            - "!ref": node
+            - "!call":
                 - apply_op
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": node
+                    - "!ref": node
                     - op
-                - "$call":
+                - "!call":
                     - map
-                    - "$ref": calc
-                    - "$call":
+                    - "!ref": calc
+                    - "!call":
                         - get
-                        - "$ref": node
+                        - "!ref": node
                         - args
     environment: []
     kind: function
@@ -133,103 +133,103 @@ objects:
     sources:
       - code:
           apply_op:
-            "$call":
+            "!call":
               - fn
               - - op
                 - xs
-              - "$call":
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$ref": op
+                      - "!ref": op
                       - add
-                  - "$call":
+                  - "!call":
                       - fold
-                      - "$call":
+                      - "!call":
                           - fn
                           - - a
                             - b
-                          - "$call":
+                          - "!call":
                               - add
-                              - "$ref": a
-                              - "$ref": b
+                              - "!ref": a
+                              - "!ref": b
                       - 0
-                      - "$ref": xs
-                  - "$call":
+                      - "!ref": xs
+                  - "!call":
                       - eq
-                      - "$ref": op
+                      - "!ref": op
                       - mul
-                  - "$call":
+                  - "!call":
                       - fold
-                      - "$call":
+                      - "!call":
                           - fn
                           - - a
                             - b
-                          - "$call":
+                          - "!call":
                               - mul
-                              - "$ref": a
-                              - "$ref": b
+                              - "!ref": a
+                              - "!ref": b
                       - 1
-                      - "$ref": xs
-                  - "$call":
+                      - "!ref": xs
+                  - "!call":
                       - eq
-                      - "$ref": op
+                      - "!ref": op
                       - max
-                  - "$call":
+                  - "!call":
                       - fold
-                      - "$call":
+                      - "!call":
                           - fn
                           - - a
                             - b
-                          - "$call":
+                          - "!call":
                               - if
-                              - "$call":
+                              - "!call":
                                   - gt
-                                  - "$ref": a
-                                  - "$ref": b
-                              - "$ref": a
-                              - "$ref": b
-                      - "$call":
+                                  - "!ref": a
+                                  - "!ref": b
+                              - "!ref": a
+                              - "!ref": b
+                      - "!call":
                           - get
-                          - "$ref": xs
+                          - "!ref": xs
                           - 0
-                      - "$ref": xs
-                  - "$call":
+                      - "!ref": xs
+                  - "!call":
                       - eq
-                      - "$ref": op
+                      - "!ref": op
                       - neg
-                  - "$call":
+                  - "!call":
                       - neg
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": xs
+                          - "!ref": xs
                           - 0
                   - ~
           calc:
-            "$call":
+            "!call":
               - fn
               - - node
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - type
-                          - "$ref": node
+                          - "!ref": node
                       - integer
-                  - "$ref": node
-                  - "$call":
+                  - "!ref": node
+                  - "!call":
                       - apply_op
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": node
+                          - "!ref": node
                           - op
-                      - "$call":
+                      - "!call":
                           - map
-                          - "$ref": calc
-                          - "$call":
+                          - "!ref": calc
+                          - "!call":
                               - get
-                              - "$ref": node
+                              - "!ref": node
                               - args
           program:
             args:
@@ -250,9 +250,9 @@ objects:
                 op: max
             op: add
           result:
-            "$call":
+            "!call":
               - calc
-              - "$ref": program
+              - "!ref": program
         source: "<root>"
 root:
   apply_op:

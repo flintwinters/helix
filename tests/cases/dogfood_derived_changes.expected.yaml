@@ -1,18 +1,18 @@
 annotations:
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - optional_fields
-          - "$call"
+          - "!call"
           - 3
         source: "std:types"
     kind: result
     target:
       path:
         - optional_fields
-        - "$call"
+        - "!call"
         - 2
       source: "std:types"
     type: map
@@ -30,18 +30,18 @@ annotations:
       type: record
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - optional_fields
-          - "$call"
+          - "!call"
           - 3
         source: "std:types"
     kind: result
     target:
       path:
         - optional_fields
-        - "$call"
+        - "!call"
         - 2
       source: "std:types"
     type: map
@@ -61,18 +61,18 @@ annotations:
       type: record
   - declaration:
       code:
-        "$ref": file_change
+        "!ref": file_change
       location:
         path:
           - empty_patch
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
     kind: expect
     target:
       path:
         - empty_patch
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -98,18 +98,18 @@ annotations:
       ticket: OPS-43
   - declaration:
       code:
-        "$ref": file_change
+        "!ref": file_change
       location:
         path:
           - file_valid
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
     kind: expect
     target:
       path:
         - file_valid
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -137,18 +137,18 @@ annotations:
       ticket: OPS-42
   - declaration:
       code:
-        "$ref": service_change
+        "!ref": service_change
       location:
         path:
           - service_valid
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
     kind: expect
     target:
       path:
         - service_valid
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -186,19 +186,19 @@ objects:
             - optional_fields
           source: "std:types"
     code:
-      "$call":
+      "!call":
         - fn
         - - resource_type
-        - "$call":
+        - "!call":
             - record
             - ticket
-            - "$ref": string
+            - "!ref": string
             - revision
-            - "$ref": integer
+            - "!ref": integer
             - changes
-            - "$call":
+            - "!call":
                 - types.optional_fields
-                - "$ref": resource_type
+                - "!ref": resource_type
     environment: []
     kind: function
     location:
@@ -210,30 +210,30 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - specs
-            - "$ref": map
-        - "$call":
+            - "!ref": map
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - result
                   - name
-                - "$call":
+                - "!call":
                     - with_field
-                    - "$ref": result
-                    - "$ref": name
-                    - "$call":
+                    - "!ref": result
+                    - "!ref": name
+                    - "!call":
                         - get
-                        - "$ref": specs
-                        - "$ref": name
-            - "$call":
+                        - "!ref": specs
+                        - "!ref": name
+            - "!call":
                 - record
-            - "$call":
+            - "!call":
                 - keys
-                - "$ref": specs
-        - "$ref": map
+                - "!ref": specs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -245,32 +245,32 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - spec
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - and
-                - "$call":
+                - "!call":
                     - eq
-                    - "$call":
+                    - "!call":
                         - type
-                        - "$ref": spec
+                        - "!ref": spec
                     - map
-                - "$call":
+                - "!call":
                     - has
                     - - optional
                       - default
-                    - "$call":
+                    - "!call":
                         - get
-                        - "$ref": spec
+                        - "!ref": spec
                         - type
                         - ""
-            - "$ref": spec
-            - "$call":
+            - "!ref": spec
+            - "!call":
                 - optional
-                - "$ref": spec
+                - "!ref": spec
     environment: []
     kind: function
     location:
@@ -287,37 +287,37 @@ objects:
             - optional_field
           source: "std:types"
     code:
-      "$call":
+      "!call":
         - fn
         - - t
-        - "$call":
+        - "!call":
             - let
             - specs:
-                "$call":
+                "!call":
                   - fields
-                  - "$ref": t
-            - "$call":
+                  - "!ref": t
+            - "!call":
                 - fold
-                - "$call":
+                - "!call":
                     - fn
                     - - result
                       - name
-                    - "$call":
+                    - "!call":
                         - with_field
-                        - "$ref": result
-                        - "$ref": name
-                        - "$call":
+                        - "!ref": result
+                        - "!ref": name
+                        - "!call":
                             - optional_field
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": specs
-                                - "$ref": name
-                - "$call":
+                                - "!ref": specs
+                                - "!ref": name
+                - "!call":
                     - record
-                - "$call":
+                - "!call":
                     - keys
-                    - "$ref": specs
-        - "$ref": map
+                    - "!ref": specs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -329,62 +329,62 @@ objects:
   object4:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - source
           - provenance
           - name
           - which
-        - "$call":
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - result
                   - key
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - and
-                        - "$call":
+                        - "!call":
                             - or
-                            - "$call":
+                            - "!call":
                                 - ne
-                                - "$ref": which
+                                - "!ref": which
                                 - value
-                            - "$call":
+                            - "!call":
                                 - eq
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": provenance
-                                        - "$ref": key
+                                        - "!ref": provenance
+                                        - "!ref": key
                                     - value_kind
                                 - explicit
-                        - "$call":
+                        - "!call":
                             - eq
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": provenance
-                                    - "$ref": key
-                                - "$ref": which
+                                    - "!ref": provenance
+                                    - "!ref": key
+                                - "!ref": which
                                 - ""
-                            - "$ref": name
-                    - "$call":
+                            - "!ref": name
+                    - "!call":
                         - set
-                        - "$ref": result
-                        - "$ref": key
-                        - "$call":
+                        - "!ref": result
+                        - "!ref": key
+                        - "!call":
                             - get
-                            - "$ref": source
-                            - "$ref": key
-                    - "$ref": result
+                            - "!ref": source
+                            - "!ref": key
+                    - "!ref": result
             - {}
-            - "$call":
+            - "!call":
                 - keys
-                - "$ref": source
+                - "!ref": source
     environment: []
     kind: function
     location:
@@ -401,104 +401,104 @@ objects:
             - own_entries
           source: "std:types"
     code:
-      "$call":
+      "!call":
         - fn
         - - t
           - parents
-        - "$call":
+        - "!call":
             - let
             - name:
-                "$call":
+                "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - subtype
-                      - "$ref": t
+                      - "!ref": t
                       - any
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": t
+                      - "!ref": t
                       - name
-                  - "$call":
+                  - "!call":
                       - raise
                       - type
                       - expected a class declaration
-            - "$call":
+            - "!call":
                 - let
                 - constraints_present:
-                    "$call":
+                    "!call":
                       - has
-                      - "$ref": t
+                      - "!ref": t
                       - constraints
                   declared:
-                    "$call":
+                    "!call":
                       - extend
-                      - "$ref": name
-                      - "$ref": parents
-                      - "$call":
+                      - "!ref": name
+                      - "!ref": parents
+                      - "!call":
                           - dict
                           - type
                           - record
                           - fields
-                          - "$call":
+                          - "!call":
                               - own_entries
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": t
+                                  - "!ref": t
                                   - fields
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": t
+                                  - "!ref": t
                                   - provenance
-                              - "$ref": name
+                              - "!ref": name
                               - type
-                      - "$call":
+                      - "!call":
                           - own_entries
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": t
+                              - "!ref": t
                               - values
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": t
+                              - "!ref": t
                               - provenance
-                          - "$ref": name
+                          - "!ref": name
                           - value
-                - "$call":
+                - "!call":
                     - let
                     - candidate:
-                        "$call":
+                        "!call":
                           - if
-                          - "$ref": constraints_present
-                          - "$call":
+                          - "!ref": constraints_present
+                          - "!call":
                               - set
-                              - "$ref": declared
+                              - "!ref": declared
                               - constraints
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": t
+                                  - "!ref": t
                                   - constraints
-                          - "$ref": declared
-                    - "$call":
+                          - "!ref": declared
+                    - "!call":
                         - if
-                        - "$call":
+                        - "!call":
                             - subtype
-                            - "$call":
+                            - "!call":
                                 - if
-                                - "$ref": constraints_present
-                                - "$ref": candidate
-                                - "$ref": t
-                            - "$ref": declared
-                        - "$call":
+                                - "!ref": constraints_present
+                                - "!ref": candidate
+                                - "!ref": t
+                            - "!ref": declared
+                        - "!call":
                             - if
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": t
+                                - "!ref": t
                                 - concrete
-                            - "$call":
+                            - "!call":
                                 - realize
-                                - "$ref": candidate
-                            - "$ref": candidate
-                        - "$call":
+                                - "!ref": candidate
+                            - "!ref": candidate
+                        - "!call":
                             - raise
                             - type
                             - Redeclaration must preserve every inherited requirement
@@ -513,44 +513,44 @@ objects:
   object6:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - t
           - - name
-            - "$ref": string
-        - "$call":
+            - "!ref": string
+        - "!call":
             - let
             - specs:
-                "$call":
+                "!call":
                   - fields
-                  - "$ref": t
-            - "$call":
+                  - "!ref": t
+            - "!call":
                 - fold
-                - "$call":
+                - "!call":
                     - fn
                     - - result
                       - field
-                    - "$call":
+                    - "!call":
                         - if
-                        - "$call":
+                        - "!call":
                             - eq
-                            - "$ref": field
-                            - "$ref": name
-                        - "$ref": result
-                        - "$call":
+                            - "!ref": field
+                            - "!ref": name
+                        - "!ref": result
+                        - "!call":
                             - with_field
-                            - "$ref": result
-                            - "$ref": field
-                            - "$call":
+                            - "!ref": result
+                            - "!ref": field
+                            - "!call":
                                 - get
-                                - "$ref": specs
-                                - "$ref": field
-                - "$call":
+                                - "!ref": specs
+                                - "!ref": field
+                - "!call":
                     - record
-                - "$call":
+                - "!call":
                     - keys
-                    - "$ref": specs
-        - "$ref": map
+                    - "!ref": specs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -564,32 +564,32 @@ objects:
     sources:
       - code:
           audited_change:
-            "$call":
+            "!call":
               - fn
               - - resource_type
-              - "$call":
+              - "!call":
                   - record
                   - ticket
-                  - "$ref": string
+                  - "!ref": string
                   - revision
-                  - "$ref": integer
+                  - "!ref": integer
                   - changes
-                  - "$call":
+                  - "!call":
                       - types.optional_fields
-                      - "$ref": resource_type
+                      - "!ref": resource_type
           empty_patch:
-            "$call":
+            "!call":
               - expect
               - changes: {}
                 revision: 0
                 ticket: OPS-43
-              - "$ref": file_change
+              - "!ref": file_change
           file_change:
-            "$call":
+            "!call":
               - type_time
-              - "$call":
+              - "!call":
                   - audited_change
-                  - "$ref": file_resource
+                  - "!ref": file_resource
           file_proposal:
             changes:
               content: "listen: 8080\n"
@@ -597,58 +597,58 @@ objects:
             revision: 3
             ticket: OPS-42
           file_resource:
-            "$call":
+            "!call":
               - record
               - path
-              - "$ref": string
+              - "!ref": string
               - content
-              - "$ref": string
+              - "!ref": string
               - mode
-              - "$ref": integer
+              - "!ref": integer
           file_valid:
-            "$call":
+            "!call":
               - expect
-              - "$ref": file_proposal
-              - "$ref": file_change
+              - "!ref": file_proposal
+              - "!ref": file_change
           foreign_field:
-            "$call":
+            "!call":
               - violations
               - changes:
                   mode: 420
                 revision: 9
                 ticket: OPS-45
-              - "$ref": service_change
+              - "!ref": service_change
           invalid_type:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - type_time
-                  - "$call":
+                  - "!call":
                       - audited_change
-                      - "$ref": integer
-              - "$call":
+                      - "!ref": integer
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           missing_audit:
-            "$call":
+            "!call":
               - violations
               - changes: {}
                 revision: 3
-              - "$ref": file_change
+              - "!ref": file_change
           null_patch:
-            "$call":
+            "!call":
               - violations
               - changes: ~
                 revision: 10
                 ticket: OPS-46
-              - "$ref": service_change
+              - "!ref": service_change
           service_change:
-            "$call":
+            "!call":
               - type_time
-              - "$call":
+              - "!call":
                   - audited_change
-                  - "$ref": service_resource
+                  - "!ref": service_resource
           service_proposal:
             changes:
               arguments:
@@ -657,343 +657,343 @@ objects:
             revision: 8
             ticket: OPS-42
           service_resource:
-            "$call":
+            "!call":
               - record
               - name
-              - "$ref": string
+              - "!ref": string
               - enabled
-              - "$ref": boolean
+              - "!ref": boolean
               - arguments
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$ref": string
+                  - "!ref": string
           service_source_unchanged:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - not
-                  - "$call":
+                  - "!call":
                       - is
                       - {}
-                      - "$ref": service_resource
+                      - "!ref": service_resource
           service_valid:
-            "$call":
+            "!call":
               - expect
-              - "$ref": service_proposal
-              - "$ref": service_change
+              - "!ref": service_proposal
+              - "!ref": service_change
           source_unchanged:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - not
-                  - "$call":
+                  - "!call":
                       - is
                       - {}
-                      - "$ref": file_resource
+                      - "!ref": file_resource
           types:
-            "$call":
+            "!call":
               - import
               - "std:types"
           wrong_audit:
-            "$call":
+            "!call":
               - violations
               - changes: {}
                 revision: next
                 ticket: 42
-              - "$ref": file_change
+              - "!ref": file_change
           wrong_nested:
-            "$call":
+            "!call":
               - violations
               - changes:
                   content: false
                   mode: "0644"
                 revision: 4
                 ticket: OPS-44
-              - "$ref": file_change
+              - "!ref": file_change
         source: "<root>"
       - code:
           from_fields:
-            "$call":
+            "!call":
               - fn
               - - - specs
-                  - "$ref": map
-              - "$call":
+                  - "!ref": map
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - result
                         - name
-                      - "$call":
+                      - "!call":
                           - with_field
-                          - "$ref": result
-                          - "$ref": name
-                          - "$call":
+                          - "!ref": result
+                          - "!ref": name
+                          - "!call":
                               - get
-                              - "$ref": specs
-                              - "$ref": name
-                  - "$call":
+                              - "!ref": specs
+                              - "!ref": name
+                  - "!call":
                       - record
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": specs
-              - "$ref": map
+                      - "!ref": specs
+              - "!ref": map
           optional_field:
-            "$call":
+            "!call":
               - fn
               - - spec
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - and
-                      - "$call":
+                      - "!call":
                           - eq
-                          - "$call":
+                          - "!call":
                               - type
-                              - "$ref": spec
+                              - "!ref": spec
                           - map
-                      - "$call":
+                      - "!call":
                           - has
                           - - optional
                             - default
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": spec
+                              - "!ref": spec
                               - type
                               - ""
-                  - "$ref": spec
-                  - "$call":
+                  - "!ref": spec
+                  - "!call":
                       - optional
-                      - "$ref": spec
+                      - "!ref": spec
           optional_fields:
-            "$call":
+            "!call":
               - fn
               - - t
-              - "$call":
+              - "!call":
                   - let
                   - specs:
-                      "$call":
+                      "!call":
                         - fields
-                        - "$ref": t
-                  - "$call":
+                        - "!ref": t
+                  - "!call":
                       - fold
-                      - "$call":
+                      - "!call":
                           - fn
                           - - result
                             - name
-                          - "$call":
+                          - "!call":
                               - with_field
-                              - "$ref": result
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": result
+                              - "!ref": name
+                              - "!call":
                                   - optional_field
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": specs
-                                      - "$ref": name
-                      - "$call":
+                                      - "!ref": specs
+                                      - "!ref": name
+                      - "!call":
                           - record
-                      - "$call":
+                      - "!call":
                           - keys
-                          - "$ref": specs
-              - "$ref": map
+                          - "!ref": specs
+              - "!ref": map
           own_entries:
-            "$call":
+            "!call":
               - fn
               - - source
                 - provenance
                 - name
                 - which
-              - "$call":
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - result
                         - key
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - and
-                              - "$call":
+                              - "!call":
                                   - or
-                                  - "$call":
+                                  - "!call":
                                       - ne
-                                      - "$ref": which
+                                      - "!ref": which
                                       - value
-                                  - "$call":
+                                  - "!call":
                                       - eq
-                                      - "$call":
+                                      - "!call":
                                           - get
-                                          - "$call":
+                                          - "!call":
                                               - get
-                                              - "$ref": provenance
-                                              - "$ref": key
+                                              - "!ref": provenance
+                                              - "!ref": key
                                           - value_kind
                                       - explicit
-                              - "$call":
+                              - "!call":
                                   - eq
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$call":
+                                      - "!call":
                                           - get
-                                          - "$ref": provenance
-                                          - "$ref": key
-                                      - "$ref": which
+                                          - "!ref": provenance
+                                          - "!ref": key
+                                      - "!ref": which
                                       - ""
-                                  - "$ref": name
-                          - "$call":
+                                  - "!ref": name
+                          - "!call":
                               - set
-                              - "$ref": result
-                              - "$ref": key
-                              - "$call":
+                              - "!ref": result
+                              - "!ref": key
+                              - "!call":
                                   - get
-                                  - "$ref": source
-                                  - "$ref": key
-                          - "$ref": result
+                                  - "!ref": source
+                                  - "!ref": key
+                          - "!ref": result
                   - {}
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": source
+                      - "!ref": source
           redeclare:
-            "$call":
+            "!call":
               - fn
               - - t
                 - parents
-              - "$call":
+              - "!call":
                   - let
                   - name:
-                      "$call":
+                      "!call":
                         - if
-                        - "$call":
+                        - "!call":
                             - subtype
-                            - "$ref": t
+                            - "!ref": t
                             - any
-                        - "$call":
+                        - "!call":
                             - get
-                            - "$ref": t
+                            - "!ref": t
                             - name
-                        - "$call":
+                        - "!call":
                             - raise
                             - type
                             - expected a class declaration
-                  - "$call":
+                  - "!call":
                       - let
                       - constraints_present:
-                          "$call":
+                          "!call":
                             - has
-                            - "$ref": t
+                            - "!ref": t
                             - constraints
                         declared:
-                          "$call":
+                          "!call":
                             - extend
-                            - "$ref": name
-                            - "$ref": parents
-                            - "$call":
+                            - "!ref": name
+                            - "!ref": parents
+                            - "!call":
                                 - dict
                                 - type
                                 - record
                                 - fields
-                                - "$call":
+                                - "!call":
                                     - own_entries
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": t
+                                        - "!ref": t
                                         - fields
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": t
+                                        - "!ref": t
                                         - provenance
-                                    - "$ref": name
+                                    - "!ref": name
                                     - type
-                            - "$call":
+                            - "!call":
                                 - own_entries
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": t
+                                    - "!ref": t
                                     - values
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": t
+                                    - "!ref": t
                                     - provenance
-                                - "$ref": name
+                                - "!ref": name
                                 - value
-                      - "$call":
+                      - "!call":
                           - let
                           - candidate:
-                              "$call":
+                              "!call":
                                 - if
-                                - "$ref": constraints_present
-                                - "$call":
+                                - "!ref": constraints_present
+                                - "!call":
                                     - set
-                                    - "$ref": declared
+                                    - "!ref": declared
                                     - constraints
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": t
+                                        - "!ref": t
                                         - constraints
-                                - "$ref": declared
-                          - "$call":
+                                - "!ref": declared
+                          - "!call":
                               - if
-                              - "$call":
+                              - "!call":
                                   - subtype
-                                  - "$call":
+                                  - "!call":
                                       - if
-                                      - "$ref": constraints_present
-                                      - "$ref": candidate
-                                      - "$ref": t
-                                  - "$ref": declared
-                              - "$call":
+                                      - "!ref": constraints_present
+                                      - "!ref": candidate
+                                      - "!ref": t
+                                  - "!ref": declared
+                              - "!call":
                                   - if
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": t
+                                      - "!ref": t
                                       - concrete
-                                  - "$call":
+                                  - "!call":
                                       - realize
-                                      - "$ref": candidate
-                                  - "$ref": candidate
-                              - "$call":
+                                      - "!ref": candidate
+                                  - "!ref": candidate
+                              - "!call":
                                   - raise
                                   - type
                                   - Redeclaration must preserve every inherited requirement
           without_field:
-            "$call":
+            "!call":
               - fn
               - - t
                 - - name
-                  - "$ref": string
-              - "$call":
+                  - "!ref": string
+              - "!call":
                   - let
                   - specs:
-                      "$call":
+                      "!call":
                         - fields
-                        - "$ref": t
-                  - "$call":
+                        - "!ref": t
+                  - "!call":
                       - fold
-                      - "$call":
+                      - "!call":
                           - fn
                           - - result
                             - field
-                          - "$call":
+                          - "!call":
                               - if
-                              - "$call":
+                              - "!call":
                                   - eq
-                                  - "$ref": field
-                                  - "$ref": name
-                              - "$ref": result
-                              - "$call":
+                                  - "!ref": field
+                                  - "!ref": name
+                              - "!ref": result
+                              - "!call":
                                   - with_field
-                                  - "$ref": result
-                                  - "$ref": field
-                                  - "$call":
+                                  - "!ref": result
+                                  - "!ref": field
+                                  - "!call":
                                       - get
-                                      - "$ref": specs
-                                      - "$ref": field
-                      - "$call":
+                                      - "!ref": specs
+                                      - "!ref": field
+                      - "!call":
                           - record
-                      - "$call":
+                      - "!call":
                           - keys
-                          - "$ref": specs
-              - "$ref": map
+                          - "!ref": specs
+              - "!ref": map
         source: "std:types"
 root:
   audited_change:
@@ -1053,9 +1053,9 @@ root:
         line: 15
         reference:
           - audited_change
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 6
       - column: 29
         function_column: 3
@@ -1063,9 +1063,9 @@ root:
         line: 27
         reference:
           - invalid_type
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
     column: 37
     file: "std:types"
@@ -1075,12 +1075,12 @@ root:
     phase: type
     reference:
       - optional_fields
-      - "$call"
+      - "!call"
       - 2
-      - "$call"
+      - "!call"
       - 1
       - specs
-      - "$call"
+      - "!call"
       - 1
   missing_audit:
     - actual: ~

@@ -6,6 +6,6 @@ error:
   message: "circular import: tests/cases/modules/cycle_a.yaml -> tests/cases/modules/cycle_b.yaml -> tests/cases/modules/cycle_a.yaml"
   reference:
     - a
-    - "$call"
+    - "!call"
     - 1
 status: error

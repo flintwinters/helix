@@ -13,11 +13,11 @@ error:
   message: "unbound symbol `a`"
   reference:
     - f
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 1
     - a
-    - "$call"
+    - "!call"
     - 1
 status: error

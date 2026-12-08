@@ -2,12 +2,12 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - mul
-            - "$ref": "n"
+            - "!ref": "n"
             - 2
     environment: []
     kind: function
@@ -22,42 +22,42 @@ objects:
     sources:
       - code:
           countdown:
-            "$call":
+            "!call":
               - until
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - le
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - sub
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 3
               - 10
           double:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - mul
-                  - "$ref": "n"
+                  - "!ref": "n"
                   - 2
           reached:
-            "$call":
+            "!call":
               - until
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 1000
-              - "$ref": double
+              - "!ref": double
               - 1
         source: "<root>"
 root:

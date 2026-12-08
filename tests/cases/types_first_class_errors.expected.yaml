@@ -6,9 +6,9 @@ root:
     message: "expected a function (`!call [fn, [params], body]` or its name)"
     reference:
       - bad_callback
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   bad_constructor:
     column: 11
@@ -17,9 +17,9 @@ root:
     message: "`list_of` argument 1: expected a type, got integer 42"
     reference:
       - bad_constructor
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   bad_let:
     column: 9
@@ -28,9 +28,9 @@ root:
     message: "`let` bindings must be a map"
     reference:
       - bad_let
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   not_callable:
     column: 18
@@ -39,9 +39,9 @@ root:
     message: "expected a function (`!call [fn, [params], body]` or its name)"
     reference:
       - not_callable
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   wrong_type:
     calls:
@@ -51,9 +51,9 @@ root:
         line: 59
         reference:
           - wrong_type
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
     column: 14
     data:
@@ -67,9 +67,9 @@ root:
             reference:
               path:
                 - wrong_type
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 2
               source: "<root>"
           at: /
@@ -81,8 +81,8 @@ root:
     message: "1 type violation in the arguments of `59:11`: expected function, got string \"integer\""
     reference:
       - wrong_type
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
 status: finished

@@ -5,6 +5,6 @@ error:
   message: "`len` argument 1: expected string, list or map, got function"
   reference:
     - r
-    - "$call"
+    - "!call"
     - 1
 status: error

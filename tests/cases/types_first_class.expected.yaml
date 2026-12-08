@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - checked_constructor
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -15,7 +15,7 @@ annotations:
     target:
       path:
         - checked_result
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: function
@@ -41,21 +41,21 @@ objects:
             - offset
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-            - "$ref": offset
-            - "$call":
+            - "!ref": offset
+            - "!call":
                 - b.g
-                - "$call":
+                - "!call":
                     - sub
-                    - "$ref": "n"
+                    - "!ref": "n"
                     - 1
     environment: []
     kind: function
@@ -70,13 +70,13 @@ objects:
     bindings:
       amount: 10
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - add
-            - "$ref": amount
-            - "$ref": "n"
+            - "!ref": amount
+            - "!ref": "n"
     environment:
       - arguments:
           - 10
@@ -88,7 +88,7 @@ objects:
     location:
       path:
         - make_adder
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -99,24 +99,24 @@ objects:
         code:
           path:
             - lexical
-            - "$call"
+            - "!call"
             - 1
             - offset
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - add
-            - "$ref": offset
-            - "$ref": "n"
+            - "!ref": offset
+            - "!ref": "n"
     environment: []
     kind: function
     location:
       path:
         - lexical
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -124,12 +124,12 @@ objects:
   object11:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - t
-        - "$call":
+        - "!call":
             - list_of
-            - "$ref": t
+            - "!ref": t
     environment: []
     kind: function
     location:
@@ -141,7 +141,7 @@ objects:
   object12:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - []
         - label: danger
@@ -150,7 +150,7 @@ objects:
     location:
       path:
         - literal_scope
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -158,16 +158,16 @@ objects:
   object13:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - amount
-        - "$call":
+        - "!call":
             - fn
             - - "n"
-            - "$call":
+            - "!call":
                 - add
-                - "$ref": amount
-                - "$ref": "n"
+                - "!ref": amount
+                - "!ref": "n"
     environment: []
     kind: function
     location:
@@ -179,15 +179,15 @@ objects:
   object14:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - t
-        - "$call":
+        - "!call":
             - record
             - value
-            - "$call":
+            - "!call":
                 - optional
-                - "$ref": t
+                - "!ref": t
     environment: []
     kind: function
     location:
@@ -200,13 +200,13 @@ objects:
     bindings:
       minimum: 1
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - ge
-            - "$ref": "n"
-            - "$ref": minimum
+            - "!ref": "n"
+            - "!ref": minimum
     environment:
       - arguments:
           - 1
@@ -218,9 +218,9 @@ objects:
     location:
       path:
         - at_least
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -228,17 +228,17 @@ objects:
   object16:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - offset
         - apply:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": "n"
-                  - "$ref": offset
+                  - "!ref": "n"
+                  - "!ref": offset
     environment: []
     kind: function
     location:
@@ -251,13 +251,13 @@ objects:
     bindings:
       offset: 8
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - add
-            - "$ref": "n"
-            - "$ref": offset
+            - "!ref": "n"
+            - "!ref": offset
     environment:
       - arguments:
           - 8
@@ -269,7 +269,7 @@ objects:
     location:
       path:
         - record_factory
-        - "$call"
+        - "!call"
         - 2
         - apply
       source: "<root>"
@@ -281,391 +281,391 @@ objects:
       - code:
           a:
             f:
-              "$call":
+              "!call":
                 - fn
                 - - "n"
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - le
-                        - "$ref": "n"
+                        - "!ref": "n"
                         - 0
-                    - "$ref": offset
-                    - "$call":
+                    - "!ref": offset
+                    - "!call":
                         - b.g
-                        - "$call":
+                        - "!call":
                             - sub
-                            - "$ref": "n"
+                            - "!ref": "n"
                             - 1
             offset: 1
           accepts:
-            "$call":
+            "!call":
               - is
               - ok
-              - "$ref": selected
+              - "!ref": selected
           add_ten:
-            "$call":
+            "!call":
               - make_adder
               - 10
           add_two:
-            "$call":
+            "!call":
               - make_adder
               - 2
           at_least:
-            "$call":
+            "!call":
               - fn
               - - minimum
-              - "$call":
+              - "!call":
                   - refine
-                  - "$ref": integer
-                  - "$call":
+                  - "!ref": integer
+                  - "!call":
                       - fn
                       - - "n"
-                      - "$call":
+                      - "!call":
                           - ge
-                          - "$ref": "n"
-                          - "$ref": minimum
+                          - "!ref": "n"
+                          - "!ref": minimum
           b:
             g:
-              "$call":
+              "!call":
                 - fn
                 - - "n"
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - le
-                        - "$ref": "n"
+                        - "!ref": "n"
                         - 0
-                    - "$ref": offset
-                    - "$call":
+                    - "!ref": offset
+                    - "!call":
                         - a.f
-                        - "$call":
+                        - "!call":
                             - sub
-                            - "$ref": "n"
+                            - "!ref": "n"
                             - 1
             offset: 10
           checked_constructor:
-            "$call":
+            "!call":
               - fn
               - - - constructor
-                  - "$ref": function
+                  - "!ref": function
                 - t
-              - "$call":
+              - "!call":
                   - constructor
-                  - "$ref": t
+                  - "!ref": t
           checked_result:
-            "$call":
+            "!call":
               - checked_constructor
-              - "$ref": list_type
-              - "$ref": integer
+              - "!ref": list_type
+              - "!ref": integer
           checks:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - is
                   - 5
-                  - "$ref": positive
-              - "$call":
+                  - "!ref": positive
+              - "!call":
                   - is
                   - 5
-                  - "$ref": large
-              - "$call":
+                  - "!ref": large
+              - "!call":
                   - is
                   - "5"
-                  - "$ref": positive
+                  - "!ref": positive
           closures:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - add_two
                   - 3
-              - "$call":
+              - "!call":
                   - add_ten
                   - 3
-              - "$call":
+              - "!call":
                   - call
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$call":
+                      - "!call":
                           - list
-                          - "$ref": add_two
+                          - "!ref": add_two
                       - 0
                   - 8
           data_is_not_function:
-            "$call":
+            "!call":
               - is
               - - fn
                 - []
                 - 1
-              - "$ref": function
+              - "!ref": function
           equal:
-            "$call":
+            "!call":
               - eq
-              - "$ref": shape
-              - "$ref": rebuilt
+              - "!ref": shape
+              - "!ref": rebuilt
           factorial:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - le
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 1
                   - 1
-                  - "$call":
+                  - "!call":
                       - mul
-                      - "$ref": "n"
-                      - "$call":
+                      - "!ref": "n"
+                      - "!call":
                           - factorial
-                          - "$call":
+                          - "!call":
                               - sub
-                              - "$ref": "n"
+                              - "!ref": "n"
                               - 1
           function_fits:
-            "$call":
+            "!call":
               - is
-              - "$ref": add_two
-              - "$ref": function
+              - "!ref": add_two
+              - "!ref": function
           function_kind:
-            "$call":
+            "!call":
               - type
-              - "$ref": add_two
+              - "!ref": add_two
           identity:
-            "$call":
+            "!call":
               - fn
               - - t
-              - "$ref": t
+              - "!ref": t
           large:
-            "$call":
+            "!call":
               - at_least
               - 100
           left:
             helper:
-              "$call":
+              "!call":
                 - fn
                 - - "n"
-                - "$call":
+                - "!call":
                     - add
-                    - "$ref": "n"
-                    - "$ref": offset
+                    - "!ref": "n"
+                    - "!ref": offset
             offset: 4
           lexical:
-            "$call":
+            "!call":
               - let
               - offset: 20
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - add
-                      - "$ref": offset
-                      - "$ref": "n"
+                      - "!ref": offset
+                      - "!ref": "n"
           lexical_result:
-            "$call":
+            "!call":
               - lexical
               - 2
           list_type:
-            "$call":
+            "!call":
               - fn
               - - t
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$ref": t
+                  - "!ref": t
           literal_result:
-            "$call":
+            "!call":
               - literal_scope
           literal_scope:
-            "$call":
+            "!call":
               - let
               - danger:
-                  "$call":
+                  "!call":
                     - div
                     - 1
                     - 0
-              - "$call":
+              - "!call":
                   - fn
                   - []
                   - label: danger
           make_adder:
-            "$call":
+            "!call":
               - fn
               - - amount
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - add
-                      - "$ref": amount
-                      - "$ref": "n"
+                      - "!ref": amount
+                      - "!ref": "n"
           optional_record:
-            "$call":
+            "!call":
               - fn
               - - t
-              - "$call":
+              - "!call":
                   - record
                   - value
-                  - "$call":
+                  - "!call":
                       - optional
-                      - "$ref": t
+                      - "!ref": t
           parameter_map:
-            "$call":
+            "!call":
               - call
-              - "$call":
+              - "!call":
                   - fn
                   - - config
-                  - "$call":
+                  - "!call":
                       - is
                       - 1
-                      - "$ref": config.type
+                      - "!ref": config.type
               - type: integer
           passed_recursive:
-            "$call":
+            "!call":
               - call
-              - "$call":
+              - "!call":
                   - identity
-                  - "$ref": factorial
+                  - "!ref": factorial
               - 5
           positive:
-            "$call":
+            "!call":
               - at_least
               - 1
           rebuilt:
-            "$call":
+            "!call":
               - fold
-              - "$call":
+              - "!call":
                   - fn
                   - - t
                     - name
-                  - "$call":
+                  - "!call":
                       - with_field
-                      - "$ref": t
-                      - "$ref": name
-                      - "$call":
+                      - "!ref": t
+                      - "!ref": name
+                      - "!call":
                           - get
-                          - "$call":
+                          - "!call":
                               - fields
-                              - "$ref": shape
-                          - "$ref": name
-              - "$call":
+                              - "!ref": shape
+                          - "!ref": name
+              - "!call":
                   - record
-              - "$call":
+              - "!call":
                   - keys
-                  - "$call":
+                  - "!call":
                       - fields
-                      - "$ref": shape
+                      - "!ref": shape
           record_callback:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - get
-                  - "$ref": returned_record
+                  - "!ref": returned_record
                   - apply
               - - 1
                 - 2
           record_factory:
-            "$call":
+            "!call":
               - fn
               - - offset
               - apply:
-                  "$call":
+                  "!call":
                     - fn
                     - - "n"
-                    - "$call":
+                    - "!call":
                         - add
-                        - "$ref": "n"
-                        - "$ref": offset
+                        - "!ref": "n"
+                        - "!ref": offset
           recursive_copy:
-            "$call":
+            "!call":
               - identity
-              - "$ref": a.f
+              - "!ref": a.f
           recursive_scope:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - recursive_copy
                   - 2
-              - "$call":
+              - "!call":
                   - recursive_copy
                   - 3
           rejects:
-            "$call":
+            "!call":
               - is
               - false
-              - "$ref": selected
+              - "!ref": selected
           returned_record:
-            "$call":
+            "!call":
               - record_factory
               - 8
           right:
             copied:
-              "$call":
+              "!call":
                 - identity
-                - "$ref": left.helper
+                - "!ref": left.helper
             offset: 100
             result:
-              "$call":
+              "!call":
                 - copied
                 - 2
           selected:
-            "$call":
+            "!call":
               - get
-              - "$ref": stored
+              - "!ref": stored
               - 0
           shape:
-            "$call":
+            "!call":
               - record
               - name
-              - "$ref": string
+              - "!ref": string
               - count
-              - "$ref": integer
+              - "!ref": integer
           stored:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - identity
-                  - "$call":
+                  - "!call":
                       - union
-                      - "$ref": integer
-                      - "$ref": string
-              - "$call":
+                      - "!ref": integer
+                      - "!ref": string
+              - "!call":
                   - list_type
-                  - "$ref": boolean
+                  - "!ref": boolean
           via_map:
-            "$call":
+            "!call":
               - map
-              - "$ref": identity
-              - "$call":
+              - "!ref": identity
+              - "!call":
                   - list
-                  - "$ref": integer
-                  - "$call":
+                  - "!ref": integer
+                  - "!call":
                       - list_of
-                      - "$ref": string
+                      - "!ref": string
           via_parameter:
-            "$call":
+            "!call":
               - call
-              - "$call":
+              - "!call":
                   - fn
                   - - constructor
                     - t
-                  - "$call":
+                  - "!call":
                       - constructor
-                      - "$ref": t
-              - "$ref": list_type
-              - "$ref": string
+                      - "!ref": t
+              - "!ref": list_type
+              - "!ref": string
         source: "<root>"
   object2:
     bindings:
       amount: 2
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - add
-            - "$ref": amount
-            - "$ref": "n"
+            - "!ref": amount
+            - "!ref": "n"
     environment:
       - arguments:
           - 2
@@ -677,7 +677,7 @@ objects:
     location:
       path:
         - make_adder
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -685,19 +685,19 @@ objects:
   object3:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - minimum
-        - "$call":
+        - "!call":
             - refine
-            - "$ref": integer
-            - "$call":
+            - "!ref": integer
+            - "!call":
                 - fn
                 - - "n"
-                - "$call":
+                - "!call":
                     - ge
-                    - "$ref": "n"
-                    - "$ref": minimum
+                    - "!ref": "n"
+                    - "!ref": minimum
     environment: []
     kind: function
     location:
@@ -721,21 +721,21 @@ objects:
             - offset
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-            - "$ref": offset
-            - "$call":
+            - "!ref": offset
+            - "!call":
                 - a.f
-                - "$call":
+                - "!call":
                     - sub
-                    - "$ref": "n"
+                    - "!ref": "n"
                     - 1
     environment: []
     kind: function
@@ -749,14 +749,14 @@ objects:
   object5:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - constructor
-            - "$ref": function
+            - "!ref": function
           - t
-        - "$call":
+        - "!call":
             - constructor
-            - "$ref": t
+            - "!ref": t
     environment: []
     kind: function
     location:
@@ -773,24 +773,24 @@ objects:
             - factorial
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 1
             - 1
-            - "$call":
+            - "!call":
                 - mul
-                - "$ref": "n"
-                - "$call":
+                - "!ref": "n"
+                - "!call":
                     - factorial
-                    - "$call":
+                    - "!call":
                         - sub
-                        - "$ref": "n"
+                        - "!ref": "n"
                         - 1
     environment: []
     kind: function
@@ -803,10 +803,10 @@ objects:
   object7:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - t
-        - "$ref": t
+        - "!ref": t
     environment: []
     kind: function
     location:
@@ -819,13 +819,13 @@ objects:
     bindings:
       minimum: 100
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - ge
-            - "$ref": "n"
-            - "$ref": minimum
+            - "!ref": "n"
+            - "!ref": minimum
     environment:
       - arguments:
           - 100
@@ -837,9 +837,9 @@ objects:
     location:
       path:
         - at_least
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -853,13 +853,13 @@ objects:
             - offset
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - add
-            - "$ref": "n"
-            - "$ref": offset
+            - "!ref": "n"
+            - "!ref": offset
     environment: []
     kind: function
     location:

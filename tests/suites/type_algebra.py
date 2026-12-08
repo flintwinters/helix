@@ -36,37 +36,37 @@ def verify_fixed_origins(h):
     """Class names are labels; fixed-value membership must not parse their display text."""
     for name in ("ordinary", "default of base", "default of default of base"):
         source = {
-            "types": {"$call": ["import", "std:types"]},
-            "base": {"$call": ["class", "base", {"$call": ["record", "value", {"$call": ["default", "integer", 7]}]}]},
-            "defaulted": {"$call": ["realize", {"$ref": "base"}]},
-            "fixed": {"$call": ["extend", name, [{"$ref": "defaulted"}], {"$call": ["record"]}, {"value": 7}]},
-            "realized": {"$call": ["realize", {"$ref": "fixed"}]},
-            "child": {"$call": ["inherit", "child", [{"$ref": "realized"}], {}]},
-            "default_child": {"$call": ["inherit", name, [{"$ref": "base"}], {}]},
-            "redeclared": {"$call": ["types.redeclare", {"$ref": "default_child"}, [{"$ref": "base"}]]},
-            "default_first": {"$call": ["extend", "joined", [{"$ref": "defaulted"}, {"$ref": "fixed"}], {"$call": ["record"]}, {}]},
-            "fixed_first": {"$call": ["extend", "joined", [{"$ref": "fixed"}, {"$ref": "defaulted"}], {"$call": ["record"]}, {}]},
-            "observations": {"$call": ["list",
-                {"$call": ["is", {"value": 7}, {"$ref": "fixed"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "fixed"}]},
-                {"$call": ["is", {}, {"$ref": "fixed"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "realized"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "child"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "defaulted"}]},
-                {"$call": ["subtype", {"$ref": "defaulted"}, {"$ref": "fixed"}]},
-                {"$call": ["eq", {"$ref": "default_child"}, {"$ref": "redeclared"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "redeclared"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "default_first"}]},
-                {"$call": ["is", {"value": 8}, {"$ref": "fixed_first"}]}]},
+            "types": {"!call": ["import", "std:types"]},
+            "base": {"!call": ["class", "base", {"!call": ["record", "value", {"!call": ["default", "integer", 7]}]}]},
+            "defaulted": {"!call": ["realize", {"!ref": "base"}]},
+            "fixed": {"!call": ["extend", name, [{"!ref": "defaulted"}], {"!call": ["record"]}, {"value": 7}]},
+            "realized": {"!call": ["realize", {"!ref": "fixed"}]},
+            "child": {"!call": ["inherit", "child", [{"!ref": "realized"}], {}]},
+            "default_child": {"!call": ["inherit", name, [{"!ref": "base"}], {}]},
+            "redeclared": {"!call": ["types.redeclare", {"!ref": "default_child"}, [{"!ref": "base"}]]},
+            "default_first": {"!call": ["extend", "joined", [{"!ref": "defaulted"}, {"!ref": "fixed"}], {"!call": ["record"]}, {}]},
+            "fixed_first": {"!call": ["extend", "joined", [{"!ref": "fixed"}, {"!ref": "defaulted"}], {"!call": ["record"]}, {}]},
+            "observations": {"!call": ["list",
+                {"!call": ["is", {"value": 7}, {"!ref": "fixed"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "fixed"}]},
+                {"!call": ["is", {}, {"!ref": "fixed"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "realized"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "child"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "defaulted"}]},
+                {"!call": ["subtype", {"!ref": "defaulted"}, {"!ref": "fixed"}]},
+                {"!call": ["eq", {"!ref": "default_child"}, {"!ref": "redeclared"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "redeclared"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "default_first"}]},
+                {"!call": ["is", {"value": 8}, {"!ref": "fixed_first"}]}]},
         }
         root = checked(h, json.dumps(source))
         assert root["observations"] == [True, False, False, False, False, True, False, True, True, False, False], (name, root["observations"])
     # Emitted ordinary-data descriptors retain semantic origins when consumed again.
     for key, expected in (("realized", False), ("defaulted", True)):
-        literal = {"$literal": root[key]}
+        literal = {"!literal": root[key]}
         replay = checked(h, json.dumps({
-            "membership": {"$call": ["is", {"value": 8}, literal]},
-            "realization": {"$call": ["eq", literal, {"$call": ["realize", literal]}]},
+            "membership": {"!call": ["is", {"value": 8}, literal]},
+            "realization": {"!call": ["eq", literal, {"!call": ["realize", literal]}]},
         }))
         assert replay == {"membership": expected, "realization": True}, replay
     # Old display-only origins cannot be disambiguated safely, and malformed kinds
@@ -78,10 +78,10 @@ def verify_fixed_origins(h):
             origin.pop("value_kind")
         else:
             origin["value_kind"] = kind
-        literal = {"$literal": malformed}
+        literal = {"!literal": malformed}
         for operation in (["is", {"value": 7}, literal], ["realize", literal],
                           ["types.redeclare", literal, []]):
-            source = {"$call": ["let", {"types": {"$call": ["import", "std:types"]}}, {"$call": operation}]}
+            source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]}}, {"!call": operation}]}
             result = h.helix("run", "-", stdin=json.dumps(source))
             assert result.returncode == 1 and h.malformed_state(result.stdout, 1) is None, result
             error = yaml.safe_load(result.stdout)["error"]
@@ -90,8 +90,8 @@ def verify_fixed_origins(h):
 
 def verify_redeclaration(h):
     """Rebuilding owned declarations retains validation, laziness and value origins."""
-    call = lambda actor, *args: {'$call': [actor, *args]}
-    ref = lambda name: {'$ref': name}
+    call = lambda actor, *args: {'!call': [actor, *args]}
+    ref = lambda name: {'!ref': name}
     capture = call('fn', ['tag'], call('fn', [], call('type', ref('tag'))))
     bindings = {
         'types': call('import', 'std:types'),
@@ -199,19 +199,19 @@ def verify(h):
     expected = []
     for spec in specs:
         for value in values:
-            expressions.append(json.dumps({'$call': ['is', value, spec]}, ensure_ascii=False))
+            expressions.append(json.dumps({'!call': ['is', value, spec]}, ensure_ascii=False))
             expected.append(accepts(value, spec))
     source = '\n'.join(f'c{i}: {expr}' for i, expr in enumerate(expressions))
     root = checked(h, source)
     for i, want in enumerate(expected):
         assert root[f'c{i}'] is want, (expressions[i], root[f'c{i}'], want)
     # Collect every nested rejection in documented field/index order, including extra fields.
-    nested = '{"$call": ["violations", {"x": [1, "bad", false], "extra": 0}, {"$call": ["record", "x", {"$call": ["list_of", {"$ref": "integer"}]}, "required", {"$ref": "string"}]}]}'
+    nested = '{"!call": ["violations", {"x": [1, "bad", false], "extra": 0}, {"!call": ["record", "x", {"!call": ["list_of", {"!ref": "integer"}]}, "required", {"!ref": "string"}]}]}'
     violations = checked(h, nested)
     assert [v['at'] for v in violations] == ['/required', '/x/1', '/x/2', '/extra'], violations
     # Invalid defaults, nested descriptors and predicate failures are errors, not ordinary rejection.
-    for source in ['{"$call": ["default", {"$ref": "integer"}, "bad"]}', '{"$call": ["is", 1, {"type": "list"}]}',
-                   '{"$call": ["is", 1, {"type": "union", "of": []}]}']:
+    for source in ['{"!call": ["default", {"!ref": "integer"}, "bad"]}', '{"!call": ["is", 1, {"type": "list"}]}',
+                   '{"!call": ["is", 1, {"type": "union", "of": []}]}']:
         result = h.helix('run', '-', stdin=source)
         assert result.returncode == 1 and h.malformed_state(result.stdout, 1) is None, result
         assert yaml.safe_load(result.stdout)['error']['kind'] == 'type'
@@ -222,12 +222,12 @@ def verify(h):
         for expression in (["subtype", malformed, "any"],
                            ["is", [], {"type": "list", "of": malformed}],
                            ["violations", "outside base type", malformed]):
-            result = h.helix('run', '-', stdin=json.dumps({"$call": expression}))
+            result = h.helix('run', '-', stdin=json.dumps({"!call": expression}))
             assert result.returncode == 1 and h.malformed_state(result.stdout, 1) is None, result
             error = yaml.safe_load(result.stdout)['error']
             assert error['kind'] == 'type' and '`check`' in error['message'] and 'function' in error['message'], error
-    rejected = checked(h, '{"$call": ["violations", 1, {"$call": ["refine", {"$ref": "integer"}, {"$call": ["fn", ["x"], false]}]}]}')
-    process = h.helix('run', '-', stdin='{"$call": ["violations", 1, {"$call": ["refine", {"$ref": "integer"}, {"$call": ["fn", ["x"], 1]}]}]}')
+    rejected = checked(h, '{"!call": ["violations", 1, {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["x"], false]}]}]}')
+    process = h.helix('run', '-', stdin='{"!call": ["violations", 1, {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["x"], 1]}]}]}')
     assert process.returncode == 1 and h.malformed_state(process.stdout, 1) is None, process
     error = yaml.safe_load(process.stdout)['error']
     assert error['kind'] == 'predicate', error
@@ -235,13 +235,13 @@ def verify(h):
     assert rejected[0]['message'] == 'failed its refinement check'
     assert len(broken) == 1 and broken[0]['rule'] == 'predicate_error'
     assert broken[0]['message'] == 'refinement check failed to run: returned integer 1, expected boolean'
-    constraint = checked(h, '{"$call": ["try", {"$call": ["realize", {"$call": ["constrain", {"$call": ["class", "checked", {"$call": ["record"]}, {}]}, {"$call": ["fn", ["x"], 1]}]}]}, {"$call": ["fn", ["e"], {"$ref": "e"}]}]}')
+    constraint = checked(h, '{"!call": ["try", {"!call": ["realize", {"!call": ["constrain", {"!call": ["class", "checked", {"!call": ["record"]}, {}]}, {"!call": ["fn", ["x"], 1]}]}]}, {"!call": ["fn", ["e"], {"!ref": "e"}]}]}')
     message = 'constraint 0 of `checked` failed to run: returned integer 1, expected boolean'
     assert constraint['kind'] == 'predicate' and constraint['message'] == message, constraint
     violation, = constraint['data']['violations']
     assert violation['at'] == '/' and violation['message'] == message and violation['rule'] == 'predicate_error', constraint
     print(f'types: {len(specs)} descriptions x {len(values)} values = {len(expected)} independent membership judgments')
-    source = '{"base": {"$call": ["class", "base", {"$call": ["record", "x", {"$ref": "integer"}]}, {"x": 1}]}, "a": {"$call": ["extend", "a", {"$call": ["list", {"$ref": "base"}]}, {"$call": ["record", "y", {"$ref": "string"}]}, {"y": "v"}]}, "b": {"$call": ["extend", "b", {"$call": ["list", {"$ref": "base"}]}, {"$call": ["record", "z", {"$ref": "boolean"}]}, {"z": true}]}, "ab": {"$call": ["realize", {"$call": ["extend", "joined", {"$call": ["list", {"$ref": "a"}, {"$ref": "b"}]}, {"$call": ["record"]}, {}]}]}, "ba": {"$call": ["realize", {"$call": ["extend", "joined", {"$call": ["list", {"$ref": "b"}, {"$ref": "a"}]}, {"$call": ["record"]}, {}]}]}, "missing": {"$call": ["try", {"$call": ["realize", {"$call": ["class", "needs", {"$call": ["record", "x", {"$ref": "integer"}, "y", {"$ref": "string"}]}, {}]}]}, {"$call": ["fn", ["e"], {"$ref": "e"}]}]}}'
+    source = '{"base": {"!call": ["class", "base", {"!call": ["record", "x", {"!ref": "integer"}]}, {"x": 1}]}, "a": {"!call": ["extend", "a", {"!call": ["list", {"!ref": "base"}]}, {"!call": ["record", "y", {"!ref": "string"}]}, {"y": "v"}]}, "b": {"!call": ["extend", "b", {"!call": ["list", {"!ref": "base"}]}, {"!call": ["record", "z", {"!ref": "boolean"}]}, {"z": true}]}, "ab": {"!call": ["realize", {"!call": ["extend", "joined", {"!call": ["list", {"!ref": "a"}, {"!ref": "b"}]}, {"!call": ["record"]}, {}]}]}, "ba": {"!call": ["realize", {"!call": ["extend", "joined", {"!call": ["list", {"!ref": "b"}, {"!ref": "a"}]}, {"!call": ["record"]}, {}]}]}, "missing": {"!call": ["try", {"!call": ["realize", {"!call": ["class", "needs", {"!call": ["record", "x", {"!ref": "integer"}, "y", {"!ref": "string"}]}, {}]}]}, {"!call": ["fn", ["e"], {"!ref": "e"}]}]}}'
     root = checked(h, source)
     for field in ('fields', 'values', 'provenance'):
         assert root['ab'][field] == root['ba'][field], (field, root['ab'], root['ba'])
@@ -256,9 +256,9 @@ def verify(h):
 
 def verify_constraint_descriptors(h):
     """Malformed declarations fail even when ordinary membership would short-circuit."""
-    call = lambda actor, *args: {"$call": [actor, *args]}
-    literal = lambda value: {"$literal": value}
-    ref = lambda name: {"$ref": name}
+    call = lambda actor, *args: {"!call": [actor, *args]}
+    literal = lambda value: {"!literal": value}
+    ref = lambda name: {"!ref": name}
     base_expression = call("realize", call("class", "checked", call("record", "x", ref("integer")), {"x": 1}))
     base = checked(h, json.dumps(base_expression))
     predicate = call("fn", ["value"], True)

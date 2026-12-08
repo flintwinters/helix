@@ -69,13 +69,17 @@ singleton maps remain supported, including in JSON source:
 x: 2
 answer: !call [add, !ref x, 1]
 names: [add, x, 1]
-reserved_data: !literal {$call: [add, 1, 2]}
+reserved_data: !literal {"!call": [add, 1, 2]}
 ```
 
 Write source with these tags. They normalize into the singleton maps
-`{$call: ...}`, `{$ref: ...}` and `{$literal: ...}`, including inside literal
+`{"!call": ...}`, `{"!ref": ...}` and `{"!literal": ...}`, including inside literal
 payloads; that representation appears in JSON source, error paths and
-inspection output, and is not a second YAML spelling to write by hand. `!ref` treats its scalar
+inspection output, and is not a second YAML spelling to write by hand. JSON cannot
+carry tags, so JSON source writes these maps; the older spellings `$call`, `$ref` and
+`$literal` remain accepted aliases there and in saved states. A singleton alias map outside
+a literal payload normalizes to the `!` key; inside a literal payload it is data and keeps
+its spelling. `!ref` treats its scalar
 text as a string regardless of quoting; tagged mapping keys are rejected.
 Unknown application tags are rejected. Functions use `!call [fn, ...]`; there
 is no separate function syntax.
@@ -86,8 +90,8 @@ is no separate function syntax.
 using local tags and block layouts for functions, bindings, branches and iteration bodies. Short
 expressions and data collections stay inline when they fit within 100 columns;
 larger collections use one entry per line.
-It also accepts normalized JSON or YAML maps such as `{"$call":["add",1,2]}` and
-emits tagged source; use `$literal` to protect reserved singleton maps intended as data.
+It also accepts normalized JSON or YAML maps such as `{"!call":["add",1,2]}` (or the `$call` alias) and
+emits tagged source; use `!literal` to protect reserved singleton maps intended as data.
 Formatting verifies the parsed program is unchanged. Comments are re-attached by structural
 path (a standalone comment precedes the next entry, a trailing comment stays with its entry,
 leading header comments stay first) and the result is verified again; scalar presentation and

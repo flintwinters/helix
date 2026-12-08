@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,11 +14,11 @@ annotations:
     target:
       path:
         - fleet_unique
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -27,18 +27,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -46,11 +46,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": endpoint
+        "!ref": endpoint
       location:
         path:
           - good
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
     kind: expect
@@ -58,7 +58,7 @@ annotations:
     target:
       path:
         - good
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -100,7 +100,7 @@ errors:
     message: "1 type violation: failed its refinement check"
     reference:
       - bad_port
-      - "$call"
+      - "!call"
       - 1
   - column: 20
     kind: divide_by_zero
@@ -124,7 +124,7 @@ errors:
     reference:
       - fleet
       - three
-      - "$call"
+      - "!call"
       - 1
   - column: 3
     kind: assertion
@@ -138,7 +138,7 @@ errors:
     message: "unbound symbol `nothing_here`"
     reference:
       - unbound_use
-      - "$call"
+      - "!call"
       - 2
 mode: check
 status: error

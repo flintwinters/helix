@@ -5,6 +5,6 @@ error:
   message: "unknown standard module `nope`; available: transform, source, search, actor, http, facts, nginx, linux, helper, ssh, sqlite, convergence, type_descriptor, command, provider, orchestration, inventory, fuzz, validation, dependency, text, diff, json, csv, set, stack, queue, yaml, math, list, group, map, types, proof, test, machine"
   reference:
     - a
-    - "$call"
+    - "!call"
     - 1
 status: error

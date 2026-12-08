@@ -5,6 +5,6 @@ error:
   message: "`filter` predicate result: expected boolean, got integer 1"
   reference:
     - r
-    - "$call"
+    - "!call"
     - 1
 status: error

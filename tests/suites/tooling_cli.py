@@ -20,13 +20,13 @@ def verify(h):
             cwd=h.root, input=stdin, capture_output=True, text=True, timeout=120,
         )
 
-    for source, code in [('{"$call": ["add", 20, 22]}', 0), ('{"$call": ["div", 1, 0]}', 1), ("[", 1)]:
+    for source, code in [('{"!call": ["add", 20, 22]}', 0), ('{"!call": ["div", 1, 0]}', 1), ("[", 1)]:
         inline = invoke("eval", source)
         direct = h.helix("run", "-", stdin=source)
         assert inline.returncode == direct.returncode == code
         assert inline.stdout == direct.stdout and not inline.stderr
-    assert yaml.safe_load(invoke("eval", '{"$call": ["add", 20, 22]}').stdout)["root"] == 42
-    source = '{"a": {"$call": ["add", {"$ref": "missing"}, 1]}, "b": {"$call": ["div", 1, 0]}}'
+    assert yaml.safe_load(invoke("eval", '{"!call": ["add", 20, 22]}').stdout)["root"] == 42
+    source = '{"a": {"!call": ["add", {"!ref": "missing"}, 1]}, "b": {"!call": ["div", 1, 0]}}'
     checked = invoke("eval", "--check", source)
     direct = h.helix("check", "--evaluate", "-", stdin=source)
     assert checked.returncode == direct.returncode == 1
@@ -246,14 +246,14 @@ def verify_usage_log(h):
         return subprocess.run([sys.executable, str(h.root / "manage.py"), *args], cwd=h.root, input="",
                               capture_output=True, text=True, timeout=120, env={**env, **extra})
 
-    ok, failed = invoke("eval", '{"$call": ["add", 20, 22]}'), invoke("eval", '{"$call": ["div", 1, 0]}')
+    ok, failed = invoke("eval", '{"!call": ["add", 20, 22]}'), invoke("eval", '{"!call": ["div", 1, 0]}')
     assert (ok.returncode, failed.returncode) == (0, 1) and not ok.stderr
     assert invoke("eval", "1", HELIX_USAGE_LOG="0").returncode == 0
     assert invoke("std", "math").returncode == 0
     rows = sqlite3.connect(database).execute(
         "SELECT command, exit_code, program, stdin_program, stdout, stderr FROM calls ORDER BY id").fetchall()
-    assert [row[:4] for row in rows] == [("eval", 0, '{"$call": ["add", 20, 22]}', 0),
-                                         ("eval", 1, '{"$call": ["div", 1, 0]}', 0), ("std", 0, None, 0)], rows
+    assert [row[:4] for row in rows] == [("eval", 0, '{"!call": ["add", 20, 22]}', 0),
+                                         ("eval", 1, '{"!call": ["div", 1, 0]}', 0), ("std", 0, None, 0)], rows
     identity = sqlite3.connect(database).execute("SELECT caller_role, model FROM calls ORDER BY id").fetchall()
     assert identity == [('implementer', None)] * 3, identity
     # Output is stored completely and identically to what the caller received.

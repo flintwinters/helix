@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,11 +14,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -28,11 +28,11 @@ annotations:
       unmanaged: keep
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -41,11 +41,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -54,18 +54,18 @@ annotations:
       port: 8080
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -76,11 +76,11 @@ annotations:
         - unmanaged
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -89,11 +89,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -103,11 +103,11 @@ annotations:
       unmanaged: keep
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -116,11 +116,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -129,18 +129,18 @@ annotations:
       port: 8080
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -160,12 +160,12 @@ root:
     line: 32
     message: "class `service` is abstract; realize it first"
     reference:
-      - "$call"
+      - "!call"
       - 2
       - accepted_pending_converge
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   open_fields: {}
   original_concrete: true
@@ -176,12 +176,12 @@ root:
     line: 39
     message: "class `service` is abstract; realize it first"
     reference:
-      - "$call"
+      - "!call"
       - 2
       - pending_converge
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   pending_drift:
     column: 28
@@ -189,12 +189,12 @@ root:
     line: 43
     message: "class `service` is abstract; realize it first"
     reference:
-      - "$call"
+      - "!call"
       - 2
       - pending_drift
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   provenance_retained: true
   rejected_concrete: false
@@ -214,16 +214,16 @@ root:
             column: 11
             line: 26
             path:
-              - "$call"
+              - "!call"
               - 1
               - rejected
-              - "$call"
+              - "!call"
               - 2
             reference:
-              - "$call"
+              - "!call"
               - 1
               - rejected
-              - "$call"
+              - "!call"
               - 2
             source: "<root>"
           rule: constraint
@@ -231,10 +231,10 @@ root:
     line: 50
     message: "constraint 0 of `service` does not hold"
     reference:
-      - "$call"
+      - "!call"
       - 2
       - rejected_realization
-      - "$call"
+      - "!call"
       - 1
   revalidated_concrete: true
   revalidated_plan:

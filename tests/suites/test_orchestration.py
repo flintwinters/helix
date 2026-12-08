@@ -241,8 +241,8 @@ def verify_policy_annotations(h):
     original = h.root / "tooling" / "test_policy.yaml"
 
     def execute(operation, arguments, module=original):
-        source = {"$call": ["let", {"policy": {"$call": ["import", str(module)]}},
-                  {"probe": {"$call": [f"policy.{operation}", *({"$literal": value} for value in arguments)]}}]}
+        source = {"!call": ["let", {"policy": {"!call": ["import", str(module)]}},
+                  {"probe": {"!call": [f"policy.{operation}", *({"!literal": value} for value in arguments)]}}]}
         process = h.helix("run", "-", stdin=yaml.safe_dump(source))
         assert h.malformed_state(process.stdout, process.returncode) is None, process
         return process.returncode, yaml.safe_load(process.stdout)
@@ -266,7 +266,7 @@ def verify_policy_annotations(h):
         assert error["kind"] == "type" and "arguments" in error["message"], error
         position = {"catalog": 1, "requested": 2, "bless": 3, "previous": 2,
                     "observation": 1, "observations": 1}[parameter]
-        assert error["reference"] == ["$call", 2, "probe", "$call", position] and error["line"] > 0 and error["column"] > 0, error
+        assert error["reference"] == ["!call", 2, "probe", "!call", position] and error["line"] > 0 and error["column"] > 0, error
         assert all(v["argument_location"]["reference"]["path"] == error["reference"] for v in error["data"]["violations"]), error
         assert {violation["argument"] for violation in error["data"]["violations"]} == {parameter}, error
         assert any(frame.get("function_file", "").endswith("tooling/test_policy.yaml")
@@ -293,16 +293,16 @@ def verify_policy_annotations(h):
     with tempfile.TemporaryDirectory(dir=h.root / "runtime", prefix="policy-annotations-") as temporary:
         for operation, arguments, bad_return in mutations:
             damaged = copy.deepcopy(policy)
-            function = damaged[operation]["$call"]
+            function = damaged[operation]["!call"]
             assert len(function) == 4, f"{operation} must declare its result contract"
-            function[2] = {"$literal": bad_return}
+            function[2] = {"!literal": bad_return}
             module = Path(temporary) / f"{operation}.yaml"
             module.write_text(yaml.safe_dump(damaged, sort_keys=False))
             code, result = execute(operation, arguments, module)
             assert code == 1 and result["status"] == "error", (operation, result)
             error = result["error"]
             assert error["kind"] == "type" and "in the result" in error["message"], error
-            assert error["reference"] == [operation, "$call", 2] and error["file"] == str(module), error
+            assert error["reference"] == [operation, "!call", 2] and error["file"] == str(module), error
 
 
 def verify_scoped_rerun(h):

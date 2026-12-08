@@ -6,7 +6,7 @@ error:
       line: 10
       reference:
         - unexpected
-        - "$call"
+        - "!call"
         - 2
   cause:
     column: 11
@@ -15,7 +15,7 @@ error:
     message: disk gone
     reference:
       - unexpected
-      - "$call"
+      - "!call"
       - 1
   column: 81
   kind: fatal
@@ -23,8 +23,8 @@ error:
   message: disk gone
   reference:
     - guard
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 3
 status: error

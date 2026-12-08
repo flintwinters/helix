@@ -2,12 +2,12 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - mul
-            - "$ref": "n"
+            - "!ref": "n"
             - 2
     environment: []
     kind: function
@@ -20,16 +20,16 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - a
           - b
           - c
-        - "$call":
+        - "!call":
             - add
-            - "$ref": a
-            - "$ref": b
-            - "$ref": c
+            - "!ref": a
+            - "!ref": b
+            - "!ref": c
     environment: []
     kind: function
     location:
@@ -43,36 +43,36 @@ objects:
     sources:
       - code:
           answer:
-            "$call":
+            "!call":
               - double
               - 21
           double:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - mul
-                  - "$ref": "n"
+                  - "!ref": "n"
                   - 2
           nested:
-            "$call":
+            "!call":
               - double
-              - "$call":
+              - "!call":
                   - double
                   - 4
           sum3:
-            "$call":
+            "!call":
               - fn
               - - a
                 - b
                 - c
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": a
-                  - "$ref": b
-                  - "$ref": c
+                  - "!ref": a
+                  - "!ref": b
+                  - "!ref": c
           total:
-            "$call":
+            "!call":
               - sum3
               - 1
               - 2

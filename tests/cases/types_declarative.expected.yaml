@@ -2,18 +2,18 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - and
-            - "$call":
+            - "!call":
                 - ge
-                - "$ref": "n"
+                - "!ref": "n"
                 - 1
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 65535
     environment: []
     kind: function
@@ -28,191 +28,191 @@ objects:
     sources:
       - code:
           all_at_once:
-            "$call":
+            "!call":
               - violations
               - extra: 1
                 host: 5
                 port: 0
-              - "$ref": endpoint
+              - "!ref": endpoint
           endpoint:
-            "$call":
+            "!call":
               - record
               - host
-              - "$ref": string
+              - "!ref": string
               - port
-              - "$ref": port
+              - "!ref": port
               - tls
-              - "$call":
+              - "!call":
                   - default
-                  - "$ref": boolean
+                  - "!ref": boolean
                   - true
               - note
-              - "$call":
+              - "!call":
                   - optional
-                  - "$ref": string
+                  - "!ref": string
           fits:
             endpoint_full:
-              "$call":
+              "!call":
                 - is
                 - host: a
                   note: x
                   port: 22
                   tls: false
-                - "$ref": endpoint
+                - "!ref": endpoint
             endpoint_minimal:
-              "$call":
+              "!call":
                 - is
                 - host: a
                   port: 22
-                - "$ref": endpoint
+                - "!ref": endpoint
             endpoint_open_field:
-              "$call":
+              "!call":
                 - is
                 - extra: 1
                   host: a
                   port: 22
-                - "$ref": endpoint
+                - "!ref": endpoint
             enum_member:
-              "$call":
+              "!call":
                 - is
                 - info
-                - "$ref": level
+                - "!ref": level
             enum_other:
-              "$call":
+              "!call":
                 - is
                 - trace
-                - "$ref": level
+                - "!ref": level
             float_is_not_integer:
-              "$call":
+              "!call":
                 - is
                 - 3.0
-                - "$ref": integer
+                - "!ref": integer
             list_bad:
-              "$call":
+              "!call":
                 - is
                 - - 1
                   - 0
                   - x
-                - "$ref": ports
+                - "!ref": ports
             list_ok:
-              "$call":
+              "!call":
                 - is
                 - - 1
                   - 2
                   - 3
-                - "$ref": ports
+                - "!ref": ports
             literal:
-              "$call":
+              "!call":
                 - is
                 - 80
-                - "$call":
+                - "!call":
                     - literal
                     - 80
             map_bad:
-              "$call":
+              "!call":
                 - is
                 - env: 1
-                - "$ref": tags
+                - "!ref": tags
             map_ok:
-              "$call":
+              "!call":
                 - is
                 - env: prod
-                - "$ref": tags
+                - "!ref": tags
             port_bad:
-              "$call":
+              "!call":
                 - is
                 - 70000
-                - "$ref": port
+                - "!ref": port
             port_ok:
-              "$call":
+              "!call":
                 - is
                 - 8080
-                - "$ref": port
+                - "!ref": port
             scalar:
-              "$call":
+              "!call":
                 - is
                 - 3
-                - "$ref": integer
+                - "!ref": integer
             top:
-              "$call":
+              "!call":
                 - is
                 - - 1
                   - x
-                - "$ref": any
+                - "!ref": any
             union_null:
-              "$call":
+              "!call":
                 - is
                 - ~
-                - "$ref": id
+                - "!ref": id
             union_string:
-              "$call":
+              "!call":
                 - is
                 - abc
-                - "$ref": id
+                - "!ref": id
           id:
-            "$call":
+            "!call":
               - union
-              - "$ref": integer
-              - "$ref": string
+              - "!ref": integer
+              - "!ref": string
           in_port:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - and
-                  - "$call":
+                  - "!call":
                       - ge
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 1
-                  - "$call":
+                  - "!call":
                       - le
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 65535
           level:
-            "$call":
+            "!call":
               - enum
               - debug
               - info
               - warn
           nested:
-            "$call":
+            "!call":
               - violations
               - - - 1
                   - a
                 - - b
                   - 2
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": integer
+                      - "!ref": integer
           no_type:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - is
                   - 1
                   - nonsense
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
           port:
-            "$call":
+            "!call":
               - refine
-              - "$ref": integer
-              - "$ref": in_port
+              - "!ref": integer
+              - "!ref": in_port
           ports:
-            "$call":
+            "!call":
               - list_of
-              - "$ref": port
+              - "!ref": port
           tags:
-            "$call":
+            "!call":
               - map_of
-              - "$ref": string
+              - "!ref": string
         source: "<root>"
 root:
   all_at_once:

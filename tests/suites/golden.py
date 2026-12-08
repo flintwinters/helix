@@ -109,8 +109,8 @@ def verify_comparisons(h):
         {'name': 'config', 'actual': {'port': 80, 'enabled': True},
          'expected': {'enabled': True, 'port': 80}},
         {'name': 'ordered events', 'actual': ['start', 'stop'], 'expected': ['stop', 'start']},
-        {'name': 'literal data', 'actual': {'$call': ['raise', 'hostile']},
-         'expected': {'$call': ['raise', 'hostile']}},
+        {'name': 'literal data', 'actual': {'!call': ['raise', 'hostile']},
+         'expected': {'!call': ['raise', 'hostile']}},
     ]
     failed = compare(h, observations)
     assert [row['name'] for row in failed] == ['ordered events'], failed

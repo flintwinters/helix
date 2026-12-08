@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": endpoint
+        "!ref": endpoint
       location:
         path:
           - checked_value
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
     kind: expect
@@ -13,7 +13,7 @@ annotations:
     target:
       path:
         - checked_value
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -34,11 +34,11 @@ annotations:
       port: 22
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - url
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -47,18 +47,18 @@ annotations:
     target:
       path:
         - good
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: string
     value: a
   - declaration:
       code:
-        "$ref": port
+        "!ref": port
       location:
         path:
           - url
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -68,7 +68,7 @@ annotations:
     target:
       path:
         - good
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -83,29 +83,29 @@ annotations:
     value: 80
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - url
-          - "$call"
+          - "!call"
           - 3
         source: "<root>"
     kind: result
     target:
       path:
         - url
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: "a:80"
   - declaration:
       code:
-        "$ref": endpoint
+        "!ref": endpoint
       location:
         path:
           - describe
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -115,7 +115,7 @@ annotations:
     target:
       path:
         - good_record
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -136,13 +136,13 @@ annotations:
       port: 1
   - declaration:
       code:
-        "$ref": port
+        "!ref": port
       location:
         path:
           - typed_map
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -152,7 +152,7 @@ annotations:
     target:
       path:
         - typed_map
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -167,13 +167,13 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": port
+        "!ref": port
       location:
         path:
           - typed_map
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -183,7 +183,7 @@ annotations:
     target:
       path:
         - typed_map
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -198,13 +198,13 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": port
+        "!ref": port
       location:
         path:
           - typed_map
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -214,7 +214,7 @@ annotations:
     target:
       path:
         - typed_map
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -229,15 +229,15 @@ annotations:
     value: 3
   - declaration:
       code:
-        "$ref": port
+        "!ref": port
       location:
         path:
           - typed_map_bad
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -247,9 +247,9 @@ annotations:
     target:
       path:
         - typed_map_bad
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -271,13 +271,13 @@ objects:
             - endpoint
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - - e
-            - "$ref": endpoint
-        - "$call":
+            - "!ref": endpoint
+        - "!call":
             - get
-            - "$ref": e
+            - "!ref": e
             - host
     environment: []
     kind: function
@@ -290,18 +290,18 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - and
-            - "$call":
+            - "!call":
                 - ge
-                - "$ref": "n"
+                - "!ref": "n"
                 - 1
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 65535
     environment: []
     kind: function
@@ -314,11 +314,11 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - x
-        - "$ref": x
-        - "$ref": string
+        - "!ref": x
+        - "!ref": string
     environment: []
     kind: function
     location:
@@ -335,20 +335,20 @@ objects:
             - port
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - - host
-            - "$ref": string
+            - "!ref": string
           - - p
-            - "$ref": port
-        - "$call":
+            - "!ref": port
+        - "!call":
             - concat
-            - "$ref": host
+            - "!ref": host
             - ":"
-            - "$call":
+            - "!call":
                 - str
-                - "$ref": p
-        - "$ref": string
+                - "!ref": p
+        - "!ref": string
     environment: []
     kind: function
     location:
@@ -362,159 +362,159 @@ objects:
     sources:
       - code:
           bad_args:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - url
                   - 1
                   - 0
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           bad_record:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - describe
                   - host: 1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           checked_value:
-            "$call":
+            "!call":
               - expect
               - host: h
                 port: 22
-              - "$ref": endpoint
+              - "!ref": endpoint
           describe:
-            "$call":
+            "!call":
               - fn
               - - - e
-                  - "$ref": endpoint
-              - "$call":
+                  - "!ref": endpoint
+              - "!call":
                   - get
-                  - "$ref": e
+                  - "!ref": e
                   - host
           endpoint:
-            "$call":
+            "!call":
               - record
               - host
-              - "$ref": string
+              - "!ref": string
               - port
-              - "$ref": port
+              - "!ref": port
           good:
-            "$call":
+            "!call":
               - url
               - a
               - 80
           good_record:
-            "$call":
+            "!call":
               - describe
               - host: h
                 port: 1
           ident:
-            "$call":
+            "!call":
               - fn
               - - x
-              - "$ref": x
-              - "$ref": string
+              - "!ref": x
+              - "!ref": string
           in_port:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - and
-                  - "$call":
+                  - "!call":
                       - ge
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 1
-                  - "$call":
+                  - "!call":
                       - le
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 65535
           port:
-            "$call":
+            "!call":
               - refine
-              - "$ref": integer
-              - "$ref": in_port
+              - "!ref": integer
+              - "!ref": in_port
           typed_map:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - - "n"
-                      - "$ref": port
-                  - "$ref": "n"
+                      - "!ref": port
+                  - "!ref": "n"
               - - 1
                 - 2
                 - 3
           typed_map_bad:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - map
-                  - "$call":
+                  - "!call":
                       - fn
                       - - - "n"
-                          - "$ref": port
-                      - "$ref": "n"
+                          - "!ref": port
+                      - "!ref": "n"
                   - - 1
                     - 0
                     - 70000
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
           unchecked_value:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - expect
                   - host: h
                     port: 0
-                  - "$ref": endpoint
-              - "$call":
+                  - "!ref": endpoint
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           url:
-            "$call":
+            "!call":
               - fn
               - - - host
-                  - "$ref": string
+                  - "!ref": string
                 - - p
-                  - "$ref": port
-              - "$call":
+                  - "!ref": port
+              - "!call":
                   - concat
-                  - "$ref": host
+                  - "!ref": host
                   - ":"
-                  - "$call":
+                  - "!call":
                       - str
-                      - "$ref": p
-              - "$ref": string
+                      - "!ref": p
+              - "!ref": string
           wrong_result:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - ident
                   - 5
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
         source: "<root>"
 root:
@@ -526,7 +526,7 @@ root:
         line: 4
         reference:
           - bad_args
-          - "$call"
+          - "!call"
           - 1
     column: 17
     data:
@@ -540,9 +540,9 @@ root:
             reference:
               path:
                 - bad_args
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 1
               source: "<root>"
           at: /
@@ -558,9 +558,9 @@ root:
             reference:
               path:
                 - bad_args
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 2
               source: "<root>"
           at: /
@@ -580,9 +580,9 @@ root:
     message: "2 type violations in the arguments of `62:3`: expected string, got integer 1"
     reference:
       - bad_args
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   bad_record:
     violations:
@@ -595,9 +595,9 @@ root:
           reference:
             path:
               - bad_record
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
             source: "<root>"
         at: /host
@@ -613,9 +613,9 @@ root:
           reference:
             path:
               - bad_record
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
             source: "<root>"
         at: /port

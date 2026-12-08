@@ -6,7 +6,7 @@ error:
       line: 5
       reference:
         - r
-        - "$call"
+        - "!call"
         - 1
   column: 7
   kind: arity
@@ -14,6 +14,6 @@ error:
   message: "the function defined at 5:7 takes 2 arguments (a, b), got 1"
   reference:
     - r
-    - "$call"
+    - "!call"
     - 1
 status: error

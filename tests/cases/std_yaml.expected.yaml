@@ -1,29 +1,29 @@
 annotations:
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - dump
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - dump
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: string
     value: "a:\n  - 1\n  - false\n"
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - valid
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -31,39 +31,39 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - invalid
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: string
     value: "1\n---\n2"
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - valid
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - valid
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - parse
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -71,23 +71,23 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - malformed
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: string
     value: "["
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - parse
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -95,21 +95,21 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - parsed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: string
     value: "a: [add, missing, 1]"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - get_in
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -117,10 +117,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - selected
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: list
@@ -129,11 +129,11 @@ annotations:
       - 0
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - set_in
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -141,10 +141,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - updated
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: list
@@ -153,11 +153,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - set_in
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -166,17 +166,17 @@ annotations:
     target:
       path:
         - set_in
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: list

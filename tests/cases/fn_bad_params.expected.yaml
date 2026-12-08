@@ -6,7 +6,7 @@ error:
   message: "`fn` parameter 1 must be a name or a `[name, type]` pair"
   reference:
     - broken
-    - "$call"
+    - "!call"
     - 1
     - 0
 status: error

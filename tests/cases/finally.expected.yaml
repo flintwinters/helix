@@ -2,20 +2,20 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - finally
-            - "$call":
+            - "!call":
                 - div
                 - 12
-                - "$ref": "n"
-            - "$call":
+                - "!ref": "n"
+            - "!call":
                 - assert
-                - "$call":
+                - "!call":
                     - ne
-                    - "$ref": "n"
+                    - "!ref": "n"
                     - -1
                 - cleanup rejected argument
     environment: []
@@ -31,126 +31,126 @@ objects:
     sources:
       - code:
           calls:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - try
-                      - "$call":
+                      - "!call":
                           - function
-                          - "$ref": "n"
-                      - "$call":
+                          - "!ref": "n"
+                      - "!call":
                           - fn
                           - - e
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": e
+                              - "!ref": e
                               - kind
               - - 2
                 - 0
                 - -1
                 - 3
           cleanup_after_failure:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - finally
-                  - "$call":
+                  - "!call":
                       - raise
                       - original
                       - body failed
-                  - "$call":
+                  - "!call":
                       - raise
                       - cleanup
                       - cleanup ran
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           cleanup_after_success:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - finally
                   - 42
-                  - "$call":
+                  - "!call":
                       - raise
                       - cleanup
                       - cleanup ran
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           cleanup_value_ignored:
-            "$call":
+            "!call":
               - finally
               - ~
               - 99
           function:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - finally
-                  - "$call":
+                  - "!call":
                       - div
                       - 12
-                      - "$ref": "n"
-                  - "$call":
+                      - "!ref": "n"
+                  - "!call":
                       - assert
-                      - "$call":
+                      - "!call":
                           - ne
-                          - "$ref": "n"
+                          - "!ref": "n"
                           - -1
                       - cleanup rejected argument
           nested:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - finally
-                  - "$call":
+                  - "!call":
                       - finally
                       - 1
-                      - "$call":
+                      - "!call":
                           - raise
                           - inner
                           - inner cleanup
-                  - "$call":
+                  - "!call":
                       - raise
                       - outer
                       - outer cleanup
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           original_error:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - finally
-                  - "$call":
+                  - "!call":
                       - raise
                       - original
                       - body failed
                       - step: 2
                   - ~
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           success:
-            "$call":
+            "!call":
               - finally
-              - "$call":
+              - "!call":
                   - add
                   - 2
                   - 3
-              - "$call":
+              - "!call":
                   - assert
                   - true
         source: "<root>"
@@ -167,9 +167,9 @@ root:
     message: cleanup ran
     reference:
       - cleanup_after_failure
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
   cleanup_after_success:
     column: 31
@@ -178,9 +178,9 @@ root:
     message: cleanup ran
     reference:
       - cleanup_after_success
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
   cleanup_value_ignored: ~
   function:
@@ -195,9 +195,9 @@ root:
     message: body failed
     reference:
       - original_error
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   success: 5
 status: finished

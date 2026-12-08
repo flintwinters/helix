@@ -5,12 +5,12 @@ root:
     id: 1
     location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - original
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     operation: time
@@ -24,12 +24,12 @@ root:
     message: effects are forbidden during type time
     phase: type
     reference:
-      - "$call"
+      - "!call"
       - 2
-      - "$call"
+      - "!call"
       - 10
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
 status: finished

@@ -2,19 +2,19 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - ge
-                - "$ref": "n"
+                - "!ref": "n"
                 - 90
             - A
-            - "$call":
+            - "!call":
                 - ge
-                - "$ref": "n"
+                - "!ref": "n"
                 - 80
             - B
             - C
@@ -31,40 +31,40 @@ objects:
     sources:
       - code:
           a:
-            "$call":
+            "!call":
               - grade
               - 95
           b:
-            "$call":
+            "!call":
               - grade
               - 85
           c:
-            "$call":
+            "!call":
               - grade
               - 10
           grade:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - ge
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 90
                   - A
-                  - "$call":
+                  - "!call":
                       - ge
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 80
                   - B
                   - C
           lazy:
-            "$call":
+            "!call":
               - cond
               - true
               - ok
-              - "$call":
+              - "!call":
                   - div
                   - 1
                   - 0

@@ -7,7 +7,7 @@
   const SPACE = /\s/;
   const STANDARD_TAGS = new Set(['!!str', '!!int', '!!float', '!!bool', '!!null', '!!seq', '!!map']);
   const HELIX_TAGS = {'!call': 'call', '!ref': 'ref', '!literal': 'literal'};
-  const RESERVED_KEYS = new Set(['$call', '$ref', '$literal']);
+  const RESERVED_KEYS = new Set(['$call', '$ref', '$literal', '"!call"', '"!ref"', '"!literal"', "'!call'", "'!ref'", "'!literal'"]);
 
   // Plain scalar values as yaml-rust2 resolves them; non-finite floats are rejected by Helix.
   function plainValueStyle(text) {

@@ -2,19 +2,19 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - gt
-            - "$ref": "n"
+            - "!ref": "n"
             - 0
     environment: []
     kind: function
     location:
       path:
         - positive
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -22,19 +22,19 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - lt
-            - "$ref": "n"
+            - "!ref": "n"
             - 10
     environment: []
     kind: function
     location:
       path:
         - small
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     program:
@@ -44,166 +44,166 @@ objects:
     sources:
       - code:
           bad_keys:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - map_of
                   - integer
                   - 3
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bad_member:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - tuple_of
                   - integer
                   - 3
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           band:
-            "$call":
+            "!call":
               - intersection
-              - "$ref": positive
-              - "$ref": small
+              - "!ref": positive
+              - "!ref": small
           below_glb:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$ref": band
-                  - "$ref": band
-              - "$call":
+                  - "!ref": band
+                  - "!ref": band
+              - "!call":
                   - subtype
                   - integer
-                  - "$ref": band
-              - "$call":
+                  - "!ref": band
+              - "!call":
                   - subtype
-                  - "$ref": positive
-                  - "$ref": band
+                  - "!ref": positive
+                  - "!ref": band
           disjoint_has_no_member:
-            "$call":
+            "!call":
               - is
               - 1
-              - "$call":
+              - "!call":
                   - intersection
                   - integer
                   - string
           disjoint_is_bottom:
-            "$call":
+            "!call":
               - subtype
-              - "$call":
+              - "!call":
                   - intersection
                   - integer
                   - string
-              - "$ref": unit
+              - "!ref": unit
           equivalence:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - equivalent
-                  - "$call":
+                  - "!call":
                       - union
                       - integer
                       - string
-                  - "$call":
+                  - "!call":
                       - union
                       - string
                       - integer
-              - "$call":
+              - "!call":
                   - equivalent
-                  - "$call":
+                  - "!call":
                       - intersection
                       - integer
                       - any
                   - integer
-              - "$call":
+              - "!call":
                   - equivalent
                   - integer
                   - float
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - union
                       - integer
                       - string
-                  - "$call":
+                  - "!call":
                       - union
                       - string
                       - integer
           glb_below_each:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$ref": band
-                  - "$ref": positive
-              - "$call":
+                  - "!ref": band
+                  - "!ref": positive
+              - "!call":
                   - subtype
-                  - "$ref": band
-                  - "$ref": small
-              - "$call":
+                  - "!ref": band
+                  - "!ref": small
+              - "!call":
                   - subtype
-                  - "$ref": band
+                  - "!ref": band
                   - integer
           glb_of_supertypes:
-            "$call":
+            "!call":
               - subtype
               - integer
-              - "$call":
+              - "!call":
                   - intersection
                   - any
-                  - "$ref": number
+                  - "!ref": number
           intersection_membership:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - v
-                  - "$call":
+                  - "!call":
                       - is
-                      - "$ref": v
-                      - "$ref": band
-              - "$call":
+                      - "!ref": v
+                      - "!ref": band
+              - "!call":
                   - list
                   - 5
                   - 0
                   - 10
                   - x
           intersection_violations:
-            "$call":
+            "!call":
               - violations
               - 10
-              - "$ref": band
+              - "!ref": band
           keyed:
-            "$call":
+            "!call":
               - map_of
               - integer
-              - "$call":
+              - "!call":
                   - enum
                   - a
                   - b
           keyed_membership:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - v
-                  - "$call":
+                  - "!call":
                       - is
-                      - "$ref": v
-                      - "$ref": keyed
-              - "$call":
+                      - "!ref": v
+                      - "!ref": keyed
+              - "!call":
                   - list
                   - {}
                   - a: 1
@@ -212,249 +212,249 @@ objects:
                   - c: 1
                   - a: x
           keyed_reflection:
-            "$ref": keyed
+            "!ref": keyed
           keyed_subtyping:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$ref": keyed
-                  - "$call":
+                  - "!ref": keyed
+                  - "!call":
                       - map_of
                       - integer
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - map_of
                       - integer
-                  - "$ref": keyed
-              - "$call":
+                  - "!ref": keyed
+              - "!call":
                   - subtype
-                  - "$ref": keyed
-                  - "$call":
+                  - "!ref": keyed
+                  - "!call":
                       - map_of
                       - integer
                       - string
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - literal
-                      - "$literal":
+                      - "!literal":
                           a: x
-                  - "$call":
+                  - "!call":
                       - map_of
                       - string
-                      - "$call":
+                      - "!call":
                           - literal
                           - a
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - literal
-                      - "$literal":
+                      - "!literal":
                           a: x
-                  - "$call":
+                  - "!call":
                       - map_of
                       - string
-                      - "$call":
+                      - "!call":
                           - literal
                           - b
           keyed_violations:
-            "$call":
+            "!call":
               - violations
               - c: 1
-              - "$ref": keyed
+              - "!ref": keyed
           nested:
-            "$call":
+            "!call":
               - is
               - x:
-                  "$call":
+                  "!call":
                     - list
                     - 1
                     - a
-              - "$call":
+              - "!call":
                   - record
                   - x
-                  - "$ref": pair
+                  - "!ref": pair
           number:
-            "$call":
+            "!call":
               - union
               - integer
               - float
           pair:
-            "$call":
+            "!call":
               - tuple_of
               - integer
               - string
           positive:
-            "$call":
+            "!call":
               - refine
               - integer
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
           reflection:
-            "$call":
+            "!call":
               - list
-              - "$ref": pair
-              - "$ref": band
+              - "!ref": pair
+              - "!ref": band
           small:
-            "$call":
+            "!call":
               - refine
               - integer
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 10
           tuple_length_violation:
-            "$call":
+            "!call":
               - violations
-              - "$call":
+              - "!call":
                   - list
                   - 1
-              - "$ref": pair
+              - "!ref": pair
           tuple_membership:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - v
-                  - "$call":
+                  - "!call":
                       - is
-                      - "$ref": v
-                      - "$ref": pair
-              - "$call":
+                      - "!ref": v
+                      - "!ref": pair
+              - "!call":
                   - list
-                  - "$call":
+                  - "!call":
                       - list
                       - 1
                       - a
-                  - "$call":
+                  - "!call":
                       - list
                       - a
                       - 1
-                  - "$call":
+                  - "!call":
                       - list
                       - 1
-                  - "$call":
+                  - "!call":
                       - list
                       - 1
                       - a
                       - 2
                   - {}
           tuple_position_violation:
-            "$call":
+            "!call":
               - violations
-              - "$call":
+              - "!call":
                   - list
                   - 1
                   - 2
-              - "$ref": pair
+              - "!ref": pair
           tuple_subtyping:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - integer
                       - integer
-                  - "$call":
+                  - "!call":
                       - tuple_of
-                      - "$ref": number
-                      - "$ref": number
-              - "$call":
+                      - "!ref": number
+                      - "!ref": number
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - tuple_of
-                      - "$ref": number
-                  - "$call":
+                      - "!ref": number
+                  - "!call":
                       - tuple_of
                       - integer
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - integer
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - integer
                       - integer
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - integer
                       - integer
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": number
-              - "$call":
+                      - "!ref": number
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - list_of
                       - integer
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - integer
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$ref": unit
-                  - "$call":
+                  - "!ref": unit
+                  - "!call":
                       - list_of
                       - never
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - literal
-                      - "$literal":
+                      - "!literal":
                           - 1
                           - a
-                  - "$ref": pair
-              - "$call":
+                  - "!ref": pair
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - literal
-                      - "$literal":
+                      - "!literal":
                           - a
                           - b
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - string
                       - string
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$call":
+                  - "!call":
                       - literal
-                      - "$literal":
+                      - "!literal":
                           - a
-                  - "$call":
+                  - "!call":
                       - tuple_of
                       - string
                       - string
           unit:
-            "$call":
+            "!call":
               - tuple_of
           unit_membership:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - is
                   - []
-                  - "$ref": unit
-              - "$call":
+                  - "!ref": unit
+              - "!call":
                   - is
-                  - "$call":
+                  - "!call":
                       - list
                       - 1
-                  - "$ref": unit
+                  - "!ref": unit
         source: "<root>"
 root:
   bad_keys: type
@@ -502,11 +502,11 @@ root:
         line: 77
         path:
           - small
-          - "$call"
+          - "!call"
           - 2
         reference:
           - small
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement

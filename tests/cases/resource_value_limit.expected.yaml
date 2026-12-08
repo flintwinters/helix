@@ -5,15 +5,15 @@ error:
       function_line: 9
       line: 9
       reference:
-        - "$call"
+        - "!call"
         - 2
   column: 15
   kind: limit
   line: 11
   message: value exceeds 1000000 units
   reference:
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 2
 status: error

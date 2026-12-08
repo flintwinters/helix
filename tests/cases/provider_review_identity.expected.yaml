@@ -1,15 +1,15 @@
 annotations:
   - declaration:
       code:
-        "$ref": descriptor
+        "!ref": descriptor
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -17,11 +17,11 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -35,7 +35,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -52,7 +52,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -67,7 +67,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -80,7 +80,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -94,7 +94,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - apply
@@ -110,7 +110,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - observe
@@ -119,7 +119,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - plan
@@ -131,50 +131,50 @@ annotations:
       version: 1
   - declaration:
       code:
-        "$call":
+        "!call":
           - get
-          - "$ref": p
+          - "!ref": p
           - arguments
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": context_type
+        "!ref": context_type
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -182,13 +182,13 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -201,7 +201,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -214,7 +214,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -227,11 +227,11 @@ annotations:
       platform: test
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -240,24 +240,24 @@ annotations:
     target:
       path:
         - checked_types
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -267,13 +267,13 @@ annotations:
     target:
       path:
         - checked_types
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:provider"
     type: function
@@ -282,22 +282,22 @@ annotations:
       location:
         path:
           - checked_types
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 5
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -306,22 +306,22 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -331,11 +331,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -344,101 +344,101 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$call":
+        "!call":
           - get
-          - "$ref": p
+          - "!ref": p
           - observation
       location:
         path:
           - plan_checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
     target:
       path:
         - plan_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: string
     value: old
   - declaration:
       code:
-        "$ref": steps_type
+        "!ref": steps_type
       location:
         path:
           - planned
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 5
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -446,15 +446,15 @@ annotations:
     target:
       path:
         - planned
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -466,7 +466,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -490,11 +490,11 @@ annotations:
             - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -503,13 +503,13 @@ annotations:
     target:
       path:
         - valid_steps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
@@ -517,29 +517,29 @@ annotations:
       - value
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -548,15 +548,15 @@ annotations:
     target:
       path:
         - valid_steps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
@@ -568,11 +568,11 @@ annotations:
             - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -582,15 +582,15 @@ annotations:
     target:
       path:
         - valid_steps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:provider"
     type: function
@@ -599,24 +599,24 @@ annotations:
       location:
         path:
           - valid_steps
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 4
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -625,11 +625,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -641,11 +641,11 @@ annotations:
             - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -655,11 +655,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -668,60 +668,60 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": descriptor
+        "!ref": descriptor
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -729,11 +729,11 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -747,7 +747,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -764,7 +764,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -779,7 +779,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -792,7 +792,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -806,7 +806,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - apply
@@ -822,7 +822,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - observe
@@ -831,7 +831,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - plan
@@ -843,50 +843,50 @@ annotations:
       version: 1
   - declaration:
       code:
-        "$call":
+        "!call":
           - get
-          - "$ref": p
+          - "!ref": p
           - arguments
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": context_type
+        "!ref": context_type
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -894,13 +894,13 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -913,7 +913,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -926,7 +926,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -939,11 +939,11 @@ annotations:
       platform: test
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -952,24 +952,24 @@ annotations:
     target:
       path:
         - checked_types
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -979,13 +979,13 @@ annotations:
     target:
       path:
         - checked_types
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:provider"
     type: function
@@ -994,22 +994,22 @@ annotations:
       location:
         path:
           - checked_types
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 5
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1018,22 +1018,22 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1043,11 +1043,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1056,60 +1056,60 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": descriptor
+        "!ref": descriptor
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -1117,11 +1117,11 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -1135,7 +1135,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -1152,7 +1152,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -1167,7 +1167,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -1180,7 +1180,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -1194,7 +1194,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - apply
@@ -1210,7 +1210,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - observe
@@ -1219,7 +1219,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - plan
@@ -1231,50 +1231,50 @@ annotations:
       version: 1
   - declaration:
       code:
-        "$call":
+        "!call":
           - get
-          - "$ref": p
+          - "!ref": p
           - arguments
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": context_type
+        "!ref": context_type
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -1282,13 +1282,13 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -1301,7 +1301,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -1314,7 +1314,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -1327,11 +1327,11 @@ annotations:
       platform: test
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1340,24 +1340,24 @@ annotations:
     target:
       path:
         - checked_types
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1367,13 +1367,13 @@ annotations:
     target:
       path:
         - checked_types
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:provider"
     type: function
@@ -1382,22 +1382,22 @@ annotations:
       location:
         path:
           - checked_types
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 5
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1406,22 +1406,22 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1431,11 +1431,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1444,101 +1444,101 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$call":
+        "!call":
           - get
-          - "$ref": p
+          - "!ref": p
           - observation
       location:
         path:
           - plan_checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
     target:
       path:
         - plan_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: string
     value: old
   - declaration:
       code:
-        "$ref": steps_type
+        "!ref": steps_type
       location:
         path:
           - planned
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 5
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -1546,15 +1546,15 @@ annotations:
     target:
       path:
         - planned
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -1566,7 +1566,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -1590,11 +1590,11 @@ annotations:
             - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1603,13 +1603,13 @@ annotations:
     target:
       path:
         - valid_steps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
@@ -1617,29 +1617,29 @@ annotations:
       - value
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1648,15 +1648,15 @@ annotations:
     target:
       path:
         - valid_steps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: list
@@ -1668,11 +1668,11 @@ annotations:
             - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1682,15 +1682,15 @@ annotations:
     target:
       path:
         - valid_steps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:provider"
     type: function
@@ -1699,24 +1699,24 @@ annotations:
       location:
         path:
           - valid_steps
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 4
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1725,11 +1725,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1741,11 +1741,11 @@ annotations:
             - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1755,11 +1755,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1768,78 +1768,78 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - same
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - same
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": descriptor
+        "!ref": descriptor
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
@@ -1847,11 +1847,11 @@ annotations:
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type:
@@ -1865,7 +1865,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -1882,7 +1882,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -1897,7 +1897,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -1910,7 +1910,7 @@ annotations:
             location:
               path:
                 - name
-                - "$call"
+                - "!call"
                 - 2
               source: "std:provider"
           of: string
@@ -1924,7 +1924,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - apply
@@ -1940,7 +1940,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - observe
@@ -1949,7 +1949,7 @@ annotations:
         kind: function
         location:
           path:
-            - "$call"
+            - "!call"
             - 1
             - spec
             - plan
@@ -1961,33 +1961,33 @@ annotations:
       version: 1
   - declaration:
       code:
-        "$call":
+        "!call":
           - get
-          - "$ref": p
+          - "!ref": p
           - arguments
       location:
         path:
           - checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:provider"
     kind: expect
     target:
       path:
         - checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     type: map
@@ -2006,9 +2006,9 @@ type_time_inputs:
   - location:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     reads:
@@ -2035,11 +2035,11 @@ type_time_inputs:
   - location:
       path:
         - apply
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2051,11 +2051,11 @@ type_time_inputs:
   - location:
       path:
         - check
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2077,9 +2077,9 @@ type_time_inputs:
   - location:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     reads:
@@ -2106,11 +2106,11 @@ type_time_inputs:
   - location:
       path:
         - apply
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2122,11 +2122,11 @@ type_time_inputs:
   - location:
       path:
         - check
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2148,9 +2148,9 @@ type_time_inputs:
   - location:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     reads:
@@ -2177,11 +2177,11 @@ type_time_inputs:
   - location:
       path:
         - apply
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2193,11 +2193,11 @@ type_time_inputs:
   - location:
       path:
         - check
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2219,9 +2219,9 @@ type_time_inputs:
   - location:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     reads:
@@ -2248,9 +2248,9 @@ type_time_inputs:
   - location:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     reads:
@@ -2277,11 +2277,11 @@ type_time_inputs:
   - location:
       path:
         - apply
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2293,11 +2293,11 @@ type_time_inputs:
   - location:
       path:
         - check
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 4
       source: "std:provider"
     reads:
@@ -2319,9 +2319,9 @@ type_time_inputs:
   - location:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:provider"
     reads:

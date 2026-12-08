@@ -5,32 +5,32 @@ status: finished
 type_time_inputs:
   - location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - choose
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     reads:
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - choose
           source: "<root>"
         name: forward
   - location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - choose
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     reads:
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - choose
           source: "<root>"

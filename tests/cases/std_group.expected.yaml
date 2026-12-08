@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,9 +14,9 @@ annotations:
     target:
       path:
         - callback_error
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -24,11 +24,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -38,9 +38,9 @@ annotations:
     target:
       path:
         - callback_error
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -49,18 +49,18 @@ annotations:
       location:
         path:
           - callback_error
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -69,9 +69,9 @@ annotations:
     target:
       path:
         - closure
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -84,11 +84,11 @@ annotations:
         team: b
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -98,9 +98,9 @@ annotations:
     target:
       path:
         - closure
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -109,25 +109,25 @@ annotations:
       location:
         path:
           - closure
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
@@ -142,11 +142,11 @@ annotations:
           team: b
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -155,7 +155,7 @@ annotations:
     target:
       path:
         - constant
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -167,11 +167,11 @@ annotations:
       - x: 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -181,7 +181,7 @@ annotations:
     target:
       path:
         - constant
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -190,23 +190,23 @@ annotations:
       location:
         path:
           - constant
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
@@ -219,11 +219,11 @@ annotations:
         - x: 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -232,18 +232,18 @@ annotations:
     target:
       path:
         - empty
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -253,7 +253,7 @@ annotations:
     target:
       path:
         - empty
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -262,34 +262,34 @@ annotations:
       location:
         path:
           - empty
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -298,7 +298,7 @@ annotations:
     target:
       path:
         - groups
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -311,11 +311,11 @@ annotations:
         team: b
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -325,7 +325,7 @@ annotations:
     target:
       path:
         - groups
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -334,23 +334,23 @@ annotations:
       location:
         path:
           - groups
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
@@ -365,11 +365,11 @@ annotations:
           team: b
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -378,7 +378,7 @@ annotations:
     target:
       path:
         - keys
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -390,11 +390,11 @@ annotations:
       - "é"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -404,7 +404,7 @@ annotations:
     target:
       path:
         - keys
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -413,23 +413,23 @@ annotations:
       location:
         path:
           - keys
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
@@ -444,11 +444,11 @@ annotations:
         - "🙂"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -457,20 +457,20 @@ annotations:
     target:
       path:
         - wrong_callback
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -479,9 +479,9 @@ annotations:
     target:
       path:
         - wrong_key
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -489,11 +489,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -503,9 +503,9 @@ annotations:
     target:
       path:
         - wrong_key
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -514,18 +514,18 @@ annotations:
       location:
         path:
           - wrong_key
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -535,9 +535,9 @@ annotations:
     target:
       path:
         - wrong_list
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -546,48 +546,48 @@ annotations:
       location:
         path:
           - wrong_list
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
 objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - key
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - groups
                   - item
-                - "$call":
+                - "!call":
                     - let
                     - name:
-                        "$call":
+                        "!call":
                           - key
-                          - "$ref": item
-                    - "$call":
+                          - "!ref": item
+                    - "!call":
                         - set
-                        - "$ref": groups
-                        - "$ref": name
-                        - "$call":
+                        - "!ref": groups
+                        - "!ref": name
+                        - "!call":
                             - append
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": groups
-                                - "$ref": name
+                                - "!ref": groups
+                                - "!ref": name
                                 - []
-                            - "$ref": item
+                            - "!ref": item
             - {}
-            - "$ref": xs
-        - "$ref": map
+            - "!ref": xs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -601,79 +601,79 @@ objects:
     sources:
       - code:
           callback_error:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - g.by
                   - - 1
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
-                      - "$call":
+                      - "!call":
                           - raise
                           - group_key
                           - failed
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           closure:
-            "$call":
+            "!call":
               - let
               - prefix: "team:"
-              - "$call":
+              - "!call":
                   - g.by
-                  - "$ref": items
-                  - "$call":
+                  - "!ref": items
+                  - "!call":
                       - fn
                       - - item
-                      - "$call":
+                      - "!call":
                           - concat
-                          - "$ref": prefix
-                          - "$call":
+                          - "!ref": prefix
+                          - "!call":
                               - get
-                              - "$ref": item
+                              - "!ref": item
                               - team
           constant:
-            "$call":
+            "!call":
               - g.by
               - - ~
                 - false
                 - - 1
                   - 2
                 - x: 1
-              - "$call":
+              - "!call":
                   - fn
                   - - item
                   - all
           empty:
-            "$call":
+            "!call":
               - g.by
               - []
-              - "$call":
+              - "!call":
                   - fn
                   - - item
-                  - "$call":
+                  - "!call":
                       - raise
                       - unused
                       - must not run
           g:
-            "$call":
+            "!call":
               - import
               - "std:group"
           groups:
-            "$call":
+            "!call":
               - g.by
-              - "$ref": items
-              - "$call":
+              - "!ref": items
+              - "!call":
                   - fn
                   - - item
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": item
+                      - "!ref": item
                       - team
           items:
             - "n": 1
@@ -683,137 +683,137 @@ objects:
             - "n": 3
               team: b
           items_ok:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": groups
+                      - "!ref": groups
                       - b
                   - - "n": 1
                       team: b
                     - "n": 3
                       team: b
           keys:
-            "$call":
+            "!call":
               - g.by
               - - ""
                 - "é"
                 - ""
                 - "🙂"
                 - "é"
-              - "$call":
+              - "!call":
                   - fn
                   - - item
-                  - "$ref": item
+                  - "!ref": item
           order_ok:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": groups
+                      - "!ref": groups
                   - - a
                     - b
           wrong_arity:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - g.by
                   - []
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_callback:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - g.by
                   - []
                   - 1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_key:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - g.by
                   - - 1
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
-                      - "$ref": x
-              - "$call":
+                      - "!ref": x
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_list:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - g.by
                   - 1
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
                       - x
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
         source: "<root>"
       - code:
           by:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - key
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - groups
                         - item
-                      - "$call":
+                      - "!call":
                           - let
                           - name:
-                              "$call":
+                              "!call":
                                 - key
-                                - "$ref": item
-                          - "$call":
+                                - "!ref": item
+                          - "!call":
                               - set
-                              - "$ref": groups
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": groups
+                              - "!ref": name
+                              - "!call":
                                   - append
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": groups
-                                      - "$ref": name
+                                      - "!ref": groups
+                                      - "!ref": name
                                       - []
-                                  - "$ref": item
+                                  - "!ref": item
                   - {}
-                  - "$ref": xs
-              - "$ref": map
+                  - "!ref": xs
+              - "!ref": map
         source: "std:group"
 root:
   callback_error: group_key

@@ -2,18 +2,18 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - v
-        - "$call":
+        - "!call":
             - le
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - min
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - max
     environment: []
     kind: function
@@ -28,100 +28,100 @@ objects:
     sources:
       - code:
           inherited_twice:
-            "$call":
+            "!call":
               - get
-              - "$call":
+              - "!call":
                   - inherit
                   - d
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": sane
-                      - "$call":
+                      - "!ref": sane
+                      - "!call":
                           - extend
                           - x
-                          - "$call":
+                          - "!call":
                               - list
-                              - "$ref": sane
-                          - "$call":
+                              - "!ref": sane
+                          - "!call":
                               - record
                           - {}
                   - max: 2
                     min: 1
               - constraints
           machine:
-            "$call":
+            "!call":
               - class
               - machine
-              - "$call":
+              - "!call":
                   - record
                   - min
-                  - "$ref": integer
+                  - "!ref": integer
                   - max
-                  - "$ref": integer
+                  - "!ref": integer
           ok:
-            "$call":
+            "!call":
               - get
-              - "$call":
+              - "!call":
                   - inherit
                   - ok
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": sane
+                      - "!ref": sane
                   - max: 5
                     min: 1
               - values
           open_after_partial:
-            "$call":
+            "!call":
               - open_fields
-              - "$call":
+              - "!call":
                   - extend
                   - p
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": sane
-                  - "$call":
+                      - "!ref": sane
+                  - "!call":
                       - record
                   - min: 1
           open_before:
-            "$call":
+            "!call":
               - open_fields
-              - "$ref": sane
+              - "!ref": sane
           ordered:
-            "$call":
+            "!call":
               - fn
               - - v
-              - "$call":
+              - "!call":
                   - le
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - min
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - max
           sane:
-            "$call":
+            "!call":
               - constrain
-              - "$ref": machine
-              - "$ref": ordered
+              - "!ref": machine
+              - "!ref": ordered
           violated:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - inherit
                   - bad
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": sane
+                      - "!ref": sane
                   - max: 5
                     min: 9
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
         source: "<root>"
 root:

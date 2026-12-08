@@ -49,7 +49,7 @@ def table_definition():
     import yaml
     from tooling.source_format import SourceLoader
 
-    return yaml.load(PROGRAM.read_text(), SourceLoader)["$call"][1]["schema"].strip()
+    return yaml.load(PROGRAM.read_text(), SourceLoader)["!call"][1]["schema"].strip()
 
 
 def _program(root, args):

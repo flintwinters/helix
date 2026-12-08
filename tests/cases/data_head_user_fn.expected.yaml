@@ -2,12 +2,12 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - x
-        - "$call":
+        - "!call":
             - add
-            - "$ref": x
+            - "!ref": x
             - 1
     environment: []
     kind: function
@@ -22,19 +22,19 @@ objects:
     sources:
       - code:
           call:
-            "$call":
+            "!call":
               - f
               - 1
           data:
             - f
             - 1
           f:
-            "$call":
+            "!call":
               - fn
               - - x
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": x
+                  - "!ref": x
                   - 1
         source: "<root>"
 root:

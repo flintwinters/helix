@@ -9,7 +9,7 @@ root:
     message: no widgets left
     reference:
       - custom
-      - "$call"
+      - "!call"
       - 1
   kind: custom
   payload:

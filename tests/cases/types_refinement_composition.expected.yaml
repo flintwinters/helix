@@ -9,16 +9,16 @@ root:
         column: 11
         line: 19
         path:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -36,16 +36,16 @@ root:
           column: 11
           line: 58
           path:
-            - "$call"
+            - "!call"
             - 1
             - small
-            - "$call"
+            - "!call"
             - 2
           reference:
-            - "$call"
+            - "!call"
             - 1
             - small
-            - "$call"
+            - "!call"
             - 2
           source: "<root>"
         rule: refinement
@@ -60,16 +60,16 @@ root:
         column: 11
         line: 19
         path:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -82,16 +82,16 @@ root:
         column: 11
         line: 58
         path:
-          - "$call"
+          - "!call"
           - 1
           - small
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - small
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -104,16 +104,16 @@ root:
         column: 11
         line: 19
         path:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -128,16 +128,16 @@ root:
         column: 11
         line: 19
         path:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -150,16 +150,16 @@ root:
         column: 11
         line: 58
         path:
-          - "$call"
+          - "!call"
           - 1
           - small
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - small
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -173,16 +173,16 @@ root:
         column: 11
         line: 19
         path:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - positive
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement
@@ -195,16 +195,16 @@ root:
         column: 11
         line: 58
         path:
-          - "$call"
+          - "!call"
           - 1
           - small
-          - "$call"
+          - "!call"
           - 2
         reference:
-          - "$call"
+          - "!call"
           - 1
           - small
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
       rule: refinement

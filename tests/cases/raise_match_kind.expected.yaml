@@ -2,22 +2,22 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - e
-        - "$call":
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": e
+                    - "!ref": e
                     - kind
                 - transient
             - retry
-            - "$call":
+            - "!call":
                 - raise
-                - "$ref": e
+                - "!ref": e
     environment: []
     kind: function
     location:
@@ -31,30 +31,30 @@ objects:
     sources:
       - code:
           expected:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - raise
                   - transient
                   - flaky
-              - "$ref": guard
+              - "!ref": guard
           guard:
-            "$call":
+            "!call":
               - fn
               - - e
-              - "$call":
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": e
+                          - "!ref": e
                           - kind
                       - transient
                   - retry
-                  - "$call":
+                  - "!call":
                       - raise
-                      - "$ref": e
+                      - "!ref": e
         source: "<root>"
 root:
   expected: retry

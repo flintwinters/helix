@@ -7,34 +7,34 @@ objects:
             - divisible
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
           - d
-        - "$call":
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - gt
-                - "$call":
+                - "!call":
                     - mul
-                    - "$ref": d
-                    - "$ref": d
-                - "$ref": "n"
+                    - "!ref": d
+                    - "!ref": d
+                - "!ref": "n"
             - false
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - mod
-                    - "$ref": "n"
-                    - "$ref": d
+                    - "!ref": "n"
+                    - "!ref": d
                 - 0
             - true
-            - "$call":
+            - "!call":
                 - divisible
-                - "$ref": "n"
-                - "$call":
+                - "!ref": "n"
+                - "!call":
                     - add
-                    - "$ref": d
+                    - "!ref": d
                     - 1
     environment: []
     kind: function
@@ -52,14 +52,14 @@ objects:
             - divisible
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - not
-            - "$call":
+            - "!call":
                 - divisible
-                - "$ref": "n"
+                - "!ref": "n"
                 - 2
     environment: []
     kind: function
@@ -72,36 +72,36 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - lo
           - hi
-        - "$call":
+        - "!call":
             - until
-            - "$call":
+            - "!call":
                 - fn
                 - - xs
-                - "$call":
+                - "!call":
                     - eq
-                    - "$call":
+                    - "!call":
                         - len
-                        - "$ref": xs
-                    - "$call":
+                        - "!ref": xs
+                    - "!call":
                         - sub
-                        - "$ref": hi
-                        - "$ref": lo
-            - "$call":
+                        - "!ref": hi
+                        - "!ref": lo
+            - "!call":
                 - fn
                 - - xs
-                - "$call":
+                - "!call":
                     - append
-                    - "$ref": xs
-                    - "$call":
+                    - "!ref": xs
+                    - "!call":
                         - add
-                        - "$ref": lo
-                        - "$call":
+                        - "!ref": lo
+                        - "!call":
                             - len
-                            - "$ref": xs
+                            - "!ref": xs
             - []
     environment: []
     kind: function
@@ -116,88 +116,88 @@ objects:
     sources:
       - code:
           count:
-            "$call":
+            "!call":
               - len
-              - "$ref": primes
+              - "!ref": primes
           divisible:
-            "$call":
+            "!call":
               - fn
               - - "n"
                 - d
-              - "$call":
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$call":
+                      - "!call":
                           - mul
-                          - "$ref": d
-                          - "$ref": d
-                      - "$ref": "n"
+                          - "!ref": d
+                          - "!ref": d
+                      - "!ref": "n"
                   - false
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": "n"
-                          - "$ref": d
+                          - "!ref": "n"
+                          - "!ref": d
                       - 0
                   - true
-                  - "$call":
+                  - "!call":
                       - divisible
-                      - "$ref": "n"
-                      - "$call":
+                      - "!ref": "n"
+                      - "!call":
                           - add
-                          - "$ref": d
+                          - "!ref": d
                           - 1
           prime:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - not
-                  - "$call":
+                  - "!call":
                       - divisible
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 2
           primes:
-            "$call":
+            "!call":
               - filter
-              - "$ref": prime
-              - "$call":
+              - "!ref": prime
+              - "!call":
                   - range
                   - 2
                   - 50
           range:
-            "$call":
+            "!call":
               - fn
               - - lo
                 - hi
-              - "$call":
+              - "!call":
                   - until
-                  - "$call":
+                  - "!call":
                       - fn
                       - - xs
-                      - "$call":
+                      - "!call":
                           - eq
-                          - "$call":
+                          - "!call":
                               - len
-                              - "$ref": xs
-                          - "$call":
+                              - "!ref": xs
+                          - "!call":
                               - sub
-                              - "$ref": hi
-                              - "$ref": lo
-                  - "$call":
+                              - "!ref": hi
+                              - "!ref": lo
+                  - "!call":
                       - fn
                       - - xs
-                      - "$call":
+                      - "!call":
                           - append
-                          - "$ref": xs
-                          - "$call":
+                          - "!ref": xs
+                          - "!call":
                               - add
-                              - "$ref": lo
-                              - "$call":
+                              - "!ref": lo
+                              - "!call":
                                   - len
-                                  - "$ref": xs
+                                  - "!ref": xs
                   - []
         source: "<root>"
 root:

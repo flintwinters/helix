@@ -2,12 +2,12 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - gt
-            - "$ref": "n"
+            - "!ref": "n"
             - 0
     environment: []
     kind: function
@@ -22,175 +22,175 @@ objects:
     sources:
       - code:
           a:
-            "$call":
+            "!call":
               - class
               - a
-              - "$call":
+              - "!call":
                   - record
                   - port
-                  - "$ref": integer
+                  - "!ref": integer
                   - mode
-                  - "$ref": string
+                  - "!ref": string
               - mode: fast
           b:
-            "$call":
+            "!call":
               - class
               - b
-              - "$call":
+              - "!call":
                   - record
                   - port
-                  - "$ref": string
+                  - "!ref": string
                   - mode
-                  - "$ref": string
+                  - "!ref": string
               - mode: slow
           b2:
-            "$call":
+            "!call":
               - class
               - b2
-              - "$call":
+              - "!call":
                   - record
                   - port
-                  - "$ref": integer
+                  - "!ref": integer
               - {}
           compatible_parents:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - extend
                   - ab2
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": a
-                      - "$ref": b2
-                  - "$call":
+                      - "!ref": a
+                      - "!ref": b2
+                  - "!call":
                       - record
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           mode_clash:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - extend
                   - m
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": a
-                      - "$call":
+                      - "!ref": a
+                      - "!call":
                           - class
                           - c
-                          - "$call":
+                          - "!call":
                               - record
                               - mode
-                              - "$ref": string
+                              - "!ref": string
                           - mode: slow
-                  - "$call":
+                  - "!call":
                       - record
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           narrowing:
-            "$call":
+            "!call":
               - get
-              - "$call":
+              - "!call":
                   - extend
                   - "n"
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": a
-                  - "$call":
+                      - "!ref": a
+                  - "!call":
                       - record
                       - port
-                      - "$call":
+                      - "!call":
                           - refine
-                          - "$ref": integer
-                          - "$ref": positive
+                          - "!ref": integer
+                          - "!ref": positive
                   - port: 5
               - values
           positive:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - gt
-                  - "$ref": "n"
+                  - "!ref": "n"
                   - 0
           resolved:
-            "$call":
+            "!call":
               - extend
               - m2
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": a
-                  - "$call":
+                  - "!ref": a
+                  - "!call":
                       - class
                       - c
-                      - "$call":
+                      - "!call":
                           - record
                           - mode
-                          - "$ref": string
+                          - "!ref": string
                       - mode: slow
-              - "$call":
+              - "!call":
                   - record
               - mode: fast
           same_declaration_ok:
-            "$call":
+            "!call":
               - get
-              - "$call":
+              - "!call":
                   - extend
                   - ok
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": a
-                      - "$ref": b2
-                  - "$call":
+                      - "!ref": a
+                      - "!ref": b2
+                  - "!call":
                       - record
                   - port: 1
               - values
           type_clash:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - extend
                   - ab
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": a
-                      - "$ref": b
-                  - "$call":
+                      - "!ref": a
+                      - "!ref": b
+                  - "!call":
                       - record
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           widening:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - extend
                   - w
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": a
-                  - "$call":
+                      - "!ref": a
+                  - "!call":
                       - record
                       - port
-                      - "$ref": any
+                      - "!ref": any
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
         source: "<root>"
 root:
@@ -302,9 +302,9 @@ root:
     message: "field `mode` has different values from both `a` and `b`; resolve it in `ab`"
     reference:
       - type_clash
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
   widening: "`w` redeclares field `port` in a way that does not fit the declaration from `a`"
 status: finished

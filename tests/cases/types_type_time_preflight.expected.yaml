@@ -14,9 +14,9 @@ error:
   phase: type
   reference:
     - z_config
-    - "$call"
+    - "!call"
     - 1
-    - "$call"
+    - "!call"
     - 1
 phase: type
 status: error

@@ -17,8 +17,8 @@ def records(result, code=0):
 
 
 def invoke(h, body, bindings=None):
-    program = {"$call": ["let", {"s": {"$call": ["import", "std:search"]},
-                                 "src": {"$call": ["import", "std:source"]}, **(bindings or {})}, body]}
+    program = {"!call": ["let", {"s": {"!call": ["import", "std:search"]},
+                                 "src": {"!call": ["import", "std:source"]}, **(bindings or {})}, body]}
     result = h.helix("exec", "--json", yaml.safe_dump(program))
     assert result.returncode == 0, (result.returncode, result.stderr[-4000:])
     return json.loads(result.stdout)
@@ -93,19 +93,19 @@ quoted: !literal {$call: [fn, [], 7]}
 
 
 def verify_queries(h, source):
-    r = lambda name: {"$ref": name}
-    c = lambda name, *args: {"$call": [name, *args]}
-    literal = lambda value: {"$literal": value}
+    r = lambda name: {"!ref": name}
+    c = lambda name, *args: {"!call": [name, *args]}
+    literal = lambda value: {"!literal": value}
     bindings = {"data": literal(source)}
     function = next(n for n in source["nodes"] if n["kind"] == "function")
     pattern = {"tag": "call", "head": {"tag": "exact", "value": "add"},
                "args": [{"tag": "capture", "name": "input"}, {"tag": "exact", "value": 1}]}
     result = invoke(h, c("s.match", r("data"), literal(function["body"]), literal(pattern)), bindings)
-    assert result["matched"] and result["captures"]["input"]["value"] == {"$ref": "x"}, result
+    assert result["matched"] and result["captures"]["input"]["value"] == {"!ref": "x"}, result
     assert result["captures"]["input"]["location"]["line"] == 2, result
     result = invoke(h, c("s.match", r("data"), literal({"source": source["source"], "path": ["quoted"]}), literal({"tag": "mapping", "fields": {}})), bindings)
     assert not result["matched"], result
-    hidden = invoke(h, c("s.match", r("data"), literal({"source": source["source"], "path": ["quoted", "$literal"]}), literal({"tag": "wildcard"})), bindings)
+    hidden = invoke(h, c("s.match", r("data"), literal({"source": source["source"], "path": ["quoted", "!literal"]}), literal({"tag": "wildcard"})), bindings)
     assert not hidden["matched"] and hidden["unresolved"], hidden
     for regex_pattern, text, count in [("雪", "a雪b", 1), ("(?P<n>[0-9]+)", "x12y", 1), ("z", "abc", 0)]:
         result = invoke(h, c("s.regex", regex_pattern, text))
@@ -113,7 +113,7 @@ def verify_queries(h, source):
     result = h.helix("exec", '!call [regex_find, "[", text]')
     assert result.returncode == 1 and "regex" in result.stderr, result
     for limited_pattern, limited_text in [("a" * 16385, ""), ("", "a" * 4096), ("[a-z]{1000000}", "")]:
-        result = h.helix("exec", json.dumps({"$call": ["regex_find", limited_pattern, limited_text]}))
+        result = h.helix("exec", json.dumps({"!call": ["regex_find", limited_pattern, limited_text]}))
         assert result.returncode == 1 and yaml.safe_load(result.stderr)["error"]["kind"] == "limit", result.stderr[-1000:]
     for replace_pattern, text, replacement, expected in [("(a)(t)", "cat at", "$2$1", "cta ta"), ("é", "éaé", "e", "eae"),
                                                           ("x*", "ab", "-", "-a-b-"), ("(?P<w>b+)", "abbc", "[${w}]", "a[bb]c"),
@@ -131,7 +131,7 @@ def verify_queries(h, source):
                     c("regex_replace", "a", "a" * 4000, "b" * 16000)]:
         result = h.helix("exec", json.dumps(limited))
         assert result.returncode == 1 and yaml.safe_load(result.stderr)["error"]["kind"] == "limit", result.stderr[-1000:]
-    result = h.helix("exec", json.dumps({"$call": ["let", {"t": {"$call": ["import", "std:text"]}}, {"$call": ["t.replace", "abc", "", "x"]}]}))
+    result = h.helix("exec", json.dumps({"!call": ["let", {"t": {"!call": ["import", "std:text"]}}, {"!call": ["t.replace", "abc", "", "x"]}]}))
     assert result.returncode == 1 and yaml.safe_load(result.stderr)["error"]["kind"] == "range", result.stderr[-1000:]
     relation = invoke(h, c("s.result_type", literal({"types": function["types"]}), "integer"))
     assert relation["status"] == "matches", relation
@@ -244,8 +244,8 @@ def verify_scale(h, root):
     generated.mkdir()
     for index in range(24):
         (generated / f"module-{index}.yaml").write_text(yaml.safe_dump({
-            f"f{n}": {"$call": ["fn", [["x", {"$ref": "integer"}]],
-                                {"$call": ["add", {"$ref": "x"}, n]}, {"$ref": "integer"}]}
+            f"f{n}": {"!call": ["fn", [["x", {"!ref": "integer"}]],
+                                {"!call": ["add", {"!ref": "x"}, n]}, {"!ref": "integer"}]}
             for n in range(8)}))
     for name, args in [("generated", [str(generated), "--no-std"]),
                        ("production", ["--library", "std:list", "--library", "std:map", str(generated / "module-0.yaml"), "--no-std"])]:
@@ -259,8 +259,8 @@ def verify_scale(h, root):
 
 
 def verify_production_query(h, root):
-    c = lambda name, *args: {"$call": [name, *args]}
-    r = lambda name: {"$ref": name}
+    c = lambda name, *args: {"!call": [name, *args]}
+    r = lambda name: {"!ref": name}
     pattern = {"tag": "call", "head": {"tag": "exact", "value": "if"},
                "args": [{"tag": "wildcard"}] * 3}
     query = root / "production-query.yaml"
@@ -343,7 +343,7 @@ def verify_analysis_bound(h, root):
     rows = records(h.helix("search", "index", str(path), "--no-std"), 1)
     assert rows[0]["kind"] == "diagnostic" and rows[0]["error"]["kind"] == "limit", rows[0]
     assert not rows[-1]["complete"], rows[-1]
-    result = h.helix("exec", json.dumps({"$call": ["source_parse", source]}))
+    result = h.helix("exec", json.dumps({"!call": ["source_parse", source]}))
     assert result.returncode == 1 and yaml.safe_load(result.stderr)["error"]["kind"] == "limit", result.stderr[-1000:]
 
     # Source text and revision evidence also count toward the streaming record bound.

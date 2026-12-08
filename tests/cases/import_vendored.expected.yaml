@@ -7,13 +7,13 @@ objects:
             - offset
           source: tests/cases/modules/vendor/offset-v2/constants.yaml
     code:
-      "$call":
+      "!call":
         - fn
         - - x
-        - "$call":
+        - "!call":
             - add
-            - "$ref": x
-            - "$ref": constants.offset
+            - "!ref": x
+            - "!ref": constants.offset
     environment: []
     kind: function
     location:
@@ -30,13 +30,13 @@ objects:
             - offset
           source: tests/cases/modules/vendor/offset-v1/constants.yaml
     code:
-      "$call":
+      "!call":
         - fn
         - - x
-        - "$call":
+        - "!call":
             - add
-            - "$ref": x
-            - "$ref": constants.offset
+            - "!ref": x
+            - "!ref": constants.offset
     environment: []
     kind: function
     location:
@@ -50,33 +50,33 @@ objects:
     sources:
       - code:
           new:
-            "$call":
+            "!call":
               - import
               - modules/vendor/offset-v2/main.yaml
           new_result:
-            "$call":
+            "!call":
               - new.apply
               - 40
           old:
-            "$call":
+            "!call":
               - import
               - modules/vendor/offset-v1/main.yaml
           old_result:
-            "$call":
+            "!call":
               - old.apply
               - 40
         source: "<root>"
       - code:
           apply:
-            "$call":
+            "!call":
               - fn
               - - x
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": x
-                  - "$ref": constants.offset
+                  - "!ref": x
+                  - "!ref": constants.offset
           constants:
-            "$call":
+            "!call":
               - import
               - constants.yaml
         source: tests/cases/modules/vendor/offset-v2/main.yaml
@@ -85,15 +85,15 @@ objects:
         source: tests/cases/modules/vendor/offset-v2/constants.yaml
       - code:
           apply:
-            "$call":
+            "!call":
               - fn
               - - x
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": x
-                  - "$ref": constants.offset
+                  - "!ref": x
+                  - "!ref": constants.offset
           constants:
-            "$call":
+            "!call":
               - import
               - constants.yaml
         source: tests/cases/modules/vendor/offset-v1/main.yaml

@@ -3,6 +3,13 @@
 //! must stay quoted, or a serialized state would not round-trip.
 
 use yaml_rust2::Yaml;
+use crate::graph::Form;
+
+/// The reserved form a rendered mapping key names. Keys are rendered through `string`, so the
+/// canonical `!call` arrives quoted and the `$call` alias bare.
+fn form_key(rendered: &str) -> Option<Form> {
+    Form::of(rendered.strip_prefix('"').and_then(|key| key.strip_suffix('"')).unwrap_or(rendered))
+}
 
 /// Boundary rendering nodes keep source tokens separate from YAML numeric values.
 enum Encoded {
@@ -42,11 +49,7 @@ impl Encoded {
                     .iter()
                     .map(|(key, id)| {
                         (
-                            if matches!(key.as_str(), "$call" | "$ref" | "$literal") {
-                                key.clone()
-                            } else {
-                                string(key, false)
-                            },
+                            string(key, false),
                             Self::source(graph, *id),
                         )
                     })
@@ -149,11 +152,11 @@ impl Encoded {
     /// Tags are source sugar only. Literal payloads retain their exact data representation.
     fn tagged(self) -> Self {
         match self {
-            Self::Map(mut entries) if entries.len() == 1
-                && matches!(entries[0].0.as_str(), "$call" | "$ref" | "$literal") => {
+            Self::Map(mut entries) if entries.len() == 1 && form_key(&entries[0].0).is_some() => {
                 let (key, value) = entries.pop().unwrap();
-                let value = if key == "$literal" { value } else { value.tagged() };
-                Self::Tagged(key[1..].to_owned(), Box::new(value))
+                let form = form_key(&key).expect("guarded above");
+                let value = if form == Form::Literal { value } else { value.tagged() };
+                Self::Tagged(form.tag().to_owned(), Box::new(value))
             }
             Self::Map(entries) => Self::Map(entries.into_iter().map(|(k, v)| (k, v.tagged())).collect()),
             Self::List(items) => Self::List(items.into_iter().map(Self::tagged).collect()),
@@ -185,7 +188,7 @@ impl Encoded {
     fn structural(&self) -> bool {
         match self {
             Self::Map(entries) => {
-                let control = entries.len() == 1 && entries[0].0 == "$call"
+                let control = entries.len() == 1 && form_key(&entries[0].0) == Some(Form::Call)
                     && matches!(&entries[0].1, Self::List(items)
                         if matches!(items.first(), Some(Self::Scalar(actor))
                             if matches!(actor.as_str(), "fn" | "let" | "if" | "try" | "until")));
@@ -226,7 +229,7 @@ impl Encoded {
             && let Self::Map(entries) = self {
                 for (index, (key, value)) in entries.iter().enumerate() {
                     if index == 0 {
-                        value.layout(indent, &format!("- {key}: "), out, key == "$call" && self.structural());
+                        value.layout(indent, &format!("- {key}: "), out, form_key(key) == Some(Form::Call) && self.structural());
                     } else {
                         value.pretty(indent + 2, &format!("{key}: "), out);
                     }
@@ -244,7 +247,7 @@ impl Encoded {
         match self {
             Self::Map(entries) => {
                 for (key, value) in entries {
-                    value.layout(nested, &format!("{key}: "), out, key == "$call" && self.structural());
+                    value.layout(nested, &format!("{key}: "), out, form_key(key) == Some(Form::Call) && self.structural());
                 }
             }
             Self::List(items) => {
@@ -277,7 +280,7 @@ pub(crate) fn source(graph: &crate::model::Graph) -> String {
         Encoded::Map(entries)
             if entries.len() > 1
                 || entries.first().is_some_and(|(key, _)| {
-                    !matches!(key.as_str(), "$call" | "$ref" | "$literal")
+                    form_key(key).is_none()
                 }) =>
         {
             for (key, value) in entries {
@@ -299,7 +302,7 @@ pub(crate) fn recovery(
     let encode = |id| {
         memo.get(&id)
             .and_then(Value::plain_yaml)
-            .map(|v| Encoded::Map(vec![(quoted("$literal"), Encoded::value(&v, false))]))
+            .map(|v| Encoded::Map(vec![(quoted(Form::Literal.key()), Encoded::value(&v, false))]))
             .unwrap_or_else(|| Encoded::source(graph, id))
     };
     match graph.syntax(crate::model::ROOT) {

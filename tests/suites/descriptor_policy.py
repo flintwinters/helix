@@ -29,8 +29,8 @@ def verify(h):
         constructors.append((["record", *(item for pair in fields.items() for item in pair)],
                              {"type": "record", "fields": fields}))
         constructors.append((["types.from_fields", fields], {"type": "record", "fields": fields}))
-    source = {f"c{index}": {"$call": args} for index, (args, _) in enumerate(constructors)}
-    source = {"$call": ["let", {"types": {"$call": ["import", "std:types"]}}, source]}
+    source = {f"c{index}": {"!call": args} for index, (args, _) in enumerate(constructors)}
+    source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]}}, source]}
     assert checked(h, json.dumps(source)) == {
         f"c{index}": expected for index, (_, expected) in enumerate(constructors)
     }
@@ -61,9 +61,9 @@ def verify(h):
         invalid.append((["with_field", {"type": "record", "fields": {"bad": spec}},
                          "good", "string"], 1, "type", "expected a type"))
     for args, blame, kind, message in invalid:
-        result = h.helix("run", "-", stdin=json.dumps({"probe": {"$call": args}}))
+        result = h.helix("run", "-", stdin=json.dumps({"probe": {"!call": args}}))
         assert result.returncode == 1 and h.malformed_state(result.stdout, 1) is None, result
         error = yaml.safe_load(result.stdout)["error"]
         assert error["kind"] == kind and message in error["message"], (args, error)
-        assert error["reference"] == (["probe"] if blame is None else ["probe", "$call", blame]), (args, error)
+        assert error["reference"] == (["probe"] if blame is None else ["probe", "!call", blame]), (args, error)
     print(f"descriptor policy: {len(constructors)} value/size cases and {len(invalid)} original-source faults")

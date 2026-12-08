@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enqueue
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,30 +14,30 @@ annotations:
     target:
       path:
         - queue
-        - "$call"
+        - "!call"
         - 1
         - xs
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enqueue
-          - "$call"
+          - "!call"
           - 3
         source: "std:queue"
     kind: result
     target:
       path:
         - enqueue
-        - "$call"
+        - "!call"
         - 2
       source: "std:queue"
     type: list
@@ -45,11 +45,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enqueue
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -58,10 +58,10 @@ annotations:
     target:
       path:
         - queue
-        - "$call"
+        - "!call"
         - 1
         - xs
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -69,18 +69,18 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enqueue
-          - "$call"
+          - "!call"
           - 3
         source: "std:queue"
     kind: result
     target:
       path:
         - enqueue
-        - "$call"
+        - "!call"
         - 2
       source: "std:queue"
     type: list
@@ -89,11 +89,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - peek
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -102,11 +102,11 @@ annotations:
     target:
       path:
         - queue
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -115,11 +115,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - first
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -128,9 +128,9 @@ annotations:
     target:
       path:
         - peek
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:queue"
     type: list
@@ -139,11 +139,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - dequeue
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -152,11 +152,11 @@ annotations:
     target:
       path:
         - queue
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -165,11 +165,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -178,9 +178,9 @@ annotations:
     target:
       path:
         - dequeue
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:queue"
     type: list
@@ -189,11 +189,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -202,20 +202,20 @@ annotations:
     target:
       path:
         - dequeue
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:queue"
     type: integer
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -224,13 +224,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -241,11 +241,11 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -254,13 +254,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -271,18 +271,18 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -293,18 +293,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -312,18 +312,18 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - dequeue
-          - "$call"
+          - "!call"
           - 3
         source: "std:queue"
     kind: result
     target:
       path:
         - dequeue
-        - "$call"
+        - "!call"
         - 2
       source: "std:queue"
     type: list
@@ -331,11 +331,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - peek
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -344,22 +344,22 @@ annotations:
     target:
       path:
         - queue
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - first
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -368,20 +368,20 @@ annotations:
     target:
       path:
         - peek
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:queue"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - union
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -390,11 +390,11 @@ annotations:
     target:
       path:
         - sets
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -404,11 +404,11 @@ annotations:
       - 2
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - union
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -417,11 +417,11 @@ annotations:
     target:
       path:
         - sets
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: list
@@ -430,11 +430,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - from
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -443,9 +443,9 @@ annotations:
     target:
       path:
         - union
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:set"
     type: list
@@ -457,11 +457,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - unique
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -470,9 +470,9 @@ annotations:
     target:
       path:
         - from
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:set"
     type: list
@@ -484,18 +484,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - unique
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - unique
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -505,18 +505,18 @@ annotations:
       - 3
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - from
-          - "$call"
+          - "!call"
           - 3
         source: "std:set"
     kind: result
     target:
       path:
         - from
-        - "$call"
+        - "!call"
         - 2
       source: "std:set"
     type: list
@@ -526,18 +526,18 @@ annotations:
       - 3
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - union
-          - "$call"
+          - "!call"
           - 3
         source: "std:set"
     kind: result
     target:
       path:
         - union
-        - "$call"
+        - "!call"
         - 2
       source: "std:set"
     type: list
@@ -547,11 +547,11 @@ annotations:
       - 3
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - intersection
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -560,11 +560,11 @@ annotations:
     target:
       path:
         - sets
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -574,11 +574,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - intersection
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -587,11 +587,11 @@ annotations:
     target:
       path:
         - sets
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: list
@@ -599,11 +599,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - from
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -612,9 +612,9 @@ annotations:
     target:
       path:
         - intersection
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:set"
     type: list
@@ -623,11 +623,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - unique
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -636,9 +636,9 @@ annotations:
     target:
       path:
         - from
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:set"
     type: list
@@ -647,18 +647,18 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - unique
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - unique
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -666,18 +666,18 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - from
-          - "$call"
+          - "!call"
           - 3
         source: "std:set"
     kind: result
     target:
       path:
         - from
-        - "$call"
+        - "!call"
         - 2
       source: "std:set"
     type: list
@@ -685,18 +685,18 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - intersection
-          - "$call"
+          - "!call"
           - 3
         source: "std:set"
     kind: result
     target:
       path:
         - intersection
-        - "$call"
+        - "!call"
         - 2
       source: "std:set"
     type: list
@@ -704,11 +704,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - difference
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -717,11 +717,11 @@ annotations:
     target:
       path:
         - sets
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -731,11 +731,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - difference
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -744,11 +744,11 @@ annotations:
     target:
       path:
         - sets
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: list
@@ -756,11 +756,11 @@ annotations:
       - 2
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - from
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -769,9 +769,9 @@ annotations:
     target:
       path:
         - difference
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:set"
     type: list
@@ -780,11 +780,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - unique
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -793,9 +793,9 @@ annotations:
     target:
       path:
         - from
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:set"
     type: list
@@ -804,18 +804,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - unique
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - unique
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -823,18 +823,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - from
-          - "$call"
+          - "!call"
           - 3
         source: "std:set"
     kind: result
     target:
       path:
         - from
-        - "$call"
+        - "!call"
         - 2
       source: "std:set"
     type: list
@@ -842,18 +842,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - difference
-          - "$call"
+          - "!call"
           - 3
         source: "std:set"
     kind: result
     target:
       path:
         - difference
-        - "$call"
+        - "!call"
         - 2
       source: "std:set"
     type: list
@@ -861,11 +861,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - push
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -874,30 +874,30 @@ annotations:
     target:
       path:
         - stack
-        - "$call"
+        - "!call"
         - 1
         - xs
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - push
-          - "$call"
+          - "!call"
           - 3
         source: "std:stack"
     kind: result
     target:
       path:
         - push
-        - "$call"
+        - "!call"
         - 2
       source: "std:stack"
     type: list
@@ -905,11 +905,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - push
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -918,10 +918,10 @@ annotations:
     target:
       path:
         - stack
-        - "$call"
+        - "!call"
         - 1
         - xs
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -929,18 +929,18 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - push
-          - "$call"
+          - "!call"
           - 3
         source: "std:stack"
     kind: result
     target:
       path:
         - push
-        - "$call"
+        - "!call"
         - 2
       source: "std:stack"
     type: list
@@ -949,11 +949,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - peek
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -962,11 +962,11 @@ annotations:
     target:
       path:
         - stack
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -975,11 +975,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - last
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -988,9 +988,9 @@ annotations:
     target:
       path:
         - peek
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:stack"
     type: list
@@ -999,11 +999,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - pop
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1012,11 +1012,11 @@ annotations:
     target:
       path:
         - stack
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -1025,11 +1025,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1038,9 +1038,9 @@ annotations:
     target:
       path:
         - pop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:stack"
     type: list
@@ -1049,11 +1049,11 @@ annotations:
       - false
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1062,20 +1062,20 @@ annotations:
     target:
       path:
         - pop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:stack"
     type: integer
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1084,13 +1084,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -1101,11 +1101,11 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1114,13 +1114,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -1131,18 +1131,18 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -1153,18 +1153,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -1172,18 +1172,18 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - pop
-          - "$call"
+          - "!call"
           - 3
         source: "std:stack"
     kind: result
     target:
       path:
         - pop
-        - "$call"
+        - "!call"
         - 2
       source: "std:stack"
     type: list
@@ -1191,11 +1191,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - peek
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1204,22 +1204,22 @@ annotations:
     target:
       path:
         - stack
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - last
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1228,9 +1228,9 @@ annotations:
     target:
       path:
         - peek
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:stack"
     type: list

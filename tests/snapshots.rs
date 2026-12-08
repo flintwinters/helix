@@ -234,9 +234,9 @@ fn promise_rolls_back_a_transition_that_exceeds_snapshot_depth() {
 
 #[test]
 fn promised_nested_child_preserves_parent_continuation() {
-    let source = serde_json::json!({"$call": ["step",
-        {"$call": ["mixin", {"$call": ["vm", {"$call": ["fn", [], {"$call": ["add", 20, 22]}]}]},
-            {"$call": ["promise", "durable", ["reversible"]]}]}
+    let source = serde_json::json!({"!call": ["step",
+        {"!call": ["mixin", {"!call": ["vm", {"!call": ["fn", [], {"!call": ["add", 20, 22]}]}]},
+            {"!call": ["promise", "durable", ["reversible"]]}]}
     ]});
     let mut machine = Vm::load(&source.to_string()).with_promise(reversible_promise()).unwrap();
     for _ in 0..100 {
@@ -250,11 +250,11 @@ fn promised_nested_child_preserves_parent_continuation() {
 }
 
 fn growing_state_program() -> serde_json::Value {
-    let mut body = serde_json::json!({"$ref": "acc"});
+    let mut body = serde_json::json!({"!ref": "acc"});
     for _ in 0..32 { body = serde_json::json!([body]); }
-    serde_json::json!({"$call": ["until",
-        {"$call": ["fn", ["acc"], false]},
-        {"$call": ["fn", ["acc"], body]}, 0]})
+    serde_json::json!({"!call": ["until",
+        {"!call": ["fn", ["acc"], false]},
+        {"!call": ["fn", ["acc"], body]}, 0]})
 }
 
 fn effects_promise(operations: &[&str]) -> yaml_rust2::Yaml {

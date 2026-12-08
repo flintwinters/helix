@@ -1230,9 +1230,9 @@ def verify_harness(h):
         assert f"ARG {name}\n" in dockerfile
     assert all(callable(globals().get(name)) for name in SCENARIOS)
     cases = adversarial_configurations()
-    expression = {"$call": ["let", {"linux": {"$call": ["import", "std:linux"]}}, {
-        name: {"$call": ["try", {"$call": ["linux.resolve", {"$literal": config}]},
-                         {"$call": ["fn", ["error"], {"$ref": "error.kind"}]}]}
+    expression = {"!call": ["let", {"linux": {"!call": ["import", "std:linux"]}}, {
+        name: {"!call": ["try", {"!call": ["linux.resolve", {"!literal": config}]},
+                         {"!call": ["fn", ["error"], {"!ref": "error.kind"}]}]}
         for name, config in cases.items()}]}
     result = h.helix("run", "-", stdin=json.dumps(expression))
     assert result.returncode == 0, result
@@ -1250,8 +1250,8 @@ def verify_harness(h):
         "file:/etc/helix-demo/extra.conf": {"content": "keep", "owner": "root", "group": "root", "mode": 420}}}
     shell = {**config, "groups": {"helix-app": {"gid": 2001}},
              "users": {"helix-app": {**config["users"]["helix-app"], "uid": 2001, "shell": "/bin/sh"}}}
-    expression = {"$call": ["let", {"linux": {"$call": ["import", "std:linux"]}}, {
-        name: {"$call": ["linux.plan", {"$literal": value}, {"$literal": before}]}
+    expression = {"!call": ["let", {"linux": {"!call": ["import", "std:linux"]}}, {
+        name: {"!call": ["linux.plan", {"!literal": value}, {"!literal": before}]}
         for name, value in (("identity", config), ("shell", shell))}]}
     result = h.helix("run", "-", stdin=json.dumps(expression))
     assert result.returncode == 0, result

@@ -20,9 +20,9 @@ def verify(h):
         payload = {'program': sys.executable, 'args': ['-c', second]}
         source = base / 'program.yaml'
         source.write_text(json.dumps([
-            {'$call': ['effect', 'command', {'program': sys.executable, 'args': ['-c', first]}]},
-            {'$call': ['effect', 'command', payload]},
-            {'$call': ['effect', 'file_write', {'path': str(output), 'text': 'done'}]},
+            {'!call': ['effect', 'command', {'program': sys.executable, 'args': ['-c', first]}]},
+            {'!call': ['effect', 'command', payload]},
+            {'!call': ['effect', 'file_write', {'path': str(output), 'text': 'done'}]},
         ]))
         checkpoint = base / 'execution.json'
         args = [str(h.binary), 'perform', '--allow-command', sys.executable,
@@ -146,9 +146,9 @@ def verify(h):
         cancel_marker, cancel_output = base / 'cancel-marker', base / 'cancel-output'
         script = f'import time; open({str(cancel_marker)!r},"w").write("started"); time.sleep(30)'
         cancel_source.write_text(json.dumps([
-            {'$call': ['try', {'$call': ['effect', 'command', {'program': sys.executable, 'args': ['-c', script]}]},
-                       {'$call': ['fn', ['failure'], None]}]},
-            {'$call': ['effect', 'file_write', {'path': str(cancel_output), 'text': 'resumed'}]},
+            {'!call': ['try', {'!call': ['effect', 'command', {'program': sys.executable, 'args': ['-c', script]}]},
+                       {'!call': ['fn', ['failure'], None]}]},
+            {'!call': ['effect', 'file_write', {'path': str(cancel_output), 'text': 'resumed'}]},
         ]))
         cancelled = subprocess.Popen([str(h.binary), 'perform', '--allow-command', sys.executable,
             '--command-timeout-ms', '60000', '--checkpoint', str(cancel_checkpoint), str(cancel_source)],

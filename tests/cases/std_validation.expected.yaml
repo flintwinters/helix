@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -13,10 +13,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - mixed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -26,11 +26,11 @@ annotations:
       - 2
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -39,10 +39,10 @@ annotations:
     runtime_values_omitted: true
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - mixed
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -50,19 +50,19 @@ annotations:
       kind: function
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - mixed
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -71,13 +71,13 @@ annotations:
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:validation"
     type: list
@@ -87,11 +87,11 @@ annotations:
       - 2
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -100,22 +100,22 @@ annotations:
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: integer
     value: 3
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -124,11 +124,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -139,11 +139,11 @@ annotations:
     value: 3
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -152,11 +152,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -167,18 +167,18 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - max
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -189,20 +189,20 @@ annotations:
     value: 3
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": integer
+          - "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -214,18 +214,18 @@ annotations:
       - 2
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -238,11 +238,11 @@ annotations:
         - 2
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -251,9 +251,9 @@ annotations:
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:validation"
     type: list
@@ -272,11 +272,11 @@ annotations:
         name: validation
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -286,9 +286,9 @@ annotations:
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:validation"
     type: function
@@ -297,18 +297,18 @@ annotations:
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:validation"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - suite
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -318,9 +318,9 @@ annotations:
     target:
       path:
         - table
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: list
@@ -334,15 +334,15 @@ annotations:
           location:
             path:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
             source: "std:test"
       - input:
@@ -354,15 +354,15 @@ annotations:
           location:
             path:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
             source: "std:test"
       - input:
@@ -374,24 +374,24 @@ annotations:
           location:
             path:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
             source: "std:test"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -401,12 +401,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -420,24 +420,24 @@ annotations:
         location:
           path:
             - table
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 6
           source: "std:test"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -447,13 +447,13 @@ annotations:
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: function
@@ -462,31 +462,31 @@ annotations:
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 6
         source: "std:test"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - capture
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -495,18 +495,18 @@ annotations:
       value: 0
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -519,11 +519,11 @@ annotations:
       value: 0
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -533,12 +533,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -552,24 +552,24 @@ annotations:
         location:
           path:
             - table
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 6
           source: "std:test"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -579,13 +579,13 @@ annotations:
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: function
@@ -594,31 +594,31 @@ annotations:
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 6
         source: "std:test"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - capture
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -632,13 +632,13 @@ annotations:
             line: 29
             reference:
               - batch
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 43
             file: "std:test"
@@ -648,19 +648,19 @@ annotations:
             line: 294
             reference:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 64
             file: "std:test"
@@ -670,13 +670,13 @@ annotations:
             line: 9
             reference:
               - capture
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 4
-              - "$call"
+              - "!call"
               - 1
         column: 23
         data: -1
@@ -684,30 +684,30 @@ annotations:
         line: 14
         message: negative input
         reference:
-          - "$call"
+          - "!call"
           - 1
           - mixed
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
       outcome: failed
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -721,13 +721,13 @@ annotations:
             line: 29
             reference:
               - batch
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 43
             file: "std:test"
@@ -737,19 +737,19 @@ annotations:
             line: 294
             reference:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 64
             file: "std:test"
@@ -759,13 +759,13 @@ annotations:
             line: 9
             reference:
               - capture
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 4
-              - "$call"
+              - "!call"
               - 1
         column: 23
         data: -1
@@ -773,14 +773,14 @@ annotations:
         line: 14
         message: negative input
         reference:
-          - "$call"
+          - "!call"
           - 1
           - mixed
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
       input:
         index: 1
@@ -789,11 +789,11 @@ annotations:
       outcome: failed
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -803,12 +803,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -822,24 +822,24 @@ annotations:
         location:
           path:
             - table
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 6
           source: "std:test"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -849,13 +849,13 @@ annotations:
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: function
@@ -864,31 +864,31 @@ annotations:
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 6
         source: "std:test"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - capture
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -897,18 +897,18 @@ annotations:
       value: 20
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -921,11 +921,11 @@ annotations:
       value: 20
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -934,12 +934,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - failures
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -952,29 +952,29 @@ annotations:
       value: 0
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - is_failure
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -983,12 +983,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - failures
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -1002,13 +1002,13 @@ annotations:
             line: 29
             reference:
               - batch
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 43
             file: "std:test"
@@ -1018,19 +1018,19 @@ annotations:
             line: 294
             reference:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 64
             file: "std:test"
@@ -1040,13 +1040,13 @@ annotations:
             line: 9
             reference:
               - capture
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 4
-              - "$call"
+              - "!call"
               - 1
         column: 23
         data: -1
@@ -1054,14 +1054,14 @@ annotations:
         line: 14
         message: negative input
         reference:
-          - "$call"
+          - "!call"
           - 1
           - mixed
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
       input:
         index: 1
@@ -1070,29 +1070,29 @@ annotations:
       outcome: failed
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - is_failure
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1101,12 +1101,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - failures
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -1119,36 +1119,36 @@ annotations:
       value: 20
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - is_failure
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - suite
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -1171,13 +1171,13 @@ annotations:
                 line: 29
                 reference:
                   - batch
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 43
                 file: "std:test"
@@ -1187,19 +1187,19 @@ annotations:
                 line: 294
                 reference:
                   - table
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 6
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 64
                 file: "std:test"
@@ -1209,13 +1209,13 @@ annotations:
                 line: 9
                 reference:
                   - capture
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 4
-                  - "$call"
+                  - "!call"
                   - 1
             column: 23
             data: -1
@@ -1223,14 +1223,14 @@ annotations:
             line: 14
             message: negative input
             reference:
-              - "$call"
+              - "!call"
               - 1
               - mixed
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           input:
             index: 1
@@ -1246,18 +1246,18 @@ annotations:
       total: 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - table
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -1280,13 +1280,13 @@ annotations:
                 line: 29
                 reference:
                   - batch
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 43
                 file: "std:test"
@@ -1296,19 +1296,19 @@ annotations:
                 line: 294
                 reference:
                   - table
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 6
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 64
                 file: "std:test"
@@ -1318,13 +1318,13 @@ annotations:
                 line: 9
                 reference:
                   - capture
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 4
-                  - "$call"
+                  - "!call"
                   - 1
             column: 23
             data: -1
@@ -1332,14 +1332,14 @@ annotations:
             line: 14
             message: negative input
             reference:
-              - "$call"
+              - "!call"
               - 1
               - mixed
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           input:
             index: 1
@@ -1355,18 +1355,18 @@ annotations:
       total: 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 3
         source: "std:validation"
     kind: result
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
       source: "std:validation"
     type: map
@@ -1389,13 +1389,13 @@ annotations:
                 line: 29
                 reference:
                   - batch
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 43
                 file: "std:test"
@@ -1405,19 +1405,19 @@ annotations:
                 line: 294
                 reference:
                   - table
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 6
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 64
                 file: "std:test"
@@ -1427,13 +1427,13 @@ annotations:
                 line: 9
                 reference:
                   - capture
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 4
-                  - "$call"
+                  - "!call"
                   - 1
             column: 23
             data: -1
@@ -1441,14 +1441,14 @@ annotations:
             line: 14
             message: negative input
             reference:
-              - "$call"
+              - "!call"
               - 1
               - mixed
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           input:
             index: 1
@@ -1464,11 +1464,11 @@ annotations:
       total: 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - fields_equal
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1476,10 +1476,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - counts
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -1502,13 +1502,13 @@ annotations:
                 line: 29
                 reference:
                   - batch
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 43
                 file: "std:test"
@@ -1518,19 +1518,19 @@ annotations:
                 line: 294
                 reference:
                   - table
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 6
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
               - column: 64
                 file: "std:test"
@@ -1540,13 +1540,13 @@ annotations:
                 line: 9
                 reference:
                   - capture
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 4
-                  - "$call"
+                  - "!call"
                   - 1
             column: 23
             data: -1
@@ -1554,14 +1554,14 @@ annotations:
             line: 14
             message: negative input
             reference:
-              - "$call"
+              - "!call"
               - 1
               - mixed
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           input:
             index: 1
@@ -1577,11 +1577,11 @@ annotations:
       total: 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - fields_equal
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1589,10 +1589,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - counts
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
@@ -1602,11 +1602,11 @@ annotations:
       total: 3
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1614,10 +1614,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - duplicates
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -1626,11 +1626,11 @@ annotations:
       - "é"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1639,10 +1639,10 @@ annotations:
     runtime_values_omitted: true
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -1650,19 +1650,19 @@ annotations:
       kind: function
       location:
         path:
-          - "$call"
+          - "!call"
           - 2
           - duplicates
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1671,13 +1671,13 @@ annotations:
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:validation"
     type: list
@@ -1686,11 +1686,11 @@ annotations:
       - "é"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1699,22 +1699,22 @@ annotations:
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: integer
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1723,11 +1723,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -1738,11 +1738,11 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1751,11 +1751,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -1766,18 +1766,18 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - max
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -1788,20 +1788,20 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": integer
+          - "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -1812,18 +1812,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -1834,11 +1834,11 @@ annotations:
         - "é"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1847,9 +1847,9 @@ annotations:
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:validation"
     type: list
@@ -1864,11 +1864,11 @@ annotations:
         name: validation
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1878,9 +1878,9 @@ annotations:
     target:
       path:
         - batch
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:validation"
     type: function
@@ -1889,18 +1889,18 @@ annotations:
       location:
         path:
           - batch
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:validation"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - suite
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1910,9 +1910,9 @@ annotations:
     target:
       path:
         - table
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: list
@@ -1926,15 +1926,15 @@ annotations:
           location:
             path:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
             source: "std:test"
       - input:
@@ -1946,24 +1946,24 @@ annotations:
           location:
             path:
               - table
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
             source: "std:test"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1973,12 +1973,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -1992,24 +1992,24 @@ annotations:
         location:
           path:
             - table
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 6
           source: "std:test"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -2019,13 +2019,13 @@ annotations:
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: function
@@ -2034,31 +2034,31 @@ annotations:
       location:
         path:
           - table
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 6
         source: "std:test"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - capture
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -2067,18 +2067,18 @@ annotations:
       value: "é"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -2091,11 +2091,11 @@ annotations:
       value: "é"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -2105,12 +2105,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -2124,15 +2124,15 @@ annotations:
         location:
           path:
             - table
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 6
           source: "std:test"
 annotations_truncated: true
@@ -2200,13 +2200,13 @@ root:
               line: 29
               reference:
                 - batch
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
             - column: 43
               file: "std:test"
@@ -2216,19 +2216,19 @@ root:
               line: 294
               reference:
                 - table
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 6
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
             - column: 64
               file: "std:test"
@@ -2238,13 +2238,13 @@ root:
               line: 9
               reference:
                 - capture
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 4
-                - "$call"
+                - "!call"
                 - 1
           column: 23
           data: -1
@@ -2252,14 +2252,14 @@ root:
           line: 14
           message: negative input
           reference:
-            - "$call"
+            - "!call"
             - 1
             - mixed
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 2
         input:
           index: 1

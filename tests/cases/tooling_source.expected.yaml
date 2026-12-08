@@ -2,10 +2,10 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - add
-        - "$call":
+        - "!call":
             - add
             - 20
             - 22
@@ -22,15 +22,15 @@ objects:
     sources:
       - code:
           answer:
-            "$call":
+            "!call":
               - add
               - 20
               - 22
           function:
-            "$call":
+            "!call":
               - fn
               - - add
-              - "$call":
+              - "!call":
                   - add
                   - 20
                   - 22

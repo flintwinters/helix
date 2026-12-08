@@ -2,44 +2,44 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - row
-        - "$call":
+        - "!call":
             - try
-            - "$call":
+            - "!call":
                 - let
                 - ok:
-                    "$call":
+                    "!call":
                       - assert
-                      - "$call":
+                      - "!call":
                           - gt
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": row
+                              - "!ref": row
                               - qty
                           - 0
                       - qty must be positive
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - eq
-                        - "$call":
+                        - "!call":
                             - get
-                            - "$ref": row
+                            - "!ref": row
                             - name
                         - ""
-                    - "$call":
+                    - "!call":
                         - raise
                         - invalid
                         - name is empty
-                    - "$ref": ok
-            - "$call":
+                    - "!ref": ok
+            - "!call":
                 - fn
                 - - e
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": e
+                    - "!ref": e
                     - message
     environment: []
     kind: function
@@ -54,61 +54,61 @@ objects:
     sources:
       - code:
           check:
-            "$call":
+            "!call":
               - fn
               - - row
-              - "$call":
+              - "!call":
                   - try
-                  - "$call":
+                  - "!call":
                       - let
                       - ok:
-                          "$call":
+                          "!call":
                             - assert
-                            - "$call":
+                            - "!call":
                                 - gt
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": row
+                                    - "!ref": row
                                     - qty
                                 - 0
                             - qty must be positive
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - eq
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": row
+                                  - "!ref": row
                                   - name
                               - ""
-                          - "$call":
+                          - "!call":
                               - raise
                               - invalid
                               - name is empty
-                          - "$ref": ok
-                  - "$call":
+                          - "!ref": ok
+                  - "!call":
                       - fn
                       - - e
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": e
+                          - "!ref": e
                           - message
           problems:
-            "$call":
+            "!call":
               - filter
-              - "$call":
+              - "!call":
                   - fn
                   - - r
-                  - "$call":
+                  - "!call":
                       - ne
-                      - "$ref": r
+                      - "!ref": r
                       - ~
-              - "$ref": results
+              - "!ref": results
           results:
-            "$call":
+            "!call":
               - map
-              - "$ref": check
-              - "$ref": rows
+              - "!ref": check
+              - "!ref": rows
           rows:
             - name: a
               qty: 1

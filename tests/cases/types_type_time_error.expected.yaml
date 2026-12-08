@@ -6,9 +6,9 @@ error:
   phase: type
   reference:
     - answer
-    - "$call"
+    - "!call"
     - 1
-    - "$call"
+    - "!call"
     - 1
 phase: type
 status: error

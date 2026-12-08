@@ -5,6 +5,6 @@ error:
   message: "`assert` argument 2: expected string message, got integer 7"
   reference:
     - check
-    - "$call"
+    - "!call"
     - 2
 status: error

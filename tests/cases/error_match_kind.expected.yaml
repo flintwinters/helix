@@ -2,30 +2,30 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - e
-        - "$call":
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": e
+                    - "!ref": e
                     - kind
                 - transient
             - retry
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": e
+                    - "!ref": e
                     - kind
                 - divide_by_zero
             - zero
-            - "$call":
+            - "!call":
                 - raise
-                - "$ref": e
+                - "!ref": e
     environment: []
     kind: function
     location:
@@ -39,63 +39,63 @@ objects:
     sources:
       - code:
           builtin:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - div
                   - 1
                   - 0
-              - "$ref": handle
+              - "!ref": handle
           handle:
-            "$call":
+            "!call":
               - fn
               - - e
-              - "$call":
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": e
+                          - "!ref": e
                           - kind
                       - transient
                   - retry
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": e
+                          - "!ref": e
                           - kind
                       - divide_by_zero
                   - zero
-                  - "$call":
+                  - "!call":
                       - raise
-                      - "$ref": e
+                      - "!ref": e
           reraised:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - try
-                  - "$call":
+                  - "!call":
                       - raise
                       - fatal
                       - disk gone
-                  - "$ref": handle
-              - "$call":
+                  - "!ref": handle
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           transient:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - raise
                   - transient
                   - try again
-              - "$ref": handle
+              - "!ref": handle
         source: "<root>"
 root:
   builtin: zero

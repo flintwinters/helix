@@ -11,7 +11,7 @@ errors:
     message: "unbound symbol `missing`"
     reference:
       - second
-      - "$call"
+      - "!call"
       - 1
 mode: check
 status: error

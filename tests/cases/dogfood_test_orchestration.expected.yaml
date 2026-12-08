@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -13,12 +13,12 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - bad_catalog
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -27,11 +27,11 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 2
           - 1
@@ -39,23 +39,23 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - bad_catalog
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 3
       source: "<root>"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -63,12 +63,12 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - bad_selection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -78,11 +78,11 @@ annotations:
       - first
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -90,10 +90,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - blessing
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -104,11 +104,11 @@ annotations:
       - robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -116,10 +116,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - blessing
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -130,11 +130,11 @@ annotations:
       - golden
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 2
           - 1
@@ -142,28 +142,28 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - blessing
-        - "$call"
+        - "!call"
         - 3
       source: "<root>"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": tasks_type
+        "!ref": tasks_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -194,11 +194,11 @@ annotations:
         suite: robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -206,10 +206,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - default
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -222,11 +222,11 @@ annotations:
       - robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -234,10 +234,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - default
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -246,11 +246,11 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 2
           - 1
@@ -258,28 +258,28 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - default
-        - "$call"
+        - "!call"
         - 3
       source: "<root>"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": tasks_type
+        "!ref": tasks_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -313,11 +313,11 @@ annotations:
         suite: robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -325,10 +325,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - empty
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -337,11 +337,11 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -349,10 +349,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - empty
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -361,11 +361,11 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 2
           - 1
@@ -373,28 +373,28 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - empty
-        - "$call"
+        - "!call"
         - 3
       source: "<root>"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": tasks_type
+        "!ref": tasks_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -418,13 +418,13 @@ annotations:
     value: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": observation_type
+          - "!ref": observation_type
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -432,10 +432,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - failed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -479,11 +479,11 @@ annotations:
         suite: second
   - declaration:
       code:
-        "$ref": observation_type
+        "!ref": observation_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -492,12 +492,12 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - processed_results
-        - "$call"
+        - "!call"
         - 1
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -537,18 +537,18 @@ annotations:
       suite: first
   - declaration:
       code:
-        "$ref": result_type
+        "!ref": result_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - result
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -595,11 +595,11 @@ annotations:
       suite: first
   - declaration:
       code:
-        "$ref": observation_type
+        "!ref": observation_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -608,12 +608,12 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - processed_results
-        - "$call"
+        - "!call"
         - 1
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -651,18 +651,18 @@ annotations:
       suite: second
   - declaration:
       code:
-        "$ref": result_type
+        "!ref": result_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - result
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -707,18 +707,18 @@ annotations:
       suite: second
   - declaration:
       code:
-        "$ref": report_type
+        "!ref": report_type
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -792,11 +792,11 @@ annotations:
       status: failed
   - declaration:
       code:
-        "$ref": observation_type
+        "!ref": observation_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -804,10 +804,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - metadata
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -850,18 +850,18 @@ annotations:
       suite: golden
   - declaration:
       code:
-        "$ref": result_type
+        "!ref": result_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - result
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -911,11 +911,11 @@ annotations:
       suite: golden
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -923,10 +923,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - ordinary
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -939,11 +939,11 @@ annotations:
       - robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -951,10 +951,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - ordinary
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -966,11 +966,11 @@ annotations:
       - first
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 2
           - 1
@@ -978,28 +978,28 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - ordinary
-        - "$call"
+        - "!call"
         - 3
       source: "<root>"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": tasks_type
+        "!ref": tasks_type
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1027,13 +1027,13 @@ annotations:
         suite: second
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": observation_type
+          - "!ref": observation_type
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1041,10 +1041,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - passed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -1084,11 +1084,11 @@ annotations:
         suite: first
   - declaration:
       code:
-        "$ref": observation_type
+        "!ref": observation_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1097,12 +1097,12 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - processed_results
-        - "$call"
+        - "!call"
         - 1
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1140,18 +1140,18 @@ annotations:
       suite: first
   - declaration:
       code:
-        "$ref": result_type
+        "!ref": result_type
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - result
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1196,18 +1196,18 @@ annotations:
       suite: first
   - declaration:
       code:
-        "$ref": report_type
+        "!ref": report_type
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1276,11 +1276,11 @@ annotations:
       status: passed
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1288,10 +1288,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - rerun_empty
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -1302,11 +1302,11 @@ annotations:
       - golden
   - declaration:
       code:
-        "$ref": selection_type
+        "!ref": selection_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1314,10 +1314,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - rerun_empty
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -1339,18 +1339,18 @@ annotations:
       results: []
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - rerun
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1359,11 +1359,11 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1371,10 +1371,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - rerun_mixed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -1387,11 +1387,11 @@ annotations:
       - robustness
   - declaration:
       code:
-        "$ref": selection_type
+        "!ref": selection_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1399,10 +1399,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - rerun_mixed
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -1432,18 +1432,18 @@ annotations:
           suite: robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - rerun
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1454,11 +1454,11 @@ annotations:
       - second
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1466,10 +1466,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - rerun_prerequisite
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -1482,11 +1482,11 @@ annotations:
       - robustness
   - declaration:
       code:
-        "$ref": selection_type
+        "!ref": selection_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1494,10 +1494,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - rerun_prerequisite
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:
@@ -1525,18 +1525,18 @@ annotations:
           suite: robustness
   - declaration:
       code:
-        "$ref": strings_type
+        "!ref": strings_type
       location:
         path:
           - rerun
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/test_policy.yaml
     kind: result
     target:
       path:
         - rerun
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/test_policy.yaml
     type:
@@ -1546,13 +1546,13 @@ annotations:
       - golden
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": observation_type
+          - "!ref": observation_type
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1560,10 +1560,10 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - skipped
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -1615,12 +1615,12 @@ root:
           line: 10
           reference:
             path:
-              - "$call"
+              - "!call"
               - 2
               - bad_catalog
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
             source: "<root>"
         at: /1
@@ -1638,12 +1638,12 @@ root:
           line: 14
           reference:
             path:
-              - "$call"
+              - "!call"
               - 2
               - bad_observation
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
             source: "<root>"
         at: /stdout
@@ -1661,12 +1661,12 @@ root:
           line: 18
           reference:
             path:
-              - "$call"
+              - "!call"
               - 2
               - bad_report
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
             source: "<root>"
         at: /0/failures/0
@@ -1684,12 +1684,12 @@ root:
           line: 22
           reference:
             path:
-              - "$call"
+              - "!call"
               - 2
               - bad_selection
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
             source: "<root>"
         at: /results/0/status

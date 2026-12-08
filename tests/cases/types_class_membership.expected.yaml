@@ -2,18 +2,18 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - v
-        - "$call":
+        - "!call":
             - le
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - min
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - max
     environment: []
     kind: function
@@ -28,134 +28,134 @@ objects:
     sources:
       - code:
           absent_fixed:
-            "$call":
+            "!call":
               - violations
               - min: 1
-              - "$ref": pinned
+              - "!ref": pinned
           class_below_record:
-            "$call":
+            "!call":
               - subtype
-              - "$ref": sane
-              - "$call":
+              - "!ref": sane
+              - "!call":
                   - record
                   - min
-                  - "$ref": integer
+                  - "!ref": integer
                   - max
-                  - "$ref": integer
+                  - "!ref": integer
                   - role
-                  - "$call":
+                  - "!call":
                       - optional
-                      - "$ref": string
+                      - "!ref": string
           defaults_not_demanded:
-            "$call":
+            "!call":
               - is
               - max: 5
                 min: 1
-              - "$ref": realized
+              - "!ref": realized
           fits_fixed:
-            "$call":
+            "!call":
               - is
               - max: 5
                 min: 1
-              - "$ref": pinned
+              - "!ref": pinned
           machine:
-            "$call":
+            "!call":
               - class
               - machine
-              - "$call":
+              - "!call":
                   - record
                   - min
-                  - "$ref": integer
+                  - "!ref": integer
                   - max
-                  - "$ref": integer
+                  - "!ref": integer
                   - role
-                  - "$call":
+                  - "!call":
                       - default
-                      - "$ref": string
+                      - "!ref": string
                       - web
           ordered:
-            "$call":
+            "!call":
               - fn
               - - v
-              - "$call":
+              - "!call":
                   - le
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - min
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - max
           parent_not_below_pinned:
-            "$call":
+            "!call":
               - subtype
-              - "$ref": sane
-              - "$ref": pinned
+              - "!ref": sane
+              - "!ref": pinned
           pinned:
-            "$call":
+            "!call":
               - extend
               - pinned
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": sane
-              - "$call":
+                  - "!ref": sane
+              - "!call":
                   - record
               - max: 5
           pinned_below_parent:
-            "$call":
+            "!call":
               - subtype
-              - "$ref": pinned
-              - "$ref": sane
+              - "!ref": pinned
+              - "!ref": sane
           realized:
-            "$call":
+            "!call":
               - inherit
               - realized
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": pinned
+                  - "!ref": pinned
               - min: 1
           realized_values_member:
-            "$call":
+            "!call":
               - is
-              - "$call":
+              - "!call":
                   - get
-                  - "$ref": realized
+                  - "!ref": realized
                   - values
-              - "$ref": realized
+              - "!ref": realized
           record_not_below_class:
-            "$call":
+            "!call":
               - subtype
-              - "$call":
+              - "!call":
                   - record
                   - min
-                  - "$ref": integer
+                  - "!ref": integer
                   - max
-                  - "$ref": integer
-              - "$ref": sane
+                  - "!ref": integer
+              - "!ref": sane
           sane:
-            "$call":
+            "!call":
               - constrain
-              - "$ref": machine
-              - "$ref": ordered
+              - "!ref": machine
+              - "!ref": ordered
           unconstrained_ok:
-            "$call":
+            "!call":
               - is
               - max: 5
                 min: 9
-              - "$ref": machine
+              - "!ref": machine
           violates_constraint:
-            "$call":
+            "!call":
               - violations
               - max: 5
                 min: 9
-              - "$ref": sane
+              - "!ref": sane
           wrong_fixed:
-            "$call":
+            "!call":
               - violations
               - max: 6
                 min: 1
-              - "$ref": pinned
+              - "!ref": pinned
         source: "<root>"
 root:
   absent_fixed:

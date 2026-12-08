@@ -29,8 +29,8 @@ def batched(h, actor, items, size=60):
     """`actor` applied to each [left, right] item; batches stay under the program node limit."""
     results = []
     for start in range(0, len(items), size):
-        call = {"$call": ["map", {"$call": ["fn", ["q"], {"$call": [actor, {"$call": ["get", {"$ref": "q"}, 0]}, {"$call": ["get", {"$ref": "q"}, 1]}]}]},
-                          {"$literal": items[start:start + size]}]}
+        call = {"!call": ["map", {"!call": ["fn", ["q"], {"!call": [actor, {"!call": ["get", {"!ref": "q"}, 0]}, {"!call": ["get", {"!ref": "q"}, 1]}]}]},
+                          {"!literal": items[start:start + size]}]}
         results += checked(h, json.dumps({"r": call}))["r"]
     return results
 

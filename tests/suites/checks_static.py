@@ -57,18 +57,18 @@ def verify_checks(ctx):
     clean = yaml.safe_load(ctx.helix('check', '-', stdin='!literal {value: 2}').stdout)
     assert clean['warnings'] == [], clean
     # Check links imports as run does, so a missing module is rejected even where unreached.
-    result = ctx.helix('check', '-', stdin='{"$call": [{"$call": ["fn", [], {"$call": ["import", "does-not-exist.yaml"]}]}]}')
+    result = ctx.helix('check', '-', stdin='{"!call": [{"!call": ["fn", [], {"!call": ["import", "does-not-exist.yaml"]}]}]}')
     report = yaml.safe_load(result.stdout)
-    assert result.returncode == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('import', '/$call/0/$call/2/$call/1')], result
-    for source in ('{"$call": ["div", 1, 0]}',
-                   '{"$call": ["until", {"$call": ["fn", ["x"], false]}, {"$call": ["fn", ["x"], {"$ref": "x"}]}, 0]}',
-                   '{"$call": ["fn", ["add"], 42]}', '["add", 1]'):
+    assert result.returncode == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('import', '/!call/0/!call/2/!call/1')], result
+    for source in ('{"!call": ["div", 1, 0]}',
+                   '{"!call": ["until", {"!call": ["fn", ["x"], false]}, {"!call": ["fn", ["x"], {"!ref": "x"}]}, 0]}',
+                   '{"!call": ["fn", ["add"], 42]}', '["add", 1]'):
         result = ctx.helix('check', '-', stdin=source)
         report = yaml.safe_load(result.stdout)
         assert result.returncode == 0 and report['mode'] == 'static' and report['diagnostics'] == [], result
-    result = ctx.helix('check', '-', stdin='{"unused": {"$call": ["fn", [], {"$call": ["add", 1]}]}, "lazy": {"$call": ["if", true, 42, {"$call": ["sub", 1]}]}}')
+    result = ctx.helix('check', '-', stdin='{"unused": {"!call": ["fn", [], {"!call": ["add", 1]}]}, "lazy": {"!call": ["if", true, 42, {"!call": ["sub", 1]}]}}')
     report = yaml.safe_load(result.stdout)
-    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/lazy/$call/3', '/unused/$call/2'], result
+    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/lazy/!call/3', '/unused/!call/2'], result
     # A locally bound `fn` is an ordinary call; its list argument is not a
     # parameter declaration and must be inspected for unbound references.
     source = '!call [let, {fn: !call [fn, [x], !ref x]}, !call [fn, [!ref missing]]]'
@@ -79,7 +79,7 @@ def verify_checks(ctx):
     # indexing operands, including special forms and collection operations.
     for operands in (['map'], ['filter', 42], ['if'], ['let'], ['type_time'],
                      ['map', 42, [], 'extra']):
-        result = ctx.helix('check', '-', stdin=json.dumps({'$call': operands}))
+        result = ctx.helix('check', '-', stdin=json.dumps({'!call': operands}))
         report = yaml.safe_load(result.stdout)
         assert result.returncode == 1 and report['mode'] == 'static', result
         assert any(item['kind'] == 'arity' and operands[0] in item['message']
@@ -87,7 +87,7 @@ def verify_checks(ctx):
     for source in ('[', 'x: 1\nx: 2\n'):
         result = ctx.helix('check', '-', stdin=source)
         assert result.returncode == 1 and yaml.safe_load(result.stdout)['diagnostics'][0]['kind'] == 'parse', result
-    result = ctx.helix('check', '--evaluate', '-', stdin='{"$call": ["div", 1, 0]}')
+    result = ctx.helix('check', '--evaluate', '-', stdin='{"!call": ["div", 1, 0]}')
     assert result.returncode == 1 and yaml.safe_load(result.stdout)['status'] == 'error', result
     schema = ctx.helix('schema')
     assert schema.returncode == 0 and json.loads(schema.stdout) == json.loads((ctx.root / 'editor/helix.schema.json').read_text()), schema
@@ -223,69 +223,69 @@ def verify_bodies(ctx):
     """Annotated bodies and call sites are checked without running: definite mismatches fail,
     possible ones and unanalyzable code are listed as unchecked."""
     def fn(params, body, result=None):
-        return {'$call': ['fn', params, body] + ([result] if result else [])}
-    integers = {'$call': ['list_of', 'integer']}
+        return {'!call': ['fn', params, body] + ([result] if result else [])}
+    integers = {'!call': ['list_of', 'integer']}
     ok = {
         'literal result': fn([], 1, 'integer'),
-        'parameter result': fn([['x', 'integer']], {'$ref': 'x'}, 'integer'),
-        'arithmetic widening': fn([['x', 'integer']], {'$call': ['add', {'$ref': 'x'}, 1.5]}, 'float'),
-        'branches': fn([['x', 'boolean']], {'$call': ['if', {'$ref': 'x'}, 1, 'no']}, {'$call': ['union', 'integer', 'string']}),
-        'call': {'f': fn([['x', 'integer']], {'$ref': 'x'}, 'integer'), 'v': {'$call': ['f', 2]}},
+        'parameter result': fn([['x', 'integer']], {'!ref': 'x'}, 'integer'),
+        'arithmetic widening': fn([['x', 'integer']], {'!call': ['add', {'!ref': 'x'}, 1.5]}, 'float'),
+        'branches': fn([['x', 'boolean']], {'!call': ['if', {'!ref': 'x'}, 1, 'no']}, {'!call': ['union', 'integer', 'string']}),
+        'call': {'f': fn([['x', 'integer']], {'!ref': 'x'}, 'integer'), 'v': {'!call': ['f', 2]}},
         # Builtin calls have their registered prototypes; collection reads keep element types.
-        'builtin result': fn([], {'$call': ['len', [1, 2]]}, 'integer'),
-        'record is a map': fn([], {'$call': ['len', {'a': 1}]}, 'integer'),
-        'list element': fn([['xs', integers]], {'$call': ['get', {'$ref': 'xs'}, 0]}, 'integer'),
-        'map value': fn([['m', {'$call': ['map_of', 'integer', 'string']}]], {'$call': ['get', {'$ref': 'm'}, 'k']}, 'integer'),
-        'record values': fn([], {'$call': ['values', {'a': 1, 'b': 2}]}, integers),
-        'absent field default': fn([], {'$call': ['get', {'a': 1}, 'b', 'x']}, 'string'),
+        'builtin result': fn([], {'!call': ['len', [1, 2]]}, 'integer'),
+        'record is a map': fn([], {'!call': ['len', {'a': 1}]}, 'integer'),
+        'list element': fn([['xs', integers]], {'!call': ['get', {'!ref': 'xs'}, 0]}, 'integer'),
+        'map value': fn([['m', {'!call': ['map_of', 'integer', 'string']}]], {'!call': ['get', {'!ref': 'm'}, 'k']}, 'integer'),
+        'record values': fn([], {'!call': ['values', {'a': 1, 'b': 2}]}, integers),
+        'absent field default': fn([], {'!call': ['get', {'a': 1}, 'b', 'x']}, 'string'),
     }
     for name, source in ok.items():
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], (name, report)
     bad = {
         'result mismatch': (fn([], 'a', 'integer'), 'type'),
-        'operand mismatch': (fn([['x', 'string']], {'$call': ['add', {'$ref': 'x'}, 1]}), 'type'),
-        'argument mismatch': ({'f': fn([['x', 'integer']], {'$ref': 'x'}), 'v': {'$call': ['f', 'no']}}, 'type'),
-        'call arity': ({'f': fn([['x', 'integer']], {'$ref': 'x'}), 'v': {'$call': ['f', 1, 2]}}, 'type'),
-        'effect in region': ({'$call': ['type_time', {'$call': ['effect', 'read_file', 'x']}]}, 'type'),
-        'builtin argument': (fn([], {'$call': ['len', 7]}), 'type'),
-        'list index': (fn([['xs', integers]], {'$call': ['get', {'$ref': 'xs'}, 'a']}), 'type'),
-        'element result': (fn([['xs', integers]], {'$call': ['get', {'$ref': 'xs'}, 0]}, 'string'), 'type'),
-        'undeclared field': (fn([], {'$call': ['get', {'a': 1}, 'b']}), 'type'),
+        'operand mismatch': (fn([['x', 'string']], {'!call': ['add', {'!ref': 'x'}, 1]}), 'type'),
+        'argument mismatch': ({'f': fn([['x', 'integer']], {'!ref': 'x'}), 'v': {'!call': ['f', 'no']}}, 'type'),
+        'call arity': ({'f': fn([['x', 'integer']], {'!ref': 'x'}), 'v': {'!call': ['f', 1, 2]}}, 'type'),
+        'effect in region': ({'!call': ['type_time', {'!call': ['effect', 'read_file', 'x']}]}, 'type'),
+        'builtin argument': (fn([], {'!call': ['len', 7]}), 'type'),
+        'list index': (fn([['xs', integers]], {'!call': ['get', {'!ref': 'xs'}, 'a']}), 'type'),
+        'element result': (fn([['xs', integers]], {'!call': ['get', {'!ref': 'xs'}, 0]}, 'string'), 'type'),
+        'undeclared field': (fn([], {'!call': ['get', {'a': 1}, 'b']}), 'type'),
     }
     for name, (source, kind) in bad.items():
         code, report = static_report(ctx, json.dumps(source))
         assert code == 1 and report['diagnostics'] and report['diagnostics'][0]['kind'] == kind, (name, report)
-    effectful = fn([], {'$call': ['effect', 'clock', None]})
+    effectful = fn([], {'!call': ['effect', 'clock', None]})
     # A provider factory constructs effectful callbacks in a pure region. Construction
     # and invocation must remain distinct, including named and inline function values.
     factories = [
-        {'$call': ['type_time', effectful]},
-        {'factory': fn([], {'apply': effectful}), 'value': {'$call': ['type_time', {'$call': ['factory']}]}},
-        {'callback': effectful, 'value': {'$call': ['type_time', {'$ref': 'callback'}]}},
+        {'!call': ['type_time', effectful]},
+        {'factory': fn([], {'apply': effectful}), 'value': {'!call': ['type_time', {'!call': ['factory']}]}},
+        {'callback': effectful, 'value': {'!call': ['type_time', {'!ref': 'callback'}]}},
     ]
     for source in factories:
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], report
     invocations = [
-        {'$call': ['type_time', {'$call': ['call', effectful]}]},
-        {'callback': effectful, 'value': {'$call': ['type_time', {'$call': ['callback']}]}},
-        {'callback': fn(['x'], {'$call': ['effect', 'clock', None]}),
-         'value': {'$call': ['type_time', {'$call': ['map', {'$ref': 'callback'}, [1]]}]}},
+        {'!call': ['type_time', {'!call': ['call', effectful]}]},
+        {'callback': effectful, 'value': {'!call': ['type_time', {'!call': ['callback']}]}},
+        {'callback': fn(['x'], {'!call': ['effect', 'clock', None]}),
+         'value': {'!call': ['type_time', {'!call': ['map', {'!ref': 'callback'}, [1]]}]}},
     ]
     for source in invocations:
         code, report = static_report(ctx, json.dumps(source))
         assert code == 1 and any(d['kind'] == 'type' for d in report['diagnostics']), report
-    computed = {'callback': {'$call': ['if', True, effectful, fn([], 42)]},
-                'value': {'$call': ['type_time', {'$call': ['callback']}]}}
+    computed = {'callback': {'!call': ['if', True, effectful, fn([], 42)]},
+                'value': {'!call': ['type_time', {'!call': ['callback']}]}}
     code, report = static_report(ctx, json.dumps(computed))
     assert report['diagnostics'] or report['unchecked'], report
     # An opaque call used as a numeric operand leaves the operand contract unresolved.
-    code, report = static_report(ctx, json.dumps(fn(['f'], {'$call': ['add', {'$call': ['f']}, 1]})))
+    code, report = static_report(ctx, json.dumps(fn(['f'], {'!call': ['add', {'!call': ['f']}, 1]})))
     assert code == 0 and any('operand has no static type' in row['message'] for row in report['unchecked']), report
     # A union argument may or may not satisfy the parameter: not an error, but not silent.
-    code, report = static_report(ctx, json.dumps({'f': fn([['x', 'integer']], {'$ref': 'x'}),
-        'g': fn([['y', {'$call': ['union', 'integer', 'string']}], ], {'$call': ['f', {'$ref': 'y'}]})}))
+    code, report = static_report(ctx, json.dumps({'f': fn([['x', 'integer']], {'!ref': 'x'}),
+        'g': fn([['y', {'!call': ['union', 'integer', 'string']}], ], {'!call': ['f', {'!ref': 'y'}]})}))
     assert code == 0 and report['diagnostics'] == [] and [d['kind'] for d in report['unchecked']] == ['unchecked'], report
 
 
@@ -303,7 +303,7 @@ def verify_policy_result_fields(ctx):
     for operation, field, value in [('result', 'status', 17), ('report', 'exit_code', 'zero'),
                                     ('report', 'command', 'tests')]:
         mutated = copy.deepcopy(policy)
-        body = mutated[operation]['$call'][2]['$call']
+        body = mutated[operation]['!call'][2]['!call']
         if operation == 'result':
             assert body[0] == 'set' and body[2] == field, body
             body[3] = value
@@ -317,13 +317,13 @@ def verify_policy_result_fields(ctx):
         report = yaml.safe_load(process.stdout)
         assert report['mode'] == 'static', (operation, report)
         relevant = [item for item in report['diagnostics']
-                    if item['kind'] == 'type' and path_of(item).startswith(f'/{operation}/$call/2')
+                    if item['kind'] == 'type' and path_of(item).startswith(f'/{operation}/!call/2')
                     and (field in item['message'] or field in path_of(item))]
         assert process.returncode == 1 and relevant, (operation, field, report)
         assert all(item['line'] > 0 and item['column'] > 0 for item in relevant), relevant
         if field == 'command':
             from tests.suites.source_contracts import location
-            path = '/report/$call/2/$call/2/command'
+            path = '/report/!call/2/!call/2/command'
             assert any(path_of(item) == path and (item['line'], item['column']) ==
                        location(source.read_text(), path) for item in relevant), relevant
 
@@ -333,7 +333,7 @@ def verify_string_literals(ctx):
     from tests.suites.source_contracts import location
 
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def fn(params, body, result):
         return call('fn', params, body, result)
@@ -341,15 +341,15 @@ def verify_string_literals(ctx):
     for annotation in ('string', call('enum', 'test', 'other'), call('literal', 'test')):
         code, report = static_report(ctx, json.dumps(fn([], 'test', annotation)))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], report
-    for body, params in (({'$ref': 'value'}, [['value', 'string']]),
-                         (call('if', {'$ref': 'flag'}, 'test', 'other'), [['flag', 'boolean']])):
+    for body, params in (({'!ref': 'value'}, [['value', 'string']]),
+                         (call('if', {'!ref': 'flag'}, 'test', 'other'), [['flag', 'boolean']])):
         code, report = static_report(ctx, json.dumps(fn(params, body, call('literal', 'test'))))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'], report
     expected_record = call('record', 'command', call('literal', 'test'))
     wrapped = call('let', {}, call('type_time', call('let', {}, {'command': 'tests'})))
     source = json.dumps(fn([], wrapped, expected_record), indent=2)
     code, report = static_report(ctx, source)
-    path = '/$call/2/$call/2/$call/1/$call/2/command'
+    path = '/!call/2/!call/2/!call/1/!call/2/command'
     assert code == 1 and any(item['kind'] == 'type' and path_of(item) == path and
                             (item['line'], item['column']) == location(source, path)
                             for item in report['diagnostics']), report
@@ -357,11 +357,11 @@ def verify_string_literals(ctx):
     # field must not chase a parameter declaration or invent a source child.
     wrong_record = call('record', 'command', call('literal', 'tests'))
     for params, definite in (([['value', wrong_record]], True), (['value'], False)):
-        source = json.dumps(fn(params, {'$ref': 'value'}, expected_record), indent=2)
+        source = json.dumps(fn(params, {'!ref': 'value'}, expected_record), indent=2)
         code, report = static_report(ctx, source)
         findings = report['diagnostics'] if definite else report['unchecked']
-        assert code == int(definite) and any(path_of(item) == '/$call/2' and
-            (item['line'], item['column']) == location(source, '/$call/2') for item in findings), report
+        assert code == int(definite) and any(path_of(item) == '/!call/2' and
+            (item['line'], item['column']) == location(source, '/!call/2') for item in findings), report
     # Numeric inference retains its existing kind-level behavior.
     for body, annotation, valid in ((1, 'integer', True), (1.0, 'integer', False)):
         code, report = static_report(ctx, json.dumps(fn([], body, annotation)))
@@ -375,7 +375,7 @@ def verify_string_literals(ctx):
         if not exact:
             assert report['unchecked'], report
 
-    callback = fn([['n', 'integer']], {'$ref': 'n'}, 'integer')
+    callback = fn([['n', 'integer']], {'!ref': 'n'}, 'integer')
     for count in (32, 33):
         values = [f'value-{index}' for index in range(count)]
         code, report = static_report(ctx, json.dumps(call('map', callback, values)))
@@ -390,7 +390,7 @@ def verify_string_literals(ctx):
     records.append({'bad': call('add', 'not numeric', 1)})
     code, report = static_report(ctx, json.dumps(call('map', callback, records)))
     assert code == 1 and any(item['kind'] == 'type' and
-                            path_of(item) == '/$call/2/40/bad/$call/1'
+                            path_of(item) == '/!call/2/40/bad/!call/1'
                             for item in report['diagnostics']), report
 
     # These small source DAGs describe exponentially large inferred trees when
@@ -402,28 +402,28 @@ def verify_string_literals(ctx):
 
         bindings = {'a0': pair('a', 'b'), 'b0': pair('b', 'a')}
         for depth in range(1, 21):
-            left, right = {'$ref': f'a{depth - 1}'}, {'$ref': f'b{depth - 1}'}
+            left, right = {'!ref': f'a{depth - 1}'}, {'!ref': f'b{depth - 1}'}
             bindings[f'a{depth}'] = pair(left, right)
             bindings[f'b{depth}'] = pair(right, left)
         annotation = (call('list_of', 'any') if shape == 'list' else
                       call('record', 'left', 'any', 'right', 'any'))
-        source = call('let', bindings, fn([], {'$ref': 'a20'}, annotation))
+        source = call('let', bindings, fn([], {'!ref': 'a20'}, annotation))
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [], (shape, report)
         # The offending operand sits inside the shared graph, not in a separate
         # top-level expression that could bypass bounded inference entirely.
         bindings['b0'] = pair('b', call('add', 'not numeric', 1))
         code, report = static_report(ctx, json.dumps(source))
-        path = '/$call/1/b0/' + ('1' if shape == 'list' else 'right') + '/$call/1'
+        path = '/!call/1/b0/' + ('1' if shape == 'list' else 'right') + '/!call/1'
         assert code == 1 and any(item['kind'] == 'type' and path_of(item) == path
                                 for item in report['diagnostics']), (shape, report)
 
     # Reusing a long-key record is compact source but its expanded inferred
     # field names exceed the aggregate byte budget before the node budget.
     bindings = {'child': {'k' * 4096: 'value'}}
-    bindings['wide'] = {f'field-{index}': {'$ref': 'child'} for index in range(300)}
+    bindings['wide'] = {f'field-{index}': {'!ref': 'child'} for index in range(300)}
     narrow = call('record', 'field-0', call('record', 'k' * 4096, 'string'))
-    source = call('let', bindings, fn([], {'$ref': 'wide'}, narrow))
+    source = call('let', bindings, fn([], {'!ref': 'wide'}, narrow))
     code, report = static_report(ctx, json.dumps(source))
     assert code == 0 and report['diagnostics'] == [] and report['unchecked'], report
 
@@ -431,25 +431,25 @@ def verify_string_literals(ctx):
 def verify_raw_descriptors(ctx):
     """Ordinary descriptor data is checked without evaluating source-looking data."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     record = {'type': 'record', 'fields': {'name': 'string'}}
     for program in (call('expect', {'name': 7}, record),
-                    call('let', {'schema': record}, call('expect', {'name': 7}, {'$ref': 'schema'})),
-                    call('expect', 1, {'$literal': {'type': 'list', 'of': 'integer'}})):
+                    call('let', {'schema': record}, call('expect', {'name': 7}, {'!ref': 'schema'})),
+                    call('expect', 1, {'!literal': {'type': 'list', 'of': 'integer'}})):
         code, report = static_report(ctx, json.dumps(program))
         assert code == 1 and any(row['kind'] == 'type' for row in report['diagnostics']), report
     for descriptor in ({'type': 'list'}, {'type': 'record', 'fields': {'bad': 3}},
-                       {'$literal': {'type': 'unknown'}}):
+                       {'!literal': {'type': 'unknown'}}):
         code, report = static_report(ctx, json.dumps(call('expect', 1, descriptor)))
-        assert code == 1 and any(path_of(row) == '/$call/2' and 'invalid type declaration' in row['message']
+        assert code == 1 and any(path_of(row) == '/!call/2' and 'invalid type declaration' in row['message']
                                  for row in report['diagnostics']), report
-    for descriptor in (record, {'$literal': record}):
+    for descriptor in (record, {'!literal': record}):
         code, report = static_report(ctx, json.dumps(call('expect', {'name': 'valid'}, descriptor)))
         assert code == 0 and not report['diagnostics'] and not report['unchecked'], report
 
-    hostile = {'$call': ['raise', 'must_not_execute', 'opaque data']}
-    opaque = call('expect', {'$literal': hostile}, {'$literal': {'type': 'literal', 'value': hostile}})
+    hostile = {'!call': ['raise', 'must_not_execute', 'opaque data']}
+    opaque = call('expect', {'!literal': hostile}, {'!literal': {'type': 'literal', 'value': hostile}})
     code, report = static_report(ctx, json.dumps(opaque))
     assert code == 0 and not report['diagnostics'] and report['unchecked'], report
     ran = ctx.helix('run', '-', stdin=json.dumps(opaque))
@@ -464,10 +464,10 @@ def verify_raw_descriptors(ctx):
     code, report = static_report(ctx, json.dumps(call('expect', {'value': 'text'}, defaulted)))
     assert code == 1 and any(row['kind'] == 'type' for row in report['diagnostics']), report
     code, report = static_report(ctx, json.dumps(call('expect', 1, call('secret', 'vault/key'))))
-    assert code == 1 and any(path_of(row) == '/$call/2' and 'invalid type declaration' in row['message']
+    assert code == 1 and any(path_of(row) == '/!call/2' and 'invalid type declaration' in row['message']
                              for row in report['diagnostics']), report
     oversized = {'type': 'literal', 'value': 'x' * 1_000_001}
-    code, report = static_report(ctx, json.dumps(call('expect', 'x', {'$literal': oversized})))
+    code, report = static_report(ctx, json.dumps(call('expect', 'x', {'!literal': oversized})))
     assert code == 0 and not report['diagnostics'] and report['unchecked'], report
 
 
@@ -479,13 +479,13 @@ def verify_iteration_callbacks(ctx):
     original = yaml.load((ctx.root / 'tooling' / 'test_policy.yaml').read_text(), SourceLoader)
     destination = ctx.root / 'runtime' / 'static' / 'policy-mutations'
     destination.mkdir(parents=True, exist_ok=True)
-    callback_path = '/report/$call/2/$call/1/processed_results/$call/1'
+    callback_path = '/report/!call/2/!call/1/processed_results/!call/1'
     for label, definite in (('callback-parameter', False), ('nonempty-map-input', True)):
         policy = copy.deepcopy(original)
         if definite:
-            policy['report']['$call'][2]['$call'][1]['processed_results']['$call'][2] = [1]
+            policy['report']['!call'][2]['!call'][1]['processed_results']['!call'][2] = [1]
         else:
-            policy['result']['$call'][1][0][1] = 'integer'
+            policy['result']['!call'][1][0][1] = 'integer'
         source = json.dumps(policy, indent=2)
         path = destination / f'{label}.yaml'
         path.write_text(source)
@@ -500,17 +500,17 @@ def verify_iteration_callbacks(ctx):
         assert all(item['kind'] == ('type' if definite else 'unchecked') and
                    (item['line'], item['column']) == location(source, callback_path) for item in relevant), relevant
         if not definite:
-            assert report['diagnostics'] and all(path_of(item).startswith('/result/$call/2/')
+            assert report['diagnostics'] and all(path_of(item).startswith('/result/!call/2/')
                                                  for item in report['diagnostics']), report
 
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def fn(params, body, result=None):
         return call('fn', params, body, *([result] if result is not None else []))
 
-    increment = fn([['n', 'integer']], call('add', {'$ref': 'n'}, 1), 'integer')
-    positive = fn([['n', 'integer']], call('gt', {'$ref': 'n'}, 0), 'boolean')
+    increment = fn([['n', 'integer']], call('add', {'!ref': 'n'}, 1), 'integer')
+    positive = fn([['n', 'integer']], call('gt', {'!ref': 'n'}, 0), 'boolean')
     for actor, callback, expected in (('map', increment, [1, 2]), ('filter', positive, [1])):
         function = fn([], call(actor, callback, [0, 1]), call('list_of', 'integer'))
         code, report = static_report(ctx, json.dumps(function))
@@ -518,18 +518,18 @@ def verify_iteration_callbacks(ctx):
         process = ctx.helix('run', '-', stdin=json.dumps(call(function)))
         assert process.returncode == 0 and yaml.safe_load(process.stdout)['root'] == expected, process
 
-    wrong_input = fn([['n', 'string']], {'$ref': 'n'}, 'string')
+    wrong_input = fn([['n', 'string']], {'!ref': 'n'}, 'string')
     wrong_predicate = fn([['n', 'integer']], 'not boolean', 'string')
-    for expression, path in ((call('map', wrong_input, [1]), '/$call/1'),
-                             (call('filter', wrong_predicate, [1]), '/$call/1'),
-                             (call('map', fn(['a', 'b'], None), [1]), '/$call/1'),
-                             (call('map', increment, {}), '/$call/2')):
+    for expression, path in ((call('map', wrong_input, [1]), '/!call/1'),
+                             (call('filter', wrong_predicate, [1]), '/!call/1'),
+                             (call('map', fn(['a', 'b'], None), [1]), '/!call/1'),
+                             (call('map', increment, {}), '/!call/2')):
         code, report = static_report(ctx, json.dumps(expression))
         assert code == 1 and any(item['kind'] == 'type' and path_of(item) == path
                                  for item in report['diagnostics']), report
 
     # Callback operands are values: a scalar spelling does not resolve a binding.
-    for callback, valid in (({'$ref': 'increment'}, True), ('increment', False)):
+    for callback, valid in (({'!ref': 'increment'}, True), ('increment', False)):
         expression = call('let', {'increment': increment}, call('map', callback, [1]))
         code, report = static_report(ctx, json.dumps(expression))
         assert code == int(not valid), report
@@ -538,7 +538,7 @@ def verify_iteration_callbacks(ctx):
             process = ctx.helix('run', '-', stdin=json.dumps(expression))
             assert process.returncode == 0 and yaml.safe_load(process.stdout)['root'] == [2], process
         else:
-            assert any(item['kind'] == 'type' and path_of(item) == '/$call/2/$call/1'
+            assert any(item['kind'] == 'type' and path_of(item) == '/!call/2/!call/1'
                        for item in report['diagnostics']), report
 
     # Empty input never invokes or even resolves the callback at runtime.
@@ -550,7 +550,7 @@ def verify_iteration_callbacks(ctx):
         process = ctx.helix('run', '-', stdin=json.dumps(expression))
         assert process.returncode == 0 and yaml.safe_load(process.stdout)['root'] == [], process
 
-    for callback in (fn(['n'], {'$ref': 'n'}), call('if', True, increment, increment)):
+    for callback in (fn(['n'], {'!ref': 'n'}), call('if', True, increment, increment)):
         function = fn([], call('map', callback, [1]), call('list_of', 'integer'))
         code, report = static_report(ctx, json.dumps(function))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'], report
@@ -559,7 +559,7 @@ def verify_iteration_callbacks(ctx):
     # that every possible element fails, even when the source list is nonempty.
     code, report = static_report(ctx, json.dumps(call('map', increment, [1, 'two'])))
     assert code == 0 and report['diagnostics'] == [] and any(
-        path_of(item) == '/$call/1' for item in report['unchecked']), report
+        path_of(item) == '/!call/1' for item in report['unchecked']), report
 
 
 def verify_declarative_annotations(ctx):
@@ -567,7 +567,7 @@ def verify_declarative_annotations(ctx):
     from tests.suites.source_contracts import location
 
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     source = {
         'a': call('expect', 'wrong', 'integer'),
@@ -580,19 +580,19 @@ def verify_declarative_annotations(ctx):
     text = json.dumps(source, indent=2)
     code, report = static_report(ctx, text)
     assert code == 1, report
-    expected = {'/a/$call/1', '/b/$call/1/name', '/c/$call/2'}
+    expected = {'/a/!call/1', '/b/!call/1/name', '/c/!call/2'}
     assert {path_of(item) for item in report['diagnostics']} == expected, report
     for item in report['diagnostics']:
         assert (item['line'], item['column']) == location(text, path_of(item)), item
-    assert {'/dynamic_value/$call/1', '/dynamic_type/$call/2', '/uncalled/$call/1/0/1'} <= {
+    assert {'/dynamic_value/!call/1', '/dynamic_type/!call/2', '/uncalled/!call/1/0/1'} <= {
         path_of(item) for item in report['unchecked']}, report
     assert 'root' not in report and 'pending_effect' not in report, report
 
     for annotation in ('UnknownType', 7, call('list_of', 'UnknownType')):
         for expression, path in (
-            (call('expect', 1, annotation), '/$call/2'),
-            (call('fn', [['value', annotation]], None), '/$call/1/0/1'),
-            (call('fn', [], None, annotation), '/$call/3'),
+            (call('expect', 1, annotation), '/!call/2'),
+            (call('fn', [['value', annotation]], None), '/!call/1/0/1'),
+            (call('fn', [], None, annotation), '/!call/3'),
         ):
             text = json.dumps(expression, indent=2)
             code, report = static_report(ctx, text)
@@ -606,14 +606,14 @@ def verify_declarative_annotations(ctx):
     valid = call('fn', [], call('expect', 7, 'integer'), 'integer')
     code, report = static_report(ctx, json.dumps(valid))
     assert code == 0 and not report['diagnostics'] and not report['unchecked'], report
-    opaque = {'$literal': call('expect', 'wrong', 'integer')}
+    opaque = {'!literal': call('expect', 'wrong', 'integer')}
     code, report = static_report(ctx, json.dumps(opaque))
     assert code == 0 and not report['diagnostics'] and not report['unchecked'], report
 
     # Reuse production robustness generation, but exercise plain static check.
     # Neither effects nor a computed annotation may be executed by these checks.
     damaged = json.dumps(call('fn', [['x', 'integer']],
-        call('expect', call('add', {'$ref': 'x'}, 1), 'integer'), 'integer'))
+        call('expect', call('add', {'!ref': 'x'}, 1), 'integer'), 'integer'))
     for variant in ctx.mutations(damaged):
         process = ctx.helix('check', '-', stdin=variant)
         result = yaml.safe_load(process.stdout)
@@ -633,14 +633,14 @@ def verify_name_resolution(ctx):
     destination = ctx.root / 'runtime' / 'static' / 'policy-mutations'
     destination.mkdir(parents=True, exist_ok=True)
     for name, typo, path in (
-        ('report-result-reference', 'processed_result', '/report/$call/2/$call/2/results'),
-        ('report-map-callback', 'reslut', '/report/$call/2/$call/1/processed_results/$call/1'),
+        ('report-result-reference', 'processed_result', '/report/!call/2/!call/2/results'),
+        ('report-map-callback', 'reslut', '/report/!call/2/!call/1/processed_results/!call/1'),
     ):
         mutated = copy.deepcopy(original)
-        body = mutated['report']['$call'][2]['$call']
-        target = body[2]['results'] if name == 'report-result-reference' else body[1]['processed_results']['$call'][1]
-        assert target == {'$ref': 'processed_results' if name == 'report-result-reference' else 'result'}, target
-        target['$ref'] = typo
+        body = mutated['report']['!call'][2]['!call']
+        target = body[2]['results'] if name == 'report-result-reference' else body[1]['processed_results']['!call'][1]
+        assert target == {'!ref': 'processed_results' if name == 'report-result-reference' else 'result'}, target
+        target['!ref'] = typo
         # Flow mappings give both YAML parsers the same explicit node marker.
         source = json.dumps(mutated, indent=2)
         fixture = destination / f'{name}.yaml'
@@ -654,10 +654,10 @@ def verify_name_resolution(ctx):
                    for item in relevant), (name, relevant)
 
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def ref(name):
-        return {'$ref': name}
+        return {'!ref': name}
 
     possible = {
         'exact_dotted_binding': {'answer.value': 42, 'copy': ref('answer.value')},
@@ -668,13 +668,13 @@ def verify_name_resolution(ctx):
         'imported_member': call('let', {'module': call('import', 'std:math')}, ref('module.member')),
         'computed_member': call('let', {'record': call('if', True, {'member': 1}, {})}, ref('record.member')),
         'builtin_values': [ref('integer'), call('add', 1, 2), call('list_of', ref('string'))],
-        'literal_references': {'$literal': [ref('missing'), call('missing_callback'), {'$literal': ref('also_missing')}]},
+        'literal_references': {'!literal': [ref('missing'), call('missing_callback'), {'!literal': ref('also_missing')}]},
     }
     for name, source in possible.items():
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [], (name, report)
     for source, path in ((ref('add'), '/'), (ref('absent'), '/'),
-                         (call(ref('add'), 1, 2), '/$call/0'), (call('missing_callback'), '/$call/0')):
+                         (call(ref('add'), 1, 2), '/!call/0'), (call('missing_callback'), '/!call/0')):
         code, report = static_report(ctx, json.dumps(source))
         assert code == 1 and any(item['kind'] == 'unbound' and path_of(item) == path
                                  for item in report['diagnostics']), report
@@ -683,9 +683,9 @@ def verify_name_resolution(ctx):
 def verify_dotted_bindings(ctx):
     """Exact dotted names win before namespace splitting in callable analysis."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
-    integer = call('fn', [['n', 'integer']], call('add', {'$ref': 'n'}, 1), 'integer')
+    integer = call('fn', [['n', 'integer']], call('add', {'!ref': 'n'}, 1), 'integer')
     text = call('fn', [['n', 'integer']], 'namespace', 'string')
     bindings = {'api.run': integer, 'api': {'run': text}}
     for nested in (False, True):
@@ -718,11 +718,11 @@ def verify_imported_signatures(ctx):
     """Check links imports without running them: calls into a module meet its declared
     signatures, while the module's own findings stay with checking that module."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     std = call('let', {'l': call('import', 'std:list')}, call('l.drop', [1], 'x'))
     code, report = static_report(ctx, json.dumps(std))
-    assert code == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('type', '/$call/2/$call/2')], report
+    assert code == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('type', '/!call/2/!call/2')], report
     process = ctx.helix('run', '-', stdin=json.dumps(std))
     assert process.returncode == 1 and yaml.safe_load(process.stdout)['error']['kind'] == 'type', process
     good = call('let', {'l': call('import', 'std:list')}, call('l.drop', [1, 2], 1))
@@ -734,30 +734,30 @@ def verify_imported_signatures(ctx):
     directory = ctx.root / 'runtime' / 'static-imports'
     directory.mkdir(parents=True, exist_ok=True)
     (directory / 'helper.yaml').write_text(json.dumps({
-        'twice': call('fn', [['n', 'integer']], call('mul', {'$ref': 'n'}, 2), 'integer'),
+        'twice': call('fn', [['n', 'integer']], call('mul', {'!ref': 'n'}, 2), 'integer'),
         'broken': call('fn', [], call('add', 1, 'one')),
         'limit': 3}))
     (directory / 'main.yaml').write_text(json.dumps(call('let', {'h': call('import', './helper.yaml')},
-        [call('h.twice', 'two'), call('concat', {'$ref': 'h.limit'}, 'x')])))
+        [call('h.twice', 'two'), call('concat', {'!ref': 'h.limit'}, 'x')])))
     result = ctx.helix('check', str((directory / 'main.yaml').relative_to(ctx.root)))
     report = yaml.safe_load(result.stdout)
-    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/$call/2/0/$call/1', '/$call/2/1/$call/1'], report
+    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/!call/2/0/!call/1', '/!call/2/1/!call/1'], report
     assert all('file' not in d for d in report['diagnostics'] + report['unchecked']), report
     result = ctx.helix('check', str((directory / 'helper.yaml').relative_to(ctx.root)))
     report = yaml.safe_load(result.stdout)
-    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/broken/$call/2/$call/2'], report
+    assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/broken/!call/2/!call/2'], report
 
 
 def verify_polymorphic_results(ctx):
     """Builtins whose prototypes only bound their result keep the operand types they combine.
     Each definite mismatch is confirmed by running the program, which fails at the same `expect`."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def first(xs):
         return call('get', xs, 0)
 
-    callback = call('fn', [['acc', 'integer'], 'x'], call('add', {'$ref': 'acc'}, 1))
+    callback = call('fn', [['acc', 'integer'], 'x'], call('add', {'!ref': 'acc'}, 1))
     cases = {
         'concat_lists': (first(call('concat', [1], [2, 3])), 'integer'),
         'concat_strings': (call('concat', 'a', 'b'), 'string'),
@@ -768,14 +768,14 @@ def verify_polymorphic_results(ctx):
         'finally': (call('finally', 1, 'cleanup'), 'integer'),
         'try': (call('try', 1, call('fn', ['error'], 2)), 'integer'),
         'fold': (call('fold', callback, 0, [1, 2]), 'integer'),
-        'until': (call('until', call('fn', [['n', 'integer']], call('ge', {'$ref': 'n'}, 3)), call('fn', [['n', 'integer']], call('add', {'$ref': 'n'}, 1)), 0), 'integer'),
+        'until': (call('until', call('fn', [['n', 'integer']], call('ge', {'!ref': 'n'}, 3)), call('fn', [['n', 'integer']], call('add', {'!ref': 'n'}, 1)), 0), 'integer'),
         'call': (call('call', call('fn', [], 1)), 'integer'),
     }
     for name, (expression, declared) in cases.items():
         wrong = 'boolean'
         source = json.dumps(call('expect', expression, wrong))
         code, report = static_report(ctx, source)
-        assert code == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('type', '/$call/1')], (name, report)
+        assert code == 1 and [(d['kind'], path_of(d)) for d in report['diagnostics']] == [('type', '/!call/1')], (name, report)
         process = ctx.helix('run', '-', stdin=source)
         assert process.returncode == 1 and yaml.safe_load(process.stdout)['error']['kind'] == 'type', (name, process)
         source = json.dumps(call('expect', expression, declared))
@@ -791,71 +791,71 @@ def verify_complete(ctx):
         result = ctx.helix('check', '--complete', '-', stdin=source)
         return result.returncode, yaml.safe_load(result.stdout)
 
-    possible = json.dumps({'$call': ['fn', [['xs', 'list']],
-                                     {'$call': ['expect', {'$call': ['get', {'$ref': 'xs'}, 0]}, 'integer']}]})
+    possible = json.dumps({'!call': ['fn', [['xs', 'list']],
+                                     {'!call': ['expect', {'!call': ['get', {'!ref': 'xs'}, 0]}, 'integer']}]})
     code, plain = static_report(ctx, possible)
     assert code == 0 and plain['status'] == 'ok' and len(plain['unchecked']) == 1, plain
     code, report = complete(possible)
     assert code == 1 and report['mode'] == 'static-complete' and report['status'] == 'incomplete', report
     assert report['unchecked'] == plain['unchecked'] and report['diagnostics'] == [], report
-    code, report = complete(json.dumps({'$call': ['expect', 1, 'string']}))
+    code, report = complete(json.dumps({'!call': ['expect', 1, 'string']}))
     assert code == 1 and report['status'] == 'error' and report['diagnostics'], report
-    code, report = complete(json.dumps({'$call': ['expect', 1, 'integer']}))
+    code, report = complete(json.dumps({'!call': ['expect', 1, 'integer']}))
     assert code == 0 and report['status'] == 'ok' and report['unchecked'] == [], report
     # A call creates an obligation even when nothing types its callee: an unannotated
     # parameter's arguments are unchecked, so --complete cannot pass over them.
     for callee in (None, 'function'):
         param = ['f', callee] if callee else 'f'
-        apply = json.dumps({'$call': ['fn', [param], {'$call': ['f', 1]}]})
+        apply = json.dumps({'!call': ['fn', [param], {'!call': ['f', 1]}]})
         code, report = complete(apply)
         assert code == 1 and report['status'] == 'incomplete', report
-        assert [path_of(item) for item in report['unchecked']] == ['/$call/2'], report
-    typed = json.dumps({'$call': ['fn', [['f', {'$call': ['function_of', ['integer'], 'integer']}]],
-                                  {'$call': ['f', 1]}, 'integer']})
+        assert [path_of(item) for item in report['unchecked']] == ['/!call/2'], report
+    typed = json.dumps({'!call': ['fn', [['f', {'!call': ['function_of', ['integer'], 'integer']}]],
+                                  {'!call': ['f', 1]}, 'integer']})
     code, report = complete(typed)
     assert code == 0 and report['status'] == 'ok', report
     # Forms that invoke a function operand check it like a call: an unknown signature is an
     # obligation, a known one checks the values the form passes it. An unknown `until` step
     # also leaves the state its predicate receives unknown.
     def function_of(params, result):
-        return {'$call': ['function_of', params, result]}
-    xs = {'$ref': 'xs'}
-    f = {'$ref': 'f'}
-    forms = [(['call', f, 1], function_of(['integer'], 'integer'), ['/$call/2']),
-             (['fold', f, 0, xs], function_of(['integer', 'integer'], 'integer'), ['/$call/2/$call/1']),
-             (['each', f, xs], function_of(['integer'], 'null'), ['/$call/2/$call/1']),
-             (['until', {'$call': ['fn', [['x', 'integer']], True, 'boolean']}, f, 0],
-              function_of(['integer'], 'integer'), ['/$call/2/$call/1', '/$call/2/$call/2']),
-             (['try', 1, f], function_of(['map'], 'integer'), ['/$call/2/$call/2'])]
+        return {'!call': ['function_of', params, result]}
+    xs = {'!ref': 'xs'}
+    f = {'!ref': 'f'}
+    forms = [(['call', f, 1], function_of(['integer'], 'integer'), ['/!call/2']),
+             (['fold', f, 0, xs], function_of(['integer', 'integer'], 'integer'), ['/!call/2/!call/1']),
+             (['each', f, xs], function_of(['integer'], 'null'), ['/!call/2/!call/1']),
+             (['until', {'!call': ['fn', [['x', 'integer']], True, 'boolean']}, f, 0],
+              function_of(['integer'], 'integer'), ['/!call/2/!call/1', '/!call/2/!call/2']),
+             (['try', 1, f], function_of(['map'], 'integer'), ['/!call/2/!call/2'])]
     for form, signature, paths in forms:
         for callee, expected in ((None, paths), (signature, [])):
-            program = json.dumps({'$call': ['fn', [['xs', {'$call': ['list_of', 'integer']}], ['f', callee] if callee else 'f'],
-                                            {'$call': form}]})
+            program = json.dumps({'!call': ['fn', [['xs', {'!call': ['list_of', 'integer']}], ['f', callee] if callee else 'f'],
+                                            {'!call': form}]})
             code, report = complete(program)
             assert [path_of(item) for item in report['unchecked']] == expected and not report['diagnostics'], (form, report)
             assert code == (1 if expected else 0), (form, report)
     # `cond` tests are booleans like `if`'s; a machine's function takes no arguments; a
     # refinement predicate answers a boolean.
-    unary = {'$call': ['fn', [['x', 'integer']], {'$ref': 'x'}, 'integer']}
-    for form, paths in ((['cond', {'$ref': 'x'}, 1, 2], ['/$call/2/$call/1']), (['cond', True, 1, 2], []),
-                        (['vm', unary], ['/$call/2/$call/1']), (['vm', {'$call': ['fn', [], 1]}], []),
-                        (['refine', 'integer', unary], ['/$call/2/$call/2'] * 2),
-                        (['refine', 'integer', {'$call': ['fn', ['n'], True]}], [])):
-        code, report = complete(json.dumps({'$call': ['fn', ['x'], {'$call': form}]}))
+    unary = {'!call': ['fn', [['x', 'integer']], {'!ref': 'x'}, 'integer']}
+    for form, paths in ((['cond', {'!ref': 'x'}, 1, 2], ['/!call/2/!call/1']), (['cond', True, 1, 2], []),
+                        (['vm', unary], ['/!call/2/!call/1']), (['vm', {'!call': ['fn', [], 1]}], []),
+                        (['refine', 'integer', unary], ['/!call/2/!call/2'] * 2),
+                        (['refine', 'integer', {'!call': ['fn', ['n'], True]}], [])):
+        code, report = complete(json.dumps({'!call': ['fn', ['x'], {'!call': form}]}))
         assert [path_of(item) for item in report['unchecked']] == paths and not report['diagnostics'], (form, report)
-    code, report = complete(json.dumps({'$call': ['cond', 1, 1, 2]}))
-    assert code == 1 and [path_of(item) for item in report['diagnostics']] == ['/$call/1'], report
-    mismatched = json.dumps({'$call': ['fn', [['f', function_of(['integer'], 'integer')]], {'$call': ['call', f, 'x']}]})
+    code, report = complete(json.dumps({'!call': ['cond', 1, 1, 2]}))
+    assert code == 1 and [path_of(item) for item in report['diagnostics']] == ['/!call/1'], report
+    mismatched = json.dumps({'!call': ['fn', [['f', function_of(['integer'], 'integer')]], {'!call': ['call', f, 'x']}]})
     code, report = complete(mismatched)
     assert code == 1 and report['status'] == 'error', report
-    assert [path_of(item) for item in report['diagnostics']] == ['/$call/2/$call/2'], report
+    assert [path_of(item) for item in report['diagnostics']] == ['/!call/2/!call/2'], report
     # Ordering compares two numbers or two strings: each operand fitting alone is not enough.
-    either = ['x', {'$call': ['union', 'integer', 'string']}]
+    either = ['x', {'!call': ['union', 'integer', 'string']}]
     for program, code_, diagnostics, unchecked in (
-            ({'$call': ['lt', 'a', 1]}, 1, ['/'], []),
-            ({'$call': ['ge', 1.5, 1]}, 0, [], []),
-            ({'$call': ['gt', 'a', 'b']}, 0, [], []),
-            ({'$call': ['fn', [either], {'$call': ['le', {'$ref': 'x'}, 1]}]}, 1, [], ['/$call/2'])):
+            ({'!call': ['lt', 'a', 1]}, 1, ['/'], []),
+            ({'!call': ['ge', 1.5, 1]}, 0, [], []),
+            ({'!call': ['gt', 'a', 'b']}, 0, [], []),
+            ({'!call': ['fn', [either], {'!call': ['le', {'!ref': 'x'}, 1]}]}, 1, [], ['/!call/2'])):
         code, report = complete(json.dumps(program))
         assert code == code_ and [path_of(item) for item in report['diagnostics']] == diagnostics, (program, report)
         assert [path_of(item) for item in report['unchecked']] == unchecked, (program, report)
@@ -864,7 +864,7 @@ def verify_complete(ctx):
 def verify_record_boundaries(ctx):
     """Closed records expose definite field errors without treating uncertainty as failure."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def fn(params, body, result):
         return call('fn', params, body, result)
@@ -872,8 +872,8 @@ def verify_record_boundaries(ctx):
     def record(**fields):
         return call('record', *(item for pair in fields.items() for item in pair))
 
-    row = {'$ref': 'row'}
-    key = {'$ref': 'key'}
+    row = {'!ref': 'row'}
+    key = {'!ref': 'key'}
     incompatible = [
         ('required_field', fn([['row', record(x='integer')]], row, record(x='string'))),
         ('required_missing', fn([['row', record()]], row, record(x='integer'))),
@@ -881,7 +881,7 @@ def verify_record_boundaries(ctx):
     ]
     for name, source in incompatible:
         code, report = static_report(ctx, json.dumps(source))
-        assert code == 1 and any(item['kind'] == 'type' and path_of(item) == '/$call/2'
+        assert code == 1 and any(item['kind'] == 'type' and path_of(item) == '/!call/2'
                                  for item in report['diagnostics']), (name, report)
 
     source = fn([['row', 'map'], ['key', 'string']],
@@ -889,13 +889,13 @@ def verify_record_boundaries(ctx):
                 record(bad='integer', unknown='any'))
     code, report = static_report(ctx, json.dumps(source))
     relevant = [item for item in report['diagnostics']
-                if item['kind'] == 'type' and path_of(item) == '/$call/2/bad']
+                if item['kind'] == 'type' and path_of(item) == '/!call/2/bad']
     assert code == 1 and relevant, ('unknown sibling must not hide bad field', report)
     assert all(item['line'] > 0 and item['column'] > 0 for item in relevant), relevant
 
     # Each witness inhabits the overlap or supplies a value the checker cannot know.
     # The literal case also guards against interpreting data as a malformed add call.
-    literal_data = {'bad': {'$call': ['add', 1]}}
+    literal_data = {'bad': {'!call': ['add', 1]}}
     possible = [
         ('optional_overlap', fn([['row', record(x=call('optional', 'integer'))]],
                                 row, record(x=call('optional', 'string'))), [{}], {}, True),
@@ -904,9 +904,9 @@ def verify_record_boundaries(ctx):
         ('unknown_get_key', fn([['key', 'string']], call('get', {'x': 1}, key), 'integer'),
          ['x'], 1, True),
         ('unknown_set_key', fn([['key', 'string'], ['value', 'any']],
-                              call('set', {'x': 1}, key, {'$ref': 'value'}), record(x='integer')),
+                              call('set', {'x': 1}, key, {'!ref': 'value'}), record(x='integer')),
          ['x', 1], {'x': 1}, True),
-        ('literal_boundary', fn([], {'$literal': literal_data}, record(bad='map')),
+        ('literal_boundary', fn([], {'!literal': literal_data}, record(bad='map')),
          [], literal_data, True),
         ('with_field', fn([], {'x': 1, 'y': 'ok'},
                           call('with_field', record(x='integer'), 'y', 'string')),
@@ -926,10 +926,10 @@ def verify_record_boundaries(ctx):
 def verify_annotation_bounds(ctx):
     """Aliases preserve ordinary proofs; cycles and oversized expansions stay unproved."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def ref(name):
-        return {'$ref': name}
+        return {'!ref': name}
 
     def annotated(aliases, annotation, *, identity=False):
         params = [['value', annotation]] if identity else []
@@ -947,7 +947,7 @@ def verify_annotation_bounds(ctx):
         assert result.returncode == 0 and yaml.safe_load(result.stdout)['root']['answer'] == body, (name, result)
     source = annotated({'Alias': 'integer'}, 'Alias')
     code, report = static_report(ctx, json.dumps(source))
-    assert code == 1 and any(path_of(item) == '/produce/$call/3' and
+    assert code == 1 and any(path_of(item) == '/produce/!call/3' and
         'invalid type declaration' in item['message'] for item in report['diagnostics']), report
 
     aliases = {'alias0': 'integer'}
@@ -983,43 +983,43 @@ def verify_annotation_bounds(ctx):
         assert code == 0 and report['diagnostics'] == [], (name, report)
         # Analysis-budget exhaustion is a distinct outcome from an unsupported form.
         kind, text = ('exhausted', 'budget') if name.endswith('_budget') else ('unchecked', 'outside the supported')
-        assert any(path_of(item) == '/produce/$call/3' and item['kind'] == kind and text in item['message']
+        assert any(path_of(item) == '/produce/!call/3' and item['kind'] == kind and text in item['message']
                    for item in report['unchecked']), (name, report)
 
 
 def verify_unannotated_inference(ctx):
     """An unannotated result is inferred from the body; inference never replaces a declaration."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
-    program = {'one': call('fn', [], 1), 'twice': call('fn', [['x', 'integer']], call('add', {'$ref': 'x'}, 1))}
+        return {'!call': [actor, *args]}
+    program = {'one': call('fn', [], 1), 'twice': call('fn', [['x', 'integer']], call('add', {'!ref': 'x'}, 1))}
     wrong = {**program, 'bad': call('fn', [], call('one'), 'string'), 'bad2': call('fn', [], call('twice', 1), 'string')}
     code, report = static_report(ctx, json.dumps(wrong))
-    assert code == 1 and {path_of(d) for d in report['diagnostics']} == {'/bad/$call/2', '/bad2/$call/2'}, report
+    assert code == 1 and {path_of(d) for d in report['diagnostics']} == {'/bad/!call/2', '/bad2/!call/2'}, report
     code, report = static_report(ctx, json.dumps({**program, 'ok': call('fn', [], call('one'), 'integer')}))
     assert code == 0 and report['diagnostics'] == [], report
 
 
 def verify_computed_heads(ctx):
     """Computed heads contain source bodies/regions, with the same literal and effect boundaries."""
-    bad_function = {'$call': ['fn', [], 'wrong', 'integer']}
+    bad_function = {'!call': ['fn', [], 'wrong', 'integer']}
     examples = [
-        ({'$call': [bad_function]}, '/$call/0/$call/2'),
-        ({'$call': [{'$call': ['if', True, {'$call': ['fn', [], 42]}, bad_function]}]},
-         '/$call/0/$call/3/$call/2'),
-        ({'$call': [{'$call': ['type_time', {'$call': ['effect', 'time', None]}]}]},
-         '/$call/0/$call/1'),
+        ({'!call': [bad_function]}, '/!call/0/!call/2'),
+        ({'!call': [{'!call': ['if', True, {'!call': ['fn', [], 42]}, bad_function]}]},
+         '/!call/0/!call/3/!call/2'),
+        ({'!call': [{'!call': ['type_time', {'!call': ['effect', 'time', None]}]}]},
+         '/!call/0/!call/1'),
     ]
     for source, path in examples:
         code, report = static_report(ctx, json.dumps(source))
         assert code == 1 and any(d['kind'] == 'type' and path_of(d) == path for d in report['diagnostics']), report
     for source in (
-        {'$literal': examples[0][0]},
-        {'$call': [{'$call': ['fn', [], {'$call': ['div', 1, 0]}]}]},
+        {'!literal': examples[0][0]},
+        {'!call': [{'!call': ['fn', [], {'!call': ['div', 1, 0]}]}]},
     ):
         code, report = static_report(ctx, json.dumps(source))
         assert code == 0 and report['diagnostics'] == [] and report['unchecked'] == [], report
     # Literal data is never checked as source, but calling it is an obligation with no signature.
-    code, report = static_report(ctx, json.dumps({'$call': [{'$literal': bad_function}]}))
+    code, report = static_report(ctx, json.dumps({'!call': [{'!literal': bad_function}]}))
     assert code == 0 and report['diagnostics'] == [], report
     assert [(item['kind'], path_of(item)) for item in report['unchecked']] == [('unchecked', '/')], report
     assert 'no known signature' in report['unchecked'][0]['message'], report
@@ -1027,21 +1027,21 @@ def verify_computed_heads(ctx):
 
 def verify_retired_closure(ctx):
     # Unknown heads are not assigned the retired builtin's arity or binding rules.
-    code, report = static_report(ctx, json.dumps({'$call': ['closure']}))
+    code, report = static_report(ctx, json.dumps({'!call': ['closure']}))
     assert code == 1 and [item['kind'] for item in report['diagnostics']] == ['unbound'], report
-    assert path_of(report['diagnostics'][0]) == '/$call/0', report
-    source = {'$call': ['let', {
-        'closure': {'$call': ['fn', [['value', 'integer']], {'$ref': 'value'}, 'integer']},
-    }, {'$call': ['closure', 'wrong']}]}
+    assert path_of(report['diagnostics'][0]) == '/!call/0', report
+    source = {'!call': ['let', {
+        'closure': {'!call': ['fn', [['value', 'integer']], {'!ref': 'value'}, 'integer']},
+    }, {'!call': ['closure', 'wrong']}]}
     code, report = static_report(ctx, json.dumps(source))
-    assert code == 1 and any(item['kind'] == 'type' and path_of(item) == '/$call/2/$call/1'
+    assert code == 1 and any(item['kind'] == 'type' and path_of(item) == '/!call/2/!call/1'
                              for item in report['diagnostics']), report
 
 
 def verify_numeric_enum_overlap(ctx):
     """Equal numeric representations overlap, without proving every value fits."""
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def fn(params, body, result):
         return call('fn', params, body, result)
@@ -1056,8 +1056,8 @@ def verify_numeric_enum_overlap(ctx):
     sources = [(name, call('let', {'produce': fn([], value, annotation)}, call('produce')), value)
                for name, value, annotation in examples]
     sources.append(('enum_argument_to_float', call('let', {
-        'consume': fn([['x', 'float']], {'$ref': 'x'}, 'float'),
-        'produce': fn([['x', literal(1)]], call('consume', {'$ref': 'x'}), 'float'),
+        'consume': fn([['x', 'float']], {'!ref': 'x'}, 'float'),
+        'produce': fn([['x', literal(1)]], call('consume', {'!ref': 'x'}), 'float'),
     }, call('produce', 1.0)), 1.0))
     for name, source, expected in sources:
         text = json.dumps(source)
@@ -1077,7 +1077,7 @@ def verify_numeric_enum_overlap(ctx):
 
 
 def verify_format(ctx):
-    compact = ctx.helix('fmt', '-', stdin='sum: {"$call": [fold, {"$ref": combine}, 0, {"$ref": xs}]}')
+    compact = ctx.helix('fmt', '-', stdin='sum: {"!call": [fold, {"!ref": combine}, 0, {"!ref": xs}]}')
     assert compact.returncode == 0 and compact.stdout == 'sum: !call [fold, !ref combine, 0, !ref xs]\n', compact
     structured = 'double: !call [fn, [x], !call [mul, !ref x, 2]]'
     expected = ('double: !call\n  - fn\n  - [x]\n'
@@ -1086,7 +1086,7 @@ def verify_format(ctx):
     assert (result.returncode, result.stdout) == (0, expected), result
     # Structural forms must remain visible through enclosing calls and data.
     for actor in ('fn', 'let', 'if', 'try', 'until'):
-        source = json.dumps({'outer': {'$call': ['wrap', {'$call': [actor, [], 1, 2]}]}})
+        source = json.dumps({'outer': {'!call': ['wrap', {'!call': [actor, [], 1, 2]}]}})
         result = ctx.helix('fmt', '-', stdin=source)
         assert result.returncode == 0 and f'- {actor}\n' in result.stdout, result
         # The runtime formatter checks complete normalized graph equality.
@@ -1136,6 +1136,10 @@ MAP_SPELLING = {'tests/cases/yaml_model.yaml', 'CHANGELOG.md'}
 MAP_SPELLING_DIRS = ('benchmarks/agent/evidence/', 'runtime/', 'target/')
 
 
+# Both spellings select syntax as singleton maps: the tag's `!call` and the JSON-source alias `$call`.
+RESERVED_MAP_KEYS = tuple(f'{prefix}{name}' for prefix in '!$' for name in ('call', 'ref', 'literal'))
+
+
 def map_spellings(source):
     """Lines where YAML source writes a `{$call: ...}`-style singleton map outside `!literal`.
 
@@ -1147,7 +1151,7 @@ def map_spellings(source):
         literal = literal or node.tag == '!literal'
         if isinstance(node, yaml.MappingNode):
             keys = [key.value for key, _ in node.value if isinstance(key, yaml.ScalarNode)]
-            if not literal and len(keys) == 1 and keys[0] in ('$call', '$ref', '$literal'):
+            if not literal and len(keys) == 1 and keys[0] in RESERVED_MAP_KEYS:
                 found.append(node.start_mark.line + 1)
             for key, value in node.value:
                 visit(value, literal)
@@ -1179,7 +1183,7 @@ def verify_source_spelling(ctx):
             except yaml.YAMLError:
                 continue  # Malformed fixtures and illustrative fragments are not source.
     assert not errors, 'write !call/!ref/!literal tags, not map spelling: ' + ', '.join(errors)
-    assert map_spellings('a: {$call: [add, 1, 2]}\nb: !literal {$ref: x}\nc: !call [f, {"$ref": y}]') == [1, 3]
+    assert map_spellings('a: {$call: [add, 1, 2]}\nb: !literal {$ref: x}\nc: !call [f, {"!ref": y}]\nd: !call [f, {"$ref": y}]') == [1, 3, 4]
 
 
 def frame(message):
@@ -1204,8 +1208,8 @@ def verify_lsp(ctx):
         {'id': 0, 'method': 'textDocument/formatting'},
         {'id': 1, 'method': 'initialize', 'params': {}},
         {'method': 'initialized', 'params': {}},
-        {'method': 'textDocument/didOpen', 'params': {'textDocument': {'uri': uri, 'version': 1, 'text': '{"😀": {"$call": ["add", 1]}}'}}},
-        {'method': 'textDocument/didChange', 'params': {'textDocument': {'uri': uri, 'version': 2}, 'contentChanges': [{'text': '{"$call": ["add", 20, 22]}'}]}},
+        {'method': 'textDocument/didOpen', 'params': {'textDocument': {'uri': uri, 'version': 1, 'text': '{"😀": {"!call": ["add", 1]}}'}}},
+        {'method': 'textDocument/didChange', 'params': {'textDocument': {'uri': uri, 'version': 2}, 'contentChanges': [{'text': '{"!call": ["add", 20, 22]}'}]}},
         {'id': 2, 'method': 'textDocument/formatting', 'params': {'textDocument': {'uri': uri}, 'options': {}}},
         {'id': 3, 'method': 'unknown'},
         {'method': 'textDocument/didClose', 'params': {'textDocument': {'uri': uri}}},

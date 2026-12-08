@@ -10,10 +10,10 @@ from tests.suites.contracts import checked
 
 def verify(h):
     def call(actor, *args):
-        return {"$call": [actor, *args]}
+        return {"!call": [actor, *args]}
 
     def ref(name):
-        return {"$ref": name}
+        return {"!ref": name}
 
     def outcome(expression):
         return call("try", call("get", call("realize", expression), "concrete"),
@@ -116,7 +116,7 @@ def verify(h):
                  "provenance": {"x": {"type": "parent"}}}
     differing = {**malformed, "fields": {"x": "integer"}}
     for label, second, error_kind in (("duplicate", malformed, "type"), ("differing", differing, "conflict")):
-        expression = call("extend", "joined", [{"$literal": malformed}, {"$literal": second}], call("record"), {})
+        expression = call("extend", "joined", [{"!literal": malformed}, {"!literal": second}], call("record"), {})
         observations[f"malformed_{label}"] = call("try", call("get", expression, "concrete"),
                                                    call("fn", ["error"], ref("error.kind")))
         expected[f"malformed_{label}"] = error_kind

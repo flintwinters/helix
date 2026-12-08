@@ -19,12 +19,12 @@
               - [node]
               - !ref node.reference.path
           - !ref nodes
-    inner_add: !call [at, [f, $call, 2, $call, 1, g, $call, 2]]
+    inner_add: !call [at, [f, "!call", 2, "!call", 1, g, "!call", 2]]
   - code_at_scalar: !call [t.equal, !call [s.code_at, !ref parsed, !call [at, [k]]], 1]
     code_at_call: !call
       - t.equal
       - !call [s.code_at, !ref parsed, !ref inner_add]
-      - !literal {$call: [add, {$ref: x}, {$ref: y}]}
+      - !literal {"!call": [add, {"!ref": x}, {"!ref": y}]}
     code_at_other_source: !call
       - t.equal
       - !call
@@ -38,9 +38,9 @@
     nested: !call
       - t.equal
       - !call [paths, !call [s.enclosing_functions, !ref parsed, !ref inner_add]]
-      - [[f], [f, $call, 2, $call, 1, g]]
+      - [[f], [f, "!call", 2, "!call", 1, g]]
     outer_only: !call
       - t.equal
-      - !call [paths, !call [s.enclosing_functions, !ref parsed, !call [at, [f, $call, 2, $call, 2]]]]
+      - !call [paths, !call [s.enclosing_functions, !ref parsed, !call [at, [f, "!call", 2, "!call", 2]]]]
       - [[f]]
     none: !call [t.equal, !call [s.enclosing_functions, !ref parsed, !call [at, [k]]], []]

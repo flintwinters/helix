@@ -10,11 +10,11 @@ from tests.suites.contracts import checked
 
 
 def call(name, *args):
-    return {"$call": [name, *args]}
+    return {"!call": [name, *args]}
 
 
 def ref(name):
-    return {"$ref": name}
+    return {"!ref": name}
 
 
 def verify(h):
@@ -44,7 +44,7 @@ def verify(h):
         result = checked(h, text)["result"]
         assert type(result) is type(expected) and result == expected, (source, result, expected)
         for evidence in (result_type, inferred):
-            membership = checked(h, json.dumps(call("is", {"$literal": result}, {"$literal": evidence})))
+            membership = checked(h, json.dumps(call("is", {"!literal": result}, {"!literal": evidence})))
             assert membership is True, (source, evidence, result)
     # Structural inference must agree with execution for closed and optional records.
     required = call("record", "x", ref("integer"))
@@ -72,7 +72,7 @@ def verify(h):
         assert inferred is not None, source
         actual = checked(h, text)["result"]
         assert actual == expected, (source, actual, expected)
-        assert checked(h, json.dumps(call("is", {"$literal": actual}, {"$literal": inferred}))) is True, (source, inferred, actual)
+        assert checked(h, json.dumps(call("is", {"!literal": actual}, {"!literal": inferred}))) is True, (source, inferred, actual)
     # Captured refinement predicates remain runtime obligations, not invented static proofs.
     predicate = call("fn", ["value"], call("ge", ref("value"), ref("threshold")))
     bindings = {"threshold": 3, "bounded": call("refine", ref("integer"), predicate),

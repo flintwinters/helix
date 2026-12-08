@@ -12,10 +12,10 @@ error:
   message: "allocate count must be positive; pass at least 1"
   reference:
     - allocate
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 1
-    - "$call"
+    - "!call"
     - 1
 status: error

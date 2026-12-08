@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,18 +14,18 @@ annotations:
     target:
       path:
         - empty_merge
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -34,36 +34,36 @@ annotations:
     target:
       path:
         - empty_merge
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -72,18 +72,18 @@ annotations:
     target:
       path:
         - empty_remove
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -92,36 +92,36 @@ annotations:
     target:
       path:
         - empty_remove
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: x
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -130,7 +130,7 @@ annotations:
     target:
       path:
         - merged
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -141,11 +141,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -154,7 +154,7 @@ annotations:
     target:
       path:
         - merged
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
@@ -164,18 +164,18 @@ annotations:
         new: true
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -187,11 +187,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -200,7 +200,7 @@ annotations:
     target:
       path:
         - removed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -212,11 +212,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -225,25 +225,25 @@ annotations:
     target:
       path:
         - removed
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: shared
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -253,11 +253,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -266,11 +266,11 @@ annotations:
     target:
       path:
         - idempotent
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -280,11 +280,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -293,29 +293,29 @@ annotations:
     target:
       path:
         - idempotent
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: shared
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -325,11 +325,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -338,22 +338,22 @@ annotations:
     target:
       path:
         - left_identity
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -362,11 +362,11 @@ annotations:
     target:
       path:
         - left_identity
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
@@ -377,18 +377,18 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -399,11 +399,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -412,11 +412,11 @@ annotations:
     target:
       path:
         - missing
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -427,11 +427,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -440,29 +440,29 @@ annotations:
     target:
       path:
         - missing
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: missing
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -473,11 +473,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -486,7 +486,7 @@ annotations:
     target:
       path:
         - only_key
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -494,11 +494,11 @@ annotations:
       x: 1
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -507,36 +507,36 @@ annotations:
     target:
       path:
         - only_key
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: x
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -545,13 +545,13 @@ annotations:
     target:
       path:
         - remove_null
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -562,11 +562,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -575,31 +575,31 @@ annotations:
     target:
       path:
         - remove_null
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: absent
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -609,11 +609,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -622,11 +622,11 @@ annotations:
     target:
       path:
         - right_identity
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -637,11 +637,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -650,29 +650,29 @@ annotations:
     target:
       path:
         - right_identity
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -683,11 +683,11 @@ annotations:
       z: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -696,9 +696,9 @@ annotations:
     target:
       path:
         - unicode
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -707,11 +707,11 @@ annotations:
       "é": 2
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -720,9 +720,9 @@ annotations:
     target:
       path:
         - unicode
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
@@ -733,18 +733,18 @@ annotations:
       "🙂": 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -756,11 +756,11 @@ annotations:
       "🙂": 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -769,7 +769,7 @@ annotations:
     target:
       path:
         - unicode
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -781,11 +781,11 @@ annotations:
       "🙂": 3
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -794,25 +794,25 @@ annotations:
     target:
       path:
         - unicode
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
     value: ""
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - remove
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -823,11 +823,11 @@ annotations:
       "🙂": 3
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -836,20 +836,20 @@ annotations:
     target:
       path:
         - wrong_key
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -858,20 +858,20 @@ annotations:
     target:
       path:
         - wrong_left
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -880,20 +880,20 @@ annotations:
     target:
       path:
         - wrong_right
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": string
+        "!ref": string
       location:
         path:
           - remove
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -902,9 +902,9 @@ annotations:
     target:
       path:
         - wrong_source
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: string
@@ -913,28 +913,28 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - items
-            - "$ref": list
+            - "!ref": list
           - - key
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - index
                   - item
-                - "$call":
+                - "!call":
                     - set
-                    - "$ref": index
-                    - "$call":
+                    - "!ref": index
+                    - "!call":
                         - key
-                        - "$ref": item
-                    - "$ref": item
+                        - "!ref": item
+                    - "!ref": item
             - {}
-            - "$ref": items
-        - "$ref": map
+            - "!ref": items
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -946,31 +946,31 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - left
-            - "$ref": map
+            - "!ref": map
           - - right
-            - "$ref": map
-        - "$call":
+            - "!ref": map
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - result
                   - key
-                - "$call":
+                - "!call":
                     - set
-                    - "$ref": result
-                    - "$ref": key
-                    - "$call":
+                    - "!ref": result
+                    - "!ref": key
+                    - "!call":
                         - get
-                        - "$ref": right
-                        - "$ref": key
-            - "$ref": left
-            - "$call":
+                        - "!ref": right
+                        - "!ref": key
+            - "!ref": left
+            - "!call":
                 - keys
-                - "$ref": right
-        - "$ref": map
+                - "!ref": right
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -987,32 +987,32 @@ objects:
             - select
           source: "std:map"
     code:
-      "$call":
+      "!call":
         - fn
         - - - source
-            - "$ref": map
+            - "!ref": map
           - - requested
-            - "$call":
+            - "!call":
                 - list_of
-                - "$ref": string
-        - "$call":
+                - "!ref": string
+        - "!call":
             - select
-            - "$ref": source
-            - "$call":
+            - "!ref": source
+            - "!call":
                 - filter
-                - "$call":
+                - "!call":
                     - fn
                     - - name
-                    - "$call":
+                    - "!call":
                         - not
-                        - "$call":
+                        - "!call":
                             - has
-                            - "$ref": requested
-                            - "$ref": name
-                - "$call":
+                            - "!ref": requested
+                            - "!ref": name
+                - "!call":
                     - keys
-                    - "$ref": source
-        - "$ref": map
+                    - "!ref": source
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -1024,38 +1024,38 @@ objects:
   object3:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - source
-            - "$ref": map
+            - "!ref": map
           - - key
-            - "$ref": string
-        - "$call":
+            - "!ref": string
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - result
                   - name
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - eq
-                        - "$ref": name
-                        - "$ref": key
-                    - "$ref": result
-                    - "$call":
+                        - "!ref": name
+                        - "!ref": key
+                    - "!ref": result
+                    - "!call":
                         - set
-                        - "$ref": result
-                        - "$ref": name
-                        - "$call":
+                        - "!ref": result
+                        - "!ref": name
+                        - "!call":
                             - get
-                            - "$ref": source
-                            - "$ref": name
+                            - "!ref": source
+                            - "!ref": name
             - {}
-            - "$call":
+            - "!call":
                 - keys
-                - "$ref": source
-        - "$ref": map
+                - "!ref": source
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -1067,40 +1067,40 @@ objects:
   object4:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - source
-            - "$ref": map
+            - "!ref": map
           - - requested
-            - "$call":
+            - "!call":
                 - list_of
-                - "$ref": string
-        - "$call":
+                - "!ref": string
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - result
                   - name
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - has
-                        - "$ref": requested
-                        - "$ref": name
-                    - "$call":
+                        - "!ref": requested
+                        - "!ref": name
+                    - "!call":
                         - set
-                        - "$ref": result
-                        - "$ref": name
-                        - "$call":
+                        - "!ref": result
+                        - "!ref": name
+                        - "!call":
                             - get
-                            - "$ref": source
-                            - "$ref": name
-                    - "$ref": result
+                            - "!ref": source
+                            - "!ref": name
+                    - "!ref": result
             - {}
-            - "$call":
+            - "!call":
                 - keys
-                - "$ref": source
-        - "$ref": map
+                - "!ref": source
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -1114,142 +1114,142 @@ objects:
     sources:
       - code:
           empty_merge:
-            "$call":
+            "!call":
               - m.merge
               - {}
               - {}
           empty_remove:
-            "$call":
+            "!call":
               - m.remove
               - {}
               - x
           idempotent:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - m.remove
-                      - "$ref": removed
+                      - "!ref": removed
                       - shared
-                  - "$ref": removed
+                  - "!ref": removed
           left:
             absent: ~
             shared:
               old: true
             z: 1
           left_identity:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - m.merge
                       - {}
-                      - "$ref": left
-                  - "$ref": left
+                      - "!ref": left
+                  - "!ref": left
           m:
-            "$call":
+            "!call":
               - import
               - "std:map"
           merge_order:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": merged
+                      - "!ref": merged
                   - - a
                     - absent
                     - shared
                     - z
           merged:
-            "$call":
+            "!call":
               - m.merge
-              - "$ref": left
-              - "$ref": right
+              - "!ref": left
+              - "!ref": right
           missing:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - m.remove
-                      - "$ref": left
+                      - "!ref": left
                       - missing
-                  - "$ref": left
+                  - "!ref": left
           only_key:
-            "$call":
+            "!call":
               - m.remove
               - x: 1
               - x
           remove_null:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - not
-                  - "$call":
+                  - "!call":
                       - has
-                      - "$call":
+                      - "!call":
                           - m.remove
-                          - "$ref": left
+                          - "!ref": left
                           - absent
                       - absent
           remove_order:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": removed
+                      - "!ref": removed
                   - - a
                     - absent
                     - z
           removed:
-            "$call":
+            "!call":
               - m.remove
-              - "$ref": merged
+              - "!ref": merged
               - shared
           right:
             a: false
             shared:
               new: true
           right_identity:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - m.merge
-                      - "$ref": left
+                      - "!ref": left
                       - {}
-                  - "$ref": left
+                  - "!ref": left
           shallow:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": merged
+                      - "!ref": merged
                       - shared
                   - new: true
           unchanged:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": left
+                      - "!ref": left
                       - shared
                   - old: true
           unicode:
-            "$call":
+            "!call":
               - m.remove
-              - "$call":
+              - "!call":
                   - m.merge
                   - "": 1
                     "é": 2
@@ -1259,220 +1259,220 @@ objects:
                     "🙂": 3
               - ""
           wrong_arity:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - m.merge
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_key:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - m.remove
                   - {}
                   - 1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_left:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - m.merge
                   - []
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_right:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - m.merge
                   - {}
                   - ~
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           wrong_source:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - m.remove
                   - []
                   - x
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
         source: "<root>"
       - code:
           index_by:
-            "$call":
+            "!call":
               - fn
               - - - items
-                  - "$ref": list
+                  - "!ref": list
                 - - key
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - index
                         - item
-                      - "$call":
+                      - "!call":
                           - set
-                          - "$ref": index
-                          - "$call":
+                          - "!ref": index
+                          - "!call":
                               - key
-                              - "$ref": item
-                          - "$ref": item
+                              - "!ref": item
+                          - "!ref": item
                   - {}
-                  - "$ref": items
-              - "$ref": map
+                  - "!ref": items
+              - "!ref": map
           merge:
-            "$call":
+            "!call":
               - fn
               - - - left
-                  - "$ref": map
+                  - "!ref": map
                 - - right
-                  - "$ref": map
-              - "$call":
+                  - "!ref": map
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - result
                         - key
-                      - "$call":
+                      - "!call":
                           - set
-                          - "$ref": result
-                          - "$ref": key
-                          - "$call":
+                          - "!ref": result
+                          - "!ref": key
+                          - "!call":
                               - get
-                              - "$ref": right
-                              - "$ref": key
-                  - "$ref": left
-                  - "$call":
+                              - "!ref": right
+                              - "!ref": key
+                  - "!ref": left
+                  - "!call":
                       - keys
-                      - "$ref": right
-              - "$ref": map
+                      - "!ref": right
+              - "!ref": map
           omit:
-            "$call":
+            "!call":
               - fn
               - - - source
-                  - "$ref": map
+                  - "!ref": map
                 - - requested
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": string
-              - "$call":
+                      - "!ref": string
+              - "!call":
                   - select
-                  - "$ref": source
-                  - "$call":
+                  - "!ref": source
+                  - "!call":
                       - filter
-                      - "$call":
+                      - "!call":
                           - fn
                           - - name
-                          - "$call":
+                          - "!call":
                               - not
-                              - "$call":
+                              - "!call":
                                   - has
-                                  - "$ref": requested
-                                  - "$ref": name
-                      - "$call":
+                                  - "!ref": requested
+                                  - "!ref": name
+                      - "!call":
                           - keys
-                          - "$ref": source
-              - "$ref": map
+                          - "!ref": source
+              - "!ref": map
           remove:
-            "$call":
+            "!call":
               - fn
               - - - source
-                  - "$ref": map
+                  - "!ref": map
                 - - key
-                  - "$ref": string
-              - "$call":
+                  - "!ref": string
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - result
                         - name
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - eq
-                              - "$ref": name
-                              - "$ref": key
-                          - "$ref": result
-                          - "$call":
+                              - "!ref": name
+                              - "!ref": key
+                          - "!ref": result
+                          - "!call":
                               - set
-                              - "$ref": result
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": result
+                              - "!ref": name
+                              - "!call":
                                   - get
-                                  - "$ref": source
-                                  - "$ref": name
+                                  - "!ref": source
+                                  - "!ref": name
                   - {}
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": source
-              - "$ref": map
+                      - "!ref": source
+              - "!ref": map
           select:
-            "$call":
+            "!call":
               - fn
               - - - source
-                  - "$ref": map
+                  - "!ref": map
                 - - requested
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": string
-              - "$call":
+                      - "!ref": string
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - result
                         - name
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - has
-                              - "$ref": requested
-                              - "$ref": name
-                          - "$call":
+                              - "!ref": requested
+                              - "!ref": name
+                          - "!call":
                               - set
-                              - "$ref": result
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": result
+                              - "!ref": name
+                              - "!call":
                                   - get
-                                  - "$ref": source
-                                  - "$ref": name
-                          - "$ref": result
+                                  - "!ref": source
+                                  - "!ref": name
+                          - "!ref": result
                   - {}
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": source
-              - "$ref": map
+                      - "!ref": source
+              - "!ref": map
         source: "std:map"
 root:
   empty_merge: {}

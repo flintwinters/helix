@@ -3,7 +3,7 @@ pending_effect:
   location:
     path:
       - run
-      - "$call"
+      - "!call"
       - 2
     source: "std:ssh"
   operation: ssh_command

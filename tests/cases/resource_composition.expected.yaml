@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - run
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -14,10 +14,10 @@ annotations:
     runtime_values_omitted: true
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - coalesced
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -25,25 +25,25 @@ annotations:
       kind: function
       location:
         path:
-          - "$call"
+          - "!call"
           - 2
           - coalesced
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": document
+        "!ref": document
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
@@ -51,13 +51,13 @@ annotations:
     target:
       path:
         - plan
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -69,7 +69,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -83,7 +83,7 @@ annotations:
                     location:
                       path:
                         - name
-                        - "$call"
+                        - "!call"
                         - 2
                       source: "std:provider"
                   of: string
@@ -98,7 +98,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -112,7 +112,7 @@ annotations:
                     location:
                       path:
                         - name
-                        - "$call"
+                        - "!call"
                         - 2
                       source: "std:provider"
                   of: string
@@ -125,7 +125,7 @@ annotations:
                     location:
                       path:
                         - name
-                        - "$call"
+                        - "!call"
                         - 2
                       source: "std:provider"
                   of: string
@@ -159,13 +159,13 @@ annotations:
       version: 1
   - declaration:
       code:
-        "$ref": names
+        "!ref": names
       location:
         path:
           - validate_names
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
@@ -173,9 +173,9 @@ annotations:
     target:
       path:
         - validate_names
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -185,7 +185,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -197,13 +197,13 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": names
+        "!ref": names
       location:
         path:
           - validate_names
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
@@ -211,9 +211,9 @@ annotations:
     target:
       path:
         - validate_names
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -223,7 +223,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -233,16 +233,16 @@ annotations:
       - reload
   - declaration:
       code:
-        "$call":
+        "!call":
           - map_of
-          - "$call":
+          - "!call":
               - list_of
-              - "$ref": string
-          - "$ref": provider.name
+              - "!ref": string
+          - "!ref": provider.name
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -252,12 +252,12 @@ annotations:
     target:
       path:
         - planned
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - schedule
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -267,7 +267,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -284,11 +284,11 @@ annotations:
       package: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -297,13 +297,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -315,13 +315,13 @@ annotations:
       package: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -330,13 +330,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -346,11 +346,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -359,9 +359,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -373,13 +373,13 @@ annotations:
       package: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -388,9 +388,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -401,18 +401,18 @@ annotations:
       - file_b
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -423,18 +423,18 @@ annotations:
         - package
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -445,11 +445,11 @@ annotations:
         - package
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -458,13 +458,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -475,13 +475,13 @@ annotations:
         - package
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -490,13 +490,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -507,11 +507,11 @@ annotations:
       - file_b
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -520,9 +520,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -533,13 +533,13 @@ annotations:
         - package
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -548,9 +548,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -559,47 +559,47 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -608,20 +608,20 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -631,9 +631,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -642,18 +642,18 @@ annotations:
       location:
         path:
           - prerequisites_succeeded
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -662,22 +662,22 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -687,11 +687,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -700,71 +700,71 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": outcome
+        "!ref": outcome
       location:
         path:
           - invoke
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
     target:
       path:
         - invoke
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -784,11 +784,11 @@ annotations:
       status: changed
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -797,9 +797,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -807,11 +807,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -821,9 +821,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -832,18 +832,18 @@ annotations:
       location:
         path:
           - prerequisites_succeeded
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -852,11 +852,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -864,11 +864,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -878,11 +878,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -891,71 +891,71 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": outcome
+        "!ref": outcome
       location:
         path:
           - invoke
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
     target:
       path:
         - invoke
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -975,11 +975,11 @@ annotations:
       status: changed
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -988,9 +988,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -998,11 +998,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1012,9 +1012,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -1023,18 +1023,18 @@ annotations:
       location:
         path:
           - prerequisites_succeeded
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1043,11 +1043,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1055,11 +1055,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1069,11 +1069,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1082,71 +1082,71 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": outcome
+        "!ref": outcome
       location:
         path:
           - invoke
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
     target:
       path:
         - invoke
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -1166,11 +1166,11 @@ annotations:
       status: changed
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1179,11 +1179,11 @@ annotations:
     target:
       path:
         - run_handler
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -1192,11 +1192,11 @@ annotations:
       - file_b
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1206,11 +1206,11 @@ annotations:
     target:
       path:
         - run_handler
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -1219,20 +1219,20 @@ annotations:
       location:
         path:
           - run_handler
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1241,11 +1241,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1254,11 +1254,11 @@ annotations:
       - file_b
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1268,11 +1268,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1281,56 +1281,56 @@ annotations:
       location:
         path:
           - run_handler
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: 0
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1339,9 +1339,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -1351,11 +1351,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1365,9 +1365,9 @@ annotations:
     target:
       path:
         - prerequisites_succeeded
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -1376,18 +1376,18 @@ annotations:
       location:
         path:
           - prerequisites_succeeded
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1396,11 +1396,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1410,11 +1410,11 @@ annotations:
       - package
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1424,11 +1424,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1437,71 +1437,71 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": outcome
+        "!ref": outcome
       location:
         path:
           - invoke
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:orchestration"
     kind: expect
     target:
       path:
         - invoke
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type:
@@ -1521,11 +1521,11 @@ annotations:
       status: changed
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1534,17 +1534,17 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -1554,11 +1554,11 @@ annotations:
       - status: changed
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1568,17 +1568,17 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -1590,11 +1590,11 @@ annotations:
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1603,11 +1603,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1617,11 +1617,11 @@ annotations:
       - status: changed
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1631,11 +1631,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1644,56 +1644,56 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1702,17 +1702,17 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -1720,11 +1720,11 @@ annotations:
       - status: changed
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1734,17 +1734,17 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -1756,11 +1756,11 @@ annotations:
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1769,11 +1769,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1781,11 +1781,11 @@ annotations:
       - status: changed
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1795,11 +1795,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1808,56 +1808,56 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1866,13 +1866,13 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 6
-        - "$call"
+        - "!call"
         - 1
       source: "std:orchestration"
     type: list
@@ -1883,11 +1883,11 @@ annotations:
       - status: changed
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1897,13 +1897,13 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 6
-        - "$call"
+        - "!call"
         - 2
       source: "std:orchestration"
     type: function
@@ -1915,11 +1915,11 @@ annotations:
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1928,11 +1928,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -1943,11 +1943,11 @@ annotations:
       - status: changed
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1957,11 +1957,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1973,36 +1973,36 @@ annotations:
         source: "std:orchestration"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: 0
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
@@ -2035,9 +2035,9 @@ root:
             line: 98
             reference:
               - planned
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           - column: 11
             file: "std:orchestration"
@@ -2047,9 +2047,9 @@ root:
             line: 87
             reference:
               - plan_checked
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           - column: 15
             file: "std:orchestration"
@@ -2059,9 +2059,9 @@ root:
             line: 61
             reference:
               - plan
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
         column: 15
         data:
@@ -2079,9 +2079,9 @@ root:
         message: Resource prerequisites contain a cycle
         reference:
           - require
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
     handlers: []
     order: []
@@ -2111,27 +2111,27 @@ root:
               line: 32
               reference:
                 - invoke
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 1
           column: 23
           kind: package_failed
           line: 39
           message: Package failed
           reference:
-            - "$call"
+            - "!call"
             - 2
             - failed_prerequisite
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 2
         status: failed
     status: failed
@@ -2148,11 +2148,11 @@ root:
             line: 335
             reference:
               - validate_references
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
           - column: 11
             file: "std:orchestration"
@@ -2162,9 +2162,9 @@ root:
             line: 332
             reference:
               - validate_references
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 19
             file: "std:orchestration"
@@ -2174,13 +2174,13 @@ root:
             line: 179
             reference:
               - resource_graph
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 3
           - column: 11
             file: "std:orchestration"
@@ -2190,9 +2190,9 @@ root:
             line: 172
             reference:
               - resource_graph
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 19
             file: "std:orchestration"
@@ -2202,11 +2202,11 @@ root:
             line: 88
             reference:
               - plan_checked
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 15
             file: "std:orchestration"
@@ -2216,9 +2216,9 @@ root:
             line: 61
             reference:
               - plan
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
         column: 15
         data:
@@ -2231,9 +2231,9 @@ root:
         message: Resource composition references an unknown prerequisite or handler
         reference:
           - require
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
     handlers: {}
     resources: {}

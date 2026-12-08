@@ -2,14 +2,14 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - v
           - t
-        - "$call":
+        - "!call":
             - is
-            - "$ref": v
-            - "$ref": t
+            - "!ref": v
+            - "!ref": t
     environment: []
     kind: function
     location:
@@ -23,62 +23,62 @@ objects:
     sources:
       - code:
           anything:
-            "$call":
+            "!call":
               - is
               - ~
               - any
           bound:
-            "$call":
+            "!call":
               - let
               - t: integer
-              - "$call":
+              - "!call":
                   - is
                   - 3
-                  - "$ref": t
+                  - "!ref": t
           by_map:
             name: string
             port: integer
           check:
-            "$call":
+            "!call":
               - fn
               - - v
                 - t
-              - "$call":
+              - "!call":
                   - is
-                  - "$ref": v
-                  - "$ref": t
+                  - "!ref": v
+                  - "!ref": t
           from_type:
-            "$call":
+            "!call":
               - is
-              - "$call":
+              - "!call":
                   - type
                   - - 1
-              - "$call":
+              - "!call":
                   - get
-                  - "$ref": by_map
+                  - "!ref": by_map
                   - name
           kinds:
             - integer
             - string
             - list
           mismatch:
-            "$call":
+            "!call":
               - check
               - 1.5
               - integer
           stored:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - t
-                  - "$call":
+                  - "!call":
                       - is
                       - 1
-                      - "$ref": t
-              - "$ref": kinds
+                      - "!ref": t
+              - "!ref": kinds
           via_fn:
-            "$call":
+            "!call":
               - check
               - x
               - string

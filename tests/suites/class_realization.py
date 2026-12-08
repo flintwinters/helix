@@ -9,10 +9,10 @@ from tests.suites.source_contracts import location, reference
 
 def verify(h):
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def ref(name):
-        return {'$ref': name}
+        return {'!ref': name}
 
     def predicate(body):
         return call('fn', ['value'], body)
@@ -79,13 +79,13 @@ def verify(h):
         'optional': {'type': 'probe'},
         'defaulted': {'type': 'probe', 'value': 'default of probe', 'value_kind': 'default'},
     }, realized
-    repeated = checked(h, json.dumps(call('realize', {'$literal': realized})))
+    repeated = checked(h, json.dumps(call('realize', {'!literal': realized})))
     assert repeated == realized and repeated['values']['defaulted'].hex() == (-0.0).hex(), repeated
 
     # Explicit realization blames its class argument; inherit's missing values
     # belong to the composition call. Policy migration must preserve these spans.
     incomplete = declaration({'needed': 'integer'})
-    for expression, path in ((call('realize', incomplete), '/probe/$call/1'),
+    for expression, path in ((call('realize', incomplete), '/probe/!call/1'),
                              (call('inherit', 'child', [incomplete], {}), '/probe')):
         source = json.dumps({'probe': expression}, indent=2)
         process = h.helix('run', '-', stdin=source)

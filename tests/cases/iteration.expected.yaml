@@ -2,12 +2,12 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - mul
-            - "$ref": "n"
+            - "!ref": "n"
             - 2
     environment: []
     kind: function
@@ -22,75 +22,75 @@ objects:
     sources:
       - code:
           done:
-            "$call":
+            "!call":
               - each
-              - "$ref": double
-              - "$ref": xs
+              - "!ref": double
+              - "!ref": xs
           double:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - mul
-                  - "$ref": "n"
+                  - "!ref": "n"
                   - 2
           doubled:
-            "$call":
+            "!call":
               - map
-              - "$ref": double
-              - "$ref": xs
+              - "!ref": double
+              - "!ref": xs
           empty_fold:
-            "$call":
+            "!call":
               - fold
-              - "$call":
+              - "!call":
                   - fn
                   - - acc
                     - "n"
-                  - "$call":
+                  - "!call":
                       - add
-                      - "$ref": acc
-                      - "$ref": "n"
+                      - "!ref": acc
+                      - "!ref": "n"
               - 7
               - []
           evens:
-            "$call":
+            "!call":
               - filter
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": "n"
+                          - "!ref": "n"
                           - 2
                       - 0
-              - "$ref": xs
+              - "!ref": xs
           shift: 100
           shifted:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - "n"
-                  - "$call":
+                  - "!call":
                       - add
-                      - "$ref": "n"
-                      - "$ref": shift
-              - "$ref": xs
+                      - "!ref": "n"
+                      - "!ref": shift
+              - "!ref": xs
           total:
-            "$call":
+            "!call":
               - fold
-              - "$call":
+              - "!call":
                   - fn
                   - - acc
                     - "n"
-                  - "$call":
+                  - "!call":
                       - add
-                      - "$ref": acc
-                      - "$ref": "n"
+                      - "!ref": acc
+                      - "!ref": "n"
               - 0
-              - "$ref": xs
+              - "!ref": xs
           xs:
             - 1
             - 2

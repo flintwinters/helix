@@ -15,7 +15,7 @@ def verify(h):
         lock, marker = base / 'target.lock', base / 'started'
         source = base / 'program.yaml'
         script = f'import os,time; open({str(marker)!r},"w").write(str(os.getpid())); time.sleep(30)'
-        source.write_text(json.dumps({'$call': ['effect', 'command', {'program': sys.executable, 'args': ['-c', script]}]}))
+        source.write_text(json.dumps({'!call': ['effect', 'command', {'program': sys.executable, 'args': ['-c', script]}]}))
         flags = ['--target-lock', str(lock), '--allow-command', sys.executable, '--command-timeout-ms', '60000']
         process = subprocess.Popen([str(h.binary), 'perform', *flags, '--checkpoint', str(base / 'one.json'), str(source)],
                                    cwd=h.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)

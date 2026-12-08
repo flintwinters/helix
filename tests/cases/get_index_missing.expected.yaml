@@ -6,6 +6,6 @@ error:
   message: index 5 is out of range for a list of length 2
   reference:
     - x
-    - "$call"
+    - "!call"
     - 2
 status: error

@@ -30,7 +30,7 @@ def verify(h):
             rerun = h.helix("run", "-", stdin=root_source)
             assert h.root_section(rerun.stdout) == root_source, case
     for actor in ("type_time", "open_fields"):
-        for source in (f'{{"$call": ["{actor}"]}}', f'{{"$call": ["{actor}", null, null]}}'):
+        for source in (f'{{"!call": ["{actor}"]}}', f'{{"!call": ["{actor}", null, null]}}'):
             assert state(h, "run", source)["error"]["kind"] == "arity"
     failures = h.robustness(cases)
     assert not failures, failures[:3]
@@ -46,13 +46,13 @@ def verify(h):
     assert "phase" not in root["runtime_after"] and "phase" not in root["captured_error"]
     assert root["derived"]["fields"]["name"] == {"type": "optional", "of": "string"}
     # An inner phase cannot clear an outer phase, including after a caught failure.
-    nested = state(h, "run", '{"$call": ["type_time", {"$call": ["finally", {"$call": ["type_time", {"$ref": "integer"}]}, {"$call": ["div", 1, 0]}]}]}')
+    nested = state(h, "run", '{"!call": ["type_time", {"!call": ["finally", {"!call": ["type_time", {"!ref": "integer"}]}, {"!call": ["div", 1, 0]}]}]}')
     assert nested["phase"] == nested["error"]["phase"] == "type"
     # Limits are those of the ordinary evaluator, for both CLI entrypoints.
     for command in ("run", "check"):
         for source, kind in [
-            ('{"$call": ["type_time", {"$call": ["until", {"$call": ["fn", ["n"], false]}, {"$call": ["fn", ["n"], {"$ref": "n"}]}, 0]}]}', "limit"),
-            ('{"f": {"$call": ["fn", ["n"], {"$call": ["f", {"$ref": "n"}]}]}, "r": {"$call": ["type_time", {"$call": ["f", 0]}]}}', "depth"),
+            ('{"!call": ["type_time", {"!call": ["until", {"!call": ["fn", ["n"], false]}, {"!call": ["fn", ["n"], {"!ref": "n"}]}, 0]}]}', "limit"),
+            ('{"f": {"!call": ["fn", ["n"], {"!call": ["f", {"!ref": "n"}]}]}, "r": {"!call": ["type_time", {"!call": ["f", 0]}]}}', "depth"),
         ]:
             result = state(h, command, source)
             errors = result.get("errors", [result.get("error")])
@@ -78,10 +78,10 @@ def verify(h):
 
 def verify_dotted_bindings(h):
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def ref(name):
-        return {'$ref': name}
+        return {'!ref': name}
 
     pure = call('fn', [], None, 'null')
     effectful = call('fn', [], call('effect', 'time', None), 'null')
@@ -134,10 +134,10 @@ def verify_dotted_bindings(h):
 
 def verify_computed_heads(h):
     def call(actor, *args):
-        return {"$call": [actor, *args]}
+        return {"!call": [actor, *args]}
 
     def ref(name):
-        return {"$ref": name}
+        return {"!ref": name}
 
     increment = call("fn", ["n"], call("add", ref("n"), 1))
     region = call("type_time", call(ref("callback"), 41))
@@ -181,10 +181,10 @@ def verify_computed_heads(h):
 
 def verify_linked_phases(h):
     def call(actor, *args):
-        return {"$call": [actor, *args]}
+        return {"!call": [actor, *args]}
 
     def ref(name):
-        return {"$ref": name}
+        return {"!ref": name}
 
     catch = call("fn", ["error"], ref("error"))
     with tempfile.TemporaryDirectory(dir=h.root / "runtime", prefix="phase-imports-") as directory:
@@ -230,14 +230,14 @@ def verify_linked_phases(h):
 
 def verify_check_mode(h):
     # Collection mode admits file inputs and leaves uncalled bodies/unchosen branches alone.
-    source = ('{"module": {"$call": ["import", "tests/cases/modules/geometry.yaml"]}, "answer": {"$call": ["module.area", 2]}, "unused": {"$call": ["fn", [], {"$call": ["div", 1, 0]}]}, "chosen": {"$call": ["if", true, 42, {"$call": ["div", 1, 0]}]}}')
+    source = ('{"module": {"!call": ["import", "tests/cases/modules/geometry.yaml"]}, "answer": {"!call": ["module.area", 2]}, "unused": {"!call": ["fn", [], {"!call": ["div", 1, 0]}]}, "chosen": {"!call": ["if", true, 42, {"!call": ["div", 1, 0]}]}}')
     run = state(h, "run", source)
     checked = state(h, "check", source)
     assert checked["root"] == run["root"] and checked["root"]["answer"] == 12
     assert checked["mode"] == "check" and "phase" not in checked
     assert "mode" not in run and "phase" not in run
     # Loading failures are not type-time failures either.
-    for source in ('[', '{"$call": ["import", "std:no_such_module"]}'):
+    for source in ('[', '{"!call": ["import", "std:no_such_module"]}'):
         checked = state(h, "check", source)
         assert checked["mode"] == "check" and "phase" not in checked
         assert "phase" not in checked["errors"][0]

@@ -6,13 +6,13 @@ from tests.suites.contracts import checked
 
 def verify(h):
     def call(actor, *args):
-        return {"$call": [actor, *args]}
+        return {"!call": [actor, *args]}
 
     def ref(name):
-        return {"$ref": name}
+        return {"!ref": name}
 
     def literal(value):
-        return call("literal", {"$literal": value})
+        return call("literal", {"!literal": value})
 
     number = call("union", "integer", "float")
     cases = [
@@ -50,8 +50,8 @@ def verify(h):
     for size in (32, 128):
         cases.append((f"wide_numeric_list_{size}", literal([1] * size),
                       call("list_of", number), [1.0] * size, True))
-    source = {name: call("list", call("is", {"$literal": witness}, candidate),
-                         call("is", {"$literal": witness}, target), call("subtype", candidate, target))
+    source = {name: call("list", call("is", {"!literal": witness}, candidate),
+                         call("is", {"!literal": witness}, target), call("subtype", candidate, target))
               for name, candidate, target, witness, _ in cases}
     results = checked(h, json.dumps(source))
     for name, _, _, _, expected in cases:

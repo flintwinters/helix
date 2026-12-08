@@ -110,7 +110,7 @@ def verify(h):
                 return result, state
 
             def call(operation, request):
-                return json.dumps({'$call': ['effect', operation, {'$literal': request}]}, ensure_ascii=False)
+                return json.dumps({'!call': ['effect', operation, {'!literal': request}]}, ensure_ascii=False)
 
             def ok(request, *flags, operation='ssh_command'):
                 result, state = run(call(operation, request), *flags)
@@ -239,8 +239,8 @@ def verify(h):
             assert runtime and os.access(runtime, os.W_OK), 'ssh_host connection-reuse checks need a writable XDG_RUNTIME_DIR on a local filesystem'
             control_parent = Path(tempfile.mkdtemp(dir=runtime, prefix='helix-ssh-'))
             control = control_parent / 'control'
-            one = {'$call': ['effect', 'ssh_command', {'$literal': {'host': 'box', 'program': 'id', 'args': ['-un']}}]}
-            two = json.dumps({'$call': ['list', one, one, one]})
+            one = {'!call': ['effect', 'ssh_command', {'!literal': {'host': 'box', 'program': 'id', 'args': ['-un']}}]}
+            two = json.dumps({'!call': ['list', one, one, one]})
             before_target = target.accepted()
             result, state = run(two, *grant(), '--ssh-control-dir', str(control))
             assert result.returncode == 0 and [r['stdout'] for r in state['root']] == [user + '\n'] * 3, (result.stderr, state)
@@ -255,8 +255,8 @@ def verify(h):
             result, state = run(two, *grant(), '--ssh-control-dir', str(control))
             assert result.returncode == 0 and list(control.iterdir()) == []
             # Two aliases for the same host with different grants cannot share authentication.
-            bad = {'$call': ['effect', 'ssh_command', {'$literal': {'host': 'other', 'program': 'true', 'args': []}}]}
-            mixed = json.dumps({'$call': ['list', one, bad]})
+            bad = {'!call': ['effect', 'ssh_command', {'!literal': {'host': 'other', 'program': 'true', 'args': []}}]}
+            mixed = json.dumps({'!call': ['list', one, bad]})
             result, state = run(mixed, *grant(), *grant(alias='other', identity=other_key), '--ssh-control-dir', str(control))
             assert result.returncode == 1 and state['error']['kind'] == 'ssh_auth', state
             assert list(control.iterdir()) == []
@@ -266,15 +266,15 @@ def verify(h):
 
             # Prerequisites: `std:ssh` observes gaps, bootstraps only through a caller-declared installer, and verifies.
             def library(expression):
-                source = json.dumps({'$call': ['let', {'s': {'$call': ['import', 'std:ssh']}}, expression]}, ensure_ascii=False)
+                source = json.dumps({'!call': ['let', {'s': {'!call': ['import', 'std:ssh']}}, expression]}, ensure_ascii=False)
                 result, state = run(source, *grant())
                 assert result.returncode == 0, (result.stderr, state)
                 return state['root']
 
             def helper(name, *arguments):
-                return {'$call': [f's.{name}', *arguments]}
+                return {'!call': [f's.{name}', *arguments]}
 
-            healthy, gapped = library({'$call': ['list', helper('check', 'box', None, []),
+            healthy, gapped = library({'!call': ['list', helper('check', 'box', None, []),
                                                  helper('check', 'box', 'root', ['helix-no-such-tool'])]})
             assert healthy == {'host': 'box', 'ok': True, 'missing': []}, healthy
             assert gapped['ok'] is False and 'helix-no-such-tool' in gapped['missing'] and set(gapped['missing']) <= {'helix-no-such-tool', 'sudo'}, gapped
@@ -283,7 +283,7 @@ def verify(h):
             install = {'program': 'sh', 'args': ['-c', 'mkdir -p "$1" && printf "#!/bin/sh\\n" > "$2" && chmod +x "$2"', 'install', str(toolbox), str(tool)]}
             nothing = {'program': 'true', 'args': []}
             def bootstrap(installer):
-                return library(helper('bootstrap', 'box', None, [{'$literal': str(tool)}], {'$literal': installer}))
+                return library(helper('bootstrap', 'box', None, [{'!literal': str(tool)}], {'!literal': installer}))
             assert not tool.exists()
             reply = bootstrap(nothing)
             assert reply['ok'] is False and reply['changed'] is True and reply['missing'] == [str(tool)] and reply['installer']['code'] == 0, reply
@@ -293,12 +293,12 @@ def verify(h):
             reply = bootstrap(install)
             assert reply == {'host': 'box', 'ok': True, 'changed': False, 'missing': [], 'installer': None}, reply
             # A prerequisite check that cannot reach the host is an error, never an empty gap list.
-            result, state = run(json.dumps({'$call': ['let', {'s': {'$call': ['import', 'std:ssh']}}, helper('check', 'box', None, [])]}), *grant(identity=other_key))
+            result, state = run(json.dumps({'!call': ['let', {'s': {'!call': ['import', 'std:ssh']}}, helper('check', 'box', None, [])]}), *grant(identity=other_key))
             assert result.returncode == 1 and state['error']['kind'] == 'ssh_auth', state
 
             # `std:ssh.tools` is exactly what the SSH file effects invoke remotely: against a server whose remote PATH holds only
             # those tools a write/read round trip works, and withholding any one breaks it (and `check` names it).
-            tools = library({'$ref': 's.tools'})
+            tools = library({'!ref': 's.tools'})
             toolsdir = base / 'tools'
             toolsdir.mkdir()
             def provide(name):
@@ -313,9 +313,9 @@ def verify(h):
                 assert reply['stdout'] == f'{toolsdir}\n', ('sshd did not restrict the remote PATH', reply)
                 written = base / 'restricted-file'
                 def round_trip():
-                    result, state = run(json.dumps({'$call': ['list',
-                        {'$call': ['effect', 'ssh_file_write', {'$literal': {'host': 'box', 'path': str(written), 'text': 'tools'}}]},
-                        {'$call': ['effect', 'ssh_file_read', {'$literal': {'host': 'box', 'path': str(written)}}]}]}), *narrow)
+                    result, state = run(json.dumps({'!call': ['list',
+                        {'!call': ['effect', 'ssh_file_write', {'!literal': {'host': 'box', 'path': str(written), 'text': 'tools'}}]},
+                        {'!call': ['effect', 'ssh_file_read', {'!literal': {'host': 'box', 'path': str(written)}}]}]}), *narrow)
                     return result.returncode == 0 and state['root'] == [None, 'tools']
                 assert round_trip(), f'the SSH file effects need a remote tool missing from std:ssh.tools {tools}'
                 def leftovers():
@@ -332,7 +332,7 @@ def verify(h):
                     else:
                         assert not round_trip(), f'withholding {name} did not break the SSH file effects; drop it from std:ssh.tools'
                     if name != 'sh':
-                        result, state = run(json.dumps({'$call': ['let', {'s': {'$call': ['import', 'std:ssh']}}, helper('check', 'box', None, [])]}), *narrow)
+                        result, state = run(json.dumps({'!call': ['let', {'s': {'!call': ['import', 'std:ssh']}}, helper('check', 'box', None, [])]}), *narrow)
                         assert result.returncode == 0 and state['root']['missing'] == [name], (name, state)
                     provide(name)
                 # With `rm` present, the same failed write cleans up after itself.

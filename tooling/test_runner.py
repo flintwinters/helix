@@ -237,9 +237,9 @@ class TestContext:
 
     def mutations(self, source: str):
         """Generate damaged inputs in Helix, keeping generator failures host-visible."""
-        program = dump_yaml({"$call": ["let", {
-            "fuzz": {"$call": ["import", "std:fuzz"]},
-        }, {"$call": ["fuzz.plan", source]}]})
+        program = dump_yaml({"!call": ["let", {
+            "fuzz": {"!call": ["import", "std:fuzz"]},
+        }, {"!call": ["fuzz.plan", source]}]})
         result = self.helix("run", "-", stdin=program)
         problem = self.malformed_state(result.stdout, result.returncode)
         if problem is None and (result.returncode != 0 or result.stderr):
