@@ -22,8 +22,13 @@
   (`eval/lexical.rs`), which builds a throwaway `Evaluator` to resolve names and keeps its own
   parameter-shadowing walk beside `graph/scope.rs`.
 - `graph/http.rs` validates runtime `Function`/`Value` data inside the source-graph module.
+- Every transition in `Vm::advance_with` (`vm.rs`) calls `snapshot::validate::next`, so
+  continuation invariants needed by ordinary execution are owned by the restoration module.
+  Move those checks to evaluator-owned validation shared with restoration; retain the check at
+  transition time because edited continuations can produce incompatible results several steps
+  after restore. Decoder-specific structural checks can remain with snapshots.
 - `model.rs` declares state types with crate-visible fields while their behavior lives in `eval`,
-  `vm`, `inspect` and `snapshot`, which is what permits the writes above.
+  `vm`, `inspect` and `snapshot`, leaving state invariants unenforced at module boundaries.
 
 ## Duplicated implementations
 
