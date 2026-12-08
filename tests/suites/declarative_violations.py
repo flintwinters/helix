@@ -6,7 +6,7 @@ from tests.suites.contracts import checked
 
 
 def call(actor, *args):
-    return {"$call": [actor, *args]}
+    return {"!call": [actor, *args]}
 
 
 def verify(h):
@@ -29,13 +29,13 @@ def verify(h):
     source = {
         "positive": call("fn", ["x"], False),
         "broken": call("fn", ["x"], 1),
-        "port": call("refine", "integer", {"$ref": "positive"}),
-        "bad": call("refine", "integer", {"$ref": "broken"}),
-        "rejected": call("violations", 0, {"$ref": "port"}),
-        "fault": call("try", call("violations", 1, {"$ref": "bad"}), call("fn", ["e"], {"$ref": "e"})),
-        "base": call("violations", "outside", {"$ref": "bad"}),
-        "union": call("try", call("violations", 1, call("union", {"$ref": "bad"}, "integer")), call("fn", ["e"], {"$ref": "e"})),
-        "skipped": call("violations", 1, call("union", "integer", {"$ref": "bad"})),
+        "port": call("refine", "integer", {"!ref": "positive"}),
+        "bad": call("refine", "integer", {"!ref": "broken"}),
+        "rejected": call("violations", 0, {"!ref": "port"}),
+        "fault": call("try", call("violations", 1, {"!ref": "bad"}), call("fn", ["e"], {"!ref": "e"})),
+        "base": call("violations", "outside", {"!ref": "bad"}),
+        "union": call("try", call("violations", 1, call("union", {"!ref": "bad"}, "integer")), call("fn", ["e"], {"!ref": "e"})),
+        "skipped": call("violations", 1, call("union", "integer", {"!ref": "bad"})),
     }
     root = checked(h, json.dumps(source))
     for key, rule, path in (("rejected", "refinement", "/positive"),
@@ -56,4 +56,4 @@ def verify(h):
         result = h.helix("run", "-", stdin=json.dumps(call(actor, 1, call("refine", "integer", call("fn", ["x"], 7)))))
         assert result.returncode == 1 and h.malformed_state(result.stdout, 1) is None, result
         error = yaml.safe_load(result.stdout)["error"]
-        assert error["kind"] == "predicate" and error["reference"] == ["$call", 2, "$call", 2], error
+        assert error["kind"] == "predicate" and error["reference"] == ["!call", 2, "!call", 2], error

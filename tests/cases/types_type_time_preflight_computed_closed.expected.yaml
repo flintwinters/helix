@@ -5,13 +5,13 @@ error:
   message: "`div` by zero"
   phase: type
   reference:
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 0
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 1
 phase: type
 status: error

@@ -7,11 +7,11 @@ from tests.suites.contracts import checked
 
 
 def call(name, *args):
-    return {"$call": [name, *args]}
+    return {"!call": [name, *args]}
 
 
 def literal(value):
-    return {"$literal": value}
+    return {"!literal": value}
 
 
 def program(expression):

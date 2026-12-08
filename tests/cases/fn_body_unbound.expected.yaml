@@ -12,8 +12,8 @@ error:
   message: "unbound symbol `missing`"
   reference:
     - f
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 2
 status: error

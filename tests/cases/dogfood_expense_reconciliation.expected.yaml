@@ -7,129 +7,129 @@ objects:
             - total_by_account
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - expected_rows
           - actual_rows
-        - "$call":
+        - "!call":
             - let
             - accounts:
-                "$call":
+                "!call":
                   - concat
-                  - "$call":
+                  - "!call":
                       - keys
-                      - "$ref": expected
-                  - "$call":
+                      - "!ref": expected
+                  - "!call":
                       - filter
-                      - "$call":
+                      - "!call":
                           - fn
                           - - account
-                          - "$call":
+                          - "!call":
                               - not
-                              - "$call":
+                              - "!call":
                                   - has
-                                  - "$ref": expected
-                                  - "$ref": account
-                      - "$call":
+                                  - "!ref": expected
+                                  - "!ref": account
+                      - "!call":
                           - keys
-                          - "$ref": actual
+                          - "!ref": actual
               actual:
-                "$call":
+                "!call":
                   - total_by_account
-                  - "$ref": actual_rows
+                  - "!ref": actual_rows
               differences:
-                "$call":
+                "!call":
                   - filter
-                  - "$call":
+                  - "!call":
                       - fn
                       - - account
-                      - "$call":
+                      - "!call":
                           - or
-                          - "$call":
+                          - "!call":
                               - not
-                              - "$call":
+                              - "!call":
                                   - has
-                                  - "$ref": expected
-                                  - "$ref": account
-                          - "$call":
+                                  - "!ref": expected
+                                  - "!ref": account
+                          - "!call":
                               - not
-                              - "$call":
+                              - "!call":
                                   - has
-                                  - "$ref": actual
-                                  - "$ref": account
-                          - "$call":
+                                  - "!ref": actual
+                                  - "!ref": account
+                          - "!call":
                               - ne
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": expected
-                                  - "$ref": account
+                                  - "!ref": expected
+                                  - "!ref": account
                                   - 0
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": actual
-                                  - "$ref": account
+                                  - "!ref": actual
+                                  - "!ref": account
                                   - 0
-                  - "$ref": accounts
+                  - "!ref": accounts
               expected:
-                "$call":
+                "!call":
                   - total_by_account
-                  - "$ref": expected_rows
-            - "$call":
+                  - "!ref": expected_rows
+            - "!call":
                 - map
-                - "$call":
+                - "!call":
                     - fn
                     - - account
-                    - "$call":
+                    - "!call":
                         - set
-                        - "$call":
+                        - "!call":
                             - set
-                            - "$call":
+                            - "!call":
                                 - set
-                                - "$call":
+                                - "!call":
                                     - set
-                                    - "$call":
+                                    - "!call":
                                         - set
-                                        - "$call":
+                                        - "!call":
                                             - set
                                             - {}
                                             - account
-                                            - "$ref": account
+                                            - "!ref": account
                                         - in_ledger
-                                        - "$call":
+                                        - "!call":
                                             - has
-                                            - "$ref": expected
-                                            - "$ref": account
+                                            - "!ref": expected
+                                            - "!ref": account
                                     - in_statement
-                                    - "$call":
+                                    - "!call":
                                         - has
-                                        - "$ref": actual
-                                        - "$ref": account
+                                        - "!ref": actual
+                                        - "!ref": account
                                 - expected_cents
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": expected
-                                    - "$ref": account
+                                    - "!ref": expected
+                                    - "!ref": account
                                     - 0
                             - actual_cents
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": actual
-                                - "$ref": account
+                                - "!ref": actual
+                                - "!ref": account
                                 - 0
                         - delta_cents
-                        - "$call":
+                        - "!call":
                             - sub
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": actual
-                                - "$ref": account
+                                - "!ref": actual
+                                - "!ref": account
                                 - 0
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": expected
-                                - "$ref": account
+                                - "!ref": expected
+                                - "!ref": account
                                 - 0
-                - "$ref": differences
+                - "!ref": differences
     environment: []
     kind: function
     location:
@@ -141,39 +141,39 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - rows
-        - "$call":
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - acc
                   - row
-                - "$call":
+                - "!call":
                     - let
                     - account:
-                        "$call":
+                        "!call":
                           - get
-                          - "$ref": row
+                          - "!ref": row
                           - account
-                    - "$call":
+                    - "!call":
                         - set
-                        - "$ref": acc
-                        - "$ref": account
-                        - "$call":
+                        - "!ref": acc
+                        - "!ref": account
+                        - "!call":
                             - add
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": acc
-                                - "$ref": account
+                                - "!ref": acc
+                                - "!ref": account
                                 - 0
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": row
+                                - "!ref": row
                                 - cents
             - {}
-            - "$ref": rows
+            - "!ref": rows
     environment: []
     kind: function
     location:
@@ -187,17 +187,17 @@ objects:
     sources:
       - code:
           balanced:
-            "$call":
+            "!call":
               - reconcile
-              - "$ref": ledger
-              - "$ref": ledger
+              - "!ref": ledger
+              - "!ref": ledger
           discrepancies:
-            "$call":
+            "!call":
               - reconcile
-              - "$ref": ledger
-              - "$ref": statement
+              - "!ref": ledger
+              - "!ref": statement
           empty:
-            "$call":
+            "!call":
               - reconcile
               - []
               - []
@@ -215,129 +215,129 @@ objects:
             - account: placeholder
               cents: 0
           reconcile:
-            "$call":
+            "!call":
               - fn
               - - expected_rows
                 - actual_rows
-              - "$call":
+              - "!call":
                   - let
                   - accounts:
-                      "$call":
+                      "!call":
                         - concat
-                        - "$call":
+                        - "!call":
                             - keys
-                            - "$ref": expected
-                        - "$call":
+                            - "!ref": expected
+                        - "!call":
                             - filter
-                            - "$call":
+                            - "!call":
                                 - fn
                                 - - account
-                                - "$call":
+                                - "!call":
                                     - not
-                                    - "$call":
+                                    - "!call":
                                         - has
-                                        - "$ref": expected
-                                        - "$ref": account
-                            - "$call":
+                                        - "!ref": expected
+                                        - "!ref": account
+                            - "!call":
                                 - keys
-                                - "$ref": actual
+                                - "!ref": actual
                     actual:
-                      "$call":
+                      "!call":
                         - total_by_account
-                        - "$ref": actual_rows
+                        - "!ref": actual_rows
                     differences:
-                      "$call":
+                      "!call":
                         - filter
-                        - "$call":
+                        - "!call":
                             - fn
                             - - account
-                            - "$call":
+                            - "!call":
                                 - or
-                                - "$call":
+                                - "!call":
                                     - not
-                                    - "$call":
+                                    - "!call":
                                         - has
-                                        - "$ref": expected
-                                        - "$ref": account
-                                - "$call":
+                                        - "!ref": expected
+                                        - "!ref": account
+                                - "!call":
                                     - not
-                                    - "$call":
+                                    - "!call":
                                         - has
-                                        - "$ref": actual
-                                        - "$ref": account
-                                - "$call":
+                                        - "!ref": actual
+                                        - "!ref": account
+                                - "!call":
                                     - ne
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": expected
-                                        - "$ref": account
+                                        - "!ref": expected
+                                        - "!ref": account
                                         - 0
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": actual
-                                        - "$ref": account
+                                        - "!ref": actual
+                                        - "!ref": account
                                         - 0
-                        - "$ref": accounts
+                        - "!ref": accounts
                     expected:
-                      "$call":
+                      "!call":
                         - total_by_account
-                        - "$ref": expected_rows
-                  - "$call":
+                        - "!ref": expected_rows
+                  - "!call":
                       - map
-                      - "$call":
+                      - "!call":
                           - fn
                           - - account
-                          - "$call":
+                          - "!call":
                               - set
-                              - "$call":
+                              - "!call":
                                   - set
-                                  - "$call":
+                                  - "!call":
                                       - set
-                                      - "$call":
+                                      - "!call":
                                           - set
-                                          - "$call":
+                                          - "!call":
                                               - set
-                                              - "$call":
+                                              - "!call":
                                                   - set
                                                   - {}
                                                   - account
-                                                  - "$ref": account
+                                                  - "!ref": account
                                               - in_ledger
-                                              - "$call":
+                                              - "!call":
                                                   - has
-                                                  - "$ref": expected
-                                                  - "$ref": account
+                                                  - "!ref": expected
+                                                  - "!ref": account
                                           - in_statement
-                                          - "$call":
+                                          - "!call":
                                               - has
-                                              - "$ref": actual
-                                              - "$ref": account
+                                              - "!ref": actual
+                                              - "!ref": account
                                       - expected_cents
-                                      - "$call":
+                                      - "!call":
                                           - get
-                                          - "$ref": expected
-                                          - "$ref": account
+                                          - "!ref": expected
+                                          - "!ref": account
                                           - 0
                                   - actual_cents
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": actual
-                                      - "$ref": account
+                                      - "!ref": actual
+                                      - "!ref": account
                                       - 0
                               - delta_cents
-                              - "$call":
+                              - "!call":
                                   - sub
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": actual
-                                      - "$ref": account
+                                      - "!ref": actual
+                                      - "!ref": account
                                       - 0
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": expected
-                                      - "$ref": account
+                                      - "!ref": expected
+                                      - "!ref": account
                                       - 0
-                      - "$ref": differences
+                      - "!ref": differences
           statement:
             - account: hosting
               cents: 2000
@@ -348,39 +348,39 @@ objects:
             - account: new_zero
               cents: 0
           total_by_account:
-            "$call":
+            "!call":
               - fn
               - - rows
-              - "$call":
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - acc
                         - row
-                      - "$call":
+                      - "!call":
                           - let
                           - account:
-                              "$call":
+                              "!call":
                                 - get
-                                - "$ref": row
+                                - "!ref": row
                                 - account
-                          - "$call":
+                          - "!call":
                               - set
-                              - "$ref": acc
-                              - "$ref": account
-                              - "$call":
+                              - "!ref": acc
+                              - "!ref": account
+                              - "!call":
                                   - add
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": acc
-                                      - "$ref": account
+                                      - "!ref": acc
+                                      - "!ref": account
                                       - 0
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": row
+                                      - "!ref": row
                                       - cents
                   - {}
-                  - "$ref": rows
+                  - "!ref": rows
         source: "<root>"
 root:
   balanced: []

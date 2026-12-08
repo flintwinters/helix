@@ -8,15 +8,15 @@ from tooling.source_format import SourceLoader
 
 def verify(h):
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def ref(name):
-        return {'$ref': name}
+        return {'!ref': name}
 
     explicit = {'package_version': 'pinned-test-version', 'server_name': 'helix.local', 'content': 'Hello\n'}
     complete = {**explicit, 'port': 8080, 'state': 'present'}
     fixture = yaml.load((h.root / 'tests/cases/nginx_planning.yaml').read_text(), SourceLoader)
-    empty = fixture['$call'][1]['empty']
+    empty = fixture['!call'][1]['empty']
     bindings = {'nginx': call('import', 'std:nginx'),
                 'site': call('inherit', 'site', [ref('nginx.configuration')], explicit)}
     report = checked(h, json.dumps(call('let', bindings, {

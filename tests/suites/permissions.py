@@ -26,13 +26,13 @@ def verify(h):
                 assert error["kind"] == "permission", error
                 assert error["reference"][-1] == 1 and error["line"] >= 1, error
             return state
-        run('{"m": {"$call": ["import", "std:math"]}, "r": {"$call": ["m.square", 3]}}', "-", 0)
-        run('{"m": {"$call": ["import", "local.yaml"]}}', "-", 1)
-        assert run('{"m": {"$call": ["import", "local.yaml"]}}', allowed, 0)["root"]["m"]["value"] == 42
-        run('{"m": {"$call": ["import", "../allowed-sibling/secret.yaml"]}}', allowed, 1)
-        run(f'''{{"m": {{"$call": ["import", "{sibling / 'secret.yaml'}"]}}}}''', allowed, 1)
+        run('{"m": {"!call": ["import", "std:math"]}, "r": {"!call": ["m.square", 3]}}', "-", 0)
+        run('{"m": {"!call": ["import", "local.yaml"]}}', "-", 1)
+        assert run('{"m": {"!call": ["import", "local.yaml"]}}', allowed, 0)["root"]["m"]["value"] == 42
+        run('{"m": {"!call": ["import", "../allowed-sibling/secret.yaml"]}}', allowed, 1)
+        run(f'''{{"m": {{"!call": ["import", "{sibling / 'secret.yaml'}"]}}}}''', allowed, 1)
         (allowed / "escape.yaml").symlink_to(sibling / "secret.yaml")
-        run('{"m": {"$call": ["import", "escape.yaml"]}}', allowed, 1)
+        run('{"m": {"!call": ["import", "escape.yaml"]}}', allowed, 1)
         package = allowed / "package"
         package.mkdir()
         entrypoint = package / "main.yaml"
@@ -42,12 +42,12 @@ def verify(h):
         entrypoint.unlink()
         entrypoint.symlink_to(sibling / "secret.yaml")
         run('m: !call [import, package]', allowed, 1)
-        (allowed / "local.yaml").write_text('{"m": {"$call": ["import", "../allowed-sibling/secret.yaml"]}}')
-        error = run('{"m": {"$call": ["import", "local.yaml"]}}', allowed, 1)["error"]
+        (allowed / "local.yaml").write_text('{"m": {"!call": ["import", "../allowed-sibling/secret.yaml"]}}')
+        error = run('{"m": {"!call": ["import", "local.yaml"]}}', allowed, 1)["error"]
         assert error["file"].endswith("local.yaml"), error
         # Literal imports are linked even in branches/functions that are never called.
-        run('{"f": {"$call": ["fn", [], {"$call": ["import", "../allowed-sibling/secret.yaml"]}]}}', allowed, 1)
+        run('{"f": {"!call": ["fn", [], {"!call": ["import", "../allowed-sibling/secret.yaml"]}]}}', allowed, 1)
         # Each launch has its own policy; a prior allowed launch cannot grant later access.
         (allowed / "local.yaml").write_text("42")
-        run('{"m": {"$call": ["import", "local.yaml"]}}', allowed, 0)
-        run('{"m": {"$call": ["import", "local.yaml"]}}', "-", 1)
+        run('{"m": {"!call": ["import", "local.yaml"]}}', allowed, 0)
+        run('{"m": {"!call": ["import", "local.yaml"]}}', "-", 1)

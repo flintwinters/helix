@@ -14,7 +14,7 @@ error:
   phase: type
   reference:
     - bad
-    - "$call"
+    - "!call"
     - 1
 phase: type
 status: error

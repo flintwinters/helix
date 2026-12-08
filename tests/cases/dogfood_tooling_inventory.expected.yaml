@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,18 +14,18 @@ annotations:
     target:
       path:
         - empty
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -34,23 +34,23 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - groups
-        - "$call"
+        - "!call"
         - 1
       source: tests/cases/../../tooling/inventory.yaml
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -60,12 +60,12 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - groups
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/inventory.yaml
     type: function
@@ -74,57 +74,57 @@ annotations:
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
           - groups
-          - "$call"
+          - "!call"
           - 2
         source: tests/cases/../../tooling/inventory.yaml
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/inventory.yaml
     kind: result
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/inventory.yaml
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -133,7 +133,7 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -148,11 +148,11 @@ annotations:
         path: README.md
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -161,12 +161,12 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - groups
-        - "$call"
+        - "!call"
         - 1
       source: tests/cases/../../tooling/inventory.yaml
     type: list
@@ -181,11 +181,11 @@ annotations:
         path: README.md
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -195,12 +195,12 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - groups
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/inventory.yaml
     type: function
@@ -209,28 +209,28 @@ annotations:
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
           - groups
-          - "$call"
+          - "!call"
           - 2
         source: tests/cases/../../tooling/inventory.yaml
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
@@ -248,18 +248,18 @@ annotations:
           path: std/group.yaml
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - report
-          - "$call"
+          - "!call"
           - 3
         source: tests/cases/../../tooling/inventory.yaml
     kind: result
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 2
       source: tests/cases/../../tooling/inventory.yaml
     type: list
@@ -281,39 +281,39 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - key
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - groups
                   - item
-                - "$call":
+                - "!call":
                     - let
                     - name:
-                        "$call":
+                        "!call":
                           - key
-                          - "$ref": item
-                    - "$call":
+                          - "!ref": item
+                    - "!call":
                         - set
-                        - "$ref": groups
-                        - "$ref": name
-                        - "$call":
+                        - "!ref": groups
+                        - "!ref": name
+                        - "!call":
                             - append
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": groups
-                                - "$ref": name
+                                - "!ref": groups
+                                - "!ref": name
                                 - []
-                            - "$ref": item
+                            - "!ref": item
             - {}
-            - "$ref": xs
-        - "$ref": map
+            - "!ref": xs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -330,58 +330,58 @@ objects:
             - by
           source: "std:group"
     code:
-      "$call":
+      "!call":
         - fn
         - - - files
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - let
             - groups:
-                "$call":
+                "!call":
                   - group.by
-                  - "$ref": files
-                  - "$call":
+                  - "!ref": files
+                  - "!call":
                       - fn
                       - - file
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": file
+                          - "!ref": file
                           - directory
-            - "$call":
+            - "!call":
                 - map
-                - "$call":
+                - "!call":
                     - fn
                     - - directory
-                    - "$call":
+                    - "!call":
                         - let
                         - members:
-                            "$call":
+                            "!call":
                               - get
-                              - "$ref": groups
-                              - "$ref": directory
-                        - "$call":
+                              - "!ref": groups
+                              - "!ref": directory
+                        - "!call":
                             - dict
                             - directory
-                            - "$ref": directory
+                            - "!ref": directory
                             - count
-                            - "$call":
+                            - "!call":
                                 - len
-                                - "$ref": members
+                                - "!ref": members
                             - files
-                            - "$call":
+                            - "!call":
                                 - map
-                                - "$call":
+                                - "!call":
                                     - fn
                                     - - file
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": file
+                                        - "!ref": file
                                         - path
-                                - "$ref": members
-                - "$call":
+                                - "!ref": members
+                - "!call":
                     - keys
-                    - "$ref": groups
-        - "$ref": list
+                    - "!ref": groups
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -395,7 +395,7 @@ objects:
     sources:
       - code:
           empty:
-            "$call":
+            "!call":
               - shim.report
               - []
           files:
@@ -408,126 +408,126 @@ objects:
             - directory: "."
               path: README.md
           order:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - map
-                      - "$call":
+                      - "!call":
                           - fn
                           - - row
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": row
+                              - "!ref": row
                               - directory
-                      - "$ref": report
+                      - "!ref": report
                   - - "."
                     - src
                     - std
           report:
-            "$call":
+            "!call":
               - shim.report
-              - "$ref": files
+              - "!ref": files
           shim:
-            "$call":
+            "!call":
               - import
               - "../../tooling/inventory.yaml"
         source: "<root>"
       - code:
           group:
-            "$call":
+            "!call":
               - import
               - "std:group"
           report:
-            "$call":
+            "!call":
               - fn
               - - - files
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - let
                   - groups:
-                      "$call":
+                      "!call":
                         - group.by
-                        - "$ref": files
-                        - "$call":
+                        - "!ref": files
+                        - "!call":
                             - fn
                             - - file
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": file
+                                - "!ref": file
                                 - directory
-                  - "$call":
+                  - "!call":
                       - map
-                      - "$call":
+                      - "!call":
                           - fn
                           - - directory
-                          - "$call":
+                          - "!call":
                               - let
                               - members:
-                                  "$call":
+                                  "!call":
                                     - get
-                                    - "$ref": groups
-                                    - "$ref": directory
-                              - "$call":
+                                    - "!ref": groups
+                                    - "!ref": directory
+                              - "!call":
                                   - dict
                                   - directory
-                                  - "$ref": directory
+                                  - "!ref": directory
                                   - count
-                                  - "$call":
+                                  - "!call":
                                       - len
-                                      - "$ref": members
+                                      - "!ref": members
                                   - files
-                                  - "$call":
+                                  - "!call":
                                       - map
-                                      - "$call":
+                                      - "!call":
                                           - fn
                                           - - file
-                                          - "$call":
+                                          - "!call":
                                               - get
-                                              - "$ref": file
+                                              - "!ref": file
                                               - path
-                                      - "$ref": members
-                      - "$call":
+                                      - "!ref": members
+                      - "!call":
                           - keys
-                          - "$ref": groups
-              - "$ref": list
+                          - "!ref": groups
+              - "!ref": list
         source: tests/cases/../../tooling/inventory.yaml
       - code:
           by:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - key
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - groups
                         - item
-                      - "$call":
+                      - "!call":
                           - let
                           - name:
-                              "$call":
+                              "!call":
                                 - key
-                                - "$ref": item
-                          - "$call":
+                                - "!ref": item
+                          - "!call":
                               - set
-                              - "$ref": groups
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": groups
+                              - "!ref": name
+                              - "!call":
                                   - append
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": groups
-                                      - "$ref": name
+                                      - "!ref": groups
+                                      - "!ref": name
                                       - []
-                                  - "$ref": item
+                                  - "!ref": item
                   - {}
-                  - "$ref": xs
-              - "$ref": map
+                  - "!ref": xs
+              - "!ref": map
         source: "std:group"
 root:
   empty: []

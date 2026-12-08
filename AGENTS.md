@@ -39,8 +39,8 @@ judged by recorded agent behavior.
 ## Architecture and authoritative entrypoints
 
 - [LANGUAGE.md](LANGUAGE.md) owns syntax and execution semantics. Write source only with
-  `!call`/`!ref`/`!literal` tags; `{$call: ...}` maps are only the normalized form
-  (JSON, error paths, inspection), and the static suite rejects them in written YAML.
+  `!call`/`!ref`/`!literal` tags; `{"!call": ...}` maps are only the normalized form
+  (JSON, error paths, inspection; `$call`-style keys are accepted aliases), and the static suite rejects them in written YAML.
   [src/model.rs](src/model.rs), [src/graph.rs](src/graph.rs) and
   [src/eval.rs](src/eval.rs) lead into the immutable model and iterative evaluator.
 - Speed work must keep the YAML nature. Any lowered representation `L` needs a readback

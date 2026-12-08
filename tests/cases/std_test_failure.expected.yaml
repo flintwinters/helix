@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - suite
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -15,9 +15,9 @@ annotations:
     target:
       path:
         - result
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -28,9 +28,9 @@ annotations:
           location:
             path:
               - result
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
               - 0
               - run
@@ -41,20 +41,20 @@ annotations:
           location:
             path:
               - result
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
               - 1
               - run
             source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -64,12 +64,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -80,20 +80,20 @@ annotations:
         location:
           path:
             - result
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
             - 0
             - run
           source: "<root>"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -103,13 +103,13 @@ annotations:
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: function
@@ -118,27 +118,27 @@ annotations:
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 0
           - run
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - capture
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -152,13 +152,13 @@ annotations:
             line: 12
             reference:
               - result
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
               - 0
               - run
-              - "$call"
+              - "!call"
               - 2
           - column: 64
             file: "std:test"
@@ -167,13 +167,13 @@ annotations:
             line: 9
             reference:
               - capture
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 4
-              - "$call"
+              - "!call"
               - 1
         column: 11
         data:
@@ -189,25 +189,25 @@ annotations:
         message: values differ
         reference:
           - equal
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
       outcome: failed
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -221,13 +221,13 @@ annotations:
             line: 12
             reference:
               - result
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
               - 0
               - run
-              - "$call"
+              - "!call"
               - 2
           - column: 64
             file: "std:test"
@@ -236,13 +236,13 @@ annotations:
             line: 9
             reference:
               - capture
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 4
-              - "$call"
+              - "!call"
               - 1
         column: 11
         data:
@@ -258,20 +258,20 @@ annotations:
         message: values differ
         reference:
           - equal
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
       input: ~
       name: deliberate_mismatch
       outcome: failed
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -281,12 +281,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - results
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -297,20 +297,20 @@ annotations:
         location:
           path:
             - result
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
             - 1
             - run
           source: "<root>"
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -320,13 +320,13 @@ annotations:
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: function
@@ -335,27 +335,27 @@ annotations:
       location:
         path:
           - result
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 1
           - run
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - capture
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - capture
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -364,18 +364,18 @@ annotations:
       value: ~
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - case
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - case
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -386,11 +386,11 @@ annotations:
       value: ~
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -399,12 +399,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - failures
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -418,13 +418,13 @@ annotations:
             line: 12
             reference:
               - result
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 1
               - 0
               - run
-              - "$call"
+              - "!call"
               - 2
           - column: 64
             file: "std:test"
@@ -433,13 +433,13 @@ annotations:
             line: 9
             reference:
               - capture
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 4
-              - "$call"
+              - "!call"
               - 1
         column: 11
         data:
@@ -455,38 +455,38 @@ annotations:
         message: values differ
         reference:
           - equal
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
       input: ~
       name: deliberate_mismatch
       outcome: failed
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - is_failure
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -495,12 +495,12 @@ annotations:
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - failures
-        - "$call"
+        - "!call"
         - 1
       source: "std:test"
     type: map
@@ -511,36 +511,36 @@ annotations:
       value: ~
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - is_failure
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - is_failure
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - suite
-          - "$call"
+          - "!call"
           - 3
         source: "std:test"
     kind: result
     target:
       path:
         - suite
-        - "$call"
+        - "!call"
         - 2
       source: "std:test"
     type: map
@@ -557,13 +557,13 @@ annotations:
                 line: 12
                 reference:
                   - result
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 1
                   - 0
                   - run
-                  - "$call"
+                  - "!call"
                   - 2
               - column: 64
                 file: "std:test"
@@ -572,13 +572,13 @@ annotations:
                 line: 9
                 reference:
                   - capture
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 4
-                  - "$call"
+                  - "!call"
                   - 1
             column: 11
             data:
@@ -594,9 +594,9 @@ annotations:
             message: values differ
             reference:
               - equal
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 3
           input: ~
           name: deliberate_mismatch
@@ -608,11 +608,11 @@ annotations:
       total: 2
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - require_pass
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -621,7 +621,7 @@ annotations:
     target:
       path:
         - result
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -638,13 +638,13 @@ annotations:
                 line: 12
                 reference:
                   - result
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 1
                   - 0
                   - run
-                  - "$call"
+                  - "!call"
                   - 2
               - column: 64
                 file: "std:test"
@@ -653,13 +653,13 @@ annotations:
                 line: 9
                 reference:
                   - capture
-                  - "$call"
+                  - "!call"
                   - 2
-                  - "$call"
+                  - "!call"
                   - 1
-                  - "$call"
+                  - "!call"
                   - 4
-                  - "$call"
+                  - "!call"
                   - 1
             column: 11
             data:
@@ -675,9 +675,9 @@ annotations:
             message: values differ
             reference:
               - equal
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 3
           input: ~
           name: deliberate_mismatch
@@ -710,13 +710,13 @@ error:
               line: 12
               reference:
                 - result
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 1
                 - 0
                 - run
-                - "$call"
+                - "!call"
                 - 2
             - column: 64
               file: "std:test"
@@ -725,13 +725,13 @@ error:
               line: 9
               reference:
                 - capture
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 4
-                - "$call"
+                - "!call"
                 - 1
           column: 11
           data:
@@ -747,9 +747,9 @@ error:
           message: values differ
           reference:
             - equal
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 3
         input: ~
         name: deliberate_mismatch
@@ -765,8 +765,8 @@ error:
   message: suite contains failures
   reference:
     - require_pass
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 3
 status: error

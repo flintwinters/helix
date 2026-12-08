@@ -8,7 +8,7 @@ import yaml
 
 def execute(h, source, artifact):
     # Import from an explicit path so nested test-module imports remain file-relative.
-    program = (f'{{"t": {{"$call": ["import", "std:test"]}}, "cases": {{"$call": ["import", {json.dumps(str(source))}]}}, "report": {{"$call": ["t.require_pass", {{"$ref": "cases.report"}}]}}}}')
+    program = (f'{{"t": {{"!call": ["import", "std:test"]}}, "cases": {{"!call": ["import", {json.dumps(str(source))}]}}, "report": {{"!call": ["t.require_pass", {{"!ref": "cases.report"}}]}}}}')
     artifact.with_suffix('.input.yaml').write_text(program)
     result = h.helix('run', '-', stdin=program)
     artifact.with_suffix('.state.yaml').write_text(result.stdout)
@@ -44,7 +44,7 @@ def verify(h):
     with tempfile.TemporaryDirectory(dir=destination, prefix='runner-') as directory:
         source = Path(directory) / 'probe.yaml'
         for program, kind in [
-            ('{"t": {"$call": ["import", "std:test"]}, "report": {"$call": ["t.suite", [{"name": "failure", "run": {"$call": ["fn", [], {"$call": ["t.equal", 1, 2]}]}}, {"name": "later", "run": {"$call": ["fn", [], 42]}}]]}}', 'test_failure'),
+            ('{"t": {"!call": ["import", "std:test"]}, "report": {"!call": ["t.suite", [{"name": "failure", "run": {"!call": ["fn", [], {"!call": ["t.equal", 1, 2]}]}}, {"name": "later", "run": {"!call": ["fn", [], 42]}}]]}}', 'test_failure'),
             ('value: 42', 'unbound'),
             ('[', 'parse'),
         ]:

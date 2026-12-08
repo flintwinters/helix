@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,11 +14,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -27,11 +27,11 @@ annotations:
       "n": 1.0
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -40,11 +40,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -52,18 +52,18 @@ annotations:
       "n": 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -74,11 +74,11 @@ annotations:
         - extra
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -87,11 +87,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -102,11 +102,11 @@ annotations:
       z: ~
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -115,11 +115,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -130,18 +130,18 @@ annotations:
       z: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -161,11 +161,11 @@ annotations:
         - extra
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -174,11 +174,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -189,11 +189,11 @@ annotations:
       z: ~
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -202,11 +202,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -217,18 +217,18 @@ annotations:
       z: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -248,11 +248,11 @@ annotations:
         - extra
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -261,11 +261,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -276,11 +276,11 @@ annotations:
       z: ~
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -289,11 +289,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -304,18 +304,18 @@ annotations:
       z: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -335,11 +335,11 @@ annotations:
         - extra
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -348,11 +348,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -363,11 +363,11 @@ annotations:
       z: ~
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -376,11 +376,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -391,18 +391,18 @@ annotations:
       z: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -422,11 +422,11 @@ annotations:
         - extra
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -435,11 +435,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -451,11 +451,11 @@ annotations:
       z: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -464,11 +464,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
@@ -479,18 +479,18 @@ annotations:
       z: false
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map
@@ -501,11 +501,11 @@ annotations:
         - extra
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -514,11 +514,11 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:convergence"
     type: map
@@ -526,11 +526,11 @@ annotations:
       extra: keep
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -539,29 +539,29 @@ annotations:
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:convergence"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - compare
-          - "$call"
+          - "!call"
           - 3
         source: "std:diff"
     kind: result
     target:
       path:
         - compare
-        - "$call"
+        - "!call"
         - 2
       source: "std:diff"
     type: map

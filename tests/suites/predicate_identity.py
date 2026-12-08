@@ -6,10 +6,10 @@ from tests.suites.contracts import checked
 
 def verify(h):
     def call(actor, *args):
-        return {"$call": [actor, *args]}
+        return {"!call": [actor, *args]}
 
     def ref(name):
-        return {"$ref": name}
+        return {"!ref": name}
 
     def fn(params, body):
         return call("fn", params, body)

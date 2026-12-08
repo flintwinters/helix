@@ -2,10 +2,10 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - []
-        - "$call":
+        - "!call":
             - div
             - 1
             - 0
@@ -25,10 +25,10 @@ objects:
             - leaf
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - []
-        - "$call":
+        - "!call":
             - leaf
     environment: []
     kind: function
@@ -43,73 +43,73 @@ objects:
     sources:
       - code:
           caught:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - middle
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           leaf:
-            "$call":
+            "!call":
               - fn
               - []
-              - "$call":
+              - "!call":
                   - div
                   - 1
                   - 0
           middle:
-            "$call":
+            "!call":
               - fn
               - []
-              - "$call":
+              - "!call":
                   - leaf
           nested:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - try
-                  - "$call":
+                  - "!call":
                       - try
-                      - "$call":
+                      - "!call":
                           - raise
                           - original
                           - failure
                           - step: 3
-                      - "$call":
+                      - "!call":
                           - fn
                           - - e
-                          - "$call":
+                          - "!call":
                               - raise
-                              - "$ref": e
-                  - "$call":
+                              - "!ref": e
+                  - "!call":
                       - fn
                       - - e
-                      - "$call":
+                      - "!call":
                           - raise
-                          - "$ref": e
-              - "$call":
+                          - "!ref": e
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           reraised:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - try
-                  - "$call":
+                  - "!call":
                       - middle
-                  - "$call":
+                  - "!call":
                       - fn
                       - - e
-                      - "$call":
+                      - "!call":
                           - raise
-                          - "$ref": e
-              - "$call":
+                          - "!ref": e
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
         source: "<root>"
 root:
   caught:
@@ -120,7 +120,7 @@ root:
         line: 16
         reference:
           - middle
-          - "$call"
+          - "!call"
           - 2
       - column: 11
         function_column: 3
@@ -128,7 +128,7 @@ root:
         line: 4
         reference:
           - caught
-          - "$call"
+          - "!call"
           - 1
     column: 11
     kind: divide_by_zero
@@ -136,7 +136,7 @@ root:
     message: "`div` by zero"
     reference:
       - leaf
-      - "$call"
+      - "!call"
       - 2
   leaf:
     ref: object0
@@ -150,9 +150,9 @@ root:
         line: 29
         reference:
           - nested
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
     cause:
       calls:
@@ -162,11 +162,11 @@ root:
           line: 25
           reference:
             - nested
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 2
       cause:
         column: 19
@@ -177,11 +177,11 @@ root:
         message: failure
         reference:
           - nested
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
       column: 23
       data:
@@ -191,13 +191,13 @@ root:
       message: failure
       reference:
         - nested
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
     column: 19
     data:
@@ -207,11 +207,11 @@ root:
     message: failure
     reference:
       - nested
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
-      - "$call"
+      - "!call"
       - 2
   reraised:
     calls:
@@ -221,9 +221,9 @@ root:
         line: 42
         reference:
           - reraised
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
     cause:
       calls:
@@ -233,7 +233,7 @@ root:
           line: 16
           reference:
             - middle
-            - "$call"
+            - "!call"
             - 2
         - column: 15
           function_column: 3
@@ -241,9 +241,9 @@ root:
           line: 40
           reference:
             - reraised
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 1
       column: 11
       kind: divide_by_zero
@@ -251,7 +251,7 @@ root:
       message: "`div` by zero"
       reference:
         - leaf
-        - "$call"
+        - "!call"
         - 2
     column: 19
     kind: divide_by_zero
@@ -259,10 +259,10 @@ root:
     message: "`div` by zero"
     reference:
       - reraised
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
-      - "$call"
+      - "!call"
       - 2
 status: finished

@@ -2,10 +2,10 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - div
             - 1
             - 0
@@ -20,10 +20,10 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$ref": "n"
+        - "!ref": "n"
     environment: []
     kind: function
     location:
@@ -35,12 +35,12 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - gt
-            - "$ref": "n"
+            - "!ref": "n"
             - 0
     environment: []
     kind: function
@@ -55,128 +55,128 @@ objects:
     sources:
       - code:
           accepted:
-            "$call":
+            "!call":
               - violations
               - 1
-              - "$ref": rejects
+              - "!ref": rejects
           base_gates_predicate:
-            "$call":
+            "!call":
               - violations
               - x
-              - "$ref": raising
+              - "!ref": raising
           caught_non_boolean:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - expect
                   - 1
-                  - "$ref": non_boolean
-              - "$call":
+                  - "!ref": non_boolean
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           caught_rejection:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - expect
                   - -1
-                  - "$ref": rejects
-              - "$call":
+                  - "!ref": rejects
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           divides_by_zero:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - div
                   - 1
                   - 0
           element_paths:
-            "$call":
+            "!call":
               - violations
               - - 1
                 - -2
                 - x
                 - 3
                 - 0
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$ref": rejects
+                  - "!ref": rejects
           field_paths:
-            "$call":
+            "!call":
               - violations
               - high: 2
                 low: 0
-              - "$call":
+              - "!call":
                   - record
                   - high
-                  - "$ref": rejects
+                  - "!ref": rejects
                   - low
-                  - "$ref": rejects
+                  - "!ref": rejects
           non_boolean:
-            "$call":
+            "!call":
               - refine
-              - "$ref": integer
-              - "$ref": returns_integer
+              - "!ref": integer
+              - "!ref": returns_integer
           non_boolean_result:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - violations
                   - 1
-                  - "$ref": non_boolean
-              - "$call":
+                  - "!ref": non_boolean
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           positive:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - gt
-                  - "$ref": "n"
+                  - "!ref": "n"
                   - 0
           raised_error:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - violations
                   - 1
-                  - "$ref": raising
-              - "$call":
+                  - "!ref": raising
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           raising:
-            "$call":
+            "!call":
               - refine
-              - "$ref": integer
-              - "$ref": divides_by_zero
+              - "!ref": integer
+              - "!ref": divides_by_zero
           rejected:
-            "$call":
+            "!call":
               - violations
               - -1
-              - "$ref": rejects
+              - "!ref": rejects
           rejects:
-            "$call":
+            "!call":
               - refine
-              - "$ref": integer
-              - "$ref": positive
+              - "!ref": integer
+              - "!ref": positive
           returns_integer:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$ref": "n"
+              - "!ref": "n"
         source: "<root>"
 root:
   accepted: []
@@ -310,7 +310,7 @@ root:
           line: 44
           reference:
             - raised_error
-            - "$call"
+            - "!call"
             - 1
       column: 11
       kind: divide_by_zero
@@ -318,7 +318,7 @@ root:
       message: "`div` by zero"
       reference:
         - divides_by_zero
-        - "$call"
+        - "!call"
         - 2
     column: 3
     data:

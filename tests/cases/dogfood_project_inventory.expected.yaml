@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - validate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,7 +14,7 @@ annotations:
     target:
       path:
         - malformed
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -31,11 +31,11 @@ annotations:
       - ~
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - validate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -44,7 +44,7 @@ annotations:
     target:
       path:
         - report
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -63,11 +63,11 @@ annotations:
         owner: docs
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - validate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -76,18 +76,18 @@ annotations:
     target:
       path:
         - empty
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - validate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -96,7 +96,7 @@ annotations:
     target:
       path:
         - valid
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -112,30 +112,30 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - row
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - is
-                - "$ref": row
-                - "$ref": map
-            - "$call":
+                - "!ref": row
+                - "!ref": map
+            - "!call":
                 - let
                 - name:
-                    "$call":
+                    "!call":
                       - get
-                      - "$ref": row
+                      - "!ref": row
                       - name
                       - ~
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - is
-                        - "$ref": name
-                        - "$ref": string
-                    - "$ref": name
+                        - "!ref": name
+                        - "!ref": string
+                    - "!ref": name
                     - ~
             - ~
     environment: []
@@ -159,154 +159,154 @@ objects:
             - project
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - - records
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - let
             - counts:
-                "$call":
+                "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - acc
                         - name
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - eq
-                              - "$ref": name
+                              - "!ref": name
                               - ~
-                          - "$ref": acc
-                          - "$call":
+                          - "!ref": acc
+                          - "!call":
                               - set
-                              - "$ref": acc
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": acc
+                              - "!ref": name
+                              - "!call":
                                   - add
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": acc
-                                      - "$ref": name
+                                      - "!ref": acc
+                                      - "!ref": name
                                       - 0
                                   - 1
                   - {}
-                  - "$ref": names
+                  - "!ref": names
               names:
-                "$call":
+                "!call":
                   - map
-                  - "$ref": name_of
-                  - "$ref": records
-            - "$call":
+                  - "!ref": name_of
+                  - "!ref": records
+            - "!call":
                 - map
-                - "$call":
+                - "!call":
                     - fn
                     - - row
-                    - "$call":
+                    - "!call":
                         - let
                         - broken:
-                            "$call":
+                            "!call":
                               - if
-                              - "$call":
+                              - "!call":
                                   - is
-                                  - "$ref": deps
-                                  - "$ref": list
-                              - "$call":
+                                  - "!ref": deps
+                                  - "!ref": list
+                              - "!call":
                                   - filter
-                                  - "$call":
+                                  - "!call":
                                       - fn
                                       - - dep
-                                      - "$call":
+                                      - "!call":
                                           - and
-                                          - "$call":
+                                          - "!call":
                                               - is
-                                              - "$ref": dep
-                                              - "$ref": string
-                                          - "$call":
+                                              - "!ref": dep
+                                              - "!ref": string
+                                          - "!call":
                                               - not
-                                              - "$call":
+                                              - "!call":
                                                   - has
-                                                  - "$ref": names
-                                                  - "$ref": dep
-                                  - "$ref": deps
+                                                  - "!ref": names
+                                                  - "!ref": dep
+                                  - "!ref": deps
                               - []
                           deps:
-                            "$call":
+                            "!call":
                               - get
-                              - "$ref": value
+                              - "!ref": value
                               - dependencies
                               - []
                           duplicate:
-                            "$call":
+                            "!call":
                               - and
-                              - "$call":
+                              - "!call":
                                   - ne
-                                  - "$ref": name
+                                  - "!ref": name
                                   - ~
-                              - "$call":
+                              - "!call":
                                   - gt
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": counts
-                                      - "$ref": name
+                                      - "!ref": counts
+                                      - "!ref": name
                                       - 0
                                   - 1
                           missing:
-                            "$call":
+                            "!call":
                               - filter
-                              - "$call":
+                              - "!call":
                                   - fn
                                   - - field
-                                  - "$call":
+                                  - "!call":
                                       - not
-                                      - "$call":
+                                      - "!call":
                                           - has
-                                          - "$ref": value
-                                          - "$ref": field
-                              - "$call":
+                                          - "!ref": value
+                                          - "!ref": field
+                              - "!call":
                                   - keys
-                                  - "$call":
+                                  - "!call":
                                       - fields
-                                      - "$ref": project
+                                      - "!ref": project
                           name:
-                            "$call":
+                            "!call":
                               - name_of
-                              - "$ref": row
+                              - "!ref": row
                           value:
-                            "$call":
+                            "!call":
                               - if
-                              - "$call":
+                              - "!call":
                                   - is
-                                  - "$ref": row
-                                  - "$ref": map
-                              - "$ref": row
+                                  - "!ref": row
+                                  - "!ref": map
+                              - "!ref": row
                               - {}
-                        - "$call":
+                        - "!call":
                             - set
-                            - "$call":
+                            - "!call":
                                 - set
-                                - "$call":
+                                - "!call":
                                     - set
-                                    - "$call":
+                                    - "!call":
                                         - set
-                                        - "$call":
+                                        - "!call":
                                             - set
                                             - {}
                                             - name
-                                            - "$ref": name
+                                            - "!ref": name
                                         - missing
-                                        - "$ref": missing
+                                        - "!ref": missing
                                     - duplicate
-                                    - "$ref": duplicate
+                                    - "!ref": duplicate
                                 - broken
-                                - "$ref": broken
+                                - "!ref": broken
                             - violations
-                            - "$call":
+                            - "!call":
                                 - violations
-                                - "$ref": row
-                                - "$ref": project
-                - "$ref": records
+                                - "!ref": row
+                                - "!ref": project
+                - "!ref": records
     environment: []
     kind: function
     location:
@@ -320,34 +320,34 @@ objects:
     sources:
       - code:
           broken_survives:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": malformed
+                          - "!ref": malformed
                           - 0
                       - broken
                   - - ghost
           duplicate_survives:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - get
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": report
+                      - "!ref": report
                       - 2
                   - duplicate
           empty:
-            "$call":
+            "!call":
               - validate
               - []
           malformed:
-            "$call":
+            "!call":
               - validate
               - - dependencies:
                     - ghost
@@ -360,42 +360,42 @@ objects:
                   owner: tools
                 - ~
           name_of:
-            "$call":
+            "!call":
               - fn
               - - row
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - is
-                      - "$ref": row
-                      - "$ref": map
-                  - "$call":
+                      - "!ref": row
+                      - "!ref": map
+                  - "!call":
                       - let
                       - name:
-                          "$call":
+                          "!call":
                             - get
-                            - "$ref": row
+                            - "!ref": row
                             - name
                             - ~
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - is
-                              - "$ref": name
-                              - "$ref": string
-                          - "$ref": name
+                              - "!ref": name
+                              - "!ref": string
+                          - "!ref": name
                           - ~
                   - ~
           nested_errors:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": malformed
+                          - "!ref": malformed
                           - 0
                       - violations
                   - - actual: 7
@@ -423,16 +423,16 @@ objects:
                       message: "expected string, got boolean false"
                       rule: type
           project:
-            "$call":
+            "!call":
               - record
               - name
-              - "$ref": string
+              - "!ref": string
               - owner
-              - "$ref": string
+              - "!ref": string
               - dependencies
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$ref": string
+                  - "!ref": string
           projects:
             - dependencies: []
               name: core
@@ -447,24 +447,24 @@ objects:
             - dependencies: []
               owner: docs
           report:
-            "$call":
+            "!call":
               - validate
-              - "$ref": projects
+              - "!ref": projects
           required_survives:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": report
+                          - "!ref": report
                           - 2
                       - missing
                   - - owner
           valid:
-            "$call":
+            "!call":
               - validate
               - - dependencies: []
                   name: core
@@ -474,171 +474,171 @@ objects:
                   name: cli
                   owner: tools
           valid_clean:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$call":
+                  - "!call":
                       - map
-                      - "$call":
+                      - "!call":
                           - fn
                           - - row
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": row
+                              - "!ref": row
                               - violations
-                      - "$ref": valid
+                      - "!ref": valid
                   - - []
                     - []
           validate:
-            "$call":
+            "!call":
               - fn
               - - - records
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - let
                   - counts:
-                      "$call":
+                      "!call":
                         - fold
-                        - "$call":
+                        - "!call":
                             - fn
                             - - acc
                               - name
-                            - "$call":
+                            - "!call":
                                 - if
-                                - "$call":
+                                - "!call":
                                     - eq
-                                    - "$ref": name
+                                    - "!ref": name
                                     - ~
-                                - "$ref": acc
-                                - "$call":
+                                - "!ref": acc
+                                - "!call":
                                     - set
-                                    - "$ref": acc
-                                    - "$ref": name
-                                    - "$call":
+                                    - "!ref": acc
+                                    - "!ref": name
+                                    - "!call":
                                         - add
-                                        - "$call":
+                                        - "!call":
                                             - get
-                                            - "$ref": acc
-                                            - "$ref": name
+                                            - "!ref": acc
+                                            - "!ref": name
                                             - 0
                                         - 1
                         - {}
-                        - "$ref": names
+                        - "!ref": names
                     names:
-                      "$call":
+                      "!call":
                         - map
-                        - "$ref": name_of
-                        - "$ref": records
-                  - "$call":
+                        - "!ref": name_of
+                        - "!ref": records
+                  - "!call":
                       - map
-                      - "$call":
+                      - "!call":
                           - fn
                           - - row
-                          - "$call":
+                          - "!call":
                               - let
                               - broken:
-                                  "$call":
+                                  "!call":
                                     - if
-                                    - "$call":
+                                    - "!call":
                                         - is
-                                        - "$ref": deps
-                                        - "$ref": list
-                                    - "$call":
+                                        - "!ref": deps
+                                        - "!ref": list
+                                    - "!call":
                                         - filter
-                                        - "$call":
+                                        - "!call":
                                             - fn
                                             - - dep
-                                            - "$call":
+                                            - "!call":
                                                 - and
-                                                - "$call":
+                                                - "!call":
                                                     - is
-                                                    - "$ref": dep
-                                                    - "$ref": string
-                                                - "$call":
+                                                    - "!ref": dep
+                                                    - "!ref": string
+                                                - "!call":
                                                     - not
-                                                    - "$call":
+                                                    - "!call":
                                                         - has
-                                                        - "$ref": names
-                                                        - "$ref": dep
-                                        - "$ref": deps
+                                                        - "!ref": names
+                                                        - "!ref": dep
+                                        - "!ref": deps
                                     - []
                                 deps:
-                                  "$call":
+                                  "!call":
                                     - get
-                                    - "$ref": value
+                                    - "!ref": value
                                     - dependencies
                                     - []
                                 duplicate:
-                                  "$call":
+                                  "!call":
                                     - and
-                                    - "$call":
+                                    - "!call":
                                         - ne
-                                        - "$ref": name
+                                        - "!ref": name
                                         - ~
-                                    - "$call":
+                                    - "!call":
                                         - gt
-                                        - "$call":
+                                        - "!call":
                                             - get
-                                            - "$ref": counts
-                                            - "$ref": name
+                                            - "!ref": counts
+                                            - "!ref": name
                                             - 0
                                         - 1
                                 missing:
-                                  "$call":
+                                  "!call":
                                     - filter
-                                    - "$call":
+                                    - "!call":
                                         - fn
                                         - - field
-                                        - "$call":
+                                        - "!call":
                                             - not
-                                            - "$call":
+                                            - "!call":
                                                 - has
-                                                - "$ref": value
-                                                - "$ref": field
-                                    - "$call":
+                                                - "!ref": value
+                                                - "!ref": field
+                                    - "!call":
                                         - keys
-                                        - "$call":
+                                        - "!call":
                                             - fields
-                                            - "$ref": project
+                                            - "!ref": project
                                 name:
-                                  "$call":
+                                  "!call":
                                     - name_of
-                                    - "$ref": row
+                                    - "!ref": row
                                 value:
-                                  "$call":
+                                  "!call":
                                     - if
-                                    - "$call":
+                                    - "!call":
                                         - is
-                                        - "$ref": row
-                                        - "$ref": map
-                                    - "$ref": row
+                                        - "!ref": row
+                                        - "!ref": map
+                                    - "!ref": row
                                     - {}
-                              - "$call":
+                              - "!call":
                                   - set
-                                  - "$call":
+                                  - "!call":
                                       - set
-                                      - "$call":
+                                      - "!call":
                                           - set
-                                          - "$call":
+                                          - "!call":
                                               - set
-                                              - "$call":
+                                              - "!call":
                                                   - set
                                                   - {}
                                                   - name
-                                                  - "$ref": name
+                                                  - "!ref": name
                                               - missing
-                                              - "$ref": missing
+                                              - "!ref": missing
                                           - duplicate
-                                          - "$ref": duplicate
+                                          - "!ref": duplicate
                                       - broken
-                                      - "$ref": broken
+                                      - "!ref": broken
                                   - violations
-                                  - "$call":
+                                  - "!call":
                                       - violations
-                                      - "$ref": row
-                                      - "$ref": project
-                      - "$ref": records
+                                      - "!ref": row
+                                      - "!ref": project
+                      - "!ref": records
         source: "<root>"
 root:
   broken_survives: ~

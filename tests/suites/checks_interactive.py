@@ -39,8 +39,8 @@ def verify_watch(ctx):
     directory = ctx.root / 'runtime/interactive'
     directory.mkdir(parents=True, exist_ok=True)
     main, middle, leaf = [directory / name for name in ('main.yaml', 'middle.yaml', 'leaf.yaml')]
-    main.write_text('{"$call": ["import", "middle.yaml"]}')
-    middle.write_text('{"$call": ["import", "leaf.yaml"]}')
+    main.write_text('{"!call": ["import", "middle.yaml"]}')
+    middle.write_text('{"!call": ["import", "leaf.yaml"]}')
     leaf.write_text('1\n')
     process = subprocess.Popen([str(ctx.binary), 'watch', str(main), '--interval-ms', '20', '--iterations', '7'],
                                cwd=ctx.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -78,7 +78,7 @@ def verify_watch(ctx):
         # A changed import path refreshes the dependency set.
         alternate = directory / 'alternate.yaml'
         alternate.write_text('4\n')
-        middle.write_text('{"$call": ["import", "alternate.yaml"]}')
+        middle.write_text('{"!call": ["import", "alternate.yaml"]}')
         assert documents.get(timeout=ctx.timeout)['root'] == 4
         main.write_bytes(b'\xff')
         assert 'cannot read' in errors.get(timeout=ctx.timeout)

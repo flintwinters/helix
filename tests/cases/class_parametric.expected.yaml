@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - web_server
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,18 +14,18 @@ annotations:
     target:
       path:
         - w80
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: integer
     value: 80
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - web_server
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -34,7 +34,7 @@ annotations:
     target:
       path:
         - w8080
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: integer
@@ -43,26 +43,26 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - p
-            - "$ref": integer
-        - "$call":
+            - "!ref": integer
+        - "!call":
             - class
-            - "$call":
+            - "!call":
                 - concat
                 - web_
-                - "$call":
+                - "!call":
                     - str
-                    - "$ref": p
-            - "$call":
+                    - "!ref": p
+            - "!call":
                 - record
                 - listen
-                - "$ref": integer
-            - "$call":
+                - "!ref": integer
+            - "!call":
                 - dict
                 - listen
-                - "$ref": p
+                - "!ref": p
     environment: []
     kind: function
     location:
@@ -76,60 +76,60 @@ objects:
     sources:
       - code:
           both:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - inherit
                   - both
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": w80
-                      - "$ref": w8080
+                      - "!ref": w80
+                      - "!ref": w8080
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           front:
-            "$call":
+            "!call":
               - inherit
               - front
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": w80
+                  - "!ref": w80
               - {}
           w80:
-            "$call":
+            "!call":
               - web_server
               - 80
           w8080:
-            "$call":
+            "!call":
               - web_server
               - 8080
           web_server:
-            "$call":
+            "!call":
               - fn
               - - - p
-                  - "$ref": integer
-              - "$call":
+                  - "!ref": integer
+              - "!call":
                   - class
-                  - "$call":
+                  - "!call":
                       - concat
                       - web_
-                      - "$call":
+                      - "!call":
                           - str
-                          - "$ref": p
-                  - "$call":
+                          - "!ref": p
+                  - "!call":
                       - record
                       - listen
-                      - "$ref": integer
-                  - "$call":
+                      - "!ref": integer
+                  - "!call":
                       - dict
                       - listen
-                      - "$ref": p
+                      - "!ref": p
         source: "<root>"
 root:
   both:

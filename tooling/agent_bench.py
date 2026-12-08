@@ -173,8 +173,8 @@ def extract(content):
 
 
 def invocation(values):
-    return {'$call': ['let', {'candidate': {'$call': ['import', 'candidate.yaml']}},
-                     {'$call': [{'$ref': 'candidate.solve'}, {'$literal': values}]}]}
+    return {'!call': ['let', {'candidate': {'!call': ['import', 'candidate.yaml']}},
+                     {'!call': [{'!ref': 'candidate.solve'}, {'!literal': values}]}]}
 
 
 def prepare_workspace(root, directory, task, ctx):
@@ -183,8 +183,8 @@ def prepare_workspace(root, directory, task, ctx):
     for name in ('LANGUAGE.md', 'LIBRARY.md'):
         shutil.copy2(root / name, workspace / name)
     example = TASKS[task]['example']
-    driver = {'$call': ['assert', {'$call': ['eq', invocation(example['input']),
-                                           {'$literal': example['output']}]},
+    driver = {'!call': ['assert', {'!call': ['eq', invocation(example['input']),
+                                           {'!literal': example['output']}]},
                         'solve(example.input) must equal example.output']}
     # The binary owns canonical tag/block syntax; Python only supplies the normalized value.
     result = ctx.helix('fmt', '-', stdin=json.dumps(driver, ensure_ascii=False))

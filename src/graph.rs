@@ -11,7 +11,7 @@ pub(crate) use derived::Derived;
 pub(crate) use effects::Effects;
 pub(crate) use hint::{members_of, missing_key, missing_member, nearest, not_callable};
 pub(crate) use scope::Site;
-pub(crate) use syntax::Syntax;
+pub(crate) use syntax::{Form, Syntax};
 
 use yaml_rust2::Yaml;
 use yaml_rust2::parser::{Event, MarkedEventReceiver, Parser};
@@ -512,7 +512,7 @@ impl MarkedEventReceiver for Builder<'_> {
                 return self.fail("limit", "tag expansion exceeds syntax limits", at);
             }
             let wrapper = self.add(Kind::Map(Vec::new()), at);
-            self.stack.push((wrapper, Some(format!("${tag}"))));
+            self.stack.push((wrapper, Some(Form::from_tag(&tag).expect("local tags are call, ref and literal").key().to_owned())));
             self.tag_wrappers.push(wrapper);
         }
         if self.graph.nodes.len() >= MAX_NODES
@@ -597,14 +597,24 @@ impl MarkedEventReceiver for Builder<'_> {
                 }
             }
             Event::SequenceEnd | Event::MappingEnd => {
-                if let Some((id, _)) = self.stack.pop()
-                    && let Kind::Map(entries) = &mut self.graph.nodes[id].kind {
+                if let Some((id, _)) = self.stack.pop() {
+                    // A singleton map written `{$call: ...}` is the form's alias; inside a literal
+                    // payload it is data and keeps its spelling, elsewhere it becomes `{"!call": ...}`.
+                    // An open ancestor's last entry is the child currently being built.
+                    let in_literal = self.stack.iter().any(|(ancestor, _)| matches!(&self.graph.nodes[*ancestor].kind,
+                        Kind::Map(open) if open.last().and_then(|(key, _)| Form::of(key)) == Some(Form::Literal)));
+                    if let Kind::Map(entries) = &mut self.graph.nodes[id].kind {
+                        if let [(key, _)] = entries.as_mut_slice() && !in_literal
+                            && let Some(form) = Form::of(key) {
+                            *key = form.key().to_owned();
+                        }
                         entries.sort_by(|a, b| a.0.cmp(&b.0));
                         let children: Vec<NodeId> = entries.iter().map(|(_, child)| *child).collect();
                         for (slot, child) in children.into_iter().enumerate() {
                             self.graph.nodes[child].slot = slot;
                         }
                     }
+                }
             }
             Event::DocumentStart if !self.graph.nodes.is_empty() => {
                 self.fail("parse", "expected exactly one YAML document", at)

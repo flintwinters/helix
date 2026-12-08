@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Helix program",
-  "description": "Helix uses explicit singleton $call, $ref and $literal maps over YAML representation values. Strings are literal, sequences are data, and mapping presentation order has no execution meaning. Schema checks structural forms; helix lsp supplies source diagnostics.",
+  "description": "Helix uses explicit singleton !call, !ref and !literal maps (JSON source may also spell them $call, $ref and $literal) over YAML representation values. Strings are literal, sequences are data, and mapping presentation order has no execution meaning. Schema checks structural forms; helix lsp supplies source diagnostics.",
   "$ref": "#/$defs/value",
   "$defs": {
     "data": {
@@ -71,13 +71,31 @@
             "anyOf": [
               {
                 "required": [
+                  "!call"
+                ],
+                "maxProperties": 1
+              },
+              {
+                "required": [
                   "$call"
                 ],
                 "maxProperties": 1
               },
               {
                 "required": [
+                  "!ref"
+                ],
+                "maxProperties": 1
+              },
+              {
+                "required": [
                   "$ref"
+                ],
+                "maxProperties": 1
+              },
+              {
+                "required": [
+                  "!literal"
                 ],
                 "maxProperties": 1
               },
@@ -94,45 +112,98 @@
       ]
     },
     "call": {
-      "type": "object",
-      "required": [
-        "$call"
-      ],
-      "properties": {
-        "$call": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/value"
-          }
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "!call"
+          ],
+          "properties": {
+            "!call": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "$call"
+          ],
+          "properties": {
+            "$call": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          },
+          "additionalProperties": false
         }
-      },
-      "additionalProperties": false
+      ]
     },
     "reference": {
-      "type": "object",
-      "required": [
-        "$ref"
-      ],
-      "properties": {
-        "$ref": {
-          "type": "string",
-          "minLength": 1
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "!ref"
+          ],
+          "properties": {
+            "!ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "$ref"
+          ],
+          "properties": {
+            "$ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
         }
-      },
-      "additionalProperties": false
+      ]
     },
     "literal": {
-      "type": "object",
-      "required": [
-        "$literal"
-      ],
-      "properties": {
-        "$literal": {
-          "$ref": "#/$defs/data"
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "!literal"
+          ],
+          "properties": {
+            "!literal": {
+              "$ref": "#/$defs/data"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "$literal"
+          ],
+          "properties": {
+            "$literal": {
+              "$ref": "#/$defs/data"
+            }
+          },
+          "additionalProperties": false
         }
-      },
-      "additionalProperties": false
+      ]
     }
   }
 }

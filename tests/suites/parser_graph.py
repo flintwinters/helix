@@ -7,18 +7,18 @@ from tests.suites.source_contracts import location, reference
 
 def verify(h):
     scopes = [
-        ('{"x": 1, "inner": {"x": 2, "y": {"$call": ["add", {"$ref": "x"}, 3]}}}', {'x': 1, 'inner': {'x': 2, 'y': 5}}),
-        ('{"inner": {"y": {"$call": ["add", {"$ref": "x"}, 3]}}, "x": 2}', {'inner': {'y': 5}, 'x': 2}),
-        ('{"x": 9, "xs": [{"x": 2, "y": {"$call": ["add", {"$ref": "x"}, 3]}}, {"y": {"$call": ["add", {"$ref": "x"}, 1]}}]}',
+        ('{"x": 1, "inner": {"x": 2, "y": {"!call": ["add", {"!ref": "x"}, 3]}}}', {'x': 1, 'inner': {'x': 2, 'y': 5}}),
+        ('{"inner": {"y": {"!call": ["add", {"!ref": "x"}, 3]}}, "x": 2}', {'inner': {'y': 5}, 'x': 2}),
+        ('{"x": 9, "xs": [{"x": 2, "y": {"!call": ["add", {"!ref": "x"}, 3]}}, {"y": {"!call": ["add", {"!ref": "x"}, 1]}}]}',
          {'x': 9, 'xs': [{'x': 2, 'y': 5}, {'y': 10}]}),
-        ('{"x": 9, "r": {"$call": ["let", {"x": 2}, {"$call": ["let", {"y": {"$call": ["add", {"$ref": "x"}, 1]}}, {"$call": ["add", {"$ref": "x"}, {"$ref": "y"}]}]}]}}', {'x': 9, 'r': 5}),
+        ('{"x": 9, "r": {"!call": ["let", {"x": 2}, {"!call": ["let", {"y": {"!call": ["add", {"!ref": "x"}, 1]}}, {"!call": ["add", {"!ref": "x"}, {"!ref": "y"}]}]}]}}', {'x': 9, 'r': 5}),
     ]
     for source, expected in scopes:
         assert checked(h, source) == expected
     for source, path in [
-        ('{"outer": {"xs": [{"r": {"$call": ["add", {"$ref": "missing"}, 1]}}]}}', '/outer/xs/0/r/$call/1'),
-        ('{"雪": {"r": {"$call": ["add", {"$ref": "missing"}, 1]}}}', '/雪/r/$call/1'),
-        ('{"r": {"$call": ["if", true, {"$call": ["not", {"$ref": "missing"}]}, false]}}', '/r/$call/2/$call/1'),
+        ('{"outer": {"xs": [{"r": {"!call": ["add", {"!ref": "missing"}, 1]}}]}}', '/outer/xs/0/r/!call/1'),
+        ('{"雪": {"r": {"!call": ["add", {"!ref": "missing"}, 1]}}}', '/雪/r/!call/1'),
+        ('{"r": {"!call": ["if", true, {"!call": ["not", {"!ref": "missing"}]}, false]}}', '/r/!call/2/!call/1'),
     ]:
         result = h.helix('run', '-', stdin=source)
         assert h.malformed_state(result.stdout, result.returncode) is None

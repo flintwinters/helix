@@ -1,16 +1,16 @@
 annotations:
   - declaration:
       code:
-        "$call":
+        "!call":
           - map_of
-          - "$call":
+          - "!call":
               - list_of
-              - "$ref": string
-          - "$ref": provider.name
+              - "!ref": string
+          - "!ref": provider.name
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -20,7 +20,7 @@ annotations:
     target:
       path:
         - batches
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -30,7 +30,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -46,11 +46,11 @@ annotations:
       other: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -59,13 +59,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -76,13 +76,13 @@ annotations:
       other: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -91,13 +91,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -108,11 +108,11 @@ annotations:
       - other
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -121,9 +121,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -134,13 +134,13 @@ annotations:
       other: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -149,9 +149,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -161,18 +161,18 @@ annotations:
       - last
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -181,18 +181,18 @@ annotations:
         - first
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -201,11 +201,11 @@ annotations:
         - first
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -214,13 +214,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -229,13 +229,13 @@ annotations:
         - first
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -244,13 +244,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -260,11 +260,11 @@ annotations:
       - last
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -273,9 +273,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -284,13 +284,13 @@ annotations:
         - first
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -299,9 +299,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -310,52 +310,52 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$call":
+        "!call":
           - map_of
-          - "$call":
+          - "!call":
               - list_of
-              - "$ref": string
-          - "$ref": provider.name
+              - "!ref": string
+          - "!ref": provider.name
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -365,7 +365,7 @@ annotations:
     target:
       path:
         - cycle
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -375,7 +375,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -394,11 +394,11 @@ annotations:
       free: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -407,13 +407,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -427,13 +427,13 @@ annotations:
       free: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -442,13 +442,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -458,11 +458,11 @@ annotations:
       - free
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -471,9 +471,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -487,13 +487,13 @@ annotations:
       free: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -502,9 +502,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -516,18 +516,18 @@ annotations:
       - downstream
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -540,18 +540,18 @@ annotations:
         - a
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -564,16 +564,16 @@ annotations:
         - a
   - declaration:
       code:
-        "$call":
+        "!call":
           - map_of
-          - "$call":
+          - "!call":
               - list_of
-              - "$ref": string
-          - "$ref": provider.name
+              - "!ref": string
+          - "!ref": provider.name
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -583,7 +583,7 @@ annotations:
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -593,7 +593,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -609,11 +609,11 @@ annotations:
       start: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -622,13 +622,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -639,13 +639,13 @@ annotations:
       start: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -654,13 +654,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -670,11 +670,11 @@ annotations:
       - start
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -683,9 +683,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -696,13 +696,13 @@ annotations:
       start: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -711,9 +711,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -723,18 +723,18 @@ annotations:
       - end
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -744,18 +744,18 @@ annotations:
         - start
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -765,11 +765,11 @@ annotations:
         - start
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -778,13 +778,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:dependency"
     type: map
@@ -794,13 +794,13 @@ annotations:
         - start
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -809,13 +809,13 @@ annotations:
     target:
       path:
         - step
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:dependency"
     type:
@@ -825,11 +825,11 @@ annotations:
       - end
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -838,9 +838,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:map"
     type: map
@@ -850,13 +850,13 @@ annotations:
         - start
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -865,9 +865,9 @@ annotations:
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type:
@@ -876,52 +876,52 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - select
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - select
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - omit
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - omit
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
     value: {}
   - declaration:
       code:
-        "$call":
+        "!call":
           - map_of
-          - "$call":
+          - "!call":
               - list_of
-              - "$ref": string
-          - "$ref": provider.name
+              - "!ref": string
+          - "!ref": provider.name
       location:
         path:
           - plan
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -931,7 +931,7 @@ annotations:
     target:
       path:
         - empty
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -941,7 +941,7 @@ annotations:
           location:
             path:
               - name
-              - "$call"
+              - "!call"
               - 2
             source: "std:provider"
         of: string
@@ -972,7 +972,7 @@ error:
           reference:
             path:
               - independent
-              - "$call"
+              - "!call"
               - 1
             source: "<root>"
         at: /
@@ -984,6 +984,6 @@ error:
   message: "1 type violation in the arguments of `std:dependency:17:3`: key  does not fit refined string"
   reference:
     - independent
-    - "$call"
+    - "!call"
     - 1
 status: error

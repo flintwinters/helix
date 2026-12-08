@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": int_to_int
+        "!ref": int_to_int
       location:
         path:
           - twice
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -15,7 +15,7 @@ annotations:
     target:
       path:
         - applied
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -34,7 +34,7 @@ annotations:
       location:
         path:
           - twice
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -43,7 +43,7 @@ annotations:
     target:
       path:
         - applied
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
@@ -53,7 +53,7 @@ annotations:
       location:
         path:
           - inc
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -62,11 +62,11 @@ annotations:
     target:
       path:
         - twice
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: integer
@@ -76,14 +76,14 @@ annotations:
       location:
         path:
           - inc
-          - "$call"
+          - "!call"
           - 3
         source: "<root>"
     kind: result
     target:
       path:
         - inc
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
@@ -93,7 +93,7 @@ annotations:
       location:
         path:
           - inc
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -102,9 +102,9 @@ annotations:
     target:
       path:
         - twice
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: integer
@@ -114,14 +114,14 @@ annotations:
       location:
         path:
           - inc
-          - "$call"
+          - "!call"
           - 3
         source: "<root>"
     kind: result
     target:
       path:
         - inc
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
@@ -131,14 +131,14 @@ annotations:
       location:
         path:
           - twice
-          - "$call"
+          - "!call"
           - 3
         source: "<root>"
     kind: result
     target:
       path:
         - twice
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
@@ -148,7 +148,7 @@ annotations:
       location:
         path:
           - twice
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -158,9 +158,9 @@ annotations:
       path:
         - caught
         - unannotated_callback
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
@@ -170,7 +170,7 @@ annotations:
       location:
         path:
           - twice
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -180,9 +180,9 @@ annotations:
       path:
         - caught
         - wrong_callback
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
@@ -191,10 +191,10 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$ref": "n"
+        - "!ref": "n"
     environment: []
     kind: function
     location:
@@ -206,13 +206,13 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
             - integer
-        - "$call":
+        - "!call":
             - add
-            - "$ref": "n"
+            - "!ref": "n"
             - 1
         - integer
     environment: []
@@ -226,13 +226,13 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
             - any
-        - "$call":
+        - "!call":
             - str
-            - "$ref": "n"
+            - "!ref": "n"
         - string
     environment: []
     kind: function
@@ -250,17 +250,17 @@ objects:
             - int_to_int
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - - f
-            - "$ref": int_to_int
+            - "!ref": int_to_int
           - - x
             - integer
-        - "$call":
+        - "!call":
             - f
-            - "$call":
+            - "!call":
                 - f
-                - "$ref": x
+                - "!ref": x
         - integer
     environment: []
     kind: function
@@ -275,209 +275,209 @@ objects:
     sources:
       - code:
           applied:
-            "$call":
+            "!call":
               - twice
-              - "$ref": inc
+              - "!ref": inc
               - 3
           caught:
             not_a_type:
-              "$call":
+              "!call":
                 - try
-                - "$call":
+                - "!call":
                     - function_of
                     - integer
                     - integer
-                - "$call":
+                - "!call":
                     - fn
                     - - e
-                    - "$call":
+                    - "!call":
                         - get
-                        - "$ref": e
+                        - "!ref": e
                         - message
             unannotated_callback:
-              "$call":
+              "!call":
                 - try
-                - "$call":
+                - "!call":
                     - twice
-                    - "$ref": plain
+                    - "!ref": plain
                     - 3
-                - "$call":
+                - "!call":
                     - fn
                     - - e
-                    - "$call":
+                    - "!call":
                         - get
-                        - "$ref": e
+                        - "!ref": e
                         - message
             wrong_callback:
-              "$call":
+              "!call":
                 - try
-                - "$call":
+                - "!call":
                     - twice
-                    - "$ref": show
+                    - "!ref": show
                     - 3
-                - "$call":
+                - "!call":
                     - fn
                     - - e
-                    - "$call":
+                    - "!call":
                         - get
-                        - "$ref": e
+                        - "!ref": e
                         - message
           explained:
-            "$call":
+            "!call":
               - violations
-              - "$ref": plain
-              - "$ref": int_to_int
+              - "!ref": plain
+              - "!ref": int_to_int
           inc:
-            "$call":
+            "!call":
               - fn
               - - - "n"
                   - integer
-              - "$call":
+              - "!call":
                   - add
-                  - "$ref": "n"
+                  - "!ref": "n"
                   - 1
               - integer
           int_to_int:
-            "$call":
+            "!call":
               - function_of
               - - integer
               - integer
           members:
             arity_mismatch:
-              "$call":
+              "!call":
                 - is
-                - "$ref": inc
-                - "$call":
+                - "!ref": inc
+                - "!call":
                     - function_of
                     - - integer
                       - integer
                     - integer
             bare_function:
-              "$call":
+              "!call":
                 - is
-                - "$ref": inc
+                - "!ref": inc
                 - function
             exact:
-              "$call":
+              "!call":
                 - is
-                - "$ref": inc
-                - "$ref": int_to_int
+                - "!ref": inc
+                - "!ref": int_to_int
             higher_order:
-              "$call":
+              "!call":
                 - is
-                - "$ref": twice
-                - "$call":
+                - "!ref": twice
+                - "!call":
                     - function_of
-                    - - "$ref": int_to_int
+                    - - "!ref": int_to_int
                       - integer
                     - integer
             not_a_function:
-              "$call":
+              "!call":
                 - is
                 - 3
-                - "$ref": int_to_int
+                - "!ref": int_to_int
             param_mismatch:
-              "$call":
+              "!call":
                 - is
-                - "$ref": inc
-                - "$call":
+                - "!ref": inc
+                - "!call":
                     - function_of
                     - - string
                     - integer
             unannotated_result:
-              "$call":
+              "!call":
                 - is
-                - "$ref": plain
-                - "$ref": int_to_int
+                - "!ref": plain
+                - "!ref": int_to_int
             wider_param_narrower_use:
-              "$call":
+              "!call":
                 - is
-                - "$ref": show
-                - "$call":
+                - "!ref": show
+                - "!call":
                     - function_of
                     - - integer
                     - string
           order:
             callback_param_flips:
-              "$call":
+              "!call":
                 - subtype
-                - "$call":
+                - "!call":
                     - function_of
-                    - - "$ref": int_to_int
+                    - - "!ref": int_to_int
                     - integer
-                - "$call":
+                - "!call":
                     - function_of
-                    - - "$call":
+                    - - "!call":
                           - function_of
                           - - any
                           - integer
                     - integer
             function_not_below_narrower:
-              "$call":
+              "!call":
                 - subtype
                 - function
-                - "$ref": int_to_int
+                - "!ref": int_to_int
             narrower_below_function:
-              "$call":
+              "!call":
                 - subtype
-                - "$ref": int_to_int
+                - "!ref": int_to_int
                 - function
             param_contravariant:
-              "$call":
+              "!call":
                 - subtype
-                - "$call":
+                - "!call":
                     - function_of
                     - - any
                     - integer
-                - "$ref": int_to_int
+                - "!ref": int_to_int
             param_not_covariant:
-              "$call":
+              "!call":
                 - subtype
-                - "$ref": int_to_int
-                - "$call":
+                - "!ref": int_to_int
+                - "!call":
                     - function_of
                     - - any
                     - integer
             result_covariant:
-              "$call":
+              "!call":
                 - subtype
-                - "$call":
+                - "!call":
                     - function_of
                     - - integer
                     - integer
-                - "$call":
+                - "!call":
                     - function_of
                     - - integer
-                    - "$call":
+                    - "!call":
                         - union
                         - integer
                         - string
           plain:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$ref": "n"
+              - "!ref": "n"
           show:
-            "$call":
+            "!call":
               - fn
               - - - "n"
                   - any
-              - "$call":
+              - "!call":
                   - str
-                  - "$ref": "n"
+                  - "!ref": "n"
               - string
           twice:
-            "$call":
+            "!call":
               - fn
               - - - f
-                  - "$ref": int_to_int
+                  - "!ref": int_to_int
                 - - x
                   - integer
-              - "$call":
+              - "!call":
                   - f
-                  - "$call":
+                  - "!call":
                       - f
-                      - "$ref": x
+                      - "!ref": x
               - integer
         source: "<root>"
 root:

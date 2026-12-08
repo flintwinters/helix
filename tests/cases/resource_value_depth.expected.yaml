@@ -5,15 +5,15 @@ error:
       function_line: 9
       line: 9
       reference:
-        - "$call"
+        - "!call"
         - 2
   column: 15
   kind: depth
   line: 11
   message: value nested deeper than 64 containers
   reference:
-    - "$call"
+    - "!call"
     - 2
-    - "$call"
+    - "!call"
     - 2
 status: error

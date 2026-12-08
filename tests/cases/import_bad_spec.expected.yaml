@@ -5,6 +5,6 @@ error:
   message: "an import names its module with a literal string such as `lib/x.yaml` or `std:math`"
   reference:
     - a
-    - "$call"
+    - "!call"
     - 1
 status: error

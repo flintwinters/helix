@@ -22,8 +22,8 @@ def verify(h):
         grants = ['--allow-command', executable]
 
         def source(script):
-            return json.dumps({'$call': ['effect', 'command', {
-                'program': executable, 'args': {'$literal': ['-c', script]},
+            return json.dumps({'!call': ['effect', 'command', {
+                'program': executable, 'args': {'!literal': ['-c', script]},
             }]})
 
         def prepare(script):
@@ -176,8 +176,8 @@ def verify(h):
             prepare(script)
             if catch:
                 command = json.loads(program.read_text())
-                program.write_text(json.dumps({'$call': ['try', command, {'$call': ['fn', ['error'],
-                    ({'$call': ['effect', 'file_write', {'path': str(marker), 'text': 'bad'}]}
+                program.write_text(json.dumps({'!call': ['try', command, {'!call': ['fn', ['error'],
+                    ({'!call': ['effect', 'file_write', {'path': str(marker), 'text': 'bad'}]}
                      if catch == 'effect' else 'caught')]}]}))
             prefix = [sys.executable, str(h.root / 'manage.py')] if wrapper else [str(h.binary)]
             arguments = [*prefix, 'perform', *grants, *flags, str(program)]

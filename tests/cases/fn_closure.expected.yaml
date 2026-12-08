@@ -7,13 +7,13 @@ objects:
             - rate
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - mul
-            - "$ref": "n"
-            - "$ref": rate
+            - "!ref": "n"
+            - "!ref": rate
     environment: []
     kind: function
     location:
@@ -27,24 +27,24 @@ objects:
     sources:
       - code:
           here:
-            "$call":
+            "!call":
               - scale
               - 5
           inner:
             rate: 10
             there:
-              "$call":
+              "!call":
                 - scale
                 - 5
           rate: 3
           scale:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - mul
-                  - "$ref": "n"
-                  - "$ref": rate
+                  - "!ref": "n"
+                  - "!ref": rate
         source: "<root>"
 root:
   here: 15

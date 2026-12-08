@@ -6,6 +6,6 @@ error:
   message: "unbound symbol `count`"
   reference:
     - count
-    - "$call"
+    - "!call"
     - 1
 status: error

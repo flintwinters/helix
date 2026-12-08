@@ -23,7 +23,7 @@ def verify(h):
         handle = {'type': 'secret', 'ref': 'deploy-token'}
         payload = {'program': sys.executable, 'args': ['-c', script], 'stdin': handle}
         source = base / 'program.yaml'
-        source.write_text(json.dumps({'$call': ['effect', 'command', payload]}))
+        source.write_text(json.dumps({'!call': ['effect', 'command', payload]}))
         checkpoint, progress = base / 'journal.json', base / 'progress.yaml'
         grants = ['--allow-command', sys.executable, '--allow-secret', f'deploy-token={secret}']
         run = h.helix('perform', *grants, '--command-progress', str(progress),
@@ -39,12 +39,12 @@ def verify(h):
         # Capture suppression includes error paths and transformed output, not
         # just replacement of literal credential bytes in successful strings.
         failure = dict(payload, args=['-c', 'import sys,time; print(sys.stdin.read(), flush=True); time.sleep(10)'])
-        source.write_text(json.dumps({'$call': ['effect', 'command', failure]}))
+        source.write_text(json.dumps({'!call': ['effect', 'command', failure]}))
         timed_out = h.helix('perform', *grants, '--command-timeout-ms', '100', str(source))
         assert timed_out.returncode != 0 and credential.strip() not in timed_out.stderr, timed_out
         assert yaml.safe_load(timed_out.stderr)['error']['kind'] == 'secret'
         target.unlink()
-        source.write_text(json.dumps({'$call': ['effect', 'command', payload]}))
+        source.write_text(json.dumps({'!call': ['effect', 'command', payload]}))
         denied = h.helix('perform', '--allow-command', sys.executable, str(source))
         assert denied.returncode != 0 and not target.exists(), denied
         secret.chmod(0o644)

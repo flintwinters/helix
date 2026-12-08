@@ -105,9 +105,9 @@ root:
     message: "`open_fields` argument 1: expected a class"
     reference:
       - invalid
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 1
   open:
     extra: string

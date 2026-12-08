@@ -2,18 +2,18 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - and
-            - "$call":
+            - "!call":
                 - ge
-                - "$ref": "n"
+                - "!ref": "n"
                 - 1
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 65535
     environment: []
     kind: function
@@ -28,144 +28,144 @@ objects:
     sources:
       - code:
           abstract_stays:
-            "$call":
+            "!call":
               - get
-              - "$ref": server
+              - "!ref": server
               - concrete
           has_ssh:
-            "$call":
+            "!call":
               - class
               - has_ssh
-              - "$call":
+              - "!call":
                   - record
                   - ssh_port
-                  - "$call":
+                  - "!call":
                       - default
-                      - "$ref": port
+                      - "!ref": port
                       - 22
           in_port:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - and
-                  - "$call":
+                  - "!call":
                       - ge
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 1
-                  - "$call":
+                  - "!call":
                       - le
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 65535
           machine:
-            "$call":
+            "!call":
               - class
               - machine
-              - "$call":
+              - "!call":
                   - record
                   - hostname
-                  - "$ref": string
+                  - "!ref": string
           not_yet:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - inherit
                   - bare
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": server
+                      - "!ref": server
                   - hostname: bare
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
           parents_of:
-            "$call":
+            "!call":
               - parents
-              - "$ref": web01
+              - "!ref": web01
           port:
-            "$call":
+            "!call":
               - refine
-              - "$ref": integer
-              - "$ref": in_port
+              - "!ref": integer
+              - "!ref": in_port
           realized_twice:
-            "$call":
+            "!call":
               - eq
-              - "$call":
+              - "!call":
                   - realize
-                  - "$ref": web01
-              - "$ref": web01
+                  - "!ref": web01
+              - "!ref": web01
           server:
-            "$call":
+            "!call":
               - extend
               - server
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": machine
-              - "$call":
+                  - "!ref": machine
+              - "!call":
                   - record
                   - packages
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": string
+                      - "!ref": string
               - {}
           server_fields:
-            "$call":
+            "!call":
               - fields
-              - "$ref": server
+              - "!ref": server
           undeclared:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - inherit
                   - typo
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": machine
+                      - "!ref": machine
                   - hostnam: x
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
           web01:
-            "$call":
+            "!call":
               - inherit
               - web01
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": server
-                  - "$ref": has_ssh
+                  - "!ref": server
+                  - "!ref": has_ssh
               - hostname: web01
                 packages:
                   - nginx
           web02:
-            "$call":
+            "!call":
               - inherit
               - web02
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": server
-                  - "$ref": has_ssh
+                  - "!ref": server
+                  - "!ref": has_ssh
               - hostname: web02
                 packages: []
                 ssh_port: 2222
           wrong_value:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - inherit
                   - bad
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": machine
+                      - "!ref": machine
                   - hostname: 5
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$ref": e
+                  - "!ref": e
         source: "<root>"
 root:
   abstract_stays: false
@@ -211,7 +211,7 @@ root:
     message: "class `bare` is abstract: missing `packages` (required by server)"
     reference:
       - not_yet
-      - "$call"
+      - "!call"
       - 1
   parents_of:
     - server
@@ -335,6 +335,6 @@ root:
     message: "1 misfit in the values of `bad`: /hostname: expected string, got integer 5"
     reference:
       - wrong_value
-      - "$call"
+      - "!call"
       - 1
 status: finished

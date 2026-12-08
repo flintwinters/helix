@@ -5,6 +5,6 @@ error:
   message: "`add` argument 1: expected number, got string \"x\""
   reference:
     - q
-    - "$call"
+    - "!call"
     - 1
 status: error

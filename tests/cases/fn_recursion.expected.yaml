@@ -7,24 +7,24 @@ objects:
             - fact
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - le
-                - "$ref": "n"
+                - "!ref": "n"
                 - 1
             - 1
-            - "$call":
+            - "!call":
                 - mul
-                - "$ref": "n"
-                - "$call":
+                - "!ref": "n"
+                - "!call":
                     - fact
-                    - "$call":
+                    - "!call":
                         - sub
-                        - "$ref": "n"
+                        - "!ref": "n"
                         - 1
     environment: []
     kind: function
@@ -42,29 +42,29 @@ objects:
             - fib
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 2
-            - "$ref": "n"
-            - "$call":
+            - "!ref": "n"
+            - "!call":
                 - add
-                - "$call":
+                - "!call":
                     - fib
-                    - "$call":
+                    - "!call":
                         - sub
-                        - "$ref": "n"
+                        - "!ref": "n"
                         - 1
-                - "$call":
+                - "!call":
                     - fib
-                    - "$call":
+                    - "!call":
                         - sub
-                        - "$ref": "n"
+                        - "!ref": "n"
                         - 2
     environment: []
     kind: function
@@ -79,56 +79,56 @@ objects:
     sources:
       - code:
           f10:
-            "$call":
+            "!call":
               - fact
               - 10
           fact:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - le
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 1
                   - 1
-                  - "$call":
+                  - "!call":
                       - mul
-                      - "$ref": "n"
-                      - "$call":
+                      - "!ref": "n"
+                      - "!call":
                           - fact
-                          - "$call":
+                          - "!call":
                               - sub
-                              - "$ref": "n"
+                              - "!ref": "n"
                               - 1
           fib:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 2
-                  - "$ref": "n"
-                  - "$call":
+                  - "!ref": "n"
+                  - "!call":
                       - add
-                      - "$call":
+                      - "!call":
                           - fib
-                          - "$call":
+                          - "!call":
                               - sub
-                              - "$ref": "n"
+                              - "!ref": "n"
                               - 1
-                      - "$call":
+                      - "!call":
                           - fib
-                          - "$call":
+                          - "!call":
                               - sub
-                              - "$ref": "n"
+                              - "!ref": "n"
                               - 2
           fib15:
-            "$call":
+            "!call":
               - fib
               - 15
         source: "<root>"

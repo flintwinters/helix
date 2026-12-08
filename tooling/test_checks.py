@@ -8,14 +8,14 @@ def compare(context, observations):
     names = [row['name'] for row in observations]
     if not names or len(names) != len(set(names)):
         raise ValueError('comparison names must be nonempty and unique')
-    source = dump_yaml({'$call': ['let', {
-        't': {'$call': ['import', 'std:test']},
-    }, {'$call': ['t.table', {'$literal': [
+    source = dump_yaml({'!call': ['let', {
+        't': {'!call': ['import', 'std:test']},
+    }, {'!call': ['t.table', {'!literal': [
         {'name': row['name'], 'input': {'actual': row['actual'], 'expected': row['expected']}}
         for row in observations
-    ]}, {'$call': ['fn', ['row'], {'$call': ['t.equal',
-        {'$call': ['get', {'$ref': 'row'}, 'actual']},
-        {'$call': ['get', {'$ref': 'row'}, 'expected']},
+    ]}, {'!call': ['fn', ['row'], {'!call': ['t.equal',
+        {'!call': ['get', {'!ref': 'row'}, 'actual']},
+        {'!call': ['get', {'!ref': 'row'}, 'expected']},
     ]}]}]}]})
     result = context.helix('run', '-', stdin=source)
     problem = context.malformed_state(result.stdout, result.returncode)

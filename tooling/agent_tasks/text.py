@@ -3,7 +3,7 @@ import re
 
 from tooling.agent_tasks import task
 
-WORDS = ['a', 'B', 'cat', 'Dog', '雪', '🙂', '$call', 'x/y', 'x-y']
+WORDS = ['a', 'B', 'cat', 'Dog', '雪', '🙂', '!call', 'x/y', 'x-y']
 LETTERS = ['apple', 'Apple', 'pear', 'fig', 'kiwi', 'plum', 'lime', 'date', 'nut', 'yam']
 
 
@@ -14,7 +14,7 @@ def tokens(pattern, source):
 @task('reverse-words',
       goal='Input is a string of words separated by single spaces. Return the words in reverse order, joined by single spaces. Empty input returns the empty string.',
       example={'input': 'one two three', 'output': 'three two one'},
-      edge='雪 $call 🙂',
+      edge='雪 !call 🙂',
       generate=lambda rng, n: ' '.join(rng.choice(WORDS) for _ in range(n)))
 def reverse_words(source):
     return ' '.join(reversed(source.split(' ')))

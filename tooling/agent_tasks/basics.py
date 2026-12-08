@@ -1,7 +1,7 @@
 """The original five protocol-v2 workloads, with unchanged prompts and cases."""
 from tooling.agent_tasks import task
 
-WORDS = ['', 'a', 'A', '雪', '🙂', '$call', 'x/y']
+WORDS = ['', 'a', 'A', '雪', '🙂', '!call', 'x/y']
 
 
 @task('sum-squares',
@@ -23,7 +23,7 @@ def count(xs):
 task('word-counts',
      goal='Input is a list of strings. Return a map from each distinct string to its occurrence count. Matching is case sensitive; preserve empty strings and Unicode. Empty input returns an empty map.',
      example={'input': ['a', 'b', 'a'], 'output': {'a': 2, 'b': 1}},
-     edge=['', '', '雪', 'A', 'a', '🙂', '$call'],
+     edge=['', '', '雪', 'A', 'a', '🙂', '!call'],
      generate=lambda rng, n: [rng.choice(WORDS) for _ in range(n)])(count)
 
 
@@ -47,7 +47,7 @@ def group_totals(rows):
 @task('stable-unique',
       goal='Input is a list of strings. Return a list containing each distinct string exactly once, in order of its first occurrence. Matching is case sensitive. Preserve empty strings and Unicode. Empty input returns an empty list.',
       example={'input': ['b', 'a', 'b', '', 'a'], 'output': ['b', 'a', '']},
-      edge=['', '', '雪', 'A', 'a', '🙂', '$call'],
+      edge=['', '', '雪', 'A', 'a', '🙂', '!call'],
       generate=lambda rng, n: [rng.choice(WORDS) for _ in range(n)])
 def stable_unique(xs):
     return list(dict.fromkeys(xs))

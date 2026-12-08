@@ -5,6 +5,6 @@ error:
   message: "cannot read `tests/cases/modules/nope.yaml`: No such file or directory (os error 2)"
   reference:
     - a
-    - "$call"
+    - "!call"
     - 1
 status: error

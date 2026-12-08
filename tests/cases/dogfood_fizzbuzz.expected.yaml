@@ -2,36 +2,36 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - mod
-                    - "$ref": "n"
+                    - "!ref": "n"
                     - 15
                 - 0
             - FizzBuzz
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - mod
-                    - "$ref": "n"
+                    - "!ref": "n"
                     - 3
                 - 0
             - Fizz
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - mod
-                    - "$ref": "n"
+                    - "!ref": "n"
                     - 5
                 - 0
             - Buzz
-            - "$ref": "n"
+            - "!ref": "n"
     environment: []
     kind: function
     location:
@@ -43,36 +43,36 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - lo
           - hi
-        - "$call":
+        - "!call":
             - until
-            - "$call":
+            - "!call":
                 - fn
                 - - xs
-                - "$call":
+                - "!call":
                     - eq
-                    - "$call":
+                    - "!call":
                         - len
-                        - "$ref": xs
-                    - "$call":
+                        - "!ref": xs
+                    - "!call":
                         - sub
-                        - "$ref": hi
-                        - "$ref": lo
-            - "$call":
+                        - "!ref": hi
+                        - "!ref": lo
+            - "!call":
                 - fn
                 - - xs
-                - "$call":
+                - "!call":
                     - append
-                    - "$ref": xs
-                    - "$call":
+                    - "!ref": xs
+                    - "!call":
                         - add
-                        - "$ref": lo
-                        - "$call":
+                        - "!ref": lo
+                        - "!call":
                             - len
-                            - "$ref": xs
+                            - "!ref": xs
             - []
     environment: []
     kind: function
@@ -87,75 +87,75 @@ objects:
     sources:
       - code:
           fizzbuzz:
-            "$call":
+            "!call":
               - fn
               - - "n"
-              - "$call":
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": "n"
+                          - "!ref": "n"
                           - 15
                       - 0
                   - FizzBuzz
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": "n"
+                          - "!ref": "n"
                           - 3
                       - 0
                   - Fizz
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": "n"
+                          - "!ref": "n"
                           - 5
                       - 0
                   - Buzz
-                  - "$ref": "n"
+                  - "!ref": "n"
           out:
-            "$call":
+            "!call":
               - map
-              - "$ref": fizzbuzz
-              - "$call":
+              - "!ref": fizzbuzz
+              - "!call":
                   - range
                   - 1
                   - 16
           range:
-            "$call":
+            "!call":
               - fn
               - - lo
                 - hi
-              - "$call":
+              - "!call":
                   - until
-                  - "$call":
+                  - "!call":
                       - fn
                       - - xs
-                      - "$call":
+                      - "!call":
                           - eq
-                          - "$call":
+                          - "!call":
                               - len
-                              - "$ref": xs
-                          - "$call":
+                              - "!ref": xs
+                          - "!call":
                               - sub
-                              - "$ref": hi
-                              - "$ref": lo
-                  - "$call":
+                              - "!ref": hi
+                              - "!ref": lo
+                  - "!call":
                       - fn
                       - - xs
-                      - "$call":
+                      - "!call":
                           - append
-                          - "$ref": xs
-                          - "$call":
+                          - "!ref": xs
+                          - "!call":
                               - add
-                              - "$ref": lo
-                              - "$call":
+                              - "!ref": lo
+                              - "!call":
                                   - len
-                                  - "$ref": xs
+                                  - "!ref": xs
                   - []
         source: "<root>"
 root:

@@ -10,12 +10,12 @@ root:
     line: 9
     message: "field `port` has different declarations from both `first` and `second`; resolve it in `child`"
     reference:
-      - "$call"
+      - "!call"
       - 2
       - conflict
-      - "$call"
+      - "!call"
       - 1
-      - "$call"
+      - "!call"
       - 2
   inherited:
     concrete: true

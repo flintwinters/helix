@@ -9,15 +9,15 @@ import yaml
 
 
 def call(actor, *arguments):
-    return {"$call": [actor, *arguments]}
+    return {"!call": [actor, *arguments]}
 
 
 def ref(name):
-    return {"$ref": name}
+    return {"!ref": name}
 
 
 def literal(value):
-    return {"$literal": value}
+    return {"!literal": value}
 
 
 def document(resources=None, handlers=None):

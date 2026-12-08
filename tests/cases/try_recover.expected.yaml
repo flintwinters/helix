@@ -2,17 +2,17 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - a
           - b
-        - "$call":
+        - "!call":
             - try
-            - "$call":
+            - "!call":
                 - div
-                - "$ref": a
-                - "$ref": b
-            - "$call":
+                - "!ref": a
+                - "!ref": b
+            - "!call":
                 - fn
                 - - e
                 - 0
@@ -29,107 +29,107 @@ objects:
     sources:
       - code:
           checked:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - assert
-                  - "$call":
+                  - "!call":
                       - eq
                       - 1
                       - 2
                   - one is not two
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
           detail:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - get
                   - - 1
                     - 2
                   - 9
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - message
           first_kind:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - div
                   - 1
                   - 0
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           nested:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - try
-                  - "$call":
+                  - "!call":
                       - div
                       - 1
                       - 0
-                  - "$call":
+                  - "!call":
                       - fn
                       - - e
-                      - "$call":
+                      - "!call":
                           - get
                           - []
                           - 0
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           ok:
-            "$call":
+            "!call":
               - safe_div
               - 10
               - 2
           recovered:
-            "$call":
+            "!call":
               - safe_div
               - 10
               - 0
           safe_div:
-            "$call":
+            "!call":
               - fn
               - - a
                 - b
-              - "$call":
+              - "!call":
                   - try
-                  - "$call":
+                  - "!call":
                       - div
-                      - "$ref": a
-                      - "$ref": b
-                  - "$call":
+                      - "!ref": a
+                      - "!ref": b
+                  - "!call":
                       - fn
                       - - e
                       - 0
           unhandled_branch:
-            "$call":
+            "!call":
               - try
               - 5
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - div
                       - 1
                       - 0

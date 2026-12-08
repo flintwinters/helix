@@ -5,6 +5,6 @@ error:
   message: "unbound symbol `nope`"
   reference:
     - b
-    - "$call"
+    - "!call"
     - 2
 status: error

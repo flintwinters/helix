@@ -97,9 +97,9 @@ class Fixture(Docker):
             assert state['status'] == 'error' and state['error']['kind'] == error, (path, state.get('error'))
             return state
         assert process.returncode == 0 and state['status'] == 'finished', (path, process.returncode, state.get('error', state.get('status')))
-        if expression['$call'][0] == 'facts.gather':
+        if expression['!call'][0] == 'facts.gather':
             # Identity/platform, selected extras, custom observation and two clocks.
-            request_value = expression['$call'][2]
+            request_value = expression['!call'][2]
             expected = len(set(['identity', 'platform'] + request_value['select'])) + len(request_value['custom']) + 2
             assert len(state['effects']) == expected, (path, len(state['effects']), expected)
         return state['root']

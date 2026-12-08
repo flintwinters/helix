@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - square
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,12 +14,12 @@ annotations:
     target:
       path:
         - nested
-        - "$call"
+        - "!call"
         - 1
         - callback
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -30,18 +30,18 @@ annotations:
     value: 4
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - square
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - square
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -59,10 +59,10 @@ objects:
             - check
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - []
-        - "$call":
+        - "!call":
             - check
             - 1
             - 2
@@ -84,10 +84,10 @@ objects:
             - check
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - []
-        - "$call":
+        - "!call":
             - check
             - 2
             - 2
@@ -104,14 +104,14 @@ objects:
   object10:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - spec
-        - "$call":
+        - "!call":
             - call
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": spec
+                - "!ref": spec
                 - run
     environment: []
     kind: function
@@ -128,102 +128,102 @@ objects:
           cases:
             - name: fails
               run:
-                "$call":
+                "!call":
                   - fn
                   - []
-                  - "$call":
+                  - "!call":
                       - check
                       - 1
                       - 2
             - name: passes
               run:
-                "$call":
+                "!call":
                   - fn
                   - []
-                  - "$call":
+                  - "!call":
                       - check
                       - 2
                       - 2
           check:
-            "$call":
+            "!call":
               - fn
               - - actual
                 - expected
-              - "$call":
+              - "!call":
                   - assert
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$ref": actual
-                      - "$ref": expected
+                      - "!ref": actual
+                      - "!ref": expected
                   - values differ
           m:
-            "$call":
+            "!call":
               - import
               - "std:math"
           nested:
-            "$call":
+            "!call":
               - list
               - callback:
-                  "$call":
+                  "!call":
                     - fn
                     - - "n"
-                    - "$call":
+                    - "!call":
                         - m.square
-                        - "$ref": "n"
+                        - "!ref": "n"
           results:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - spec
-                  - "$call":
+                  - "!call":
                       - try
-                      - "$call":
+                      - "!call":
                           - run
-                          - "$ref": spec
-                      - "$call":
+                          - "!ref": spec
+                      - "!call":
                           - fn
                           - - error
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": error
+                              - "!ref": error
                               - kind
-              - "$ref": cases
+              - "!ref": cases
           run:
-            "$call":
+            "!call":
               - fn
               - - spec
-              - "$call":
+              - "!call":
                   - call
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": spec
+                      - "!ref": spec
                       - run
           value:
-            "$call":
+            "!call":
               - call
-              - "$call":
+              - "!call":
                   - get
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": nested
+                      - "!ref": nested
                       - 0
                   - callback
               - 4
           verified_value:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$ref": value
+                  - "!ref": value
                   - 16
           verify:
-            "$call":
+            "!call":
               - assert
-              - "$call":
+              - "!call":
                   - eq
-                  - "$ref": results
-                  - "$call":
+                  - "!ref": results
+                  - "!call":
                       - list
                       - assertion
                       - ~
@@ -231,118 +231,118 @@ objects:
         source: "<root>"
       - code:
           abs:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
-                  - "$call":
+                  - "!call":
                       - neg
-                      - "$ref": "n"
-                  - "$ref": "n"
-              - "$ref": number
+                      - "!ref": "n"
+                  - "!ref": "n"
+              - "!ref": number
           clamp:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
+                  - "!ref": number
                 - - lo
-                  - "$ref": number
+                  - "!ref": number
                 - - hi
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - max
-                  - "$ref": lo
-                  - "$call":
+                  - "!ref": lo
+                  - "!call":
                       - min
-                      - "$ref": "n"
-                      - "$ref": hi
-              - "$ref": number
+                      - "!ref": "n"
+                      - "!ref": hi
+              - "!ref": number
           max:
-            "$call":
+            "!call":
               - fn
               - - - a
-                  - "$ref": number
+                  - "!ref": number
                 - - b
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$ref": a
-                      - "$ref": b
-                  - "$ref": a
-                  - "$ref": b
-              - "$ref": number
+                      - "!ref": a
+                      - "!ref": b
+                  - "!ref": a
+                  - "!ref": b
+              - "!ref": number
           min:
-            "$call":
+            "!call":
               - fn
               - - - a
-                  - "$ref": number
+                  - "!ref": number
                 - - b
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": a
-                      - "$ref": b
-                  - "$ref": a
-                  - "$ref": b
-              - "$ref": number
+                      - "!ref": a
+                      - "!ref": b
+                  - "!ref": a
+                  - "!ref": b
+              - "!ref": number
           number:
-            "$call":
+            "!call":
               - union
-              - "$ref": integer
-              - "$ref": float
+              - "!ref": integer
+              - "!ref": float
           sign:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
                   - -1
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
                   - 1
                   - 0
-              - "$ref": integer
+              - "!ref": integer
           square:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - mul
-                  - "$ref": "n"
-                  - "$ref": "n"
-              - "$ref": number
+                  - "!ref": "n"
+                  - "!ref": "n"
+              - "!ref": number
         source: "std:math"
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - actual
           - expected
-        - "$call":
+        - "!call":
             - assert
-            - "$call":
+            - "!call":
                 - eq
-                - "$ref": actual
-                - "$ref": expected
+                - "!ref": actual
+                - "!ref": expected
             - values differ
     environment: []
     kind: function
@@ -360,21 +360,21 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-            - "$call":
+            - "!call":
                 - neg
-                - "$ref": "n"
-            - "$ref": "n"
-        - "$ref": number
+                - "!ref": "n"
+            - "!ref": "n"
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -401,22 +401,22 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
+            - "!ref": number
           - - lo
-            - "$ref": number
+            - "!ref": number
           - - hi
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - max
-            - "$ref": lo
-            - "$call":
+            - "!ref": lo
+            - "!call":
                 - min
-                - "$ref": "n"
-                - "$ref": hi
-        - "$ref": number
+                - "!ref": "n"
+                - "!ref": hi
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -433,21 +433,21 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - a
-            - "$ref": number
+            - "!ref": number
           - - b
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - gt
-                - "$ref": a
-                - "$ref": b
-            - "$ref": a
-            - "$ref": b
-        - "$ref": number
+                - "!ref": a
+                - "!ref": b
+            - "!ref": a
+            - "!ref": b
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -464,21 +464,21 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - a
-            - "$ref": number
+            - "!ref": number
           - - b
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": a
-                - "$ref": b
-            - "$ref": a
-            - "$ref": b
-        - "$ref": number
+                - "!ref": a
+                - "!ref": b
+            - "!ref": a
+            - "!ref": b
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -495,24 +495,24 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
             - -1
-            - "$call":
+            - "!call":
                 - gt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
             - 1
             - 0
-        - "$ref": integer
+        - "!ref": integer
     environment: []
     kind: function
     location:
@@ -529,15 +529,15 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - mul
-            - "$ref": "n"
-            - "$ref": "n"
-        - "$ref": number
+            - "!ref": "n"
+            - "!ref": "n"
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -554,18 +554,18 @@ objects:
             - square
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - "n"
-        - "$call":
+        - "!call":
             - m.square
-            - "$ref": "n"
+            - "!ref": "n"
     environment: []
     kind: function
     location:
       path:
         - nested
-        - "$call"
+        - "!call"
         - 1
         - callback
       source: "<root>"

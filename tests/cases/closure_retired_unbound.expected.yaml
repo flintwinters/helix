@@ -4,6 +4,6 @@ error:
   line: 3
   message: "unbound actor `closure`"
   reference:
-    - "$call"
+    - "!call"
     - 0
 status: error

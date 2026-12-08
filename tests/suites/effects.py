@@ -58,69 +58,69 @@ def verify(h):
             result, state = run(source, *flags)
             assert result.returncode == 1 and state['error']['kind'] == 'capability', state
 
-        denied('{"$call": ["effect", "time", null]}')
-        denied('{"$call": ["effect", "random", null]}')
-        denied('{"$call": ["effect", "env", "PATH"]}')
-        denied('{"$call": ["effect", "stdout", "secret"]}')
-        denied('{"$call": ["effect", "stdin", null]}')
-        denied('{"$call": ["effect", "command", {"program": "/bin/echo", "args": []}]}')
-        denied('{"$call": ["effect", "http", "http://127.0.0.1/"]}')
+        denied('{"!call": ["effect", "time", null]}')
+        denied('{"!call": ["effect", "random", null]}')
+        denied('{"!call": ["effect", "env", "PATH"]}')
+        denied('{"!call": ["effect", "stdout", "secret"]}')
+        denied('{"!call": ["effect", "stdin", null]}')
+        denied('{"!call": ["effect", "command", {"program": "/bin/echo", "args": []}]}')
+        denied('{"!call": ["effect", "http", "http://127.0.0.1/"]}')
         before = time.time_ns() // 1_000_000
-        result, state = run('{"$call": ["effect", "time", null]}', '--allow-time')
+        result, state = run('{"!call": ["effect", "time", null]}', '--allow-time')
         after = time.time_ns() // 1_000_000
         assert result.returncode == 0 and before <= state['root'] <= after, state
-        result, state = run('{"$call": ["effect", "random", null]}', '--allow-random')
+        result, state = run('{"!call": ["effect", "random", null]}', '--allow-random')
         assert result.returncode == 0 and type(state['root']) is int and 0 <= state['root'] < 2 ** 63, state
         missing_name = 'HELIX_EFFECT_MISSING_' + base.name.replace('-', '_')
         assert missing_name not in os.environ
-        result, state = run(f'{{"$call": ["effect", "env", "{missing_name}"]}}', '--allow-env', missing_name)
+        result, state = run(f'{{"!call": ["effect", "env", "{missing_name}"]}}', '--allow-env', missing_name)
         assert result.returncode == 0 and state['root'] is None, state
         for source, kind, flags in [
-            ('{"$call": ["effect", "unknown_operation", null]}', 'effect', []),
-            ('{"$call": ["effect", "exit", 256]}', 'type', []),
-            ('{"$call": ["effect", "env", 1]}', 'type', []),
-            ('{"$call": ["effect", "stdout", 1]}', 'type', ['--allow-stdout']),
-            ('{"$call": ["effect", "command", {"program": "/bin/echo", "args": 1}]}', 'type', ['--allow-command', '/bin/echo']),
+            ('{"!call": ["effect", "unknown_operation", null]}', 'effect', []),
+            ('{"!call": ["effect", "exit", 256]}', 'type', []),
+            ('{"!call": ["effect", "env", 1]}', 'type', []),
+            ('{"!call": ["effect", "stdout", 1]}', 'type', ['--allow-stdout']),
+            ('{"!call": ["effect", "command", {"program": "/bin/echo", "args": 1}]}', 'type', ['--allow-command', '/bin/echo']),
         ]:
             result, state = run(source, *flags)
             assert result.returncode == 1 and state['error']['kind'] == kind, state
-        result, state = run('{"$call": ["effect", "command", {"program": "/bin/sh", "args": {"$call": ["list", "-c", "printf problem >&2; exit 3"]}}]}', '--allow-command', '/bin/sh')
+        result, state = run('{"!call": ["effect", "command", {"program": "/bin/sh", "args": {"!call": ["list", "-c", "printf problem >&2; exit 3"]}}]}', '--allow-command', '/bin/sh')
         assert result.returncode == 0 and state['root'] == {'code': 3, 'stdout': '', 'stderr': 'problem'}, state
         captured = 'é雪' * 16384
         script = 'printf "%s" "$1"; printf "%s" "$1" >&2'
         result, state = run(
-            f'{{"$call": ["effect", "command", {{"program": "/bin/sh", "args": {{"$call": ["list", "-c", {json.dumps(script)}, "capture", {json.dumps(captured, ensure_ascii=False)}]}}}}]}}',
+            f'{{"!call": ["effect", "command", {{"program": "/bin/sh", "args": {{"!call": ["list", "-c", {json.dumps(script)}, "capture", {json.dumps(captured, ensure_ascii=False)}]}}}}]}}',
             '--allow-command', '/bin/sh')
         assert result.returncode == 0 and state['root'] == {'code': 0, 'stdout': captured, 'stderr': captured}, state
         for script in ['printf "\\377"', 'printf "\\377" >&2']:
             result, state = run(
-                f'{{"$call": ["effect", "command", {{"program": "/bin/sh", "args": {{"$call": ["list", "-c", {json.dumps(script)}]}}}}]}}',
+                f'{{"!call": ["effect", "command", {{"program": "/bin/sh", "args": {{"!call": ["list", "-c", {json.dumps(script)}]}}}}]}}',
                 '--allow-command', '/bin/sh')
             assert result.returncode == 1 and state['error']['kind'] == 'io', state
         target = base / 'value.txt'
         target.write_text('original')
         module = base / 'module.yaml'
         module.write_text('value: 42')
-        result, state = run('{"$call": ["import", "module.yaml"]}')
+        result, state = run('{"!call": ["import", "module.yaml"]}')
         assert result.returncode == 1, state
-        result, state = run('{"$call": ["import", "module.yaml"]}', '--allow-read', str(base))
+        result, state = run('{"!call": ["import", "module.yaml"]}', '--allow-read', str(base))
         assert result.returncode == 0 and state['root'] == {'value': 42}, state
-        denied(f'{{"$call": ["effect", "file_read", {json.dumps(str(target))}]}}')
-        denied(f'{{"$call": ["effect", "file_write", {{"path": {json.dumps(str(target))}, "text": "changed"}}]}}')
+        denied(f'{{"!call": ["effect", "file_read", {json.dumps(str(target))}]}}')
+        denied(f'{{"!call": ["effect", "file_write", {{"path": {json.dumps(str(target))}, "text": "changed"}}]}}')
         assert target.read_text() == 'original'
         allowed = base / 'allowed'
         allowed.mkdir()
         (allowed / 'escape').symlink_to(target)
-        denied(f"""{{"$call": ["effect", "file_read", {json.dumps(str(allowed / 'escape'))}]}}""", '--allow-read', str(allowed))
-        denied(f"""{{"$call": ["effect", "file_write", {{"path": {json.dumps(str(allowed / 'escape'))}, "text": "changed"}}]}}""", '--allow-write', str(allowed))
+        denied(f"""{{"!call": ["effect", "file_read", {json.dumps(str(allowed / 'escape'))}]}}""", '--allow-read', str(allowed))
+        denied(f"""{{"!call": ["effect", "file_write", {{"path": {json.dumps(str(allowed / 'escape'))}, "text": "changed"}}]}}""", '--allow-write', str(allowed))
         missing = base / 'must-not-exist'
         (allowed / 'dangling').symlink_to(missing)
-        result, state = run(f"""{{"$call": ["effect", "file_write", {{"path": {json.dumps(str(allowed / 'dangling'))}, "text": "changed"}}]}}""", '--allow-write', str(allowed))
+        result, state = run(f"""{{"!call": ["effect", "file_write", {{"path": {json.dumps(str(allowed / 'dangling'))}, "text": "changed"}}]}}""", '--allow-write', str(allowed))
         assert result.returncode == 1 and not missing.exists(), state
         # file_write replaces through a renamed sibling: the mode carries over, a hard link keeps the
         # old content, an in-root symlink still names the updated file, and nothing staged remains.
         def write(path, text):
-            return run(f'{{"$call": ["effect", "file_write", {{"path": {json.dumps(str(path))}, "text": {json.dumps(text)}}}]}}', '--allow-write', str(allowed))
+            return run(f'{{"!call": ["effect", "file_write", {{"path": {json.dumps(str(path))}, "text": {json.dumps(text)}}}]}}', '--allow-write', str(allowed))
         staged = allowed / 'staged.txt'
         staged.write_text('old')
         staged.chmod(0o640)
@@ -140,8 +140,8 @@ def verify(h):
         (tree / 'out').symlink_to(target)
         (tree / 'loop').symlink_to(tree / 'b')
         def listing(payload, *flags, **options):
-            return run(f'{{"$call": ["effect", "dir_list", {json.dumps(payload)}]}}', *flags, **options)
-        denied(f'{{"$call": ["effect", "dir_list", {json.dumps(str(tree))}]}}')
+            return run(f'{{"!call": ["effect", "dir_list", {json.dumps(payload)}]}}', *flags, **options)
+        denied(f'{{"!call": ["effect", "dir_list", {json.dumps(str(tree))}]}}')
         result, state = listing(str(tree), '--allow-read', str(allowed))
         assert result.returncode == 0 and state['root'] == [
             {'path': 'a.txt', 'kind': 'file'}, {'path': 'b', 'kind': 'dir'},
@@ -163,14 +163,14 @@ def verify(h):
         # cold dirent I/O here, more under parallel suites), not interpreter work.
         result, state = listing(str(crowded), '--allow-read', str(allowed), timeout=60)
         assert result.returncode == 1 and state['error']['kind'] == 'resource', state
-        result, state = run('{"$call": ["try", {"$call": ["effect", "time", null]}, {"$call": ["fn", ["error"], {"$call": ["get", {"$ref": "error"}, "kind"]}]}]}')
+        result, state = run('{"!call": ["try", {"!call": ["effect", "time", null]}, {"!call": ["fn", ["error"], {"!call": ["get", {"!ref": "error"}, "kind"]}]}]}')
         assert result.returncode == 0 and state['root'] == 'capability', state
-        result, state = run('{"$call": ["type_time", {"$call": ["effect", "stdout", "must not print"]}]}', '--allow-stdout')
+        result, state = run('{"!call": ["type_time", {"!call": ["effect", "stdout", "must not print"]}]}', '--allow-stdout')
         assert result.returncode == 1 and result.stdout == '' and state['error']['phase'] == 'type', state
         database = base / 'data.sqlite3'
         db = json.dumps(str(database))
         def sql(statement, params='[]', write=False):
-            return f'{{"$call": ["effect", "sqlite", {{"path": {db}, "sql": {json.dumps(statement)}, "params": {params}, "write": {json.dumps(write)}}}]}}'
+            return f'{{"!call": ["effect", "sqlite", {{"path": {db}, "sql": {json.dumps(statement)}, "params": {params}, "write": {json.dumps(write)}}}]}}'
         denied(sql('CREATE TABLE t (a)', write=True), '--allow-read', str(base))
         result, state = run(sql('CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT, v REAL)', write=True), '--allow-write', str(base))
         assert result.returncode == 0 and state['root'] == {'columns': [], 'rows': [], 'changes': 0}, state
@@ -186,12 +186,12 @@ def verify(h):
             result, state = run(sql(statement, params, write=write), '--allow-read', str(base), '--allow-write', str(base))
             assert result.returncode == 1 and state['error']['kind'] == kind, (statement, state)
         assert [row[0] for row in sqlite3.connect(database).execute('SELECT id FROM t')] == [1, 2]
-        result, state = run("""{"$call": ["let", {"s": {"$call": ["import", "std:sqlite"]}},
-            {"$call": ["list", {"$call": ["s.execute", %s, "INSERT INTO t (name) VALUES (?)", ["y"]]}, {"$call": ["s.query", %s, "SELECT name FROM t WHERE id > 1 ORDER BY id", []]}]}]}""" % (db, db),
+        result, state = run("""{"!call": ["let", {"s": {"!call": ["import", "std:sqlite"]}},
+            {"!call": ["list", {"!call": ["s.execute", %s, "INSERT INTO t (name) VALUES (?)", ["y"]]}, {"!call": ["s.query", %s, "SELECT name FROM t WHERE id > 1 ORDER BY id", []]}]}]}""" % (db, db),
             '--allow-read', str(base), '--allow-write', str(base))
         assert result.returncode == 0 and state['root'] == [1, [{'name': None}, {'name': 'y'}]], state
         def batch(statements, write=True):
-            return f'{{"$call": ["effect", "sqlite", {{"path": {db}, "statements": {json.dumps(statements)}, "write": {json.dumps(write)}}}]}}'
+            return f'{{"!call": ["effect", "sqlite", {{"path": {db}, "statements": {json.dumps(statements)}, "write": {json.dumps(write)}}}]}}'
         rw = ['--allow-read', str(base), '--allow-write', str(base)]
         def count():
             with contextlib.closing(sqlite3.connect(database)) as connection:
@@ -212,18 +212,18 @@ def verify(h):
             result, state = run(batch(statements), *rw)
             assert result.returncode == 1 and state['error']['kind'] == kind, (statements, state)
             assert count() == 6, statements
-        result, state = run(f'{{"$call": ["effect", "sqlite", {{"path": {db}, "sql": "SELECT 1", "statements": [{{"sql": "SELECT 1"}}]}}]}}', *rw)
+        result, state = run(f'{{"!call": ["effect", "sqlite", {{"path": {db}, "sql": "SELECT 1", "statements": [{{"sql": "SELECT 1"}}]}}]}}', *rw)
         assert result.returncode == 1 and state['error']['kind'] == 'type', state
         result, state = run(batch([{'sql': 'SELECT count(*) FROM t'}, {'sql': 'SELECT max(id) FROM t'}], write=False), '--allow-read', str(base))
         assert result.returncode == 0 and [r['rows'] for r in state['root']['results']] == [[[6]], [[6]]], state
         result, state = run(batch([{'sql': 'SELECT 1'}, {'sql': 'DELETE FROM t'}], write=False), '--allow-read', str(base))
         assert result.returncode == 1 and state['error']['kind'] == 'sqlite' and count() == 6, state
-        result, state = run("""{"$call": ["let", {"s": {"$call": ["import", "std:sqlite"]}},
-            {"$call": ["s.transaction", %s, [{"sql": "UPDATE t SET name = ? WHERE id = ?", "params": ["z", 3]}, {"sql": "SELECT name FROM t WHERE id = 3", "params": []}]]}]}""" % db, *rw)
+        result, state = run("""{"!call": ["let", {"s": {"!call": ["import", "std:sqlite"]}},
+            {"!call": ["s.transaction", %s, [{"sql": "UPDATE t SET name = ? WHERE id = ?", "params": ["z", 3]}, {"sql": "SELECT name FROM t WHERE id = 3", "params": []}]]}]}""" % db, *rw)
         assert result.returncode == 0 and state['root'] == [{'rows': [], 'changes': 1}, {'rows': [{'name': 'z'}], 'changes': 0}], state
         huge = base / 'huge'
         huge.write_bytes(b'x' * 1_000_001)
-        result, state = run(f'{{"$call": ["effect", "file_read", {json.dumps(str(huge))}]}}', '--allow-read', str(base))
+        result, state = run(f'{{"!call": ["effect", "file_read", {json.dumps(str(huge))}]}}', '--allow-read', str(base))
         assert result.returncode == 1 and state['error']['kind'] == 'resource', state
 
         server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
@@ -231,11 +231,11 @@ def verify(h):
         thread.start()
         try:
             origin = f'http://127.0.0.1:{server.server_port}'
-            result, state = run(f'{{"$call": ["effect", "http", "{origin}/redirect"]}}', '--allow-http', origin)
+            result, state = run(f'{{"!call": ["effect", "http", "{origin}/redirect"]}}', '--allow-http', origin)
             assert result.returncode == 0 and state['root']['status'] == 302, state
-            denied('{"$call": ["effect", "http", "http://127.0.0.1:1/private"]}', '--allow-http', origin)
+            denied('{"!call": ["effect", "http", "http://127.0.0.1:1/private"]}', '--allow-http', origin)
             def fetch(request, *flags):
-                result, state = run(f'{{"$call": ["effect", "http", {json.dumps(request)}]}}', '--allow-http', origin, *flags)
+                result, state = run(f'{{"!call": ["effect", "http", {json.dumps(request)}]}}', '--allow-http', origin, *flags)
                 return result, state
             def echo(request):
                 result, state = fetch({'url': origin + '/echo', **request})

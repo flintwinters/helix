@@ -6,7 +6,7 @@ import yaml
 
 def verify(h):
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def evidence_assert(condition, label, source, result, state):
         if condition:
@@ -20,8 +20,8 @@ def verify(h):
         raise AssertionError(failure(h.root, h.root / 'tests/suites/annotation_evidence.py',
             label, json.dumps(summary), 'run', result, source=json.dumps(source)))
 
-    number = {'$ref': 'number'}
-    identity = call('fn', [['n', number]], {'$ref': 'n'}, number)
+    number = {'!ref': 'number'}
+    identity = call('fn', [['n', number]], {'!ref': 'n'}, number)
     source = call('let', {'number': 'integer', 'identity': identity},
                   call('expect', call('identity', 7), number))
     result = h.helix('run', '--annotations', '-', stdin=json.dumps(source))
@@ -32,11 +32,11 @@ def verify(h):
     assert all(row['value'] == 7 and row['type'] == 'integer' and
                row['declaration']['code'] == number for row in rows), rows
     assert [row['declaration']['location']['path'] for row in rows] == [
-        ['$call', 1, 'identity', '$call', 1, 0, 1],
-        ['$call', 1, 'identity', '$call', 3], ['$call', 2, '$call', 2]], rows
+        ['!call', 1, 'identity', '!call', 1, 0, 1],
+        ['!call', 1, 'identity', '!call', 3], ['!call', 2, '!call', 2]], rows
     assert all('target' in row for row in rows) and 'annotations_truncated' not in state
 
-    untyped = call('let', {'identity': call('fn', ['n'], {'$ref': 'n'})}, call('identity', 7))
+    untyped = call('let', {'identity': call('fn', ['n'], {'!ref': 'n'})}, call('identity', 7))
     result = h.helix('run', '--annotations', '-', stdin=json.dumps(untyped))
     assert result.returncode == 0 and yaml.safe_load(result.stdout) == {'status': 'finished', 'root': 7}, result
     rejected = h.helix('run', '--annotations', '-', stdin=json.dumps(call('expect', 'wrong', 'integer')))
@@ -45,8 +45,8 @@ def verify(h):
     # Evidence never retains or inspects live objects' captured graphs. These
     # values close over substantial data, but produce only shallow marked rows.
     for kind in ('function', 'vm'):
-        function = call('fn', [], {'$ref': 'capture'})
-        value = {'$ref': 'callback'} if kind == 'function' else call('vm', {'$ref': 'callback'})
+        function = call('fn', [], {'!ref': 'capture'})
+        value = {'!ref': 'callback'} if kind == 'function' else call('vm', {'!ref': 'callback'})
         source = call('let', {'capture': 'large-capture-' * 20000, 'callback': function},
                       call('type', call('expect', value, kind)))
         result = h.helix('run', '--annotations', '-', stdin=json.dumps(source))
@@ -68,7 +68,7 @@ def verify(h):
 
     descriptor = {'type': 'record', 'fields': {'n': {'type': 'default', 'of': 'integer', 'default': 7}}}
     for _ in range(2):
-        result = h.helix('run', '--annotations', '-', stdin=json.dumps({'$literal': descriptor}))
+        result = h.helix('run', '--annotations', '-', stdin=json.dumps({'!literal': descriptor}))
         state = yaml.safe_load(result.stdout)
         assert result.returncode == 0 and state == {'status': 'finished', 'root': descriptor}, result
         descriptor = state['root']
@@ -76,7 +76,7 @@ def verify(h):
     # Two successful annotations per distinct argument exceed retained evidence,
     # while source/result data remain below the ordinary per-value size bound.
     values = [f'{index}:' + 'x' * 3000 for index in range(220)]
-    source = call('map', call('fn', [['text', 'string']], {'$ref': 'text'}, 'string'), values)
+    source = call('map', call('fn', [['text', 'string']], {'!ref': 'text'}, 'string'), values)
     result = h.helix('run', '--annotations', '-', stdin=json.dumps(source))
     state = yaml.safe_load(result.stdout)
     evidence_assert(result.returncode == 0 and state.get('root') == values,

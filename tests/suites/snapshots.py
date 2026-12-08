@@ -2,6 +2,7 @@
 import copy
 import difflib
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -65,8 +66,8 @@ result: !call [run]
         performed = h.helix('perform', '--allow-stdout', str(source))
         assert performed.returncode == 0 and performed.stdout == 'xx', performed
 
-    program = {'$call': ['let', {'f': {'$call': ['fn', [['x', 'integer']],
-        {'$call': ['add', {'$ref': 'x'}, 3]}, 'integer']}}, {'$call': ['f', 7]}]}
+    program = {'!call': ['let', {'f': {'!call': ['fn', [['x', 'integer']],
+        {'!call': ['add', {'!ref': 'x'}, 3]}, 'integer']}}, {'!call': ['f', 7]}]}
     text = json.dumps(program)
     _, expected = invoke('run', text)
     found_local = False
@@ -110,10 +111,10 @@ result: !call [run]
     # A substantial nested-call workload exposes progress and locals directly in
     # the checkpoint. Independent arithmetic checks guard against two executions
     # agreeing on the same wrong answer.
-    workload = {'$call': ['let', {
-        'inner': {'$call': ['fn', ['x'], {'$call': ['mul', {'$ref': 'x'}, 2]}]},
-        'outer': {'$call': ['fn', ['n'], {'$call': ['inner', {'$ref': 'n'}]}]},
-    }, {'$call': ['map', {'$ref': 'outer'}, list(range(120))]}]}
+    workload = {'!call': ['let', {
+        'inner': {'!call': ['fn', ['x'], {'!call': ['mul', {'!ref': 'x'}, 2]}]},
+        'outer': {'!call': ['fn', ['n'], {'!call': ['inner', {'!ref': 'n'}]}]},
+    }, {'!call': ['map', {'!ref': 'outer'}, list(range(120))]}]}
     workload_text = json.dumps(workload)
     _, uninterrupted = invoke('run', workload_text)
     assert uninterrupted == {'status': 'finished', 'root': [2 * n for n in range(120)]}, uninterrupted
@@ -274,7 +275,10 @@ result: !call [run]
         assert saved.startswith(f'format: helix-execution\nversion: {version}\n'), name
         _, ordinary = invoke('run', (fixtures / f'{name}.source.yaml').read_text())
         result, restored = invoke('restore', saved)
-        assert result.returncode == 0 and restored == ordinary and check(restored['root']), (name, restored)
+        # Saved states keep the `$call`-style spelling they were written with; a fresh run spells the
+        # same singleton forms `!call`. They are the same program, so compare under one spelling.
+        respelled = json.loads(re.sub(r'\$(call|ref|literal)\b', r'!\1', json.dumps(restored)))
+        assert result.returncode == 0 and respelled == ordinary and check(restored['root']), (name, restored)
         # Labelled one version later, the same document skips a migration it needs.
         if version < 4:
             forged = saved.replace(f'version: {version}\n', f'version: {version + 1}\n', 1)

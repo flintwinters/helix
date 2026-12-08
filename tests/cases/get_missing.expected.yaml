@@ -6,6 +6,6 @@ error:
   message: "map has no key `b`"
   reference:
     - x
-    - "$call"
+    - "!call"
     - 2
 status: error

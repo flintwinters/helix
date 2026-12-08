@@ -1,328 +1,328 @@
 annotations:
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - same
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - same
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - same
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - same
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - same
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - same
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - same
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - same
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - same
-          - "$call"
+          - "!call"
           - 3
         source: "std:yaml"
     kind: result
     target:
       path:
         - same
-        - "$call"
+        - "!call"
         - 2
       source: "std:yaml"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
-          - "$call"
+          - "!call"
           - 1
           - predicate3
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:transform"
     kind: expect
     target:
       path:
-        - "$call"
+        - "!call"
         - 1
         - predicate3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     type: boolean
@@ -418,18 +418,18 @@ root:
               function_line: 34
               line: 288
               reference:
-                - "$call"
+                - "!call"
                 - 1
                 - predicate3
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 2
-                - "$call"
+                - "!call"
                 - 1
-                - "$call"
+                - "!call"
                 - 1
           column: 99
           kind: deliberate
@@ -437,15 +437,15 @@ root:
           message: failure
           phase: type
           reference:
-            - "$call"
+            - "!call"
             - 2
-            - "$call"
+            - "!call"
             - 8
-            - "$call"
+            - "!call"
             - 1
-            - "$call"
+            - "!call"
             - 3
-            - "$call"
+            - "!call"
             - 2
         name: frame
         status: unknown
@@ -455,156 +455,156 @@ status: finished
 type_time_inputs:
   - location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - propose
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     reads:
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - propose
           source: "std:transform"
         name: contract
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - propose
           source: "std:transform"
         name: before
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - propose
           source: "std:transform"
         name: args
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - propose
           source: "std:transform"
         name: change
   - location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - apply
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     reads:
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - apply
           source: "std:transform"
         name: contract
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - apply
           source: "std:transform"
         name: before
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - apply
           source: "std:transform"
         name: args
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - apply
           source: "std:transform"
         name: reviewed
   - location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - check
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     reads:
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: contract
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: before
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: args
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: after
   - location:
       path:
-        - "$call"
+        - "!call"
         - 1
         - check
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:transform"
     reads:
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: contract
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: before
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"
         name: args
       - function:
           path:
-            - "$call"
+            - "!call"
             - 1
             - check
           source: "std:transform"

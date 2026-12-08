@@ -7,7 +7,7 @@ from tests.suites.source_contracts import reference
 
 
 def call(actor, *args):
-    return {"$call": [actor, *args]}
+    return {"!call": [actor, *args]}
 
 
 def verify(h):
@@ -16,7 +16,7 @@ def verify(h):
     good = {"type": "record", "fields": {
         "x": {"type": "default", "of": "integer", "default": 7}}}
     nested = {"type": "list", "of": bad}
-    handler = call("fn", ["e"], {"$ref": "e"})
+    handler = call("fn", ["e"], {"!ref": "e"})
     for actor in ("is", "violations", "expect"):
         for value, spec in (({"x": 1}, bad), ([], nested)):
             result = h.helix("run", "-", stdin=json.dumps(call(actor, value, spec)))
@@ -40,8 +40,8 @@ def verify(h):
     assert result["record"]["kind"] == result["class"]["kind"] == "type", result
     assert result["replacement"] == {"type": "record", "fields": {"x": "integer"}}, result
     # Declaration faults blame the supplied schema, never the overriding value.
-    for expression, path in ((call("class", "C", bad, {"x": 1}), "/$call/2"),
-                             (call("extend", "C", [], bad, {"x": 1}), "/$call/3")):
+    for expression, path in ((call("class", "C", bad, {"x": 1}), "/!call/2"),
+                             (call("extend", "C", [], bad, {"x": 1}), "/!call/3")):
         process = h.helix("run", "-", stdin=json.dumps(expression))
         assert process.returncode == 1, process
         error = yaml.safe_load(process.stdout)["error"]

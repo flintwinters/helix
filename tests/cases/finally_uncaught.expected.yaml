@@ -4,6 +4,6 @@ error:
   line: 2
   message: "`div` by zero"
   reference:
-    - "$call"
+    - "!call"
     - 1
 status: error

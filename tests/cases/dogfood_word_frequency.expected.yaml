@@ -7,28 +7,28 @@ objects:
             - range
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - s
-        - "$call":
+        - "!call":
             - map
-            - "$call":
+            - "!call":
                 - fn
                 - - i
-                - "$call":
+                - "!call":
                     - slice
-                    - "$ref": s
-                    - "$ref": i
-                    - "$call":
+                    - "!ref": s
+                    - "!ref": i
+                    - "!call":
                         - add
-                        - "$ref": i
+                        - "!ref": i
                         - 1
-            - "$call":
+            - "!call":
                 - range
                 - 0
-                - "$call":
+                - "!call":
                     - len
-                    - "$ref": s
+                    - "!ref": s
     environment: []
     kind: function
     location:
@@ -40,30 +40,30 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - acc
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": acc
+                    - "!ref": acc
                     - word
                 - ""
-            - "$ref": acc
+            - "!ref": acc
             - word: ""
               words:
-                "$call":
+                "!call":
                   - append
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": acc
+                      - "!ref": acc
                       - words
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": acc
+                      - "!ref": acc
                       - word
     environment: []
     kind: function
@@ -76,36 +76,36 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - lo
           - hi
-        - "$call":
+        - "!call":
             - until
-            - "$call":
+            - "!call":
                 - fn
                 - - xs
-                - "$call":
+                - "!call":
                     - eq
-                    - "$call":
+                    - "!call":
                         - len
-                        - "$ref": xs
-                    - "$call":
+                        - "!ref": xs
+                    - "!call":
                         - sub
-                        - "$ref": hi
-                        - "$ref": lo
-            - "$call":
+                        - "!ref": hi
+                        - "!ref": lo
+            - "!call":
                 - fn
                 - - xs
-                - "$call":
+                - "!call":
                     - append
-                    - "$ref": xs
-                    - "$call":
+                    - "!ref": xs
+                    - "!call":
                         - add
-                        - "$ref": lo
-                        - "$call":
+                        - "!ref": lo
+                        - "!call":
                             - len
-                            - "$ref": xs
+                            - "!ref": xs
             - []
     environment: []
     kind: function
@@ -133,21 +133,21 @@ objects:
             - step
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - s
-        - "$call":
+        - "!call":
             - get
-            - "$call":
+            - "!call":
                 - flush
-                - "$call":
+                - "!call":
                     - fold
-                    - "$ref": step
+                    - "!ref": step
                     - word: ""
                       words: []
-                    - "$call":
+                    - "!call":
                         - chars
-                        - "$ref": s
+                        - "!ref": s
             - words
     environment: []
     kind: function
@@ -165,30 +165,30 @@ objects:
             - flush
           source: "<root>"
     code:
-      "$call":
+      "!call":
         - fn
         - - acc
           - c
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - eq
-                - "$ref": c
+                - "!ref": c
                 - " "
-            - "$call":
+            - "!call":
                 - flush
-                - "$ref": acc
-            - "$call":
+                - "!ref": acc
+            - "!call":
                 - set
-                - "$ref": acc
+                - "!ref": acc
                 - word
-                - "$call":
+                - "!call":
                     - concat
-                    - "$call":
+                    - "!call":
                         - get
-                        - "$ref": acc
+                        - "!ref": acc
                         - word
-                    - "$ref": c
+                    - "!ref": c
     environment: []
     kind: function
     location:
@@ -202,160 +202,160 @@ objects:
     sources:
       - code:
           chars:
-            "$call":
+            "!call":
               - fn
               - - s
-              - "$call":
+              - "!call":
                   - map
-                  - "$call":
+                  - "!call":
                       - fn
                       - - i
-                      - "$call":
+                      - "!call":
                           - slice
-                          - "$ref": s
-                          - "$ref": i
-                          - "$call":
+                          - "!ref": s
+                          - "!ref": i
+                          - "!call":
                               - add
-                              - "$ref": i
+                              - "!ref": i
                               - 1
-                  - "$call":
+                  - "!call":
                       - range
                       - 0
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": s
+                          - "!ref": s
           counts:
-            "$call":
+            "!call":
               - fold
-              - "$call":
+              - "!call":
                   - fn
                   - - acc
                     - w
-                  - "$call":
+                  - "!call":
                       - set
-                      - "$ref": acc
-                      - "$ref": w
-                      - "$call":
+                      - "!ref": acc
+                      - "!ref": w
+                      - "!call":
                           - add
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": acc
-                              - "$ref": w
+                              - "!ref": acc
+                              - "!ref": w
                               - 0
                           - 1
               - {}
-              - "$ref": words
+              - "!ref": words
           distinct:
-            "$call":
+            "!call":
               - len
-              - "$call":
+              - "!call":
                   - keys
-                  - "$ref": counts
+                  - "!ref": counts
           flush:
-            "$call":
+            "!call":
               - fn
               - - acc
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": acc
+                          - "!ref": acc
                           - word
                       - ""
-                  - "$ref": acc
+                  - "!ref": acc
                   - word: ""
                     words:
-                      "$call":
+                      "!call":
                         - append
-                        - "$call":
+                        - "!call":
                             - get
-                            - "$ref": acc
+                            - "!ref": acc
                             - words
-                        - "$call":
+                        - "!call":
                             - get
-                            - "$ref": acc
+                            - "!ref": acc
                             - word
           range:
-            "$call":
+            "!call":
               - fn
               - - lo
                 - hi
-              - "$call":
+              - "!call":
                   - until
-                  - "$call":
+                  - "!call":
                       - fn
                       - - xs
-                      - "$call":
+                      - "!call":
                           - eq
-                          - "$call":
+                          - "!call":
                               - len
-                              - "$ref": xs
-                          - "$call":
+                              - "!ref": xs
+                          - "!call":
                               - sub
-                              - "$ref": hi
-                              - "$ref": lo
-                  - "$call":
+                              - "!ref": hi
+                              - "!ref": lo
+                  - "!call":
                       - fn
                       - - xs
-                      - "$call":
+                      - "!call":
                           - append
-                          - "$ref": xs
-                          - "$call":
+                          - "!ref": xs
+                          - "!call":
                               - add
-                              - "$ref": lo
-                              - "$call":
+                              - "!ref": lo
+                              - "!call":
                                   - len
-                                  - "$ref": xs
+                                  - "!ref": xs
                   - []
           split:
-            "$call":
+            "!call":
               - fn
               - - s
-              - "$call":
+              - "!call":
                   - get
-                  - "$call":
+                  - "!call":
                       - flush
-                      - "$call":
+                      - "!call":
                           - fold
-                          - "$ref": step
+                          - "!ref": step
                           - word: ""
                             words: []
-                          - "$call":
+                          - "!call":
                               - chars
-                              - "$ref": s
+                              - "!ref": s
                   - words
           step:
-            "$call":
+            "!call":
               - fn
               - - acc
                 - c
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$ref": c
+                      - "!ref": c
                       - " "
-                  - "$call":
+                  - "!call":
                       - flush
-                      - "$ref": acc
-                  - "$call":
+                      - "!ref": acc
+                  - "!call":
                       - set
-                      - "$ref": acc
+                      - "!ref": acc
                       - word
-                      - "$call":
+                      - "!call":
                           - concat
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": acc
+                              - "!ref": acc
                               - word
-                          - "$ref": c
+                          - "!ref": c
           text: the cat and the hat and the bat sat on the mat
           words:
-            "$call":
+            "!call":
               - split
-              - "$ref": text
+              - "!ref": text
         source: "<root>"
 root:
   chars:

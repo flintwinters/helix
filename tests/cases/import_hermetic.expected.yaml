@@ -6,6 +6,6 @@ error:
   message: "`add` argument 1: expected number, got string \"secret\""
   reference:
     - leak
-    - "$call"
+    - "!call"
     - 1
 status: error

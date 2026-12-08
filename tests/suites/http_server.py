@@ -14,11 +14,11 @@ from tests.suites.test_reports import completed_documents
 
 
 def call(name, *args):
-    return {'$call': [name, *args]}
+    return {'!call': [name, *args]}
 
 
 def ref(name):
-    return {'$ref': name}
+    return {'!ref': name}
 
 
 def fn(params, body):

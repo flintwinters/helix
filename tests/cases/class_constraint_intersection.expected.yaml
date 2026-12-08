@@ -2,18 +2,18 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - v
-        - "$call":
+        - "!call":
             - le
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - min
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - max
     environment: []
     kind: function
@@ -26,14 +26,14 @@ objects:
   object1:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - v
-        - "$call":
+        - "!call":
             - gt
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": v
+                - "!ref": v
                 - min
             - 0
     environment: []
@@ -49,104 +49,104 @@ objects:
     sources:
       - code:
           base:
-            "$call":
+            "!call":
               - class
               - base
-              - "$call":
+              - "!call":
                   - record
                   - min
-                  - "$ref": integer
+                  - "!ref": integer
                   - max
-                  - "$ref": integer
+                  - "!ref": integer
           both:
-            "$call":
+            "!call":
               - inherit
               - both
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": left
-                  - "$ref": right
+                  - "!ref": left
+                  - "!ref": right
               - max: 5
                 min: 1
           child_below_parents:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$ref": both
-                  - "$ref": left
-              - "$call":
+                  - "!ref": both
+                  - "!ref": left
+              - "!call":
                   - subtype
-                  - "$ref": both
-                  - "$ref": right
+                  - "!ref": both
+                  - "!ref": right
           constraint_count:
-            "$call":
+            "!call":
               - len
-              - "$call":
+              - "!call":
                   - get
-                  - "$ref": both
+                  - "!ref": both
                   - constraints
           flipped:
-            "$call":
+            "!call":
               - inherit
               - flipped
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": right
-                  - "$ref": left
+                  - "!ref": right
+                  - "!ref": left
               - max: 5
                 min: 1
           left:
-            "$call":
+            "!call":
               - constrain
-              - "$ref": base
-              - "$ref": ordered
+              - "!ref": base
+              - "!ref": ordered
           ordered:
-            "$call":
+            "!call":
               - fn
               - - v
-              - "$call":
+              - "!call":
                   - le
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - min
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - max
           parent_order_equivalent:
-            "$call":
+            "!call":
               - equivalent
-              - "$ref": both
-              - "$ref": flipped
+              - "!ref": both
+              - "!ref": flipped
           parents_not_below_child:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - subtype
-                  - "$ref": left
-                  - "$ref": both
-              - "$call":
+                  - "!ref": left
+                  - "!ref": both
+              - "!call":
                   - subtype
-                  - "$ref": right
-                  - "$ref": both
+                  - "!ref": right
+                  - "!ref": both
           positive:
-            "$call":
+            "!call":
               - fn
               - - v
-              - "$call":
+              - "!call":
                   - gt
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": v
+                      - "!ref": v
                       - min
                   - 0
           right:
-            "$call":
+            "!call":
               - constrain
-              - "$ref": base
-              - "$ref": positive
+              - "!ref": base
+              - "!ref": positive
         source: "<root>"
 root:
   base:

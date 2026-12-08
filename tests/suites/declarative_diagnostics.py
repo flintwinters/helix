@@ -8,10 +8,10 @@ from tests.suites.source_contracts import location, reference
 
 def verify(h):
     def call(actor, *args):
-        return {'$call': [actor, *args]}
+        return {'!call': [actor, *args]}
 
     def ref(name):
-        return {'$ref': name}
+        return {'!ref': name}
 
     def failure(program):
         source = json.dumps(program, indent=2)
@@ -22,20 +22,20 @@ def verify(h):
 
     source, error = failure({'f': call('fn', [['left', 'string'], ['right', 'integer']], None),
                              'bad': call('f', 1, False)})
-    assert error['kind'] == 'type' and error['reference'] == ['bad', '$call', 1], error
-    assert (error['line'], error['column']) == location(source, '/bad/$call/1'), error
+    assert error['kind'] == 'type' and error['reference'] == ['bad', '!call', 1], error
+    assert (error['line'], error['column']) == location(source, '/bad/!call/1'), error
     found = error['data']['violations']
     assert [row['argument'] for row in found] == ['left', 'right'], found
     for index, row in enumerate(found, 1):
         at = row['argument_location']
-        expected_path = f'/bad/$call/{index}'
+        expected_path = f'/bad/!call/{index}'
         assert at['reference']['path'] == reference(expected_path), row
         assert (at['line'], at['column']) == location(source, expected_path), row
     assert error['calls'][0]['reference'] == ['bad'], error
 
     _, error = failure(call('map', call('fn', [['item', 'string']], ref('item')), [1]))
-    assert error['reference'] == ['$call', 1], error
-    assert error['data']['violations'][0]['argument_location']['reference']['path'] == ['$call', 1], error
+    assert error['reference'] == ['!call', 1], error
+    assert error['data']['violations'][0]['argument_location']['reference']['path'] == ['!call', 1], error
 
     _, error = failure({'bad_type': {'type': 'list'}, 'checked': call('expect', [], ref('bad_type'))})
     assert error['kind'] == 'type' and error['reference'] == reference('/bad_type'), error
@@ -50,12 +50,12 @@ def verify(h):
 
     function = call('fn', [], 1, {'type': 'list'})
     _, error = failure(call(function))
-    assert error['kind'] == 'type' and error['reference'] == reference('/$call/0/$call/3'), error
+    assert error['kind'] == 'type' and error['reference'] == reference('/!call/0/!call/3'), error
 
     typed = call('fn', [['value', 'integer']], ref('value'))
     for expression, expected_path in (
-            (call('call', typed, 'bad'), '/$call/2'),
-            (call(call('if', True, typed, typed), 'bad'), '/$call/1')):
+            (call('call', typed, 'bad'), '/!call/2'),
+            (call(call('if', True, typed, typed), 'bad'), '/!call/1')):
         source, error = failure(expression)
         assert error['reference'] == reference(expected_path), error
         assert (error['line'], error['column']) == location(source, expected_path), error
@@ -71,7 +71,7 @@ def verify(h):
     state = yaml.safe_load(process.stdout)
     assert process.returncode == 1 and state['status'] == 'error', state
     assert sorted((error['reference'] for error in state['errors']), key=str) == [
-        ['first', '$call', 1], ['nested', 'second', '$call', 1]], state
+        ['first', '!call', 1], ['nested', 'second', '!call', 1]], state
     definition = json.dumps(program['uncalled'])
     evaluated = h.helix('check', '--evaluate', '-', stdin=definition)
     assert evaluated.returncode == 0 and yaml.safe_load(evaluated.stdout)['status'] == 'finished', evaluated
@@ -150,7 +150,7 @@ def verify(h):
             'guarded': call('refine', 'integer', ref('rule'))}))
         bindings = {'module': call('import', str(module))}
         _, error = failure(call('let', bindings, call('module.accept', 'bad')))
-        assert error['reference'] == reference('/$call/2/$call/1') and 'file' not in error, error
+        assert error['reference'] == reference('/!call/2/!call/1') and 'file' not in error, error
         assert error['data']['violations'][0]['argument_location']['reference']['source'] == '<root>', error
         _, error = failure(call('let', bindings, call('expect', 1, ref('module.guarded'))))
         assert error['kind'] == 'predicate' and error['reference'] == reference('/rule'), error

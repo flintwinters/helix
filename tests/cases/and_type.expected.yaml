@@ -5,6 +5,6 @@ error:
   message: "`and` condition: expected boolean, got integer 1"
   reference:
     - x
-    - "$call"
+    - "!call"
     - 2
 status: error

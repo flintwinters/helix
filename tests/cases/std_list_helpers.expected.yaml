@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -14,18 +14,18 @@ annotations:
     target:
       path:
         - absent_index
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -35,7 +35,7 @@ annotations:
     target:
       path:
         - absent_index
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -44,34 +44,34 @@ annotations:
       location:
         path:
           - absent_index
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -80,9 +80,9 @@ annotations:
     target:
       path:
         - bad_boolean
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -90,11 +90,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -104,9 +104,9 @@ annotations:
     target:
       path:
         - bad_boolean
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -115,18 +115,18 @@ annotations:
       location:
         path:
           - bad_boolean
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -135,11 +135,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -147,11 +147,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -161,11 +161,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -174,18 +174,18 @@ annotations:
       location:
         path:
           - bad_boolean
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -194,20 +194,20 @@ annotations:
     target:
       path:
         - bad_callback
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - group_by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -216,9 +216,9 @@ annotations:
     target:
       path:
         - bad_group_key
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -226,11 +226,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - group_by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -240,9 +240,9 @@ annotations:
     target:
       path:
         - bad_group_key
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -251,18 +251,18 @@ annotations:
       location:
         path:
           - bad_group_key
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -271,9 +271,9 @@ annotations:
     target:
       path:
         - group_by
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
@@ -281,11 +281,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -295,9 +295,9 @@ annotations:
     target:
       path:
         - group_by
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -306,18 +306,18 @@ annotations:
       location:
         path:
           - bad_group_key
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -326,9 +326,9 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -336,11 +336,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -349,20 +349,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -371,13 +371,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -388,11 +388,11 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -401,13 +401,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -418,18 +418,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -440,29 +440,29 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -471,9 +471,9 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -481,11 +481,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -494,20 +494,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -516,13 +516,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -533,11 +533,11 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -546,13 +546,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -563,18 +563,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -585,18 +585,18 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -604,11 +604,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -617,9 +617,9 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -627,11 +627,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -640,20 +640,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 10
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -662,13 +662,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -679,11 +679,11 @@ annotations:
     value: 10
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -692,13 +692,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -709,18 +709,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -731,18 +731,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -750,11 +750,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -763,9 +763,9 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -773,11 +773,11 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -786,20 +786,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 10
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -808,13 +808,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -825,11 +825,11 @@ annotations:
     value: 10
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -838,13 +838,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -855,18 +855,18 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -877,29 +877,29 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -908,20 +908,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -930,20 +930,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -952,13 +952,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -969,11 +969,11 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -982,13 +982,13 @@ annotations:
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -999,18 +999,18 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -1021,29 +1021,29 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - take
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - take
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1052,20 +1052,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 6
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1074,20 +1074,20 @@ annotations:
     target:
       path:
         - bounds
-        - "$call"
+        - "!call"
         - 6
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1096,13 +1096,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -1113,11 +1113,11 @@ annotations:
     value: 1
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1126,13 +1126,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -1143,18 +1143,18 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -1165,29 +1165,29 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - count
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1196,7 +1196,7 @@ annotations:
     target:
       path:
         - count
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -1207,11 +1207,11 @@ annotations:
       - 4
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - count
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1221,7 +1221,7 @@ annotations:
     target:
       path:
         - count
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -1230,34 +1230,34 @@ annotations:
       location:
         path:
           - count
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - count
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - count
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: 2
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1266,7 +1266,7 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
@@ -1276,11 +1276,11 @@ annotations:
       - 3
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1289,18 +1289,18 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: integer
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1309,13 +1309,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -1326,11 +1326,11 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1339,13 +1339,13 @@ annotations:
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -1356,18 +1356,18 @@ annotations:
     value: 3
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - min
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - min
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -1378,18 +1378,18 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - drop
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - drop
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -1397,11 +1397,11 @@ annotations:
       - 3
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - first
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1410,20 +1410,20 @@ annotations:
     target:
       path:
         - empty_first
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": list
+          - "!ref": list
       location:
         path:
           - flatten
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1432,9 +1432,9 @@ annotations:
     target:
       path:
         - empty_flat
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -1443,29 +1443,29 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - flatten
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - flatten
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - flat_map
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1474,20 +1474,20 @@ annotations:
     target:
       path:
         - empty_flat
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - flat_map
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1497,9 +1497,9 @@ annotations:
     target:
       path:
         - empty_flat
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -1508,20 +1508,20 @@ annotations:
       location:
         path:
           - empty_flat
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": list
+          - "!ref": list
       location:
         path:
           - flatten
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1530,9 +1530,9 @@ annotations:
     target:
       path:
         - flat_map
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -1541,47 +1541,47 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - flatten
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - flatten
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - flat_map
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - flat_map
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - last
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1590,18 +1590,18 @@ annotations:
     target:
       path:
         - empty_last
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1610,20 +1610,20 @@ annotations:
     target:
       path:
         - empty_logic
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1633,9 +1633,9 @@ annotations:
     target:
       path:
         - empty_logic
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -1644,18 +1644,18 @@ annotations:
       location:
         path:
           - empty_logic
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1664,22 +1664,22 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1689,11 +1689,11 @@ annotations:
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1702,54 +1702,54 @@ annotations:
       location:
         path:
           - empty_logic
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - any
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - any
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: false
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1758,20 +1758,20 @@ annotations:
     target:
       path:
         - empty_logic
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1781,9 +1781,9 @@ annotations:
     target:
       path:
         - empty_logic
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -1792,18 +1792,18 @@ annotations:
       location:
         path:
           - empty_logic
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1812,22 +1812,22 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1837,11 +1837,11 @@ annotations:
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1850,56 +1850,56 @@ annotations:
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:list"
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - find_index
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - find_index
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: integer
     value: -1
   - declaration:
       code:
-        "$ref": boolean
+        "!ref": boolean
       location:
         path:
           - all
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - all
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: boolean
     value: true
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - group_by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1908,20 +1908,20 @@ annotations:
     target:
       path:
         - empty_maps
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - group_by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1931,9 +1931,9 @@ annotations:
     target:
       path:
         - empty_maps
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: function
@@ -1942,18 +1942,18 @@ annotations:
       location:
         path:
           - empty_maps
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1962,20 +1962,20 @@ annotations:
     target:
       path:
         - group_by
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": function
+        "!ref": function
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1985,9 +1985,9 @@ annotations:
     target:
       path:
         - group_by
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: function
@@ -1996,56 +1996,56 @@ annotations:
       location:
         path:
           - empty_maps
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "<root>"
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - by
-          - "$call"
+          - "!call"
           - 3
         source: "std:group"
     kind: result
     target:
       path:
         - by
-        - "$call"
+        - "!call"
         - 2
       source: "std:group"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - group_by
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - group_by
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: map
     value: {}
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": string
+          - "!ref": string
       location:
         path:
           - frequencies
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -2054,9 +2054,9 @@ annotations:
     target:
       path:
         - empty_maps
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type:
@@ -2065,29 +2065,29 @@ annotations:
     value: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - frequencies
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - frequencies
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: map
     value: {}
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -2096,20 +2096,20 @@ annotations:
     target:
       path:
         - empty_pairs
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -2118,22 +2118,22 @@ annotations:
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: integer
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -2142,11 +2142,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -2157,11 +2157,11 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -2170,11 +2170,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -2193,27 +2193,27 @@ objects:
             - find_index
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - predicate
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - lt
-            - "$call":
+            - "!call":
                 - find_index
-                - "$ref": xs
-                - "$call":
+                - "!ref": xs
+                - "!call":
                     - fn
                     - - x
-                    - "$call":
+                    - "!call":
                         - not
-                        - "$call":
+                        - "!call":
                             - predicate
-                            - "$ref": x
+                            - "!ref": x
             - 0
-        - "$ref": boolean
+        - "!ref": boolean
     environment: []
     kind: function
     location:
@@ -2230,20 +2230,20 @@ objects:
             - find_index
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - predicate
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - ge
-            - "$call":
+            - "!call":
                 - find_index
-                - "$ref": xs
-                - "$ref": predicate
+                - "!ref": xs
+                - "!ref": predicate
             - 0
-        - "$ref": boolean
+        - "!ref": boolean
     environment: []
     kind: function
     location:
@@ -2260,53 +2260,53 @@ objects:
             - flatten
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xss
-            - "$call":
+            - "!call":
                 - list_of
-                - "$ref": list
-        - "$call":
+                - "!ref": list
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$call":
+                - "!call":
                     - len
-                    - "$ref": xss
+                    - "!ref": xss
                 - 2
-            - "$call":
+            - "!call":
                 - get
-                - "$ref": xss
+                - "!ref": xss
                 - 0
                 - []
-            - "$call":
+            - "!call":
                 - let
                 - middle:
-                    "$call":
+                    "!call":
                       - div
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xss
+                          - "!ref": xss
                       - 2
-                - "$call":
+                - "!call":
                     - concat
-                    - "$call":
+                    - "!call":
                         - flatten
-                        - "$call":
+                        - "!call":
                             - slice
-                            - "$ref": xss
+                            - "!ref": xss
                             - 0
-                            - "$ref": middle
-                    - "$call":
+                            - "!ref": middle
+                    - "!call":
                         - flatten
-                        - "$call":
+                        - "!call":
                             - slice
-                            - "$ref": xss
-                            - "$ref": middle
-                            - "$call":
+                            - "!ref": xss
+                            - "!ref": middle
+                            - "!call":
                                 - len
-                                - "$ref": xss
-        - "$ref": list
+                                - "!ref": xss
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -2318,33 +2318,33 @@ objects:
   object11:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$call":
+            - "!call":
                 - list_of
-                - "$ref": string
-        - "$call":
+                - "!ref": string
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - counts
                   - x
-                - "$call":
+                - "!call":
                     - set
-                    - "$ref": counts
-                    - "$ref": x
-                    - "$call":
+                    - "!ref": counts
+                    - "!ref": x
+                    - "!call":
                         - add
-                        - "$call":
+                        - "!call":
                             - get
-                            - "$ref": counts
-                            - "$ref": x
+                            - "!ref": counts
+                            - "!ref": x
                             - 0
                         - 1
             - {}
-            - "$ref": xs
-        - "$ref": map
+            - "!ref": xs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -2361,17 +2361,17 @@ objects:
             - by
           source: "std:group"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - key_for
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - grouping.by
-            - "$ref": xs
-            - "$ref": key_for
-        - "$ref": map
+            - "!ref": xs
+            - "!ref": key_for
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -2383,39 +2383,39 @@ objects:
   object13:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - key
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - groups
                   - item
-                - "$call":
+                - "!call":
                     - let
                     - name:
-                        "$call":
+                        "!call":
                           - key
-                          - "$ref": item
-                    - "$call":
+                          - "!ref": item
+                    - "!call":
                         - set
-                        - "$ref": groups
-                        - "$ref": name
-                        - "$call":
+                        - "!ref": groups
+                        - "!ref": name
+                        - "!call":
                             - append
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": groups
-                                - "$ref": name
+                                - "!ref": groups
+                                - "!ref": name
                                 - []
-                            - "$ref": item
+                            - "!ref": item
             - {}
-            - "$ref": xs
-        - "$ref": map
+            - "!ref": xs
+        - "!ref": map
     environment: []
     kind: function
     location:
@@ -2427,28 +2427,28 @@ objects:
   object14:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - fallback
-        - "$call":
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - len
-                    - "$ref": xs
+                    - "!ref": xs
                 - 0
-            - "$ref": fallback
-            - "$call":
+            - "!ref": fallback
+            - "!call":
                 - get
-                - "$ref": xs
-                - "$call":
+                - "!ref": xs
+                - "!call":
                     - sub
-                    - "$call":
+                    - "!call":
                         - len
-                        - "$ref": xs
+                        - "!ref": xs
                     - 1
     environment: []
     kind: function
@@ -2466,21 +2466,21 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-            - "$call":
+            - "!call":
                 - neg
-                - "$ref": "n"
-            - "$ref": "n"
-        - "$ref": number
+                - "!ref": "n"
+            - "!ref": "n"
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -2507,22 +2507,22 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
+            - "!ref": number
           - - lo
-            - "$ref": number
+            - "!ref": number
           - - hi
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - max
-            - "$ref": lo
-            - "$call":
+            - "!ref": lo
+            - "!call":
                 - min
-                - "$ref": "n"
-                - "$ref": hi
-        - "$ref": number
+                - "!ref": "n"
+                - "!ref": hi
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -2539,21 +2539,21 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - a
-            - "$ref": number
+            - "!ref": number
           - - b
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - gt
-                - "$ref": a
-                - "$ref": b
-            - "$ref": a
-            - "$ref": b
-        - "$ref": number
+                - "!ref": a
+                - "!ref": b
+            - "!ref": a
+            - "!ref": b
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -2570,21 +2570,21 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - a
-            - "$ref": number
+            - "!ref": number
           - - b
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": a
-                - "$ref": b
-            - "$ref": a
-            - "$ref": b
-        - "$ref": number
+                - "!ref": a
+                - "!ref": b
+            - "!ref": a
+            - "!ref": b
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -2601,24 +2601,24 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - cond
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
             - -1
-            - "$call":
+            - "!call":
                 - gt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
             - 1
             - 0
-        - "$ref": integer
+        - "!ref": integer
     environment: []
     kind: function
     location:
@@ -2630,19 +2630,19 @@ objects:
   object2:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - predicate
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - len
-            - "$call":
+            - "!call":
                 - filter
-                - "$ref": predicate
-                - "$ref": xs
-        - "$ref": integer
+                - "!ref": predicate
+                - "!ref": xs
+        - "!ref": integer
     environment: []
     kind: function
     location:
@@ -2659,15 +2659,15 @@ objects:
             - number
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": number
-        - "$call":
+            - "!ref": number
+        - "!call":
             - mul
-            - "$ref": "n"
-            - "$ref": "n"
-        - "$ref": number
+            - "!ref": "n"
+            - "!ref": "n"
+        - "!ref": number
     environment: []
     kind: function
     location:
@@ -2679,43 +2679,43 @@ objects:
   object21:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - predicate
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - parts
                   - x
-                - "$call":
+                - "!call":
                     - let
                     - side:
-                        "$call":
+                        "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - predicate
-                              - "$ref": x
+                              - "!ref": x
                           - 0
                           - 1
-                    - "$call":
+                    - "!call":
                         - set
-                        - "$ref": parts
-                        - "$ref": side
-                        - "$call":
+                        - "!ref": parts
+                        - "!ref": side
+                        - "!call":
                             - append
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": parts
-                                - "$ref": side
-                            - "$ref": x
+                                - "!ref": parts
+                                - "!ref": side
+                            - "!ref": x
             - - []
               - []
-            - "$ref": xs
-        - "$ref": list
+            - "!ref": xs
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -2737,23 +2737,23 @@ objects:
             - numbers
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": numbers
-        - "$call":
+            - "!ref": numbers
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - acc
                   - x
-                - "$call":
+                - "!call":
                     - mul
-                    - "$ref": acc
-                    - "$ref": x
+                    - "!ref": acc
+                    - "!ref": x
             - 1
-            - "$ref": xs
-        - "$ref": math.number
+            - "!ref": xs
+        - "!ref": math.number
     environment: []
     kind: function
     location:
@@ -2770,56 +2770,56 @@ objects:
             - max
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - "n"
-            - "$ref": integer
-        - "$call":
+            - "!ref": integer
+        - "!call":
             - slice
-            - "$call":
+            - "!call":
                 - until
-                - "$call":
+                - "!call":
                     - fn
                     - - xs
-                    - "$call":
+                    - "!call":
                         - ge
-                        - "$call":
+                        - "!call":
                             - len
-                            - "$ref": xs
-                        - "$ref": "n"
-                - "$call":
+                            - "!ref": xs
+                        - "!ref": "n"
+                - "!call":
                     - fn
                     - - xs
-                    - "$call":
+                    - "!call":
                         - call
-                        - "$call":
+                        - "!call":
                             - fn
                             - - size
-                            - "$call":
+                            - "!call":
                                 - concat
-                                - "$ref": xs
-                                - "$call":
+                                - "!ref": xs
+                                - "!call":
                                     - map
-                                    - "$call":
+                                    - "!call":
                                         - fn
                                         - - x
-                                        - "$call":
+                                        - "!call":
                                             - add
-                                            - "$ref": x
-                                            - "$ref": size
-                                    - "$ref": xs
-                        - "$call":
+                                            - "!ref": x
+                                            - "!ref": size
+                                    - "!ref": xs
+                        - "!call":
                             - len
-                            - "$ref": xs
+                            - "!ref": xs
                 - - 0
             - 0
-            - "$call":
+            - "!call":
                 - math.max
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-        - "$call":
+        - "!call":
             - list_of
-            - "$ref": integer
+            - "!ref": integer
     environment: []
     kind: function
     location:
@@ -2836,47 +2836,47 @@ objects:
             - reverse
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$call":
+                - "!call":
                     - len
-                    - "$ref": xs
+                    - "!ref": xs
                 - 2
-            - "$ref": xs
-            - "$call":
+            - "!ref": xs
+            - "!call":
                 - let
                 - middle:
-                    "$call":
+                    "!call":
                       - div
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xs
+                          - "!ref": xs
                       - 2
-                - "$call":
+                - "!call":
                     - concat
-                    - "$call":
+                    - "!call":
                         - reverse
-                        - "$call":
+                        - "!call":
                             - slice
-                            - "$ref": xs
-                            - "$ref": middle
-                            - "$call":
+                            - "!ref": xs
+                            - "!ref": middle
+                            - "!call":
                                 - len
-                                - "$ref": xs
-                    - "$call":
+                                - "!ref": xs
+                    - "!call":
                         - reverse
-                        - "$call":
+                        - "!call":
                             - slice
-                            - "$ref": xs
+                            - "!ref": xs
                             - 0
-                            - "$ref": middle
-        - "$ref": list
+                            - "!ref": middle
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -2893,22 +2893,22 @@ objects:
             - sort_by
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - sort_by
-            - "$ref": xs
-            - "$call":
+            - "!ref": xs
+            - "!call":
                 - fn
                 - - a
                   - b
-                - "$call":
+                - "!call":
                     - lt
-                    - "$ref": a
-                    - "$ref": b
-        - "$ref": list
+                    - "!ref": a
+                    - "!ref": b
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -2925,84 +2925,84 @@ objects:
             - sort_by
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - before
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$call":
+                - "!call":
                     - len
-                    - "$ref": xs
+                    - "!ref": xs
                 - 2
-            - "$ref": xs
-            - "$call":
+            - "!ref": xs
+            - "!call":
                 - call
-                - "$call":
+                - "!call":
                     - fn
                     - - pivot
-                    - "$call":
+                    - "!call":
                         - concat
-                        - "$call":
+                        - "!call":
                             - sort_by
-                            - "$call":
+                            - "!call":
                                 - filter
-                                - "$call":
+                                - "!call":
                                     - fn
                                     - - x
-                                    - "$call":
+                                    - "!call":
                                         - before
-                                        - "$ref": x
-                                        - "$ref": pivot
-                                - "$ref": xs
-                            - "$ref": before
-                        - "$call":
+                                        - "!ref": x
+                                        - "!ref": pivot
+                                - "!ref": xs
+                            - "!ref": before
+                        - "!call":
                             - filter
-                            - "$call":
+                            - "!call":
                                 - fn
                                 - - x
-                                - "$call":
+                                - "!call":
                                     - and
-                                    - "$call":
+                                    - "!call":
                                         - not
-                                        - "$call":
+                                        - "!call":
                                             - before
-                                            - "$ref": x
-                                            - "$ref": pivot
-                                    - "$call":
+                                            - "!ref": x
+                                            - "!ref": pivot
+                                    - "!call":
                                         - not
-                                        - "$call":
+                                        - "!call":
                                             - before
-                                            - "$ref": pivot
-                                            - "$ref": x
-                            - "$ref": xs
-                        - "$call":
+                                            - "!ref": pivot
+                                            - "!ref": x
+                            - "!ref": xs
+                        - "!call":
                             - sort_by
-                            - "$call":
+                            - "!call":
                                 - filter
-                                - "$call":
+                                - "!call":
                                     - fn
                                     - - x
-                                    - "$call":
+                                    - "!call":
                                         - before
-                                        - "$ref": pivot
-                                        - "$ref": x
-                                - "$ref": xs
-                            - "$ref": before
-                - "$call":
+                                        - "!ref": pivot
+                                        - "!ref": x
+                                - "!ref": xs
+                            - "!ref": before
+                - "!call":
                     - get
-                    - "$ref": xs
-                    - "$call":
+                    - "!ref": xs
+                    - "!call":
                         - div
-                        - "$call":
+                        - "!call":
                             - len
-                            - "$ref": xs
+                            - "!ref": xs
                         - 2
-        - "$ref": list
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -3024,23 +3024,23 @@ objects:
             - numbers
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": numbers
-        - "$call":
+            - "!ref": numbers
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - acc
                   - x
-                - "$call":
+                - "!call":
                     - add
-                    - "$ref": acc
-                    - "$ref": x
+                    - "!ref": acc
+                    - "!ref": x
             - 0
-            - "$ref": xs
-        - "$ref": math.number
+            - "!ref": xs
+        - "!ref": math.number
     environment: []
     kind: function
     location:
@@ -3057,33 +3057,33 @@ objects:
             - min
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - "n"
-            - "$ref": integer
-        - "$call":
+            - "!ref": integer
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-            - "$call":
+            - "!call":
                 - raise
                 - range
                 - take count must be non-negative
-            - "$call":
+            - "!call":
                 - slice
-                - "$ref": xs
+                - "!ref": xs
                 - 0
-                - "$call":
+                - "!call":
                     - math.min
-                    - "$ref": "n"
-                    - "$call":
+                    - "!ref": "n"
+                    - "!call":
                         - len
-                        - "$ref": xs
-        - "$ref": list
+                        - "!ref": xs
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -3095,30 +3095,30 @@ objects:
   object29:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - fold
-            - "$call":
+            - "!call":
                 - fn
                 - - seen
                   - item
-                - "$call":
+                - "!call":
                     - if
-                    - "$call":
+                    - "!call":
                         - has
-                        - "$ref": seen
-                        - "$ref": item
-                    - "$ref": seen
-                    - "$call":
+                        - "!ref": seen
+                        - "!ref": item
+                    - "!ref": seen
+                    - "!call":
                         - append
-                        - "$ref": seen
-                        - "$ref": item
+                        - "!ref": seen
+                        - "!ref": item
             - []
-            - "$ref": xs
-        - "$ref": list
+            - "!ref": xs
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -3135,35 +3135,35 @@ objects:
             - min
           source: "std:math"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - "n"
-            - "$ref": integer
-        - "$call":
+            - "!ref": integer
+        - "!call":
             - if
-            - "$call":
+            - "!call":
                 - lt
-                - "$ref": "n"
+                - "!ref": "n"
                 - 0
-            - "$call":
+            - "!call":
                 - raise
                 - range
                 - drop count must be non-negative
-            - "$call":
+            - "!call":
                 - slice
-                - "$ref": xs
-                - "$call":
+                - "!ref": xs
+                - "!call":
                     - math.min
-                    - "$ref": "n"
-                    - "$call":
+                    - "!ref": "n"
+                    - "!call":
                         - len
-                        - "$ref": xs
-                - "$call":
+                        - "!ref": xs
+                - "!call":
                     - len
-                    - "$ref": xs
-        - "$ref": list
+                    - "!ref": xs
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -3185,38 +3185,38 @@ objects:
             - range
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - ys
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - map
-            - "$call":
+            - "!call":
                 - fn
                 - - i
-                - "$call":
+                - "!call":
                     - list
-                    - "$call":
+                    - "!call":
                         - get
-                        - "$ref": xs
-                        - "$ref": i
-                    - "$call":
+                        - "!ref": xs
+                        - "!ref": i
+                    - "!call":
                         - get
-                        - "$ref": ys
-                        - "$ref": i
-            - "$call":
+                        - "!ref": ys
+                        - "!ref": i
+            - "!call":
                 - range
-                - "$call":
+                - "!call":
                     - math.min
-                    - "$call":
+                    - "!call":
                         - len
-                        - "$ref": xs
-                    - "$call":
+                        - "!ref": xs
+                    - "!call":
                         - len
-                        - "$ref": ys
-        - "$ref": list
+                        - "!ref": ys
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -3230,284 +3230,284 @@ objects:
     sources:
       - code:
           absent_index:
-            "$call":
+            "!call":
               - l.find_index
               - []
-              - "$call":
+              - "!call":
                   - fn
                   - - x
                   - true
           bad_boolean:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.any
                   - - 1
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
                       - 1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bad_callback:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.any
                   - []
                   - 0
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bad_frequency:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.frequencies
                   - - 1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bad_group_key:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.group_by
                   - - 1
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
-                      - "$ref": x
-              - "$call":
+                      - "!ref": x
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bad_inner:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.flatten
                   - - - 1
                     - 2
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bad_list:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.first
                   - oops
                   - ~
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           bounds:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - l.take
                   - - 1
                   - 0
-              - "$call":
+              - "!call":
                   - l.drop
                   - - 1
                   - 0
-              - "$call":
+              - "!call":
                   - l.take
                   - - 1
                   - 10
-              - "$call":
+              - "!call":
                   - l.drop
                   - - 1
                   - 10
-              - "$call":
+              - "!call":
                   - l.take
                   - []
                   - 1
-              - "$call":
+              - "!call":
                   - l.drop
                   - []
                   - 1
           count:
-            "$call":
+            "!call":
               - l.count
               - - 1
                 - 2
                 - 3
                 - 4
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": x
+                          - "!ref": x
                           - 2
                       - 0
           drop:
-            "$call":
+            "!call":
               - l.drop
               - - 1
                 - 2
                 - 3
               - 2
           empty_first:
-            "$call":
+            "!call":
               - l.first
               - []
               - absent
           empty_flat:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - l.flatten
                   - []
-              - "$call":
+              - "!call":
                   - l.flat_map
                   - []
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
-                      - "$call":
+                      - "!call":
                           - list
-                          - "$ref": x
+                          - "!ref": x
           empty_last:
-            "$call":
+            "!call":
               - l.last
               - []
               - absent
           empty_logic:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - l.any
                   - []
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
                       - true
-              - "$call":
+              - "!call":
                   - l.all
                   - []
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
                       - false
           empty_maps:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - l.group_by
                   - []
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
                       - k
-              - "$call":
+              - "!call":
                   - l.frequencies
                   - []
           empty_pairs:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - l.enumerate
                   - []
-              - "$call":
+              - "!call":
                   - l.zip
                   - []
                   - - 1
-              - "$call":
+              - "!call":
                   - l.zip
                   - - 1
                   - []
           empty_partition:
-            "$call":
+            "!call":
               - l.partition
               - []
-              - "$call":
+              - "!call":
                   - fn
                   - - x
                   - true
           empty_sort:
-            "$call":
+            "!call":
               - l.sort
               - []
           enumerated:
-            "$call":
+            "!call":
               - l.enumerate
               - - a
                 - ~
                 - false
           first:
-            "$call":
+            "!call":
               - l.first
               - - ~
                 - 2
               - absent
           flat_mapped:
-            "$call":
+            "!call":
               - l.flat_map
               - - 1
                 - 2
                 - 3
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": x
-                      - "$call":
+                      - "!ref": x
+                      - "!call":
                           - neg
-                          - "$ref": x
+                          - "!ref": x
           flattened:
-            "$call":
+            "!call":
               - l.flatten
               - - - 1
                   - - 2
                 - []
                 - - 3
           found_null:
-            "$call":
+            "!call":
               - l.find
               - - 0
                 - ~
                 - 2
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$ref": x
+                      - "!ref": x
                       - ~
               - absent
           frequencies:
-            "$call":
+            "!call":
               - l.frequencies
               - - "é"
                 - x
@@ -3515,7 +3515,7 @@ objects:
                 - ""
                 - x
           grouped:
-            "$call":
+            "!call":
               - l.group_by
               - - "n": 1
                   team: b
@@ -3523,185 +3523,185 @@ objects:
                   team: a
                 - "n": 3
                   team: b
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": x
+                      - "!ref": x
                       - team
           index:
-            "$call":
+            "!call":
               - l.find_index
               - - 0
                 - 1
                 - 2
                 - 1
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$ref": x
+                      - "!ref": x
                       - 1
           l:
-            "$call":
+            "!call":
               - import
               - "std:list"
           last:
-            "$call":
+            "!call":
               - l.last
               - - 1
                 - false
               - absent
           logic:
-            "$call":
+            "!call":
               - list
-              - "$call":
+              - "!call":
                   - l.any
                   - - 0
                     - 0
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
-                      - "$call":
+                      - "!call":
                           - gt
-                          - "$ref": x
+                          - "!ref": x
                           - 0
-              - "$call":
+              - "!call":
                   - l.all
                   - - 1
                     - 2
-                  - "$call":
+                  - "!call":
                       - fn
                       - - x
-                      - "$call":
+                      - "!call":
                           - gt
-                          - "$ref": x
+                          - "!ref": x
                           - 0
           negative:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.take
                   - []
                   - -1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           negative_drop:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - l.drop
                   - - 1
                   - -1
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - kind
           not_found:
-            "$call":
+            "!call":
               - l.find
               - - 1
                 - 2
-              - "$call":
+              - "!call":
                   - fn
                   - - x
                   - false
               - absent
           partition:
-            "$call":
+            "!call":
               - l.partition
               - - 1
                 - 2
                 - 3
                 - 4
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - mod
-                          - "$ref": x
+                          - "!ref": x
                           - 2
                       - 0
           short_all:
-            "$call":
+            "!call":
               - l.all
               - - 0
                 - bad
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$call":
+                      - "!call":
                           - add
-                          - "$ref": x
+                          - "!ref": x
                           - 0
                       - 0
           short_any:
-            "$call":
+            "!call":
               - l.any
               - - 1
                 - bad
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - add
-                          - "$ref": x
+                          - "!ref": x
                           - 0
                       - 1
           short_find:
-            "$call":
+            "!call":
               - l.find
               - - 1
                 - bad
-              - "$call":
+              - "!call":
                   - fn
                   - - x
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - add
-                          - "$ref": x
+                          - "!ref": x
                           - 0
                       - 1
               - ~
           sorted:
-            "$call":
+            "!call":
               - l.sort
               - - 3
                 - -1
                 - 2
                 - 2
           take:
-            "$call":
+            "!call":
               - l.take
               - - 1
                 - 2
                 - 3
               - 2
           words:
-            "$call":
+            "!call":
               - l.sort
               - - z
                 - a
                 - b
           zipped:
-            "$call":
+            "!call":
               - l.zip
               - - 1
                 - 2
@@ -3711,939 +3711,939 @@ objects:
         source: "<root>"
       - code:
           all:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - predicate
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - lt
-                  - "$call":
+                  - "!call":
                       - find_index
-                      - "$ref": xs
-                      - "$call":
+                      - "!ref": xs
+                      - "!call":
                           - fn
                           - - x
-                          - "$call":
+                          - "!call":
                               - not
-                              - "$call":
+                              - "!call":
                                   - predicate
-                                  - "$ref": x
+                                  - "!ref": x
                   - 0
-              - "$ref": boolean
+              - "!ref": boolean
           any:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - predicate
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - ge
-                  - "$call":
+                  - "!call":
                       - find_index
-                      - "$ref": xs
-                      - "$ref": predicate
+                      - "!ref": xs
+                      - "!ref": predicate
                   - 0
-              - "$ref": boolean
+              - "!ref": boolean
           count:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - predicate
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - len
-                  - "$call":
+                  - "!call":
                       - filter
-                      - "$ref": predicate
-                      - "$ref": xs
-              - "$ref": integer
+                      - "!ref": predicate
+                      - "!ref": xs
+              - "!ref": integer
           drop:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - "n"
-                  - "$ref": integer
-              - "$call":
+                  - "!ref": integer
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
-                  - "$call":
+                  - "!call":
                       - raise
                       - range
                       - drop count must be non-negative
-                  - "$call":
+                  - "!call":
                       - slice
-                      - "$ref": xs
-                      - "$call":
+                      - "!ref": xs
+                      - "!call":
                           - math.min
-                          - "$ref": "n"
-                          - "$call":
+                          - "!ref": "n"
+                          - "!call":
                               - len
-                              - "$ref": xs
-                      - "$call":
+                              - "!ref": xs
+                      - "!call":
                           - len
-                          - "$ref": xs
-              - "$ref": list
+                          - "!ref": xs
+              - "!ref": list
           duplicates:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - get
-                  - "$call":
+                  - "!call":
                       - fold
-                      - "$call":
+                      - "!call":
                           - fn
                           - - state
                             - item
-                          - "$call":
+                          - "!call":
                               - if
-                              - "$call":
+                              - "!call":
                                   - has
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": state
+                                      - "!ref": state
                                       - seen
-                                  - "$ref": item
-                              - "$call":
+                                  - "!ref": item
+                              - "!call":
                                   - if
-                                  - "$call":
+                                  - "!call":
                                       - has
-                                      - "$call":
+                                      - "!call":
                                           - get
-                                          - "$ref": state
+                                          - "!ref": state
                                           - repeated
-                                      - "$ref": item
-                                  - "$ref": state
-                                  - "$call":
+                                      - "!ref": item
+                                  - "!ref": state
+                                  - "!call":
                                       - set
-                                      - "$ref": state
+                                      - "!ref": state
                                       - repeated
-                                      - "$call":
+                                      - "!call":
                                           - append
-                                          - "$call":
+                                          - "!call":
                                               - get
-                                              - "$ref": state
+                                              - "!ref": state
                                               - repeated
-                                          - "$ref": item
-                              - "$call":
+                                          - "!ref": item
+                              - "!call":
                                   - set
-                                  - "$ref": state
+                                  - "!ref": state
                                   - seen
-                                  - "$call":
+                                  - "!call":
                                       - append
-                                      - "$call":
+                                      - "!call":
                                           - get
-                                          - "$ref": state
+                                          - "!ref": state
                                           - seen
-                                      - "$ref": item
+                                      - "!ref": item
                       - repeated: []
                         seen: []
-                      - "$ref": xs
+                      - "!ref": xs
                   - repeated
-              - "$ref": list
+              - "!ref": list
           enumerate:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - map
-                  - "$call":
+                  - "!call":
                       - fn
                       - - i
-                      - "$call":
+                      - "!call":
                           - list
-                          - "$ref": i
-                          - "$call":
+                          - "!ref": i
+                          - "!call":
                               - get
-                              - "$ref": xs
-                              - "$ref": i
-                  - "$call":
+                              - "!ref": xs
+                              - "!ref": i
+                  - "!call":
                       - range
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xs
-              - "$ref": list
+                          - "!ref": xs
+              - "!ref": list
           find:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - predicate
-                  - "$ref": function
+                  - "!ref": function
                 - fallback
-              - "$call":
+              - "!call":
                   - let
                   - i:
-                      "$call":
+                      "!call":
                         - find_index
-                        - "$ref": xs
-                        - "$ref": predicate
-                  - "$call":
+                        - "!ref": xs
+                        - "!ref": predicate
+                  - "!call":
                       - if
-                      - "$call":
+                      - "!call":
                           - lt
-                          - "$ref": i
+                          - "!ref": i
                           - 0
-                      - "$ref": fallback
-                      - "$call":
+                      - "!ref": fallback
+                      - "!call":
                           - get
-                          - "$ref": xs
-                          - "$ref": i
+                          - "!ref": xs
+                          - "!ref": i
           find_index:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - predicate
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - let
                   - position:
-                      "$call":
+                      "!call":
                         - until
-                        - "$call":
+                        - "!call":
                             - fn
                             - - i
-                            - "$call":
+                            - "!call":
                                 - or
-                                - "$call":
+                                - "!call":
                                     - ge
-                                    - "$ref": i
-                                    - "$call":
+                                    - "!ref": i
+                                    - "!call":
                                         - len
-                                        - "$ref": xs
-                                - "$call":
+                                        - "!ref": xs
+                                - "!call":
                                     - predicate
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": xs
-                                        - "$ref": i
-                        - "$call":
+                                        - "!ref": xs
+                                        - "!ref": i
+                        - "!call":
                             - fn
                             - - i
-                            - "$call":
+                            - "!call":
                                 - add
-                                - "$ref": i
+                                - "!ref": i
                                 - 1
                         - 0
-                  - "$call":
+                  - "!call":
                       - if
-                      - "$call":
+                      - "!call":
                           - lt
-                          - "$ref": position
-                          - "$call":
+                          - "!ref": position
+                          - "!call":
                               - len
-                              - "$ref": xs
-                      - "$ref": position
+                              - "!ref": xs
+                      - "!ref": position
                       - -1
-              - "$ref": integer
+              - "!ref": integer
           first:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - fallback
-              - "$call":
+              - "!call":
                   - get
-                  - "$ref": xs
+                  - "!ref": xs
                   - 0
-                  - "$ref": fallback
+                  - "!ref": fallback
           flat_map:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - transform
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - flatten
-                  - "$call":
+                  - "!call":
                       - map
-                      - "$ref": transform
-                      - "$ref": xs
-              - "$ref": list
+                      - "!ref": transform
+                      - "!ref": xs
+              - "!ref": list
           flatten:
-            "$call":
+            "!call":
               - fn
               - - - xss
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": list
-              - "$call":
+                      - "!ref": list
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xss
+                          - "!ref": xss
                       - 2
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": xss
+                      - "!ref": xss
                       - 0
                       - []
-                  - "$call":
+                  - "!call":
                       - let
                       - middle:
-                          "$call":
+                          "!call":
                             - div
-                            - "$call":
+                            - "!call":
                                 - len
-                                - "$ref": xss
+                                - "!ref": xss
                             - 2
-                      - "$call":
+                      - "!call":
                           - concat
-                          - "$call":
+                          - "!call":
                               - flatten
-                              - "$call":
+                              - "!call":
                                   - slice
-                                  - "$ref": xss
+                                  - "!ref": xss
                                   - 0
-                                  - "$ref": middle
-                          - "$call":
+                                  - "!ref": middle
+                          - "!call":
                               - flatten
-                              - "$call":
+                              - "!call":
                                   - slice
-                                  - "$ref": xss
-                                  - "$ref": middle
-                                  - "$call":
+                                  - "!ref": xss
+                                  - "!ref": middle
+                                  - "!call":
                                       - len
-                                      - "$ref": xss
-              - "$ref": list
+                                      - "!ref": xss
+              - "!ref": list
           frequencies:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$call":
+                  - "!call":
                       - list_of
-                      - "$ref": string
-              - "$call":
+                      - "!ref": string
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - counts
                         - x
-                      - "$call":
+                      - "!call":
                           - set
-                          - "$ref": counts
-                          - "$ref": x
-                          - "$call":
+                          - "!ref": counts
+                          - "!ref": x
+                          - "!call":
                               - add
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": counts
-                                  - "$ref": x
+                                  - "!ref": counts
+                                  - "!ref": x
                                   - 0
                               - 1
                   - {}
-                  - "$ref": xs
-              - "$ref": map
+                  - "!ref": xs
+              - "!ref": map
           group_by:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - key_for
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - grouping.by
-                  - "$ref": xs
-                  - "$ref": key_for
-              - "$ref": map
+                  - "!ref": xs
+                  - "!ref": key_for
+              - "!ref": map
           grouping:
-            "$call":
+            "!call":
               - import
               - "std:group"
           last:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - fallback
-              - "$call":
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - eq
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xs
+                          - "!ref": xs
                       - 0
-                  - "$ref": fallback
-                  - "$call":
+                  - "!ref": fallback
+                  - "!call":
                       - get
-                      - "$ref": xs
-                      - "$call":
+                      - "!ref": xs
+                      - "!call":
                           - sub
-                          - "$call":
+                          - "!call":
                               - len
-                              - "$ref": xs
+                              - "!ref": xs
                           - 1
           math:
-            "$call":
+            "!call":
               - import
               - "std:math"
           numbers:
-            "$call":
+            "!call":
               - list_of
-              - "$ref": math.number
+              - "!ref": math.number
           partition:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - predicate
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - parts
                         - x
-                      - "$call":
+                      - "!call":
                           - let
                           - side:
-                              "$call":
+                              "!call":
                                 - if
-                                - "$call":
+                                - "!call":
                                     - predicate
-                                    - "$ref": x
+                                    - "!ref": x
                                 - 0
                                 - 1
-                          - "$call":
+                          - "!call":
                               - set
-                              - "$ref": parts
-                              - "$ref": side
-                              - "$call":
+                              - "!ref": parts
+                              - "!ref": side
+                              - "!call":
                                   - append
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": parts
-                                      - "$ref": side
-                                  - "$ref": x
+                                      - "!ref": parts
+                                      - "!ref": side
+                                  - "!ref": x
                   - - []
                     - []
-                  - "$ref": xs
-              - "$ref": list
+                  - "!ref": xs
+              - "!ref": list
           product:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": numbers
-              - "$call":
+                  - "!ref": numbers
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - acc
                         - x
-                      - "$call":
+                      - "!call":
                           - mul
-                          - "$ref": acc
-                          - "$ref": x
+                          - "!ref": acc
+                          - "!ref": x
                   - 1
-                  - "$ref": xs
-              - "$ref": math.number
+                  - "!ref": xs
+              - "!ref": math.number
           range:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": integer
-              - "$call":
+                  - "!ref": integer
+              - "!call":
                   - slice
-                  - "$call":
+                  - "!call":
                       - until
-                      - "$call":
+                      - "!call":
                           - fn
                           - - xs
-                          - "$call":
+                          - "!call":
                               - ge
-                              - "$call":
+                              - "!call":
                                   - len
-                                  - "$ref": xs
-                              - "$ref": "n"
-                      - "$call":
+                                  - "!ref": xs
+                              - "!ref": "n"
+                      - "!call":
                           - fn
                           - - xs
-                          - "$call":
+                          - "!call":
                               - call
-                              - "$call":
+                              - "!call":
                                   - fn
                                   - - size
-                                  - "$call":
+                                  - "!call":
                                       - concat
-                                      - "$ref": xs
-                                      - "$call":
+                                      - "!ref": xs
+                                      - "!call":
                                           - map
-                                          - "$call":
+                                          - "!call":
                                               - fn
                                               - - x
-                                              - "$call":
+                                              - "!call":
                                                   - add
-                                                  - "$ref": x
-                                                  - "$ref": size
-                                          - "$ref": xs
-                              - "$call":
+                                                  - "!ref": x
+                                                  - "!ref": size
+                                          - "!ref": xs
+                              - "!call":
                                   - len
-                                  - "$ref": xs
+                                  - "!ref": xs
                       - - 0
                   - 0
-                  - "$call":
+                  - "!call":
                       - math.max
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$ref": integer
+                  - "!ref": integer
           reverse:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xs
+                          - "!ref": xs
                       - 2
-                  - "$ref": xs
-                  - "$call":
+                  - "!ref": xs
+                  - "!call":
                       - let
                       - middle:
-                          "$call":
+                          "!call":
                             - div
-                            - "$call":
+                            - "!call":
                                 - len
-                                - "$ref": xs
+                                - "!ref": xs
                             - 2
-                      - "$call":
+                      - "!call":
                           - concat
-                          - "$call":
+                          - "!call":
                               - reverse
-                              - "$call":
+                              - "!call":
                                   - slice
-                                  - "$ref": xs
-                                  - "$ref": middle
-                                  - "$call":
+                                  - "!ref": xs
+                                  - "!ref": middle
+                                  - "!call":
                                       - len
-                                      - "$ref": xs
-                          - "$call":
+                                      - "!ref": xs
+                          - "!call":
                               - reverse
-                              - "$call":
+                              - "!call":
                                   - slice
-                                  - "$ref": xs
+                                  - "!ref": xs
                                   - 0
-                                  - "$ref": middle
-              - "$ref": list
+                                  - "!ref": middle
+              - "!ref": list
           sort:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - sort_by
-                  - "$ref": xs
-                  - "$call":
+                  - "!ref": xs
+                  - "!call":
                       - fn
                       - - a
                         - b
-                      - "$call":
+                      - "!call":
                           - lt
-                          - "$ref": a
-                          - "$ref": b
-              - "$ref": list
+                          - "!ref": a
+                          - "!ref": b
+              - "!ref": list
           sort_by:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - before
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$call":
+                      - "!call":
                           - len
-                          - "$ref": xs
+                          - "!ref": xs
                       - 2
-                  - "$ref": xs
-                  - "$call":
+                  - "!ref": xs
+                  - "!call":
                       - call
-                      - "$call":
+                      - "!call":
                           - fn
                           - - pivot
-                          - "$call":
+                          - "!call":
                               - concat
-                              - "$call":
+                              - "!call":
                                   - sort_by
-                                  - "$call":
+                                  - "!call":
                                       - filter
-                                      - "$call":
+                                      - "!call":
                                           - fn
                                           - - x
-                                          - "$call":
+                                          - "!call":
                                               - before
-                                              - "$ref": x
-                                              - "$ref": pivot
-                                      - "$ref": xs
-                                  - "$ref": before
-                              - "$call":
+                                              - "!ref": x
+                                              - "!ref": pivot
+                                      - "!ref": xs
+                                  - "!ref": before
+                              - "!call":
                                   - filter
-                                  - "$call":
+                                  - "!call":
                                       - fn
                                       - - x
-                                      - "$call":
+                                      - "!call":
                                           - and
-                                          - "$call":
+                                          - "!call":
                                               - not
-                                              - "$call":
+                                              - "!call":
                                                   - before
-                                                  - "$ref": x
-                                                  - "$ref": pivot
-                                          - "$call":
+                                                  - "!ref": x
+                                                  - "!ref": pivot
+                                          - "!call":
                                               - not
-                                              - "$call":
+                                              - "!call":
                                                   - before
-                                                  - "$ref": pivot
-                                                  - "$ref": x
-                                  - "$ref": xs
-                              - "$call":
+                                                  - "!ref": pivot
+                                                  - "!ref": x
+                                  - "!ref": xs
+                              - "!call":
                                   - sort_by
-                                  - "$call":
+                                  - "!call":
                                       - filter
-                                      - "$call":
+                                      - "!call":
                                           - fn
                                           - - x
-                                          - "$call":
+                                          - "!call":
                                               - before
-                                              - "$ref": pivot
-                                              - "$ref": x
-                                      - "$ref": xs
-                                  - "$ref": before
-                      - "$call":
+                                              - "!ref": pivot
+                                              - "!ref": x
+                                      - "!ref": xs
+                                  - "!ref": before
+                      - "!call":
                           - get
-                          - "$ref": xs
-                          - "$call":
+                          - "!ref": xs
+                          - "!call":
                               - div
-                              - "$call":
+                              - "!call":
                                   - len
-                                  - "$ref": xs
+                                  - "!ref": xs
                               - 2
-              - "$ref": list
+              - "!ref": list
           sum:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": numbers
-              - "$call":
+                  - "!ref": numbers
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - acc
                         - x
-                      - "$call":
+                      - "!call":
                           - add
-                          - "$ref": acc
-                          - "$ref": x
+                          - "!ref": acc
+                          - "!ref": x
                   - 0
-                  - "$ref": xs
-              - "$ref": math.number
+                  - "!ref": xs
+              - "!ref": math.number
           take:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - "n"
-                  - "$ref": integer
-              - "$call":
+                  - "!ref": integer
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
-                  - "$call":
+                  - "!call":
                       - raise
                       - range
                       - take count must be non-negative
-                  - "$call":
+                  - "!call":
                       - slice
-                      - "$ref": xs
+                      - "!ref": xs
                       - 0
-                      - "$call":
+                      - "!call":
                           - math.min
-                          - "$ref": "n"
-                          - "$call":
+                          - "!ref": "n"
+                          - "!call":
                               - len
-                              - "$ref": xs
-              - "$ref": list
+                              - "!ref": xs
+              - "!ref": list
           unique:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - seen
                         - item
-                      - "$call":
+                      - "!call":
                           - if
-                          - "$call":
+                          - "!call":
                               - has
-                              - "$ref": seen
-                              - "$ref": item
-                          - "$ref": seen
-                          - "$call":
+                              - "!ref": seen
+                              - "!ref": item
+                          - "!ref": seen
+                          - "!call":
                               - append
-                              - "$ref": seen
-                              - "$ref": item
+                              - "!ref": seen
+                              - "!ref": item
                   - []
-                  - "$ref": xs
-              - "$ref": list
+                  - "!ref": xs
+              - "!ref": list
           zip:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - ys
-                  - "$ref": list
-              - "$call":
+                  - "!ref": list
+              - "!call":
                   - map
-                  - "$call":
+                  - "!call":
                       - fn
                       - - i
-                      - "$call":
+                      - "!call":
                           - list
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": xs
-                              - "$ref": i
-                          - "$call":
+                              - "!ref": xs
+                              - "!ref": i
+                          - "!call":
                               - get
-                              - "$ref": ys
-                              - "$ref": i
-                  - "$call":
+                              - "!ref": ys
+                              - "!ref": i
+                  - "!call":
                       - range
-                      - "$call":
+                      - "!call":
                           - math.min
-                          - "$call":
+                          - "!call":
                               - len
-                              - "$ref": xs
-                          - "$call":
+                              - "!ref": xs
+                          - "!call":
                               - len
-                              - "$ref": ys
-              - "$ref": list
+                              - "!ref": ys
+              - "!ref": list
         source: "std:list"
       - code:
           by:
-            "$call":
+            "!call":
               - fn
               - - - xs
-                  - "$ref": list
+                  - "!ref": list
                 - - key
-                  - "$ref": function
-              - "$call":
+                  - "!ref": function
+              - "!call":
                   - fold
-                  - "$call":
+                  - "!call":
                       - fn
                       - - groups
                         - item
-                      - "$call":
+                      - "!call":
                           - let
                           - name:
-                              "$call":
+                              "!call":
                                 - key
-                                - "$ref": item
-                          - "$call":
+                                - "!ref": item
+                          - "!call":
                               - set
-                              - "$ref": groups
-                              - "$ref": name
-                              - "$call":
+                              - "!ref": groups
+                              - "!ref": name
+                              - "!call":
                                   - append
-                                  - "$call":
+                                  - "!call":
                                       - get
-                                      - "$ref": groups
-                                      - "$ref": name
+                                      - "!ref": groups
+                                      - "!ref": name
                                       - []
-                                  - "$ref": item
+                                  - "!ref": item
                   - {}
-                  - "$ref": xs
-              - "$ref": map
+                  - "!ref": xs
+              - "!ref": map
         source: "std:group"
       - code:
           abs:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
-                  - "$call":
+                  - "!call":
                       - neg
-                      - "$ref": "n"
-                  - "$ref": "n"
-              - "$ref": number
+                      - "!ref": "n"
+                  - "!ref": "n"
+              - "!ref": number
           clamp:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
+                  - "!ref": number
                 - - lo
-                  - "$ref": number
+                  - "!ref": number
                 - - hi
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - max
-                  - "$ref": lo
-                  - "$call":
+                  - "!ref": lo
+                  - "!call":
                       - min
-                      - "$ref": "n"
-                      - "$ref": hi
-              - "$ref": number
+                      - "!ref": "n"
+                      - "!ref": hi
+              - "!ref": number
           max:
-            "$call":
+            "!call":
               - fn
               - - - a
-                  - "$ref": number
+                  - "!ref": number
                 - - b
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$ref": a
-                      - "$ref": b
-                  - "$ref": a
-                  - "$ref": b
-              - "$ref": number
+                      - "!ref": a
+                      - "!ref": b
+                  - "!ref": a
+                  - "!ref": b
+              - "!ref": number
           min:
-            "$call":
+            "!call":
               - fn
               - - - a
-                  - "$ref": number
+                  - "!ref": number
                 - - b
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - if
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": a
-                      - "$ref": b
-                  - "$ref": a
-                  - "$ref": b
-              - "$ref": number
+                      - "!ref": a
+                      - "!ref": b
+                  - "!ref": a
+                  - "!ref": b
+              - "!ref": number
           number:
-            "$call":
+            "!call":
               - union
-              - "$ref": integer
-              - "$ref": float
+              - "!ref": integer
+              - "!ref": float
           sign:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - cond
-                  - "$call":
+                  - "!call":
                       - lt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
                   - -1
-                  - "$call":
+                  - "!call":
                       - gt
-                      - "$ref": "n"
+                      - "!ref": "n"
                       - 0
                   - 1
                   - 0
-              - "$ref": integer
+              - "!ref": integer
           square:
-            "$call":
+            "!call":
               - fn
               - - - "n"
-                  - "$ref": number
-              - "$call":
+                  - "!ref": number
+              - "!call":
                   - mul
-                  - "$ref": "n"
-                  - "$ref": "n"
-              - "$ref": number
+                  - "!ref": "n"
+                  - "!ref": "n"
+              - "!ref": number
         source: "std:math"
   object4:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - get
-            - "$call":
+            - "!call":
                 - fold
-                - "$call":
+                - "!call":
                     - fn
                     - - state
                       - item
-                    - "$call":
+                    - "!call":
                         - if
-                        - "$call":
+                        - "!call":
                             - has
-                            - "$call":
+                            - "!call":
                                 - get
-                                - "$ref": state
+                                - "!ref": state
                                 - seen
-                            - "$ref": item
-                        - "$call":
+                            - "!ref": item
+                        - "!call":
                             - if
-                            - "$call":
+                            - "!call":
                                 - has
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": state
+                                    - "!ref": state
                                     - repeated
-                                - "$ref": item
-                            - "$ref": state
-                            - "$call":
+                                - "!ref": item
+                            - "!ref": state
+                            - "!call":
                                 - set
-                                - "$ref": state
+                                - "!ref": state
                                 - repeated
-                                - "$call":
+                                - "!call":
                                     - append
-                                    - "$call":
+                                    - "!call":
                                         - get
-                                        - "$ref": state
+                                        - "!ref": state
                                         - repeated
-                                    - "$ref": item
-                        - "$call":
+                                    - "!ref": item
+                        - "!call":
                             - set
-                            - "$ref": state
+                            - "!ref": state
                             - seen
-                            - "$call":
+                            - "!call":
                                 - append
-                                - "$call":
+                                - "!call":
                                     - get
-                                    - "$ref": state
+                                    - "!ref": state
                                     - seen
-                                - "$ref": item
+                                - "!ref": item
                 - repeated: []
                   seen: []
-                - "$ref": xs
+                - "!ref": xs
             - repeated
-        - "$ref": list
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -4660,28 +4660,28 @@ objects:
             - range
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
-        - "$call":
+            - "!ref": list
+        - "!call":
             - map
-            - "$call":
+            - "!call":
                 - fn
                 - - i
-                - "$call":
+                - "!call":
                     - list
-                    - "$ref": i
-                    - "$call":
+                    - "!ref": i
+                    - "!call":
                         - get
-                        - "$ref": xs
-                        - "$ref": i
-            - "$call":
+                        - "!ref": xs
+                        - "!ref": i
+            - "!call":
                 - range
-                - "$call":
+                - "!call":
                     - len
-                    - "$ref": xs
-        - "$ref": list
+                    - "!ref": xs
+        - "!ref": list
     environment: []
     kind: function
     location:
@@ -4698,31 +4698,31 @@ objects:
             - find_index
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - predicate
-            - "$ref": function
+            - "!ref": function
           - fallback
-        - "$call":
+        - "!call":
             - let
             - i:
-                "$call":
+                "!call":
                   - find_index
-                  - "$ref": xs
-                  - "$ref": predicate
-            - "$call":
+                  - "!ref": xs
+                  - "!ref": predicate
+            - "!call":
                 - if
-                - "$call":
+                - "!call":
                     - lt
-                    - "$ref": i
+                    - "!ref": i
                     - 0
-                - "$ref": fallback
-                - "$call":
+                - "!ref": fallback
+                - "!call":
                     - get
-                    - "$ref": xs
-                    - "$ref": i
+                    - "!ref": xs
+                    - "!ref": i
     environment: []
     kind: function
     location:
@@ -4734,53 +4734,53 @@ objects:
   object7:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - predicate
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - let
             - position:
-                "$call":
+                "!call":
                   - until
-                  - "$call":
+                  - "!call":
                       - fn
                       - - i
-                      - "$call":
+                      - "!call":
                           - or
-                          - "$call":
+                          - "!call":
                               - ge
-                              - "$ref": i
-                              - "$call":
+                              - "!ref": i
+                              - "!call":
                                   - len
-                                  - "$ref": xs
-                          - "$call":
+                                  - "!ref": xs
+                          - "!call":
                               - predicate
-                              - "$call":
+                              - "!call":
                                   - get
-                                  - "$ref": xs
-                                  - "$ref": i
-                  - "$call":
+                                  - "!ref": xs
+                                  - "!ref": i
+                  - "!call":
                       - fn
                       - - i
-                      - "$call":
+                      - "!call":
                           - add
-                          - "$ref": i
+                          - "!ref": i
                           - 1
                   - 0
-            - "$call":
+            - "!call":
                 - if
-                - "$call":
+                - "!call":
                     - lt
-                    - "$ref": position
-                    - "$call":
+                    - "!ref": position
+                    - "!call":
                         - len
-                        - "$ref": xs
-                - "$ref": position
+                        - "!ref": xs
+                - "!ref": position
                 - -1
-        - "$ref": integer
+        - "!ref": integer
     environment: []
     kind: function
     location:
@@ -4792,16 +4792,16 @@ objects:
   object8:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - fallback
-        - "$call":
+        - "!call":
             - get
-            - "$ref": xs
+            - "!ref": xs
             - 0
-            - "$ref": fallback
+            - "!ref": fallback
     environment: []
     kind: function
     location:
@@ -4818,19 +4818,19 @@ objects:
             - flatten
           source: "std:list"
     code:
-      "$call":
+      "!call":
         - fn
         - - - xs
-            - "$ref": list
+            - "!ref": list
           - - transform
-            - "$ref": function
-        - "$call":
+            - "!ref": function
+        - "!call":
             - flatten
-            - "$call":
+            - "!call":
                 - map
-                - "$ref": transform
-                - "$ref": xs
-        - "$ref": list
+                - "!ref": transform
+                - "!ref": xs
+        - "!ref": list
     environment: []
     kind: function
     location:

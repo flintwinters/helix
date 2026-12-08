@@ -25,7 +25,7 @@ def verify(h):
         ('!call [add, 20, 22]', 42),
         ('!call [let, {"42": 7}, !ref 42]', 7),
         ('!literal [!ref missing, !call [add, 1, 2]]',
-         [{'$ref': 'missing'}, {'$call': ['add', 1, 2]}]),
+         [{'!ref': 'missing'}, {'!call': ['add', 1, 2]}]),
         ('x: 40\na: &expr !call [add, !ref x, 2]\nb: *expr',
          {'x': 40, 'a': 42, 'b': 42}),
         ('!literal true', True),
@@ -58,10 +58,10 @@ def verify(h):
     # Tags never leak into ordinary data emission, including codec input.
     codec = '!call [yaml_parse, "!call [add, 1, 2]"]'
     result = h.helix('run', '-', stdin=codec)
-    assert result.returncode == 0 and yaml.safe_load(result.stdout)['root'] == {'$call': ['add', 1, 2]}, result
-    call = lambda actor, *args: {"$call": [actor, *args]}
-    ref = lambda name: {"$ref": name}
-    literal = lambda value: {"$literal": value}
+    assert result.returncode == 0 and yaml.safe_load(result.stdout)['root'] == {'!call': ['add', 1, 2]}, result
+    call = lambda actor, *args: {"!call": [actor, *args]}
+    ref = lambda name: {"!ref": name}
+    literal = lambda value: {"!literal": value}
     programs = [
         ("add", "add"),
         (["add", 20, 22], ["add", 20, 22]),
@@ -69,10 +69,10 @@ def verify(h):
         ({"answer": call("add", ref("x"), 2), "x": 40}, {"answer": 42, "x": 40}),
         (call("let", {"x": 40}, call("add", ref("x"), 2)), 42),
         (call("let", {"f": call("fn", ["x"], call("add", ref("x"), 1))}, call("f", 41)), 42),
-        (literal({"$call": ["raise", "data"]}), {"$call": ["raise", "data"]}),
-        (literal({"$ref": "missing"}), {"$ref": "missing"}),
-        (literal({"$literal": {"$call": []}}), {"$literal": {"$call": []}}),
-        ({"$call": ["add", 1, 2], "other": "ordinary"}, {"$call": ["add", 1, 2], "other": "ordinary"}),
+        (literal({"!call": ["raise", "data"]}), {"!call": ["raise", "data"]}),
+        (literal({"!ref": "missing"}), {"!ref": "missing"}),
+        (literal({"!literal": {"!call": []}}), {"!literal": {"!call": []}}),
+        ({"!call": ["add", 1, 2], "other": "ordinary"}, {"!call": ["add", 1, 2], "other": "ordinary"}),
         (call("eq", call("fn", ["x"], call("add", ref("x"), 1)),
               call("fn", ["x"], call("add", ref("x"), 1))), True),
         (call("eq", call("fn", [], 1), call("fn", [], 1.0)), False),
@@ -84,7 +84,7 @@ def verify(h):
             assert result.returncode == 0 and state["root"] == expected, (source, result)
             restored = h.root_section(result.stdout)
             assert restored is not None, state
-            again = h.helix("run", "-", stdin=json.dumps({"$literal": yaml.safe_load(restored)}, ensure_ascii=False))
+            again = h.helix("run", "-", stdin=json.dumps({"!literal": yaml.safe_load(restored)}, ensure_ascii=False))
             assert again.returncode == 0 and yaml.safe_load(again.stdout)["root"] == expected, again
 
     function = call("fn", ["x"], call("add", ref("x"), 1))
@@ -94,8 +94,8 @@ def verify(h):
         result = h.helix('run', '-', stdin=source)
         assert result.returncode == 0 and yaml.safe_load(result.stdout)['root'] is True, (source, result)
 
-    for invalid in ({"$call": []}, {"$call": "add"}, {"$call": None},
-                    {"$ref": ""}, {"$ref": 1}, {"$ref": []}):
+    for invalid in ({"!call": []}, {"!call": "add"}, {"!call": None},
+                    {"!ref": ""}, {"!ref": 1}, {"!ref": []}):
         kinds = set()
         for source in representations(invalid):
             result = h.helix("run", "-", stdin=source)

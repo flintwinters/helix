@@ -2,12 +2,12 @@ objects:
   object0:
     bindings: {}
     code:
-      "$call":
+      "!call":
         - fn
         - - t
-        - "$call":
+        - "!call":
             - fields
-            - "$ref": t
+            - "!ref": t
     environment: []
     kind: function
     location:
@@ -21,235 +21,235 @@ objects:
     sources:
       - code:
           as_element_type:
-            "$call":
+            "!call":
               - violations
               - - hostname: a
                 - hostname: 2
-              - "$call":
+              - "!call":
                   - list_of
-                  - "$ref": host
+                  - "!ref": host
           deep:
-            "$call":
+            "!call":
               - inherit
               - deep
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": level4
+                  - "!ref": level4
               - e: 5
           deep_fields:
-            "$call":
+            "!call":
               - fields
-              - "$ref": deep
+              - "!ref": deep
           deep_missing_leaf:
-            "$call":
+            "!call":
               - try
-              - "$call":
+              - "!call":
                   - inherit
                   - no_leaf
-                  - "$call":
+                  - "!call":
                       - list
-                      - "$ref": level4
+                      - "!ref": level4
                   - {}
-              - "$call":
+              - "!call":
                   - fn
                   - - e
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$ref": e
+                      - "!ref": e
                       - data
           deep_parents:
-            "$call":
+            "!call":
               - parents
-              - "$ref": deep
+              - "!ref": deep
           deep_source:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - k
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$call":
+                          - "!call":
                               - get
-                              - "$ref": deep
+                              - "!ref": deep
                               - provenance
-                          - "$ref": k
+                          - "!ref": k
                       - type
-              - "$call":
+              - "!call":
                   - keys
-                  - "$ref": deep_fields
+                  - "!ref": deep_fields
           deep_values:
-            "$call":
+            "!call":
               - get
-              - "$ref": deep
+              - "!ref": deep
               - values
           fields_of:
-            "$call":
+            "!call":
               - fn
               - - t
-              - "$call":
+              - "!call":
                   - fields
-                  - "$ref": t
+                  - "!ref": t
           host:
-            "$call":
+            "!call":
               - class
               - host
-              - "$call":
+              - "!call":
                   - record
                   - hostname
-                  - "$ref": string
+                  - "!ref": string
           host_then_sized:
-            "$call":
+            "!call":
               - inherit
               - node
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": host
-                  - "$ref": sized
+                  - "!ref": host
+                  - "!ref": sized
               - hostname: n1
           level0:
-            "$call":
+            "!call":
               - class
               - level0
-              - "$call":
+              - "!call":
                   - record
                   - a
-                  - "$ref": integer
+                  - "!ref": integer
               - a: 1
           level1:
-            "$call":
+            "!call":
               - extend
               - level1
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": level0
-              - "$call":
+                  - "!ref": level0
+              - "!call":
                   - record
                   - b
-                  - "$ref": integer
+                  - "!ref": integer
               - b: 2
           level2:
-            "$call":
+            "!call":
               - extend
               - level2
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": level1
-              - "$call":
+                  - "!ref": level1
+              - "!call":
                   - record
                   - c
-                  - "$ref": integer
+                  - "!ref": integer
               - c: 3
           level3:
-            "$call":
+            "!call":
               - extend
               - level3
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": level2
-              - "$call":
+                  - "!ref": level2
+              - "!call":
                   - record
                   - d
-                  - "$ref": integer
+                  - "!ref": integer
               - d: 4
           level4:
-            "$call":
+            "!call":
               - extend
               - level4
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": level3
-              - "$call":
+                  - "!ref": level3
+              - "!call":
                   - record
                   - e
-                  - "$ref": integer
+                  - "!ref": integer
               - {}
           member:
-            "$call":
+            "!call":
               - is
               - hostname: n1
-              - "$ref": host
+              - "!ref": host
           non_member:
-            "$call":
+            "!call":
               - is
               - hostname: 1
-              - "$ref": host
+              - "!ref": host
           order_independent:
             fields:
-              "$call":
+              "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - fields
-                    - "$ref": host_then_sized
-                - "$call":
+                    - "!ref": host_then_sized
+                - "!call":
                     - fields
-                    - "$ref": sized_then_host
+                    - "!ref": sized_then_host
             provenance:
-              "$call":
+              "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": host_then_sized
+                    - "!ref": host_then_sized
                     - provenance
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": sized_then_host
+                    - "!ref": sized_then_host
                     - provenance
             values:
-              "$call":
+              "!call":
                 - eq
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": host_then_sized
+                    - "!ref": host_then_sized
                     - values
-                - "$call":
+                - "!call":
                     - get
-                    - "$ref": sized_then_host
+                    - "!ref": sized_then_host
                     - values
           passed_class:
-            "$call":
+            "!call":
               - fields_of
-              - "$ref": sized
+              - "!ref": sized
           registry:
             first:
-              "$ref": host
+              "!ref": host
             second:
-              "$ref": sized
+              "!ref": sized
           registry_names:
-            "$call":
+            "!call":
               - map
-              - "$call":
+              - "!call":
                   - fn
                   - - k
-                  - "$call":
+                  - "!call":
                       - get
-                      - "$call":
+                      - "!call":
                           - get
-                          - "$ref": registry
-                          - "$ref": k
+                          - "!ref": registry
+                          - "!ref": k
                       - name
-              - "$call":
+              - "!call":
                   - keys
-                  - "$ref": registry
+                  - "!ref": registry
           sized:
-            "$call":
+            "!call":
               - class
               - sized
-              - "$call":
+              - "!call":
                   - record
                   - cpus
-                  - "$ref": integer
+                  - "!ref": integer
               - cpus: 2
           sized_then_host:
-            "$call":
+            "!call":
               - inherit
               - node
-              - "$call":
+              - "!call":
                   - list
-                  - "$ref": sized
-                  - "$ref": host
+                  - "!ref": sized
+                  - "!ref": host
               - hostname: n1
         source: "<root>"
 root:

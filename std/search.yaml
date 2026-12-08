@@ -198,8 +198,8 @@ match_value: !call
                   - !call
                       - and
                       - !call [eq, !call [type, !ref value], map]
-                      - !call [eq, !call [keys, !ref value], ["$ref"]]
-                      - !call [eq, !call [get, !ref value, "$ref"], !ref pattern.name]
+                      - !call [eq, !call [keys, !ref value], ["!ref"]]
+                      - !call [eq, !call [get, !ref value, "!ref"], !ref pattern.name]
                   - !ref state
                   - !call [dict, matched, false, captures, !ref state.captures]
               - !call [eq, !ref tag, call]
@@ -208,7 +208,7 @@ match_value: !call
                   - !call
                       - and
                       - !call [eq, !call [type, !ref value], map]
-                      - !call [eq, !call [keys, !ref value], ["$call"]]
+                      - !call [eq, !call [keys, !ref value], ["!call"]]
                   - !call
                       - match_value
                       - !ref source
@@ -218,13 +218,13 @@ match_value: !call
                           - sequence
                           - items
                           - !call [concat, [!ref pattern.head], !ref pattern.args]
-                      - !call [get, !ref value, "$call"]
+                      - !call [get, !ref value, "!call"]
                       - !call
                           - dict
                           - source
                           - !ref reference.source
                           - path
-                          - !call [append, !ref reference.path, "$call"]
+                          - !call [append, !ref reference.path, "!call"]
                       - !ref state
                   - !call [dict, matched, false, captures, !ref state.captures]
               - !call [eq, !ref tag, sequence]
@@ -264,9 +264,9 @@ match_value: !call
                           - not
                           - !call
                               - or
-                              - !call [eq, !call [keys, !ref value], ["$literal"]]
-                              - !call [eq, !call [keys, !ref value], ["$call"]]
-                              - !call [eq, !call [keys, !ref value], ["$ref"]]
+                              - !call [eq, !call [keys, !ref value], ["!literal"]]
+                              - !call [eq, !call [keys, !ref value], ["!call"]]
+                              - !call [eq, !call [keys, !ref value], ["!ref"]]
                       - !call
                           - or
                           - !call [not, !call [get, !ref pattern, exact, false]]
@@ -454,11 +454,11 @@ result_expressions: !call
           - !call
               - and
               - !call [eq, !call [type, !ref code], map]
-              - !call [eq, !call [keys, !ref code], ["$call"]]
+              - !call [eq, !call [keys, !ref code], ["!call"]]
           - !call
               - let
-              - head: !call [get, !call [get, !ref code, "$call"], 0]
-                parts: !call [get, !ref code, "$call"]
+              - head: !call [get, !call [get, !ref code, "!call"], 0]
+                parts: !call [get, !ref code, "!call"]
               - !call
                   - cond
                   - !call [eq, !ref head, if]
@@ -472,7 +472,7 @@ result_expressions: !call
                               - source
                               - !ref reference.source
                               - path
-                              - !call [concat, !ref reference.path, ["$call", 2]]
+                              - !call [concat, !ref reference.path, ["!call", 2]]
                       - !call
                           - result_expressions
                           - !ref source
@@ -481,7 +481,7 @@ result_expressions: !call
                               - source
                               - !ref reference.source
                               - path
-                              - !call [concat, !ref reference.path, ["$call", 3]]
+                              - !call [concat, !ref reference.path, ["!call", 3]]
                   - !call [has, [let, type_time], !ref head]
                   - !call
                       - result_expressions
@@ -495,7 +495,7 @@ result_expressions: !call
                               - concat
                               - !ref reference.path
                               -
-                                - "$call"
+                                - "!call"
                                 - !call
                                     - if
                                     - !call [eq, !ref head, let]
@@ -533,7 +533,7 @@ result_expressions: !call
                                           - !call
                                               - concat
                                               - !ref reference.path
-                                              - ["$call", !ref index]
+                                              - ["!call", !ref index]
                               - !ref found
                       - []
                       - !call [lists.range, !call [len, !ref parts]]

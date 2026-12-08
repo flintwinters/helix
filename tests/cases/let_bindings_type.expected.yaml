@@ -5,6 +5,6 @@ error:
   message: "`let` bindings must be a map"
   reference:
     - r
-    - "$call"
+    - "!call"
     - 1
 status: error

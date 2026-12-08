@@ -18,8 +18,8 @@ def verify(h):
     plan = [{"op": "set", "field": key, "to": value,
              **({"from": observed[key]} if key in observed else {})}
             for key, value in wanted.items() if key not in observed or observed[key] != value]
-    call = lambda actor, *args: {"$call": [actor, *args]}
-    ref = lambda name: {"$ref": name}
+    call = lambda actor, *args: {"!call": [actor, *args]}
+    ref = lambda name: {"!ref": name}
     schema = {"type": "record", "fields": {key: "any" for key in wanted}}
     source = {
         "configured": call("realize", call("class", "managed", schema, wanted)),
@@ -39,14 +39,14 @@ def verify(h):
                                      call("fn", ["error"], ref("error")))
             result = checked(h, json.dumps(source))
             assert result["invalid"]["kind"] == kind, result["invalid"]
-            assert result["invalid"]["reference"][:4] == ["invalid", "$call", 1, "$call"], result["invalid"]
+            assert result["invalid"]["reference"][:4] == ["invalid", "!call", 1, "!call"], result["invalid"]
     print("convergence: 128 configured fields, independent plan oracle, purity, no-op and original blame")
 
 
 def verify_membership_planning_boundary(h):
     """Membership checks permitted values; planning compares configured values."""
-    call = lambda actor, *args: {"$call": [actor, *args]}
-    ref = lambda name: {"$ref": name}
+    call = lambda actor, *args: {"!call": [actor, *args]}
+    ref = lambda name: {"!ref": name}
     configured = call("realize", call("class", "defaulted",
                       call("record", "x", call("default", ref("integer"), 7))))
     cases = [
@@ -80,8 +80,8 @@ def verify_constraint_realization(h):
     assert result["revalidated_concrete"] is True, result
     assert result["revalidated_plan"] == [{"field": "port", "op": "set", "from": 80, "to": 8080}], result
 
-    call = lambda actor, *args: {"$call": [actor, *args]}
-    ref = lambda name: {"$ref": name}
+    call = lambda actor, *args: {"!call": [actor, *args]}
+    ref = lambda name: {"!ref": name}
     # Attaching a predicate does not run it. Explicit realization invokes the
     # existing predicate engine, preserving its non-boolean/failure diagnostics.
     for predicate, detail in ((7, "returned integer 7, expected boolean"),
@@ -95,4 +95,4 @@ def verify_constraint_realization(h):
         assert result["concrete"] is False, result
         assert result["rechecked"]["kind"] == "predicate" and detail in result["rechecked"]["message"], result
         violation, = result["rechecked"]["data"]["violations"]
-        assert violation["rule"] == "predicate_error" and violation["predicate"]["reference"] == ["$call", 1, "pending", "$call", 2], violation
+        assert violation["rule"] == "predicate_error" and violation["predicate"]["reference"] == ["!call", 1, "pending", "!call", 2], violation

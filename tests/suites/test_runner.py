@@ -135,11 +135,11 @@ def verify_import_context(h, directory):
     fixture = directory / 'fixture with spaces'
     (fixture / 'nested').mkdir(parents=True)
     (fixture / 'nested' / 'leaf.yaml').write_text('41\n')
-    (fixture / 'sibling.yaml').write_text(json.dumps({'$call': ['import', 'nested/leaf.yaml']}))
+    (fixture / 'sibling.yaml').write_text(json.dumps({'!call': ['import', 'nested/leaf.yaml']}))
     case = fixture / 'main.yaml'
-    source = {'$call': ['add', {'$call': ['import', 'sibling.yaml']}, 1]}
+    source = {'!call': ['add', {'!call': ['import', 'sibling.yaml']}, 1]}
     original = json.dumps(source)
-    source['$call'][-1] = 2
+    source['!call'][-1] = 2
     mutated = json.dumps(source)
     case.write_text(original)
 
@@ -490,8 +490,8 @@ def verify_generator_failure_evidence(h, directory):
         def runner(args, **kwargs):
             source = kwargs['input']
             parsed = yaml.safe_load(source)
-            if isinstance(parsed, dict) and '$call' in parsed:
-                original = parsed['$call'][2]['$call'][1]
+            if isinstance(parsed, dict) and '!call' in parsed:
+                original = parsed['!call'][2]['!call'][1]
                 generated.append((original, source))
                 if original == '1\n':
                     return subprocess.CompletedProcess(args, 0, rejected, warning)

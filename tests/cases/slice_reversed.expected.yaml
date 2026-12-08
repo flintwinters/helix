@@ -6,6 +6,6 @@ error:
   message: slice 2..1 is out of range for length 3
   reference:
     - x
-    - "$call"
+    - "!call"
     - 2
 status: error

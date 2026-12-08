@@ -11,9 +11,9 @@ error:
   phase: type
   reference:
     - resolved
-    - "$call"
+    - "!call"
     - 1
-    - "$call"
+    - "!call"
     - 2
 phase: type
 status: error

@@ -5,6 +5,6 @@ error:
   message: "`add` argument 1: expected number, got string \"yes_string\""
   reference:
     - b
-    - "$call"
+    - "!call"
     - 1
 status: error

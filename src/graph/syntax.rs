@@ -20,12 +20,41 @@ pub(crate) enum Class {
     Scalar,
     Sequence,
     Mapping,
-    /// The `$call` value: a nonempty sequence.
+    /// The `!call` value: a nonempty sequence.
     Call(NodeId),
-    /// The `$ref` value: a nonempty string scalar.
+    /// The `!ref` value: a nonempty string scalar.
     Reference(NodeId),
     Literal(NodeId),
     Invalid(&'static str),
+}
+
+/// The three reserved singleton-map forms. Canonical spelling is the tag's (`!call`), which is what
+/// tag normalization produces and what paths, inspection and emitted JSON show. The `$` spelling is
+/// an accepted alias so JSON source (which cannot carry tags) and older saved states keep their
+/// meaning; a map keeps whichever spelling it was written with.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Form { Call, Ref, Literal }
+impl Form {
+    pub(crate) fn of(key: &str) -> Option<Self> {
+        match key {
+            "!call" | "$call" => Some(Self::Call),
+            "!ref" | "$ref" => Some(Self::Ref),
+            "!literal" | "$literal" => Some(Self::Literal),
+            _ => None,
+        }
+    }
+    /// The form a local tag suffix (`call`, `ref`, `literal`) names.
+    pub(crate) fn from_tag(suffix: &str) -> Option<Self> {
+        match suffix { "call" => Some(Self::Call), "ref" => Some(Self::Ref), "literal" => Some(Self::Literal), _ => None }
+    }
+    /// The local tag suffix (`call`, `ref`, `literal`) that writes this form.
+    pub(crate) fn tag(self) -> &'static str {
+        match self { Self::Call => "call", Self::Ref => "ref", Self::Literal => "literal" }
+    }
+    /// The map key tag normalization writes.
+    pub(crate) fn key(self) -> &'static str {
+        match self { Self::Call => "!call", Self::Ref => "!ref", Self::Literal => "!literal" }
+    }
 }
 
 impl Graph {
@@ -36,11 +65,11 @@ impl Graph {
             (Class::Mapping, Kind::Map(entries)) => Syntax::Mapping(entries),
             (Class::Call(value), _) => match self.kind(value) {
                 Kind::Seq(items) => Syntax::Call(items),
-                _ => unreachable!("a `$call` class names a sequence"),
+                _ => unreachable!("a `!call` class names a sequence"),
             },
             (Class::Reference(value), _) => match self.kind(value) {
                 Kind::Scalar { value: Yaml::String(name) } => Syntax::Reference(name),
-                _ => unreachable!("a `$ref` class names a string"),
+                _ => unreachable!("a `!ref` class names a string"),
             },
             (Class::Literal(value), _) => Syntax::Literal(value),
             (Class::Invalid(message), _) => Syntax::Invalid(message),
@@ -55,24 +84,24 @@ impl Graph {
             Kind::Seq(_) => Class::Sequence,
             Kind::Map(entries) => {
                 if let [(key, value)] = entries.as_slice() {
-                    match key.as_str() {
-                        "$call" => {
+                    match Form::of(key) {
+                        Some(Form::Call) => {
                             return match self.kind(*value) {
                                 Kind::Seq(items) if !items.is_empty() => Class::Call(*value),
-                                _ => Class::Invalid("$call requires a nonempty sequence"),
+                                _ => Class::Invalid("!call requires a nonempty sequence"),
                             };
                         }
-                        "$ref" => {
+                        Some(Form::Ref) => {
                             return match self.kind(*value) {
                                 Kind::Scalar {
                                     value: Yaml::String(name),
                                     ..
                                 } if !name.is_empty() => Class::Reference(*value),
-                                _ => Class::Invalid("$ref requires a nonempty string"),
+                                _ => Class::Invalid("!ref requires a nonempty string"),
                             };
                         }
-                        "$literal" => return Class::Literal(*value),
-                        _ => {}
+                        Some(Form::Literal) => return Class::Literal(*value),
+                        None => {}
                     }
                 }
                 Class::Mapping

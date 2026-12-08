@@ -32,11 +32,11 @@ def verify(h):
     def evaluate(name, inventory, dynamic=None, targets=None, pure=True):
         nonlocal count
         count += 1
-        expression = {"$call": ["inventory.resolve", {"$literal": inventory},
-                               {"$literal": [] if dynamic is None else dynamic},
-                               {"$literal": selection(all=True) if targets is None else targets}]}
-        source = json.dumps({"$call": ["let", {"inventory": {"$call": ["import", "std:inventory"]}},
-                                      {"$call": ["type_time", expression]} if pure else expression]},
+        expression = {"!call": ["inventory.resolve", {"!literal": inventory},
+                               {"!literal": [] if dynamic is None else dynamic},
+                               {"!literal": selection(all=True) if targets is None else targets}]}
+        source = json.dumps({"!call": ["let", {"inventory": {"!call": ["import", "std:inventory"]}},
+                                      {"!call": ["type_time", expression]} if pure else expression]},
                             ensure_ascii=False)
         path = artifacts / f"{name}.yaml"
         path.write_text(source + "\n")
@@ -202,11 +202,11 @@ def verify(h):
         invalid(f"selection_schema_{index:02}", inventory, dynamic, bad)
 
     # Executable-looking strings and singleton maps are literal external data.
-    injected = document([host("$call")], {"$ref": ["$call"]})
-    assert ready("literal_identities", injected)[0]["id"] == "$call"
+    injected = document([host("!call")], {"!ref": ["!call"]})
+    assert ready("literal_identities", injected)[0]["id"] == "!call"
     opaque_id = "a/~雪.quoted'identity"
     opaque_group = "production/雪~"
     opaque = document([host(opaque_id)], {opaque_group: [opaque_id]})
     assert ready("opaque_identities", opaque, targets=selection(groups=[opaque_group]))[0]["id"] == opaque_id
-    invalid("literal_executable_connection", document([{"id": "x", "connection": {"$call": ["effect", "command", {}]}}]))
+    invalid("literal_executable_connection", document([{"id": "x", "connection": {"!call": ["effect", "command", {}]}}]))
     print(f"host_inventory: {count} pure/runtime scenarios; independent 32-way selection oracle; replay artifacts in runtime/host-inventory/")

@@ -1,15 +1,15 @@
 annotations:
   - declaration:
       code:
-        "$ref": base
+        "!ref": base
       location:
         path:
-          - "$call"
+          - "!call"
           - 2
           - annotated
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -18,10 +18,10 @@ annotations:
     runtime_values_omitted: true
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - annotated
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type:

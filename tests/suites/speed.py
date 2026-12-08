@@ -26,24 +26,24 @@ BASELINE_EPOCHS = {"slice-ascii": 3, "slice-unicode": 3}
 
 def repeated(expression, expected, count, bindings):
     # A wrong result jumps past the target, so correctness fails without an infinite loop.
-    return (f'{{"$call": ["let", {json.dumps(bindings, ensure_ascii=False)}, {{"$call": ["until", {{"$call": ["fn", ["n"], {{"$call": ["ge", {{"$ref": "n"}}, {count}]}}]}}, {{"$call": ["fn", ["n"], {{"$call": ["add", {{"$ref": "n"}}, {{"$call": ["if", {{"$call": ["eq", {expression}, {expected}]}}, 1, {count + 1}]}}]}}]}}, 0]}}]}}')
+    return (f'{{"!call": ["let", {json.dumps(bindings, ensure_ascii=False)}, {{"!call": ["until", {{"!call": ["fn", ["n"], {{"!call": ["ge", {{"!ref": "n"}}, {count}]}}]}}, {{"!call": ["fn", ["n"], {{"!call": ["add", {{"!ref": "n"}}, {{"!call": ["if", {{"!call": ["eq", {expression}, {expected}]}}, 1, {count + 1}]}}]}}]}}, 0]}}]}}')
 
 
 def workloads():
     # One wide mapping read by name: parsing and lookup must stay linear in its size.
-    wide = {**{f"v{i}": i for i in range(4000)}, **{f"r{i}": {"$ref": f"v{i}"} for i in range(4000)}}
+    wide = {**{f"v{i}": i for i in range(4000)}, **{f"r{i}": {"!ref": f"v{i}"} for i in range(4000)}}
     yield "wide-references", json.dumps(wide), {f"{p}{i}": i for p in "vr" for i in range(4000)}, 8000
-    yield "arithmetic-map", json.dumps({f"v{i}": {"$call": ["add", i, 1]} for i in range(1000)}), {f"v{i}": i + 1 for i in range(1000)}, 1000
-    yield "function-loop", repeated('{"$call": ["sub", {"$call": ["add", {"$ref": "n"}, 1]}, {"$ref": "n"}]}', "1", 2000, {}), 2000, 2000
+    yield "arithmetic-map", json.dumps({f"v{i}": {"!call": ["add", i, 1]} for i in range(1000)}), {f"v{i}": i + 1 for i in range(1000)}, 1000
+    yield "function-loop", repeated('{"!call": ["sub", {"!call": ["add", {"!ref": "n"}, 1]}, {"!ref": "n"}]}', "1", 2000, {}), 2000, 2000
     values = {f"value{i}": i for i in range(100)}
     emitted = "".join(f"value{i}: {i}\n" for i in range(100))
-    yield "yaml-dump-map", repeated('{"$call": ["len", {"$call": ["yaml_dump", {"$ref": "value"}]}]}', str(len(emitted)), 200,
+    yield "yaml-dump-map", repeated('{"!call": ["len", {"!call": ["yaml_dump", {"!ref": "value"}]}]}', str(len(emitted)), 200,
                                      {"value": values}), 200, 200
     for name, text in (("slice-ascii", "abcdefgh" * 1000), ("slice-unicode", "é雪🙂a" * 2000)):
-        yield name, repeated('{"$call": ["slice", {"$ref": "text"}, 3999, 4003]}', json.dumps(text[3999:4003], ensure_ascii=False), 200, {"text": text}), 200, 200
+        yield name, repeated('{"!call": ["slice", {"!ref": "text"}, 3999, 4003]}', json.dumps(text[3999:4003], ensure_ascii=False), 200, {"text": text}), 200, 200
     key = "lookup-key-" * 400
-    yield "map-get-long-key", repeated('{"$call": ["get", {"$ref": "mapping"}, {"$ref": "key"}]}', "42", 1000, {"mapping": {key: 42}, "key": key}), 1000, 1000
-    yield "map-set-existing-key", repeated('{"$call": ["get", {"$call": ["set", {"$ref": "mapping"}, {"$ref": "key"}, 43]}, {"$ref": "key"}]}', "43", 1000,
+    yield "map-get-long-key", repeated('{"!call": ["get", {"!ref": "mapping"}, {"!ref": "key"}]}', "42", 1000, {"mapping": {key: 42}, "key": key}), 1000, 1000
+    yield "map-set-existing-key", repeated('{"!call": ["get", {"!call": ["set", {"!ref": "mapping"}, {"!ref": "key"}, 43]}, {"!ref": "key"}]}', "43", 1000,
                                            {"mapping": {key: 42}, "key": key}), 1000, 1000
 
     from tests.suites.mutation_generation import reference_plan
@@ -56,13 +56,13 @@ def workloads():
     fixture = Path(__file__).resolve().parents[2] / 'tests' / 'cases' / 'dogfood_testing.yaml'
     for name, text in (('fuzz-plan-unicode-crlf', unicode_source),
                        ('fuzz-plan-dogfood-testing', fixture.read_text())):
-        source = {'$call': ['let', {'fuzz': {'$call': ['import', 'std:fuzz']}},
-                            {'$call': ['fuzz.plan', text]}]}
+        source = {'!call': ['let', {'fuzz': {'!call': ['import', 'std:fuzz']}},
+                            {'!call': ['fuzz.plan', text]}]}
         yield name, json.dumps(source, ensure_ascii=False), reference_plan(text), len(text)
 
     fields = {f"field_{index:03}": "integer" for index in range(256)}
-    source = {"$call": ["let", {"types": {"$call": ["import", "std:types"]}},
-                        {"$call": ["types.from_fields", fields]}]}
+    source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]}},
+                        {"!call": ["types.from_fields", fields]}]}
     yield "types-from-fields-256", json.dumps(source), {"type": "record", "fields": fields}, len(fields)
 
     # Exercise reconstruction of concrete standard-library machine declarations. The
@@ -80,8 +80,8 @@ def workloads():
     for index in range(fleet_size):
         name = f"node-{index:02}"
         fixed = {"hostname": f"{name}.example", "packages": ["nginx", "curl"]}
-        declarations.append({"$call": ["inherit", name,
-            [{"$ref": "machine.machine"}], fixed]})
+        declarations.append({"!call": ["inherit", name,
+            [{"!ref": "machine.machine"}], fixed]})
         provenance = {field: {"type": "host" if field == "hostname" else field,
             "value": name if field in fixed else f"default of {field}",
             "value_kind": "explicit" if field in fixed else "default"}
@@ -89,11 +89,11 @@ def workloads():
         expected_fleet.append({"type": "class", "name": name, "parents": ["machine"],
             "fields": machine_fields, "values": {**fixed, "files": {}, "services": {}, "users": []},
             "provenance": provenance, "concrete": True})
-    source = {"$call": ["let", {"types": {"$call": ["import", "std:types"]},
-        "machine": {"$call": ["import", "std:machine"]}},
-        {"$call": ["map", {"$call": ["fn", ["declaration"],
-            {"$call": ["types.redeclare", {"$ref": "declaration"},
-                [{"$ref": "machine.machine"}]]}]}, declarations]}]}
+    source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]},
+        "machine": {"!call": ["import", "std:machine"]}},
+        {"!call": ["map", {"!call": ["fn", ["declaration"],
+            {"!call": ["types.redeclare", {"!ref": "declaration"},
+                [{"!ref": "machine.machine"}]]}]}, declarations]}]}
     yield "types-redeclare-machine-fleet", json.dumps(source), expected_fleet, fleet_size
 
     # Start with a persisted ordinary descriptor so timing isolates redeclaration
@@ -116,8 +116,8 @@ def workloads():
         own_provenance[field] = origin
     own_declaration = {"type": "class", "name": declaration_name, "parents": [],
         "fields": own_fields, "values": own_values, "provenance": own_provenance, "concrete": True}
-    source = {"$call": ["let", {"types": {"$call": ["import", "std:types"]}},
-        {"$call": ["types.redeclare", {"$literal": own_declaration}, []]}]}
+    source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]}},
+        {"!call": ["types.redeclare", {"!literal": own_declaration}, []]}]}
     yield "types-redeclare-own-fields-128", json.dumps(source), own_declaration, len(own_fields)
 
     # Use the actual manage.py policy and catalog, retaining process logs rather
@@ -141,8 +141,8 @@ def workloads():
                     "exit_code": int(bool(failure_count)), "failure_count": failure_count, "results": results}
         # Programs live in runtime/speed/run-*; this import preserves replayability
         # without making source hashes depend on the absolute checkout directory.
-        source = {"$call": ["let", {"policy": {"$call": ["import", "../../../tooling/test_policy.yaml"]}},
-                            {"$call": ["policy.report", {"$literal": rows}]}]}
+        source = {"!call": ["let", {"policy": {"!call": ["import", "../../../tooling/test_policy.yaml"]}},
+                            {"!call": ["policy.report", {"!literal": rows}]}]}
         yield name, json.dumps(source), expected, len(rows)
 
 

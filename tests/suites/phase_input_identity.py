@@ -6,10 +6,10 @@ import yaml
 
 def verify(h):
     def call(actor, *args):
-        return {"$call": [actor, *args]}
+        return {"!call": [actor, *args]}
 
     def ref(name):
-        return {"$ref": name}
+        return {"!ref": name}
 
     scenarios = [
         ("numeric_kind", [1, 1.0, 1], call("type", ref("value")), ["integer", "float", "integer"]),
@@ -26,7 +26,7 @@ def verify(h):
                 body = call("fn", [], body)
             source = {"sample": call("fn", ["value"], body)}
             for key, value in zip(("a_first", "b_second", "c_repeat"), values):
-                expression = call("sample", {"$literal": value})
+                expression = call("sample", {"!literal": value})
                 source[key] = call(expression) if captured else expression
             for command in ("run", "check"):
                 process = h.helix(command, *(["--evaluate"] if command == "check" else []),

@@ -1,17 +1,17 @@
 annotations:
   - declaration:
       code:
-        "$ref": document
+        "!ref": document
       location:
         path:
           - resolve
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
         source: "std:inventory"
     kind: expect
@@ -19,13 +19,13 @@ annotations:
     target:
       path:
         - resolve
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type:
@@ -37,7 +37,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -49,7 +49,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -73,7 +73,7 @@ annotations:
                           location:
                             path:
                               - name
-                              - "$call"
+                              - "!call"
                               - 2
                             source: "std:provider"
                         of: string
@@ -85,7 +85,7 @@ annotations:
                             location:
                               path:
                                 - name
-                                - "$call"
+                                - "!call"
                                 - 2
                               source: "std:provider"
                           of: string
@@ -98,7 +98,7 @@ annotations:
                             location:
                               path:
                                 - port
-                                - "$call"
+                                - "!call"
                                 - 2
                               source: "std:machine"
                           of: integer
@@ -114,7 +114,7 @@ annotations:
                             location:
                               path:
                                 - name
-                                - "$call"
+                                - "!call"
                                 - 2
                               source: "std:provider"
                           of: string
@@ -128,7 +128,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -147,7 +147,7 @@ annotations:
                         location:
                           path:
                             - name
-                            - "$call"
+                            - "!call"
                             - 2
                           source: "std:provider"
                       of: string
@@ -160,7 +160,7 @@ annotations:
                         location:
                           path:
                             - name
-                            - "$call"
+                            - "!call"
                             - 2
                           source: "std:provider"
                       of: string
@@ -173,7 +173,7 @@ annotations:
                         location:
                           path:
                             - port
-                            - "$call"
+                            - "!call"
                             - 2
                           source: "std:machine"
                       of: integer
@@ -193,7 +193,7 @@ annotations:
                         location:
                           path:
                             - name
-                            - "$call"
+                            - "!call"
                             - 2
                           source: "std:provider"
                       of: string
@@ -207,7 +207,7 @@ annotations:
                     location:
                       path:
                         - name
-                        - "$call"
+                        - "!call"
                         - 2
                       source: "std:provider"
                   of: string
@@ -220,7 +220,7 @@ annotations:
                     location:
                       path:
                         - name
-                        - "$call"
+                        - "!call"
                         - 2
                       source: "std:provider"
                   of: string
@@ -232,7 +232,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -273,17 +273,17 @@ annotations:
       version: 1
   - declaration:
       code:
-        "$ref": dynamic_input
+        "!ref": dynamic_input
       location:
         path:
           - resolve
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
         source: "std:inventory"
     kind: expect
@@ -291,13 +291,13 @@ annotations:
     target:
       path:
         - resolve
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type:
@@ -320,7 +320,7 @@ annotations:
                             location:
                               path:
                                 - name
-                                - "$call"
+                                - "!call"
                                 - 2
                               source: "std:provider"
                           of: string
@@ -332,7 +332,7 @@ annotations:
                               location:
                                 path:
                                   - name
-                                  - "$call"
+                                  - "!call"
                                   - 2
                                 source: "std:provider"
                             of: string
@@ -345,7 +345,7 @@ annotations:
                               location:
                                 path:
                                   - port
-                                  - "$call"
+                                  - "!call"
                                   - 2
                                 source: "std:machine"
                             of: integer
@@ -361,7 +361,7 @@ annotations:
                               location:
                                 path:
                                   - name
-                                  - "$call"
+                                  - "!call"
                                   - 2
                                 source: "std:provider"
                             of: string
@@ -375,7 +375,7 @@ annotations:
                     location:
                       path:
                         - name
-                        - "$call"
+                        - "!call"
                         - 2
                       source: "std:provider"
                   of: string
@@ -388,7 +388,7 @@ annotations:
               location:
                 path:
                   - name
-                  - "$call"
+                  - "!call"
                   - 2
                 source: "std:provider"
             of: string
@@ -404,17 +404,17 @@ annotations:
         source: supplied-discovery
   - declaration:
       code:
-        "$ref": selection
+        "!ref": selection
       location:
         path:
           - resolve
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 3
-          - "$call"
+          - "!call"
           - 2
         source: "std:inventory"
     kind: expect
@@ -422,13 +422,13 @@ annotations:
     target:
       path:
         - resolve
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type:
@@ -444,7 +444,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -459,7 +459,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -474,7 +474,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -489,7 +489,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -501,11 +501,11 @@ annotations:
       all: true
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -514,17 +514,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -532,29 +532,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -563,17 +563,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -581,29 +581,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -612,14 +612,14 @@ annotations:
     target:
       path:
         - resolve_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - patched
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -638,11 +638,11 @@ annotations:
         source: web-port
   - declaration:
       code:
-        "$ref": integer
+        "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -651,22 +651,22 @@ annotations:
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type: integer
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -675,11 +675,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 1
       source: "std:list"
     type:
@@ -690,11 +690,11 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -703,11 +703,11 @@ annotations:
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 3
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -718,18 +718,18 @@ annotations:
     value: 0
   - declaration:
       code:
-        "$ref": number
+        "!ref": number
       location:
         path:
           - max
-          - "$call"
+          - "!call"
           - 3
         source: "std:math"
     kind: result
     target:
       path:
         - max
-        - "$call"
+        - "!call"
         - 2
       source: "std:math"
     type:
@@ -740,20 +740,20 @@ annotations:
     value: 2
   - declaration:
       code:
-        "$call":
+        "!call":
           - list_of
-          - "$ref": integer
+          - "!ref": integer
       location:
         path:
           - range
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - range
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type:
@@ -764,18 +764,18 @@ annotations:
       - 1
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - enumerate
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - enumerate
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -796,11 +796,11 @@ annotations:
           source: web-port
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -809,17 +809,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -827,29 +827,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -858,17 +858,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -876,29 +876,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -907,20 +907,20 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: map
@@ -929,11 +929,11 @@ annotations:
       transport: ssh
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -942,20 +942,20 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:inventory"
     type: map
@@ -963,18 +963,18 @@ annotations:
       port: 2222
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -984,22 +984,22 @@ annotations:
       transport: ssh
   - declaration:
       code:
-        "$ref": connection
+        "!ref": connection
       location:
         path:
           - apply_override_checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
           - resolved_connection
-          - "$call"
+          - "!call"
           - 2
         source: "std:inventory"
     kind: expect
@@ -1007,18 +1007,18 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type:
@@ -1035,7 +1035,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -1047,7 +1047,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -1060,7 +1060,7 @@ annotations:
                   location:
                     path:
                       - port
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:machine"
                 of: integer
@@ -1076,7 +1076,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -1090,11 +1090,11 @@ annotations:
       transport: ssh
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1103,20 +1103,20 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: map
@@ -1126,11 +1126,11 @@ annotations:
       user: deploy
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1139,20 +1139,20 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:inventory"
     type: map
@@ -1160,18 +1160,18 @@ annotations:
       port: 2222
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -1182,22 +1182,22 @@ annotations:
       user: deploy
   - declaration:
       code:
-        "$ref": connection
+        "!ref": connection
       location:
         path:
           - apply_override_checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
           - resolved_connection
-          - "$call"
+          - "!call"
           - 2
         source: "std:inventory"
     kind: expect
@@ -1205,18 +1205,18 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type:
@@ -1233,7 +1233,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -1245,7 +1245,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -1258,7 +1258,7 @@ annotations:
                   location:
                     path:
                       - port
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:machine"
                 of: integer
@@ -1274,7 +1274,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -1289,11 +1289,11 @@ annotations:
       user: deploy
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1302,17 +1302,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -1320,29 +1320,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1351,17 +1351,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -1369,29 +1369,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1400,20 +1400,20 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: map
@@ -1424,11 +1424,11 @@ annotations:
       user: deploy
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -1437,20 +1437,20 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
       source: "std:inventory"
     type: map
@@ -1458,18 +1458,18 @@ annotations:
       port: 2200
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
@@ -1480,22 +1480,22 @@ annotations:
       user: deploy
   - declaration:
       code:
-        "$ref": connection
+        "!ref": connection
       location:
         path:
           - apply_override_checked
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
           - resolved_connection
-          - "$call"
+          - "!call"
           - 2
         source: "std:inventory"
     kind: expect
@@ -1503,18 +1503,18 @@ annotations:
     target:
       path:
         - apply_override_checked
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
         - resolved_connection
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type:
@@ -1531,7 +1531,7 @@ annotations:
                 location:
                   path:
                     - name
-                    - "$call"
+                    - "!call"
                     - 2
                   source: "std:provider"
               of: string
@@ -1543,7 +1543,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -1556,7 +1556,7 @@ annotations:
                   location:
                     path:
                       - port
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:machine"
                 of: integer
@@ -1572,7 +1572,7 @@ annotations:
                   location:
                     path:
                       - name
-                      - "$call"
+                      - "!call"
                       - 2
                     source: "std:provider"
                 of: string
@@ -1587,11 +1587,11 @@ annotations:
       user: deploy
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1600,17 +1600,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -1618,29 +1618,29 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
     value: []
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -1649,17 +1649,17 @@ annotations:
     target:
       path:
         - validate_sources
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 5
-        - "$call"
+        - "!call"
         - 4
-        - "$call"
+        - "!call"
         - 2
-        - "$call"
+        - "!call"
         - 1
       source: "std:inventory"
     type: list
@@ -1667,18 +1667,18 @@ annotations:
       - supplied-discovery
   - declaration:
       code:
-        "$ref": list
+        "!ref": list
       location:
         path:
           - duplicates
-          - "$call"
+          - "!call"
           - 3
         source: "std:list"
     kind: result
     target:
       path:
         - duplicates
-        - "$call"
+        - "!call"
         - 2
       source: "std:list"
     type: list
@@ -1747,13 +1747,13 @@ root:
             line: 19
             reference:
               - add_hosts
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
           - column: 11
             file: "std:inventory"
@@ -1763,9 +1763,9 @@ root:
             line: 13
             reference:
               - add_hosts
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 19
             file: "std:inventory"
@@ -1775,14 +1775,14 @@ root:
             line: 228
             reference:
               - resolve_checked
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
               - catalog
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
           - column: 15
             file: "std:inventory"
@@ -1792,12 +1792,12 @@ root:
             line: 225
             reference:
               - resolve_checked
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
               - catalog
-              - "$call"
+              - "!call"
               - 1
           - column: 11
             file: "std:inventory"
@@ -1807,9 +1807,9 @@ root:
             line: 200
             reference:
               - resolve
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
         column: 15
         data:
@@ -1822,9 +1822,9 @@ root:
         phase: type
         reference:
           - require
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
     status: invalid
     targets: []
@@ -1853,13 +1853,13 @@ root:
         phase: type
         reference:
           - resolve
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
-          - "$call"
+          - "!call"
           - 1
     status: invalid
     targets: []
@@ -1875,11 +1875,11 @@ root:
             line: 355
             reference:
               - validate_hosts
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
-              - "$call"
+              - "!call"
               - 2
           - column: 11
             file: "std:inventory"
@@ -1889,9 +1889,9 @@ root:
             line: 352
             reference:
               - validate_hosts
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 15
             file: "std:inventory"
@@ -1901,9 +1901,9 @@ root:
             line: 184
             reference:
               - requested
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
           - column: 11
             file: "std:inventory"
@@ -1913,9 +1913,9 @@ root:
             line: 300
             reference:
               - select_targets
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
               - included
           - column: 19
@@ -1926,11 +1926,11 @@ root:
             line: 256
             reference:
               - resolve_checked
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 6
           - column: 11
             file: "std:inventory"
@@ -1940,9 +1940,9 @@ root:
             line: 200
             reference:
               - resolve
-              - "$call"
+              - "!call"
               - 2
-              - "$call"
+              - "!call"
               - 1
         column: 15
         data:
@@ -1954,9 +1954,9 @@ root:
         phase: type
         reference:
           - require
-          - "$call"
+          - "!call"
           - 2
-          - "$call"
+          - "!call"
           - 3
     status: invalid
     targets: []

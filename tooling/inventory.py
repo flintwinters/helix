@@ -35,9 +35,9 @@ def _report_problem(value, records):
 def report(helix, records):
     """Run the same pure shim used by golden cases; retain replayable source and state."""
     source = yaml.safe_dump({
-        "shim": {"$call": ["import", str(Path(__file__).with_suffix(".yaml").resolve())]},
-        "files": {"$literal": records},
-        "report": {"$call": ["shim.report", {"$ref": "files"}]},
+        "shim": {"!call": ["import", str(Path(__file__).with_suffix(".yaml").resolve())]},
+        "files": {"!literal": records},
+        "report": {"!call": ["shim.report", {"!ref": "files"}]},
     }, allow_unicode=True, sort_keys=False)
     result = helix("run", "-", stdin=source)
     return source, result

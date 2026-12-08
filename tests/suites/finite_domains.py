@@ -8,11 +8,11 @@ from tests.suites.contracts import checked, literal_meaning
 
 
 def call(actor, *args):
-    return {"$call": [actor, *args]}
+    return {"!call": [actor, *args]}
 
 
 def ref(name):
-    return {"$ref": name}
+    return {"!ref": name}
 
 
 def program(expression):
@@ -35,21 +35,21 @@ def verify(h):
         ({"type": "enum", "values": [None, False, True]}, [None, False, True]),
     ]
     for descriptor, expected in cases:
-        source = program(call("t.finite_values", {"$literal": descriptor}))
+        source = program(call("t.finite_values", {"!literal": descriptor}))
         found = checked(h, source)
         assert literal_meaning(found) == literal_meaning(expected), (descriptor, found, expected)
         for value in found:
-            assert checked(h, json.dumps(call("is", {"$literal": value}, {"$literal": descriptor}))) is True
+            assert checked(h, json.dumps(call("is", {"!literal": value}, {"!literal": descriptor}))) is True
     invalid = ["integer", "string", {"type": "enum", "values": [1]},
                {"type": "enum", "values": [-0.0]}, {"type": "literal", "value": [1]},
                {"type": "enum", "values": []},
                {"type": "tuple", "of": ["never", {"type": "enum", "values": []}]},
                {"type": "tuple", "of": ["never", "integer"]}]
     for descriptor in invalid:
-        result = h.helix("run", "-", stdin=program(call("t.finite_values", {"$literal": descriptor})))
+        result = h.helix("run", "-", stdin=program(call("t.finite_values", {"!literal": descriptor})))
         assert result.returncode == 1 and yaml.safe_load(result.stdout)["status"] == "error", (descriptor, result.stdout)
     # Execute a universal assertion as an ordinary composition under the purity guard.
-    domain = call("t.finite_values", {"$literal": {"type": "tuple", "of": ["boolean", "boolean"]}})
+    domain = call("t.finite_values", {"!literal": {"type": "tuple", "of": ["boolean", "boolean"]}})
     tautology = call("fn", ["bits"], call("eq", call("get", ref("bits"), 0), call("get", ref("bits"), 0)))
     checked_report = call("type_time", call("t.require_pass", call("t.property", "reflexive", domain, tautology)))
     report = checked(h, program(checked_report))

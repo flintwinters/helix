@@ -8,7 +8,7 @@ def verify(h):
 quoted: !literal {$call: [effect, time, {}]}
 "1": ["雪"]
 '''
-    result = h.helix("exec", "--json", json.dumps({"$call": ["source_parse", source]}))
+    result = h.helix("exec", "--json", json.dumps({"!call": ["source_parse", source]}))
     assert result.returncode == 0, result
     reflected = json.loads(result.stdout)
     assert reflected["code"]["1"] == ["雪"], reflected
@@ -20,5 +20,5 @@ quoted: !literal {$call: [effect, time, {}]}
     refs = [n for n in reflected["nodes"] if n["kind"] == "reference" and n["name"] == "x"]
     assert refs[0]["binding"]["kind"] == "parameter", refs
     assert not any(n["kind"] == "call" and n.get("actor") == "effect" for n in reflected["nodes"])
-    bad = h.helix("exec", json.dumps({"$call": ["source_parse", "["]}))
+    bad = h.helix("exec", json.dumps({"!call": ["source_parse", "["]}))
     assert bad.returncode == 1 and yaml.safe_load(bad.stderr)["error"]["kind"] == "parse", bad

@@ -1,11 +1,11 @@
 annotations:
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 0
           - 1
@@ -13,15 +13,15 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - explicitly_combined
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 3
         - settings
-        - "$call"
+        - "!call"
         - 1
       source: "<root>"
     type: map
@@ -30,11 +30,11 @@ annotations:
       shared: 1
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 1
           - 1
           - 1
@@ -42,15 +42,15 @@ annotations:
     kind: parameter
     target:
       path:
-        - "$call"
+        - "!call"
         - 2
         - explicitly_combined
-        - "$call"
+        - "!call"
         - 1
-        - "$call"
+        - "!call"
         - 3
         - settings
-        - "$call"
+        - "!call"
         - 2
       source: "<root>"
     type: map
@@ -59,18 +59,18 @@ annotations:
       shared: 2
   - declaration:
       code:
-        "$ref": map
+        "!ref": map
       location:
         path:
           - merge
-          - "$call"
+          - "!call"
           - 3
         source: "std:map"
     kind: result
     target:
       path:
         - merge
-        - "$call"
+        - "!call"
         - 2
       source: "std:map"
     type: map
