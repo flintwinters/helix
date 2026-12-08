@@ -123,15 +123,16 @@ impl PromisedSystem {
     fn validate_deliveries(&self) -> Result<(), String> {
         if self.deliveries.len() > MAX_DELIVERIES { return Err("delivery history exceeds limit".into()); }
         let mut accounted = BTreeSet::new();
-        for receipt in &self.deliveries {
+        for (index, receipt) in self.deliveries.iter().enumerate() {
+            let context = |error: &str| format!("deliveries[{index}]: {error}; restore a complete, unmodified system checkpoint");
             let sender = receipt["sender"].as_str().ok_or("invalid sender")?;
             let receiver = receipt["receiver"].as_str().ok_or("invalid receiver")?;
             if !accounted.insert((sender.to_owned(), receipt["send_id"].as_u64().ok_or("invalid send id")?))
                 || !accounted.insert((receiver.to_owned(), receipt["receive_id"].as_u64().ok_or("invalid receive id")?)) {
-                return Err("conflicting delivery receipt".into());
+                return Err(context("conflicting delivery receipt"));
             }
-            let send = record(&self.machines[sender], receipt["send_id"].as_u64().ok_or("invalid send id")?)?;
-            let receive = record(&self.machines[receiver], receipt["receive_id"].as_u64().ok_or("invalid receive id")?)?;
+            let send = record(&self.machines[sender], receipt["send_id"].as_u64().ok_or("invalid send id")?).map_err(|e| context(&format!("sender {sender:?}: {e}")))?;
+            let receive = record(&self.machines[receiver], receipt["receive_id"].as_u64().ok_or("invalid receive id")?).map_err(|e| context(&format!("receiver {receiver:?}: {e}")))?;
             if send["operation"].as_str() != Some("peer_send") || receive["operation"].as_str() != Some("peer_receive")
                 || send["payload"]["to"].as_str() != Some(receiver) || receive["payload"]["from"].as_str() != Some(sender)
                 || send["payload"].as_hash().is_none_or(|h| h.len()!=2)
@@ -140,7 +141,7 @@ impl PromisedSystem {
                 || send["outcome"] != Yaml::Null
                 || !crate::value::from_host_yaml(&send["payload"]["value"])?
                     .same_view(&crate::value::from_host_yaml(&receive["outcome"])?) {
-                return Err("delivery receipt disagrees with participant outcomes".into());
+                return Err(context("delivery receipt disagrees with participant outcomes"));
             }
         }
         for (name, vm) in &self.machines {
@@ -189,16 +190,16 @@ impl PromisedSystem {
         if document["deliveries"].as_array().is_none_or(|rows| rows.len()>MAX_DELIVERIES) {
             return Err("invalid delivery list or history limit".into());
         }
-        for receipt in document["deliveries"].as_array().ok_or("expected delivery list")? {
-            if receipt.as_object().is_none_or(|o| o.len()!=4) { return Err("invalid delivery receipt".into()); }
-            let sender = receipt["sender"].as_str().ok_or("invalid sender")?;
-            let receiver = receipt["receiver"].as_str().ok_or("invalid receiver")?;
-            let _send_id = receipt["send_id"].as_u64().filter(|n| *n>0).ok_or("invalid send id")?;
-            let _receive_id = receipt["receive_id"].as_u64().filter(|n| *n>0).ok_or("invalid receive id")?;
-            if sender == receiver || !system.machines.contains_key(sender) || !system.machines.contains_key(receiver)
- {
-                return Err("conflicting delivery receipt".into());
-            }
+        for (index, receipt) in document["deliveries"].as_array().ok_or("expected delivery list")?.iter().enumerate() {
+            let invalid = |detail: &str| format!("deliveries[{index}]: {detail}; restore a complete, unmodified system checkpoint");
+            if receipt.as_object().is_none_or(|o| o.len()!=4) { return Err(invalid("expected exactly sender, send_id, receiver and receive_id")); }
+            let sender = receipt["sender"].as_str().ok_or_else(|| invalid("sender must be a participant name"))?;
+            let receiver = receipt["receiver"].as_str().ok_or_else(|| invalid("receiver must be a participant name"))?;
+            let _send_id = receipt["send_id"].as_u64().filter(|n| *n>0).ok_or_else(|| invalid("send_id must be a positive integer"))?;
+            let _receive_id = receipt["receive_id"].as_u64().filter(|n| *n>0).ok_or_else(|| invalid("receive_id must be a positive integer"))?;
+            if sender == receiver { return Err(invalid("sender and receiver must be distinct")); }
+            if !system.machines.contains_key(sender) { return Err(invalid(&format!("unknown sender {sender:?}"))); }
+            if !system.machines.contains_key(receiver) { return Err(invalid(&format!("unknown receiver {receiver:?}"))); }
             system.deliveries.push(receipt.clone());
         }
         system.validate_deliveries()?;

@@ -78,10 +78,13 @@ fn tampered_delivery_receipts_are_refused_on_restore() {
         PromisedSystem::restore(&changed.to_string())
     };
     assert!(PromisedSystem::restore(&document.to_string()).is_ok());
-    assert!(tampered(&|rows| rows[0]["send_id"] = json!(0)).is_err(), "zero request id");
-    assert!(tampered(&|rows| rows[0]["receive_id"] = json!(99)).is_err(), "wrong receive id");
+    let zero = tampered(&|rows| rows[0]["send_id"] = json!(0)).unwrap_err();
+    assert!(zero.contains("deliveries[0]") && zero.contains("send_id must be a positive integer") && zero.contains("restore a complete"), "{zero}");
+    let wrong = tampered(&|rows| rows[0]["receive_id"] = json!(99)).unwrap_err();
+    assert!(wrong.contains("deliveries[0]") && wrong.contains("receiver \"server\"") && wrong.contains("restore a complete"), "{wrong}");
     assert!(tampered(&|rows| rows[0]["receiver"] = rows[0]["sender"].clone()).is_err(), "self delivery");
-    assert!(tampered(&|rows| rows[0]["receiver"] = json!("absent")).is_err(), "unknown participant");
+    let unknown = tampered(&|rows| rows[0]["receiver"] = json!("absent")).unwrap_err();
+    assert!(unknown.contains("deliveries[0]") && unknown.contains("unknown receiver \"absent\"") && unknown.contains("restore a complete"), "{unknown}");
     assert!(tampered(&|rows| rows[0]["extra"] = json!(1)).is_err(), "extra receipt field");
     assert!(tampered(&|rows| rows.as_array_mut().unwrap().push(receipt.clone())).is_err(), "duplicated receipt");
     assert!(tampered(&|rows| { let r = rows[0].clone(); rows[0] = rows[1].clone(); rows[1] = r; }).is_ok(), "receipt order is not authority");
