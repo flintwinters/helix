@@ -29,6 +29,21 @@
   after restore. Decoder-specific structural checks can remain with snapshots.
 - `model.rs` declares state types with crate-visible fields while their behavior lives in `eval`,
   `vm`, `inspect` and `snapshot`, leaving state invariants unenforced at module boundaries.
+- Machine promise semantics are owned by a builtin implementation: `vm.rs` uses
+  `builtins/typing/promise.rs` to validate promises, decide whether effects are allowed and
+  identify reversible machines; snapshot restoration and HTTP validation also call it. The
+  builtin should construct and apply promises through a shared machine-promise contract, so
+  changing a language adapter cannot independently change enforcement or restoration.
+- The static checker parses builtin prototypes through `tooling/find.rs`'s `Ty::parse`
+  (`tooling/analysis/body.rs::prototype`). That type belongs to the search query language,
+  including its wildcard and source-matching conventions; a search syntax change can therefore
+  break checker initialization or change its interpretation of builtin signatures. Put the
+  shared written-type grammar below both consumers, keeping search matching policy in find.
+- `vm/peers.rs` imports `snapshot::MAX_BYTES` for the promised-system envelope, although
+  `snapshot.rs` owns the individual machine format and also uses that constant for its encoding
+  budget. Changing the machine snapshot limit silently changes which coordinated systems can
+  be delivered or restored. Give the system envelope an explicitly owned budget and preserve
+  the separate per-machine checks.
 
 ## Duplicated implementations
 
