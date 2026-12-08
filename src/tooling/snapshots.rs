@@ -2,9 +2,14 @@
 use crate::{Status, Vm};
 use std::{path::Path, process::ExitCode};
 
+// Independent CLI input contracts; neither is a machine snapshot format limit.
+const MAX_SOURCE_BYTES: u64 = 32 * 1024 * 1024;
+const MAX_OUTCOME_BYTES: u64 = 32 * 1024 * 1024;
+
 pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
     let result = (|| -> Result<Vm, String> {
-        let input = super::stream::read_bounded(path, crate::snapshot::MAX_BYTES as u64)?;
+        let limit = if restoring { crate::snapshot::MAX_BYTES as u64 } else { MAX_SOURCE_BYTES };
+        let input = super::stream::read_bounded(path, limit)?;
         let mut vm = if restoring {
             Vm::restore(&input)?
         } else if path == "-" {
@@ -55,7 +60,7 @@ fn error(message: &str) -> ExitCode {
 /// Record an independently observed outcome; no effect is performed here.
 pub fn reconcile(path: &str, outcome_path: &str) -> ExitCode {
     let result = (|| -> Result<(), String> {
-        let text = super::stream::read_bounded(outcome_path, crate::snapshot::MAX_BYTES as u64)?;
+        let text = super::stream::read_bounded(outcome_path, MAX_OUTCOME_BYTES)?;
         let graph = crate::graph::Graph::parse_data(&text).map_err(|e| e.message)?;
         let data = graph
             .data(0)

@@ -39,11 +39,6 @@
   including its wildcard and source-matching conventions; a search syntax change can therefore
   break checker initialization or change its interpretation of builtin signatures. Put the
   shared written-type grammar below both consumers, keeping search matching policy in find.
-- `tooling/snapshots.rs` uses `snapshot::MAX_BYTES` to bound both initial source input and the
-  independently supplied reconciliation outcome, as well as restored snapshots; `tooling/peers.rs`
-  also uses it for system manifests. A snapshot format budget change therefore alters unrelated
-  CLI admission, including recovery inputs. Give each input boundary an explicit budget owned by
-  its contract, while retaining the snapshot and system format checks on restoration.
 - Type-time input recording (`eval/effects.rs::input_view`) converts machine values with
   `inspect::machine`, then stores that view in `type_inputs` and uses it for deduplication.
   Inspection presentation changes consequently alter retained dependency evidence and its

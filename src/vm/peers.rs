@@ -5,7 +5,7 @@ use yaml_rust2::Yaml;
 use serde_json::{Value as J, json};
 
 // The coordinated envelope and each embedded machine have independent budgets.
-const MAX_SYSTEM_BYTES: usize = 32 * 1024 * 1024;
+pub(crate) const MAX_SYSTEM_BYTES: usize = 32 * 1024 * 1024;
 const MAX_PARTICIPANTS: usize = 128;
 const MAX_DELIVERIES: usize = 100_000;
 

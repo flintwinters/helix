@@ -5,6 +5,9 @@ use yaml_rust2::Yaml;
 
 use super::recovery::MAX_STEPS;
 
+// The manifest is source input, independently bounded from the saved system format.
+const MAX_MANIFEST_BYTES: u64 = 32 * 1024 * 1024;
+
 fn load(input: &str, path: &str) -> Result<PromisedSystem, String> {
     let graph = Graph::parse_data(input).map_err(|error| error.message)?;
     let data = graph.data(0).plain_yaml().ok_or("system manifest must be ordinary data")?;
@@ -31,7 +34,8 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
     let result = (|| -> Result<(PromisedSystem, bool), String> {
         let count = steps.unwrap_or(MAX_STEPS);
         if count > MAX_STEPS { return Err("system transition count exceeds execution budget".into()); }
-        let input = super::stream::read_bounded(path, crate::snapshot::MAX_BYTES as u64)?;
+        let limit = if restoring { crate::vm::peers::MAX_SYSTEM_BYTES as u64 } else { MAX_MANIFEST_BYTES };
+        let input = super::stream::read_bounded(path, limit)?;
         let mut system = if restoring { PromisedSystem::restore(&input)? } else { load(&input, path)? };
         let mut stopped = false;
         for _ in 0..count {
