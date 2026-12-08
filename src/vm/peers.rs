@@ -1,6 +1,6 @@
 //! Coordinated reversible communication. Only the complete system is a restore boundary.
 use super::{Status, Vm};
-use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
+use std::collections::{BTreeMap, BTreeSet};
 use yaml_rust2::Yaml;
 use serde_json::{Value as J, json};
 use crate::snapshot::MAX_BYTES;
@@ -213,8 +213,8 @@ impl PromisedSystem {
 }
 fn resolve(vm: &Vm, value: Yaml) -> Result<Vm, String> {
     let mut result = vm.clone();
-    Arc::make_mut(result.evaluator.as_mut().ok_or("missing evaluator")?).resolve_effect(Ok(value));
-    result.status = Status::Running;
+    if result.pending_effect().is_none() { return Err("missing pending effect".into()); }
+    result.complete_effect(Ok(value));
     result.verify_promises()?;
     Ok(result)
 }

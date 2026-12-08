@@ -21,8 +21,6 @@
 - Value equality depends on the evaluator: `value.rs` calls `Function::free_bindings`
   (`eval/lexical.rs`), which builds a throwaway `Evaluator` to resolve names and keeps its own
   parameter-shadowing walk beside `graph/scope.rs`.
-- `vm/peers.rs::resolve` writes the evaluator and `Vm::status` itself, a second effect-resolution
-  transition beside `Vm::resolve_effect`.
 - `graph/http.rs` validates runtime `Function`/`Value` data inside the source-graph module.
 - `model.rs` declares state types with crate-visible fields while their behavior lives in `eval`,
   `vm`, `inspect` and `snapshot`, which is what permits the writes above.

@@ -219,11 +219,16 @@ impl Vm {
             return next;
         }
         if next.status == Status::Signaled && next.pending_effect().is_some() {
-            Arc::make_mut(next.evaluator.as_mut().unwrap()).resolve_effect(result);
-            next.status = if next.evaluator.as_ref().unwrap().signal.is_some() { Status::Signaled } else { Status::Running };
+            next.complete_effect(result);
         }
         next.enforce_promises((!self.promises.is_empty()).then(|| self.clone()));
         next
+    }
+    // Callers establish that an evaluator and pending request exist before completing it.
+    fn complete_effect(&mut self, result: Result<Yaml, (String, String)>) {
+        let evaluator = Arc::make_mut(self.evaluator.as_mut().expect("pending effect requires an evaluator"));
+        evaluator.resolve_effect(result);
+        self.status = if evaluator.signal.is_some() { Status::Signaled } else { Status::Running };
     }
     pub fn is_interrupted(&self) -> bool {
         self.evaluator.as_ref().is_some_and(|e| e.signal.is_some())
