@@ -67,6 +67,13 @@ def verify(h):
             outcome = base / 'observed.json'
             observed = {'request': {'id': 2, 'operation': 'command', 'payload': payload},
                         'outcome': {'ok': {'code': 0, 'stdout': '', 'stderr': ''}}}
+            before_reconcile = checkpoint.read_bytes()
+            with outcome.open('wb') as oversized:
+                oversized.truncate(32 * 1024 * 1024 + 1)
+            rejected = h.helix('reconcile', str(checkpoint), str(outcome))
+            assert rejected.returncode != 0, rejected
+            assert 'input exceeds 33554432 bytes' in rejected.stdout, rejected
+            assert checkpoint.read_bytes() == before_reconcile
             wrong = json.loads(json.dumps(observed)); wrong['request']['id'] = 1
             outcome.write_text(json.dumps(wrong))
             rejected = h.helix('reconcile', str(checkpoint), str(outcome))

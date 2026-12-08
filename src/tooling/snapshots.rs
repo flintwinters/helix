@@ -56,7 +56,7 @@ fn error(message: &str) -> ExitCode {
 /// Record an independently observed outcome; no effect is performed here.
 pub fn reconcile(path: &str, outcome_path: &str) -> ExitCode {
     let result = (|| -> Result<(), String> {
-        let text = std::fs::read_to_string(outcome_path).map_err(|e| e.to_string())?;
+        let text = super::stream::read_bounded(outcome_path, crate::snapshot::MAX_BYTES as u64)?;
         let graph = crate::graph::Graph::parse_data(&text).map_err(|e| e.message)?;
         let data = graph
             .data(0)
