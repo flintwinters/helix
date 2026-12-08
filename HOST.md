@@ -529,7 +529,7 @@ The entire request (id, operation and payload) must match. Alternatively use
 `outcome: {error: {kind: interrupted, message: 'Observed partial application'}}`.
 Reconciliation records that caller-supplied observation without performing the
 original effect; the next resume continues ordinary success or error handling.
-The outcome input is limited to 32 MiB, including YAML syntax.
+The outcome input is size-limited, including YAML syntax.
 It cannot certify that the observation is true. Seeded random reconciliation
 checks the supplied result against the saved deterministic generator state.
 

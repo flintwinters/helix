@@ -653,8 +653,8 @@ rendezvous. An unfinished, nonfailed system with no available transition reports
 not success; terminal systems retain `finished` or `error`.
 The ordinary state report contains `status`, `machines`, and `delivery_count`.
 The versioned joint format is separate from a single-machine execution snapshot.
-The aggregate is bounded to 128 participants, 100,000 delivery receipts and
-32 MiB of serialized state, including its trailing newline. Receipt history is
+The aggregate is bounded to 128 participants, 100,000 delivery receipts and a
+limited serialized size, including its trailing newline. Receipt history is
 retained with participant effect outcomes and validated for consistency on
 restore. `PromisedSystem::signal(name, event)` and `resume_signal(name)` retain
 interruption state within the same aggregate; an interrupted participant cannot
@@ -696,10 +696,10 @@ documents migrate their error records with no `hint`; versions 1–3 drop the re
 error `path` strings. Ordinary inspection
 and pure recovery documents are rejected. Future incompatible schema changes require a
 version increment and an explicit migration or rejection path. Snapshot budgets
-are 32 MiB, 100,000 shared objects and 128 codec levels; these supplement existing
+include a byte limit, 100,000 shared objects and 128 codec levels; these supplement existing
 execution limits. Exceeding a snapshot budget fails saving without changing the
 machine. The snapshot, restore, system-snapshot and system-restore CLI commands
-also limit each source, manifest or checkpoint input to 32 MiB while reading it,
+also limit the size of each source, manifest or checkpoint input while reading it,
 including stdin. Promised machines enforce these bounds at admission and transitions;
 source edits do not invalidate completed work. Retained provenance records prior
 execution, not proof that an externally edited value arose from it. Secret-safe
