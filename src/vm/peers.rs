@@ -70,15 +70,15 @@ impl PromisedSystem {
     pub fn delivery_count(&self) -> usize { self.deliveries.len() }
     /// Advance one participant without exposing any host authority.
     pub fn step(&self, name: &str) -> Result<Self, String> {
-        let vm = self.machines.get(name).ok_or("unknown participant")?;
+        let vm = self.machines.get(name).ok_or_else(|| format!("unknown participant {name:?}; use a participant name from the system state"))?;
         self.replace(name, vm.step())
     }
     pub fn signal(&self, name: &str, event: Yaml) -> Result<Self, String> {
-        let vm = self.machines.get(name).ok_or("unknown participant")?;
+        let vm = self.machines.get(name).ok_or_else(|| format!("unknown participant {name:?}; use a participant name from the system state"))?;
         self.replace(name, vm.signal(event))
     }
     pub fn resume_signal(&self, name: &str) -> Result<Self, String> {
-        let vm = self.machines.get(name).ok_or("unknown participant")?;
+        let vm = self.machines.get(name).ok_or_else(|| format!("unknown participant {name:?}; use a participant name from the system state"))?;
         self.replace(name, vm.resume_signal())
     }
     fn replace(&self, name: &str, vm: Vm) -> Result<Self, String> {
@@ -91,18 +91,19 @@ impl PromisedSystem {
     /// Commit a rendezvous exactly once within this retained system history.
     /// Expected request IDs make stale or duplicated delivery attempts explicit.
     pub fn deliver(&self, sender: &str, send_id: u64, receiver: &str, receive_id: u64) -> Result<Self, String> {
-        if sender == receiver { return Err("a rendezvous requires distinct participants".into()); }
+        let context = |detail: &str| format!("delivery from {sender:?} request {send_id} to {receiver:?} request {receive_id}: {detail}");
+        if sender == receiver { return Err(context("a rendezvous requires distinct participants; select different sender and receiver names")); }
         let receipt = json!({"sender":sender,"send_id":send_id,"receiver":receiver,"receive_id":receive_id});
         if self.deliveries.contains(&receipt) { return Ok(self.clone()); }
-        if self.deliveries.len() >= MAX_DELIVERIES { return Err("delivery history exceeds limit".into()); }
-        let send = self.machines.get(sender).ok_or("unknown sender")?;
-        let receive = self.machines.get(receiver).ok_or("unknown receiver")?;
+        if self.deliveries.len() >= MAX_DELIVERIES { return Err(context("delivery history exceeds limit")); }
+        let send = self.machines.get(sender).ok_or_else(|| context("unknown sender; use a participant name from the system state"))?;
+        let receive = self.machines.get(receiver).ok_or_else(|| context("unknown receiver; use a participant name from the system state"))?;
         if send.status() != Status::Signaled || receive.status() != Status::Signaled
             || send.is_interrupted() || receive.is_interrupted() {
-            return Err("both participants must be waiting for communication".into());
+            return Err(context("both participants must be waiting for communication; inspect their states and resume interrupted participants"));
         }
-        let request = send.pending_effect().ok_or("sender has no request")?;
-        let target = receive.pending_effect().ok_or("receiver has no request")?;
+        let request = send.pending_effect().ok_or_else(|| context("sender has no request; inspect its state"))?;
+        let target = receive.pending_effect().ok_or_else(|| context("receiver has no request; inspect its state"))?;
         if request.id != send_id || target.id != receive_id
             || request.operation != "peer_send" || target.operation != "peer_receive"
             || request.payload["to"].as_str() != Some(receiver)
@@ -110,11 +111,11 @@ impl PromisedSystem {
             || request.payload.as_hash().is_none_or(|h| h.len() != 2)
             || target.payload.as_hash().is_none_or(|h| h.len() != 1)
             || matches!(request.payload["value"], Yaml::BadValue) {
-            return Err("rendezvous requests do not match".into());
+            return Err(context("rendezvous requests do not match; inspect both pending requests and use their current IDs and peer names"));
         }
         let mut next = self.clone();
-        next.machines.insert(sender.into(), resolve(send, Yaml::Null)?);
-        next.machines.insert(receiver.into(), resolve(receive, request.payload["value"].clone())?);
+        next.machines.insert(sender.into(), resolve(send, Yaml::Null).map_err(|e| context(&format!("sender could not complete: {e}")))?);
+        next.machines.insert(receiver.into(), resolve(receive, request.payload["value"].clone()).map_err(|e| context(&format!("receiver could not complete: {e}")))?);
         next.deliveries.push(receipt);
         next.cursor = (self.machines.keys().position(|n| n == receiver).unwrap() + 1) % self.machines.len();
         next.validate_deliveries()?;

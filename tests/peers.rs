@@ -140,6 +140,17 @@ fn delivery_rejection_preserves_both_pending_requests() {
 }
 
 #[test]
+fn rejected_peer_operations_identify_the_request_and_correction() {
+    let state = waiting_system();
+    let unknown = state.step("missing").unwrap_err();
+    assert!(unknown.contains("missing") && unknown.contains("system state"), "{unknown}");
+    let unknown = state.deliver("client", 1, "missing", 7).unwrap_err();
+    assert!(unknown.contains("client") && unknown.contains("missing") && unknown.contains("request 7") && unknown.contains("unknown receiver"), "{unknown}");
+    let stale = state.deliver("client", 2, "server", 1).unwrap_err();
+    assert!(stale.contains("client") && stale.contains("request 2") && stale.contains("server") && stale.contains("pending requests"), "{stale}");
+}
+
+#[test]
 fn interrupted_receiver_restores_before_communication_resumes() {
     let state = waiting_system();
     assert_eq!(state.state()["status"].as_str(), Some("running"));

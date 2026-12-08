@@ -67,8 +67,8 @@
 - Each `deliver` clones the system, revalidates every receipt and serializes the whole system to
   pretty JSON then re-parses it only to enforce budgets, so delivery N costs O(N × system).
 - It keeps a second snapshot format (JSON `helix-promised-system`) beside `snapshot.rs`'s.
-- Errors are bare strings ("unknown participant", "invalid sender") with no machine, delivery
-  index or fix, below the project's error contract; receipts are read as untyped JSON.
+- Some errors remain bare strings without a location or fix, below the project's error
+  contract; receipts are read as untyped JSON.
 
 ## Host effects (`src/vm/effects/`)
 
