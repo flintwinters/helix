@@ -1,6 +1,6 @@
 //! CLI formation and restoration of one coordinated promised system.
 use crate::{PromisedSystem, Vm, graph::Graph};
-use std::{collections::BTreeMap, io, path::Path, process::ExitCode};
+use std::{collections::BTreeMap, path::Path, process::ExitCode};
 use yaml_rust2::Yaml;
 
 const MAX_STEPS: usize = 2_000_000;
@@ -31,8 +31,7 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
     let result = (|| -> Result<(PromisedSystem, bool), String> {
         let count = steps.unwrap_or(MAX_STEPS);
         if count > MAX_STEPS { return Err("system transition count exceeds execution budget".into()); }
-        let input = if path == "-" { io::read_to_string(io::stdin()) } else { std::fs::read_to_string(path) }
-            .map_err(|error| error.to_string())?;
+        let input = super::stream::read_bounded(path, crate::snapshot::MAX_BYTES as u64)?;
         let mut system = if restoring { PromisedSystem::restore(&input)? } else { load(&input, path)? };
         let mut stopped = false;
         for _ in 0..count {

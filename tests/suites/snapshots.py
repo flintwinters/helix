@@ -199,6 +199,20 @@ result: !call [run]
     refused = h.helix('restore', '-', stdin=json.dumps(damaged))
     assert refused.returncode == 1 and yaml.safe_load(refused.stdout)['errors'][0]['kind'] == 'snapshot', refused
 
+    # Reject oversized files and stdin before parsing or buffering the entire input.
+    oversized = ' ' * (32 * 1024 * 1024 + 1)
+    with tempfile.TemporaryDirectory(dir=h.root / 'runtime', prefix='snapshot-limit-') as directory:
+        path = Path(directory) / 'oversized.yaml'
+        path.write_text(oversized)
+        for command, kind in [('snapshot', 'snapshot'), ('restore', 'snapshot'),
+                              ('system-snapshot', 'promised_system'), ('system-restore', 'promised_system')]:
+            for source in ('-', str(path)):
+                result = h.helix(command, source, stdin=oversized if source == '-' else None)
+                report = yaml.safe_load(result.stdout)
+                assert result.returncode == 1 and not result.stderr, result
+                assert report['errors'][0]['kind'] == kind, report
+                assert 'input exceeds 33554432 bytes' in report['errors'][0]['message'], report
+
     # Compatibility and strict schema rejection; no runtime panic or host effect.
     baseline = snapshots[0]
     mutations = []

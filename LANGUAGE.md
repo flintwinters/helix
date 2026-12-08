@@ -694,7 +694,9 @@ and pure recovery documents are rejected. Future incompatible schema changes req
 version increment and an explicit migration or rejection path. Snapshot budgets
 are 32 MiB, 100,000 shared objects and 128 codec levels; these supplement existing
 execution limits. Exceeding a snapshot budget fails saving without changing the
-machine. Promised machines enforce these bounds at admission and transitions;
+machine. The snapshot, restore, system-snapshot and system-restore CLI commands
+also limit each source, manifest or checkpoint input to 32 MiB while reading it,
+including stdin. Promised machines enforce these bounds at admission and transitions;
 source edits do not invalidate completed work. Retained provenance records prior
 execution, not proof that an externally edited value arose from it. Secret-safe
 serialization of arbitrary ordinary data remains outside this contract.

@@ -1,15 +1,10 @@
 //! Disk execution checkpoints. Ordinary recovery and inspection keep their own formats.
 use crate::{Status, Vm};
-use std::{io, path::Path, process::ExitCode};
+use std::{path::Path, process::ExitCode};
 
 pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
     let result = (|| -> Result<Vm, String> {
-        let input = if path == "-" {
-            io::read_to_string(io::stdin())
-        } else {
-            std::fs::read_to_string(path)
-        }
-        .map_err(|e| e.to_string())?;
+        let input = super::stream::read_bounded(path, crate::snapshot::MAX_BYTES as u64)?;
         let mut vm = if restoring {
             Vm::restore(&input)?
         } else if path == "-" {
