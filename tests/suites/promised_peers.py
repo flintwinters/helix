@@ -57,4 +57,8 @@ def verify(h):
         damaged['deliveries'] = []
         rejected = h.helix('system-restore', '-', stdin=json.dumps(damaged))
         assert rejected.returncode == 1 and not rejected.stderr, rejected
-        assert yaml.safe_load(rejected.stdout)['status'] == 'error', rejected
+        error = yaml.safe_load(rejected.stdout)
+        assert error['status'] == 'error', rejected
+        message = error['errors'][0]['message']
+        assert 'participant "client" peer effect 1' in message, message
+        assert 'restore a complete, unmodified system checkpoint' in message, message

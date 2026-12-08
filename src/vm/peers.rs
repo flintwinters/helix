@@ -149,7 +149,9 @@ impl PromisedSystem {
                     let row = entry.plain_yaml().ok_or("invalid effect history")?;
                     if matches!(row["operation"].as_str(), Some("peer_send" | "peer_receive")) {
                         let id = row["id"].as_i64().filter(|id| *id > 0).ok_or("invalid effect id")? as u64;
-                        if !accounted.contains(&(name.clone(), id)) { return Err("peer effect lacks coordinated delivery receipt".into()); }
+                        if !accounted.contains(&(name.clone(), id)) {
+                            return Err(format!("participant {name:?} peer effect {id} lacks a coordinated delivery receipt; restore a complete, unmodified system checkpoint"));
+                        }
                     }
                 }
             }
