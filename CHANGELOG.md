@@ -94,6 +94,9 @@ milestones, not stable releases; compatibility boundaries live in
   reconciliation and fresh-process continuation after controller death. This
   covers one pinned Debian container/root/helper combination, not a general
   remote platform or a completed Ansible migration.
+- An opt-in Ubuntu 26.10 target boots systemd as PID 1 in an unprivileged
+  container, and `std:facts` service facts are checked there against `systemctl`
+  locally and over SSH. This is observation only, not OpenSSH management.
 - Immutable linked file modules are usable in pure type-time regions. Purity and
   source-loading authority remain separate; reproducibility depends on the whole
   linked source graph and recorded inputs.

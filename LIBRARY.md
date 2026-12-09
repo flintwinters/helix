@@ -335,9 +335,11 @@ errors. Effectful assembly helpers remain private lexical bindings; the exported
 
 [The read-only example](tests/programs/facts_observe.yaml) uses only `--allow-command`
 grants; `host_facts` pins their exact set from the refusals of an ungranted run. [Ubuntu acceptance](tests/README.md#ubuntu-facts-qualification)
-qualifies local and SSH collection and a disposable fixture resource. It does
-not extend the Debian-specific `std:linux` provider to Ubuntu, qualify normally
-booted systemd services, or migrate this workstation's Ansible configuration.
+qualifies local and SSH collection and a disposable fixture resource; the
+[systemd target](tests/README.md#booted-systemd-target) qualifies only the
+`service_manager` and `services` facts on a normally booted Ubuntu. Neither
+extends the Debian-specific `std:linux` provider to Ubuntu or migrates this
+workstation's Ansible configuration.
 
 ## HTTP and actors
 

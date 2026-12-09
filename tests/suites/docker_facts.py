@@ -37,12 +37,15 @@ def configure(target):
 
 
 class Fixture(Docker):
+    name = 'docker_facts'
+    run_flags = ()
+
     def __init__(self, h):
         super().__init__(h.root, ssh=True)
         self.h = h
-        self.artifacts = h.root / 'runtime/docker-facts' / self.run_id
+        self.artifacts = h.root / 'runtime' / self.name.replace('_', '-') / self.run_id
         self.artifacts.mkdir(parents=True)
-        self.image = f'helix-docker-facts:{self.run_id}'
+        self.image = f'helix-{self.name.replace("_", "-")}:{self.run_id}'
         self.serial_run = 0
 
     def provision(self):
@@ -55,7 +58,7 @@ class Fixture(Docker):
         public = keygen(self.client)
         (build / 'authorized_keys').write_text(public + '\n')
         shutil.copy2(self.h.binary, build / 'helix')
-        shutil.copy2(self.root / 'tests/fixtures/docker_facts/Dockerfile', build / 'Dockerfile')
+        shutil.copy2(self.root / 'tests/fixtures' / self.name / 'Dockerfile', build / 'Dockerfile')
         self.command('build', '--platform', VERSIONS['platform'], '--label', f'{LABEL}={self.run_id}',
                      '--build-arg', 'BASE=' + VERSIONS['image'], '-t', self.image, build, timeout=600)
         self.fresh()
@@ -63,8 +66,9 @@ class Fixture(Docker):
     def fresh(self):
         if self.container:
             self.command('rm', '-f', self.container)
-        self.container = self.command('run', '-d', '--label', f'{LABEL}={self.run_id}',
+        self.container = self.command('run', '-d', '--label', f'{LABEL}={self.run_id}', *self.run_flags,
                                       '-p', '127.0.0.1::22', self.image).stdout.strip()
+        self.booted()
         self.port = self.command('port', self.container, '22/tcp').stdout.strip().rsplit(':', 1)[1]
         hostkey = self.exec('cat', '/etc/ssh/ssh_host_ed25519_key.pub').stdout.split()
         self.known = self.artifacts / 'known_hosts'
@@ -80,6 +84,9 @@ class Fixture(Docker):
         else:
             raise AssertionError(probe.stderr)
 
+    def booted(self):
+        """Hook: block until the fresh container is ready for its first command."""
+
     def evaluate(self, expression, *, remote, grant=True, error=None):
         self.serial_run += 1
         path = self.artifacts / f'program-{self.serial_run:03d}.yaml'
@@ -87,10 +94,10 @@ class Fixture(Docker):
         if remote:
             process = self.h.helix('perform', *(self.grants if grant else []), str(path))
         else:
-            self.command('cp', path, self.container + ':/run/program.yaml')
+            self.command('cp', path, self.container + ':/root/program.yaml')
             flags = [v for program in ('date', 'sh', 'cat', 'ip', 'findmnt', 'lsblk', 'getconf', 'awk', 'dpkg-query')
                      for v in ('--allow-command', program)] if grant else []
-            process = self.exec('helix', 'perform', *flags, '/run/program.yaml', check=False)
+            process = self.exec('helix', 'perform', *flags, '/root/program.yaml', check=False)
         path.with_suffix('.state.yaml').write_text(process.stderr)
         state = yaml.safe_load(process.stderr)
         if error:

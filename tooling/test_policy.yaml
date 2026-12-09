@@ -72,7 +72,7 @@ plan: !call
                           - !call [eq, !ref requested, []]
                           - !call
                               - has
-                              - [docker_nginx, docker_linux, ssh_nginx, docker_facts]
+                              - [docker_nginx, docker_linux, ssh_nginx, docker_facts, docker_systemd]
                               - !ref name
                       - action: skip
                         reason: !call

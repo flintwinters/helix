@@ -675,11 +675,12 @@ Each claim is bounded by its operator contract; none is general machine manageme
   its transitive dependents. Two container-resident controllers configure each
   other over pinned SSH. Not established: services, boot persistence, templates,
   cron, firewall, concurrent-controller or fleet recovery.
-- **Typed facts** (`std:facts`, `host_facts`, `docker_facts`).
+- **Typed facts** (`std:facts`, `host_facts`, `docker_facts`, `docker_systemd`).
   Versioned schema with explicit `unknown`/`inaccessible` states; caller-granted
   read-only, uncached, bounded and selectable collection; custom facts;
   consumed facts recorded in the review so a plan goes stale when they change.
-  Qualified on Ubuntu 26.10/x86_64 only.
+  Qualified on Ubuntu 26.10/x86_64 only; service facts only in the booted-systemd
+  fixture.
 - **Inventory** (`std:inventory`, `host_inventory`;
   [contract](HOST.md#host-inventory)). Typed hosts, groups, selections and
   explicit overrides with provenance; dynamic inventory is a validated explicit

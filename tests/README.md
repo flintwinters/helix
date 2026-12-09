@@ -600,10 +600,32 @@ facts, unselected changes, denied observation and container recreation.
 It installs fixture prerequisites before observation and verifies collection does
 not change installed packages or the fixture resource. No collector is installed.
 Qualification is isolated in the pinned container; no suite observes the developer
-host, so results do not depend on the host OS. Normally booted systemd service facts,
-other Ubuntu releases, Ubuntu Linux-resource management and Ansible migration are
+host, so results do not depend on the host OS. This container has no init, so its
+`services` fact is expected to be `unsupported`; the
+[booted systemd target](#booted-systemd-target) covers it. Other Ubuntu releases, Ubuntu Linux-resource management and Ansible migration are
 outside this qualification. Inspect saved source/state and Docker command records
 in `runtime/host-facts/` and `runtime/docker-facts/`.
+
+## Booted systemd target
+
+```sh
+HELIX_DOCKER_SUDO=1 ./manage.py test --suite docker_systemd
+```
+
+`docker_systemd` is explicit opt-in. It builds
+[its image](fixtures/docker_systemd/Dockerfile) from the Ubuntu 26.10 digest that
+`docker_facts` pins (one `versions.json`) and boots `/sbin/init` as PID 1 until
+`systemctl is-system-running` reports `running`; `degraded` fails. The container
+is not privileged and holds no added capabilities or host mounts: systemd gets a
+private cgroup namespace, `--security-opt writable-cgroups=true` and tmpfs mounts
+for `/run`, `/run/lock` and `/tmp`. The suite asserts this from `docker inspect`.
+`std:facts` `service_manager` and `services` are gathered locally and over real SSH
+and must equal an independent `systemctl list-units` listing of running services.
+Reintroducing the rejected `--json=short` flag makes it fail. This is the first
+evidence for the [OpenSSH migration](../MIGRATION.md); it does not yet install or
+manage OpenSSH. The fixture's own `sshd` is the harness's SSH channel, so a
+workload suite must not purge or restart it without another control path.
+`docker cp` cannot write into tmpfs mounts, so programs are copied under `/root`.
 
 Native HTTP acceptance runs within `./manage.py test --suite effects`.
 Independent clients exercise dynamic and binary responses, concurrent handlers,
