@@ -620,6 +620,32 @@ sequencing. Reconsider only against a measured failing caller.
 - [ ] Further test/task feedback improvements against a measured target; filesystem
   discovery, process supervision and build/lint invocation stay host-owned
 
+Python-to-Helix candidates (surveyed 2026-12-09; unverified leads, each subject to
+the migration bar and section 12 admission). Python keeps capture, host authority
+and bootstrap; only pure policy moves:
+- [ ] Suite assertions compared in Helix with `std:test` instead of Python `assert`
+  (`tests/suites/checks_static.py`, `checks_inspection.py`, `checks_find.py`,
+  `checks_interactive.py`, `test_reports.py`, `test_orchestration.py`, `golden.py`;
+  `tooling/test_checks.py` is the working pattern, recorded in `DEBT.md`). Checks of
+  Python-side facts (`git ls-files`, PyYAML node positions) stay Python
+- [ ] `tooling/coverage.py` summary and ranking as a Helix reduction over captured
+  per-file records; benchmark first, since grouping and sorting copy quadratically
+- [ ] `tooling/agent_bench.py` grouping, sums and pass rates in Helix; Wilson
+  intervals need `sqrt`, which has no builtin (new builtins need human confirmation)
+- [ ] Record projection in `tooling/agent_review.py`; first deduplicate the shared
+  loading/indexing code with `runtime/agent-bench/build_review.py`, a cleanup
+  that is not itself dogfood. HTML/gzip output stays Python
+- [ ] `tooling/usage_log.py` `report()` through `std:sqlite`; the append path
+  already runs in `tooling/usage_log.yaml`
+- [ ] Lower confidence: `tooling/runtime_prune.py` selection policy (needs mtime/uid
+  and the clock passed as observations; deletion stays host-owned) and
+  `tooling/source_format.py` status classification
+
+Deliberately not candidates: `tooling/agent_tasks/*.py` (independent oracles; porting
+makes the benchmark circular), `tests/fixtures/*/host.py` and supervisors, build
+and bootstrap code, `tooling/test_policy.py` validators (independent host checks),
+and `editor/web/workbook.py` merging (`std:yaml.dump` drops comments).
+
 Recorded friction: output-map fields shadow same-named enclosing bindings; distinct
 names and `dict` address it without new evaluation rules. Lazy data bindings
 repeating work in callbacks is resolved: bindings are shared within their
