@@ -1,9 +1,15 @@
 """Step, trace and saved-state observation contracts; run via manage.py test."""
 
 import yaml
+from tooling.test_checks import compare
 
 
 def check(ctx):
+    equalities = []
+
+    def equal(name, actual, expected):
+        equalities.append({"name": name, "actual": actual, "expected": expected})
+
     source = (ctx.root / "tests/cases/daily_inspection.yaml").read_text()
     initial = ctx.helix("step", "-", "--steps", "0", stdin=source)
     assert initial.returncode == 0 and not initial.stderr, initial
@@ -17,18 +23,19 @@ def check(ctx):
     trace = ctx.helix("trace", "-", stdin=source)
     assert trace.returncode == 0 and not trace.stderr, trace
     versions = list(yaml.safe_load_all(trace.stdout))
-    assert versions[0] == ready and versions[1] == active
-    assert [view["transition"] for view in versions] == list(range(len(versions)))
+    equal("trace opens with step views", versions[:2], [ready, active])
+    equal("trace transitions count up", [view["transition"] for view in versions], list(range(len(versions))))
     assert versions[-1]["status"] == "finished"
     normal = ctx.helix("run", "-", stdin=source)
     detailed = ctx.helix("run", "--details", "-", stdin=source)
-    assert detailed.returncode == 0 and versions[-1]["state"] == yaml.safe_load(detailed.stdout)
+    assert detailed.returncode == 0
+    equal("final trace state is run --details", versions[-1]["state"], yaml.safe_load(detailed.stdout))
     assert len({str(view["location"]) for view in versions}) > 2
     limited = ctx.helix("trace", "-", "--limit", "2", stdin=source)
     assert limited.returncode == 0
-    assert list(yaml.safe_load_all(limited.stdout)) == versions[:3]
+    equal("trace --limit keeps a prefix", list(yaml.safe_load_all(limited.stdout)), versions[:3])
     final = ctx.helix("step", "-", "--steps", "10000", stdin=source)
-    assert yaml.safe_load(final.stdout) == versions[-1]
+    equal("step to completion is the last trace view", yaml.safe_load(final.stdout), versions[-1])
     for saved, status, kind in [(normal.stdout, "finished", "map"),
                                  (stepped.stdout, "running", "absent")]:
         result = ctx.helix("inspect", "-", stdin=saved)
@@ -47,31 +54,32 @@ def check(ctx):
     assert effect["status"] == "signaled" and effect["restorable"] is False
     request = effect["pending_effect"]
     assert request["operation"] == "file_read" and request["payload"] == "must-not-be-read"
-    assert request == effect["state"]["pending_effect"]
+    equal("effect view matches its state", request, effect["state"]["pending_effect"])
     assert all(view["pending_effect"] is None for view in effect_versions[:-1])
     effect_step = ctx.helix("step", "-", "--steps", "10000", stdin=effect_source)
     assert effect_step.returncode == 0 and not effect_step.stderr, effect_step
-    assert yaml.safe_load(effect_step.stdout) == effect
-    for saved in (effect_step.stdout, yaml.safe_dump(effect["state"])):
+    equal("effect step is the last trace view", yaml.safe_load(effect_step.stdout), effect)
+    for label, saved in (("step view", effect_step.stdout), ("saved state", yaml.safe_dump(effect["state"]))):
         inspected_effect = ctx.helix("inspect", "-", stdin=saved)
         assert inspected_effect.returncode == 0 and not inspected_effect.stderr, inspected_effect
         summary = yaml.safe_load(inspected_effect.stdout)
-        assert summary["status"] == "signaled" and summary["pending_effect"] == request
+        equal(f"inspect shows the pending effect of a {label}", [summary["status"], summary["pending_effect"]], ["signaled", request])
     # Saved reserved call maps and missing imports must remain inert data.
     inert = '{"status": "finished", "root": {"!call": ["import", "does-not-exist.yaml"]}}'
     result = ctx.helix("inspect", "-", stdin=inert)
-    assert result.returncode == 0 and yaml.safe_load(result.stdout)["root"] == {"kind": "map", "size": 1}
+    assert result.returncode == 0
+    equal("saved call maps stay inert", yaml.safe_load(result.stdout)["root"], {"kind": "map", "size": 1})
     failed = ctx.helix("trace", "-", stdin='{"answer": {"!call": ["div", 1, 0]}}')
     assert failed.returncode == 1
     failure = list(yaml.safe_load_all(failed.stdout))[-1]
-    assert failure["state"]["error"]["kind"] == "divide_by_zero"
+    equal("trace failure kind", failure["state"]["error"]["kind"], "divide_by_zero")
     inspected = ctx.helix("inspect", "-", stdin=yaml.safe_dump(failure["state"]))
     assert inspected.returncode == 0
-    assert yaml.safe_load(inspected.stdout)["error"] == failure["state"]["error"]
+    equal("inspect keeps the error", yaml.safe_load(inspected.stdout)["error"], failure["state"]["error"])
     pending = {"status": "signaled", "pending_effect": {"actor": "read_file", "arguments": ["example"]}}
     observed = ctx.helix("inspect", "-", stdin=yaml.safe_dump(pending))
     assert observed.returncode == 0
-    assert yaml.safe_load(observed.stdout)["pending_effect"] == pending["pending_effect"]
+    equal("inspect keeps a hand-written pending effect", yaml.safe_load(observed.stdout)["pending_effect"], pending["pending_effect"])
     # A single-document inspector rejects streams, duplicate keys, arbitrary YAML and corrupt status.
     for bad in ("[", "42", "status: other", "status: ready\nstatus: error", "status: ready\n---\nstatus: finished"):
         assert ctx.helix("inspect", "-", stdin=bad).returncode == 2, bad
@@ -80,6 +88,8 @@ def check(ctx):
     malformed = ctx.helix("step", "-", stdin="[")
     assert malformed.returncode == 1 and yaml.safe_load(malformed.stdout)["status"] == "error"
     check_profile(ctx, len(versions) - 1, source, effect_source, failure["state"]["error"])
+    failures = compare(ctx, equalities)
+    assert not failures, failures
     return []
 
 
