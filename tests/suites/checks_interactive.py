@@ -16,22 +16,27 @@ def check(ctx):
 
 
 def verify_repl(ctx):
+    equalities = []
     source = '!call [add, 20, 22]\n!call [div, 1, 0]\n:begin\nanswer: !call [mul, 6, 7]\n:end\n:quit\n'
     result = ctx.helix('repl', stdin=source)
     states = list(yaml.safe_load_all(result.stdout))
     assert result.returncode == 1 and not result.stderr, result
-    assert [state['status'] for state in states] == ['finished', 'error', 'finished'], states
-    assert states[0]['root'] == 42 and states[2]['root'] == {'answer': 42}, states
+    equalities.append({'name': 'repl statuses', 'actual': [state['status'] for state in states],
+                       'expected': ['finished', 'error', 'finished']})
+    equalities.append({'name': 'repl roots', 'actual': [states[0]['root'], states[2]['root']],
+                       'expected': [42, {'answer': 42}]})
     result = ctx.helix('repl', stdin=':help\n:begin\n[\n:cancel\n42\n')
     assert result.returncode == 0 and 'lexical scope' in result.stderr, result
-    assert yaml.safe_load(result.stdout)['root'] == 42, result
+    equalities.append({'name': 'repl recovers after :cancel', 'actual': yaml.safe_load(result.stdout)['root'],
+                       'expected': 42})
     assert ctx.helix('repl', stdin=':begin\n42\n').returncode == 2
     assert ctx.helix('repl', stdin='').returncode == 0
     case = ctx.root / 'tests/cases/daily_interactive.yaml'
     result = ctx.helix('repl', stdin=':begin\n' + case.read_text() + ':end\n')
     assert result.returncode == 0, result
-    failures = compare(ctx, [{'name': 'repl golden', 'actual': yaml.safe_load(result.stdout),
-                              'expected': yaml.safe_load(case.with_suffix('.expected.yaml').read_text())}])
+    equalities.append({'name': 'repl golden', 'actual': yaml.safe_load(result.stdout),
+                       'expected': yaml.safe_load(case.with_suffix('.expected.yaml').read_text())})
+    failures = compare(ctx, equalities)
     assert not failures, failures
 
 
