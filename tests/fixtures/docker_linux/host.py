@@ -21,7 +21,8 @@ import uuid
 DATA = Path('/var/lib/helix-linux-host')
 RUN = Path('/run/helix-linux')
 # Managed paths are limited to these fixture roots; anything else is refused before any effect.
-ROOTS = tuple(Path(root) for root in ('/etc/helix-demo', '/srv/helix', '/home', '/opt/helix-demo', '/var/lib/helix-demo'))
+ROOTS = tuple(Path(root) for root in ('/etc/helix-demo', '/srv/helix', '/home', '/opt/helix-demo', '/var/lib/helix-demo',
+                                      '/etc/ssh/sshd_config.d'))
 LIMIT = 1048576
 
 
@@ -212,8 +213,24 @@ def observe_symlink(name):
     return {'target': os.readlink(path)}
 
 
+def systemctl(*arguments):
+    return subprocess.run(['systemctl', '--no-pager', *arguments], capture_output=True, text=True, timeout=30)
+
+
+def observe_service(name):
+    load = systemctl('show', '--property=LoadState', '--value', name)
+    if load.returncode:
+        raise RuntimeError('service observation failed: ' + load.stderr)
+    if load.stdout.strip() == 'not-found':
+        return None
+    # is-active/is-enabled exit nonzero for inactive/disabled; only their words are the state.
+    return {'active': systemctl('is-active', name).stdout.strip() == 'active',
+            'enabled': systemctl('is-enabled', name).stdout.strip() == 'enabled'}
+
+
 OBSERVERS = {'group': observe_group, 'user': observe_user, 'package': package_operation('observe'),
-             'directory': observe_directory, 'file': observe_file, 'symlink': observe_symlink}
+             'directory': observe_directory, 'file': observe_file, 'service': observe_service,
+             'symlink': observe_symlink}
 
 
 def observe(payload):
@@ -339,8 +356,19 @@ def apply_symlink(name, value):
             staging.unlink()
 
 
+def apply_service(name, value):
+    if value is None:
+        raise ValueError(f'service {name} cannot be removed; declare active: false and enabled: false instead')
+    if observe_service(name) is None:
+        raise ValueError(f'service {name} is not installed; declare its package first')
+    # Boot-time state first so a failed start still leaves the requested enablement.
+    command(['systemctl', 'enable' if value['enabled'] else 'disable', name], timeout=60)
+    command(['systemctl', 'start' if value['active'] else 'stop', name], timeout=60)
+
+
 APPLIERS = {'group': apply_group, 'user': apply_user, 'package': package_operation('apply'),
-            'directory': apply_directory, 'file': apply_file, 'symlink': apply_symlink}
+            'directory': apply_directory, 'file': apply_file, 'service': apply_service,
+            'symlink': apply_symlink}
 
 
 def apply(payload):

@@ -1,5 +1,5 @@
 # Typed Debian host resources over one caller-granted helper, local or SSH: groups, users,
-# packages (per installer, see `package_managers`), directories, files and symlinks. Helix
+# packages (per installer, see `package_managers`), directories, files, services and symlinks. Helix
 # owns desired state, ordering and review; the helper executable supplies one mechanism per
 # operation and never plans.
 # Every public operation shares pure resolution (types, required fields, dependency graph)
@@ -305,6 +305,8 @@
       group: {gid: !ref numeric_id}
       # Every manager pins an exact version; `package_managers` refines its grammar.
       package: {version: !ref string}
+      # `active` is the unit's runtime state, `enabled` its boot-time symlink state.
+      service: {active: !ref boolean, enabled: !ref boolean}
       symlink: {target: !ref link_target}
       user: {group: !ref account_name, home: !ref path, shell: !ref path, uid: !ref numeric_id}
     graph: !call
@@ -427,6 +429,7 @@
       directory: !ref path
       file: !ref path
       group: !ref account_name
+      service: !ref unit_name
       symlink: !ref path
       user: !ref account_name
     kind_defaults:
@@ -434,9 +437,10 @@
       file: {group: root, mode: 420, owner: root}
       group: {}
       package: {}
+      service: {}
       symlink: {}
       user: {shell: /usr/sbin/nologin}
-    kinds: [group, user, package, directory, file, symlink]
+    kinds: [group, user, package, directory, file, service, symlink]
     link_target: !call [charset, !ref path_characters, 4096]
     lists: !call [import, "std:list"]
     maps: !call [import, "std:map"]
@@ -654,7 +658,7 @@
               - raise
               - linux_review_dependencies
               - The reviewed dependency graph does not match this configuration
-    provider_revision: "3"
+    provider_revision: "4"
     realize_config: !call
       - fn
       - [config]
@@ -672,6 +676,7 @@
       file: [content]
       group: [gid]
       package: [version]
+      service: [active, enabled]
       symlink: [target]
       user: [uid, group, home]
     requirements: !call
@@ -821,6 +826,7 @@
       file: files
       group: groups
       package: packages
+      service: services
       symlink: symlinks
       user: users
     # Optional observable fields plus the shared `state` and `after` controls.
@@ -896,6 +902,7 @@
     text: !call [import, "std:text"]
     # The reviewed dependency graph is part of the review; compare it, then hand the provider its own report.
     # Orchestration rejects cycles and unknown references; a preview must fail as an apply would.
+    unit_name: !call [charset, !ref path_characters, 256]
     validated_graph: !call
       - fn
       - [config]

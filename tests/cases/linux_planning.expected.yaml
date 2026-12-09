@@ -2462,6 +2462,7 @@ root:
         apt:
           jq:
             version: "1.6-2.1"
+      services: {}
       symlinks:
         /srv/current:
           target: /srv/app
@@ -2522,7 +2523,7 @@ root:
       version: 1
     phase: plan
     provider: local.debian.linux
-    revision: "3"
+    revision: "4"
     status: changed
     steps:
       - field: "directory:/srv"
@@ -2600,6 +2601,7 @@ root:
       apt:
         jq:
           version: "1.6-2.1"
+    services: {}
     symlinks:
       /srv/current:
         target: /srv/app

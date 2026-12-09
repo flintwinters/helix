@@ -69,7 +69,8 @@ completed resources are not rolled back. Re-observe before a fresh review. There
 compare-and-swap protection against an external writer racing between observations.
 Even failure before file replacement can update the parent directory's mtime when the
 staging name is created and removed; preserving the live file does not restore that timestamp.
-No services, boot persistence, templates, secrets, firewall, cron, SELinux/ACLs, non-Debian hosts
+Services are `systemctl enable|disable` and `start|stop` of installed units, qualified only on the booted
+systemd target (`docker_systemd`); this fixture has no init. No boot persistence beyond that, templates, secrets, firewall, cron, SELinux/ACLs, non-Debian hosts
 or fleet scheduling. See `CHARTER.md` section 11 for the roadmap.
 
 ## Containers configuring each other

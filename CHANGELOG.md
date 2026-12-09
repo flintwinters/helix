@@ -96,7 +96,9 @@ milestones, not stable releases; compatibility boundaries live in
   remote platform or a completed Ansible migration.
 - An opt-in Ubuntu 26.10 target boots systemd as PID 1 in an unprivileged
   container, and `std:facts` service facts are checked there against `systemctl`
-  locally and over SSH. This is observation only, not OpenSSH management.
+  locally and over SSH. `std:linux` also manages `services` (`active`, `enabled`), and the
+  OpenSSH package, password-login file and `ssh.service` chain is applied and
+  drift-repaired there with independent observers; failure recovery remains open.
 - Immutable linked file modules are usable in pure type-time regions. Purity and
   source-loading authority remain separate; reproducibility depends on the whole
   linked source graph and recorded inputs.

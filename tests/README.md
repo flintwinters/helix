@@ -621,10 +621,18 @@ private cgroup namespace, `--security-opt writable-cgroups=true` and tmpfs mount
 for `/run`, `/run/lock` and `/tmp`. The suite asserts this from `docker inspect`.
 `std:facts` `service_manager` and `services` are gathered locally and over real SSH
 and must equal an independent `systemctl list-units` listing of running services.
-Reintroducing the rejected `--json=short` flag makes it fail. This is the first
-evidence for the [OpenSSH migration](../MIGRATION.md); it does not yet install or
-manage OpenSSH. The fixture's own `sshd` is the harness's SSH channel, so a
-workload suite must not purge or restart it without another control path.
+Reintroducing the rejected `--json=short` flag makes it fail. It then runs the
+[OpenSSH migration](../MIGRATION.md) workload: the suite purges `openssh-server`
+(the image keeps apt lists and `.deb`s, so reinstall needs no network), and
+`std:linux` via the `docker_linux` helper and program installs the pinned package,
+the `00-workstation-password-login.conf` file and `ssh.service`, in that order. Observers
+independent of Helix judge it: `dpkg-query`, `stat`/file bytes, `sshd -T`, `systemctl` and a real SSH login
+(re-pinning the regenerated host key). Covered: preview changes nothing, first apply,
+no-op rerun (no helper mutation), file drift repaired touching only the file, service
+stopped and disabled repaired, a review for other desired state refused, and missing
+command grant refused. Not covered: partial failure and controller-death recovery, other
+versions or policies, and invalid sshd configuration. The harness's `docker exec` path does not depend on sshd, so
+purging it is safe.
 `docker cp` cannot write into tmpfs mounts, so programs are copied under `/root`.
 
 Native HTTP acceptance runs within `./manage.py test --suite effects`.

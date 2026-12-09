@@ -260,13 +260,15 @@ resource semantics and host prerequisites are authoritative in the
 ## Typed Linux host resources
 
 `std:linux` declares Debian `groups`, `users`, `packages`, `directories`, `files` and
+`services` (units with `active` and `enabled`, key a unit name; never removed, declare both false) and
 `symlinks` as one configuration, with `resolve`, `explain`, `observe`, `plan`, `check`,
 `apply`, `verify`, `graph`, the `configuration` class and input/observation schemas. Resources
 are identified `kind:key`; prerequisites (a user's group, owners, declared ancestors, explicit
 `after`) derive a dependency graph that is validated before effects and is part of the review.
 `packages` is an installer layer keyed by manager (`packages: {apt: {jq: {version: ...}}}`,
 id `package:apt:jq`); `package_managers` owns each manager's name and version grammar and
-the helper dispatches by manager. Only `apt` is defined and qualified.
+the helper dispatches by manager. Only `apt` is defined and qualified. Provider platform `debian-container`
+names the apt-and-helper contract, not a container: it also runs on the booted Ubuntu target.
 Removal requires explicit `state: absent` and runs in reverse order; omission never deletes. It
 reuses `std:provider` and `std:orchestration`, with a helper executable (`std:helper`, shared
 framing for local and SSH command effects) supplying mechanisms only. Fixture-qualified; see the
