@@ -632,9 +632,8 @@ and bootstrap; only pure policy moves:
   per-file records; benchmark first, since grouping and sorting copy quadratically
 - [ ] `tooling/agent_bench.py` grouping, sums and pass rates in Helix; Wilson
   intervals need `sqrt`, which has no builtin (new builtins need human confirmation)
-- [ ] Record projection in `tooling/agent_review.py`; first deduplicate the shared
-  loading/indexing code with `runtime/agent-bench/build_review.py`, a cleanup
-  that is not itself dogfood. HTML/gzip output stays Python
+- [ ] Record projection in `tooling/agent_review.py` (the duplicate untracked
+  `build_review.py` copy is gone); HTML/gzip output stays Python
 - [ ] `tooling/usage_log.py` `report()` through `std:sqlite`; the append path
   already runs in `tooling/usage_log.yaml`
 - [ ] Lower confidence: `tooling/runtime_prune.py` selection policy (needs mtime/uid

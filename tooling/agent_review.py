@@ -15,7 +15,7 @@ import yaml
 REPO = pathlib.Path(__file__).resolve().parent.parent
 ROOT = REPO / 'runtime' / 'agent-bench'
 OUT = ROOT / 'review.html'
-SKIP = {OUT.name, 'build_review.py', 'review_template.html'}
+SKIP = {OUT.name, 'review_template.html'}
 
 
 def load(path):
