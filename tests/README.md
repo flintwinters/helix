@@ -622,7 +622,7 @@ for `/run`, `/run/lock` and `/tmp`. The suite asserts this from `docker inspect`
 `std:facts` `service_manager` and `services` are gathered locally and over real SSH
 and must equal an independent `systemctl list-units` listing of running services.
 Reintroducing the rejected `--json=short` flag makes it fail. It then runs the
-[OpenSSH migration](../MIGRATION.md) workload: the suite purges `openssh-server`
+[OpenSSH migration](../ANSIBLE_MIGRATION.md) workload: the suite purges `openssh-server`
 (the image keeps apt lists and `.deb`s, so reinstall needs no network), and
 `std:linux` via the `docker_linux` helper and program installs the pinned package,
 the `00-workstation-password-login.conf` file and `ssh.service`, in that order. Observers

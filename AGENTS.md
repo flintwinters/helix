@@ -84,7 +84,7 @@ progressively discoverable, with complete versioned YAML reports.
 
 ## Current big tasks
 
-1. Advance the selected [workstation OpenSSH migration](MIGRATION.md), including its
+1. Advance the selected [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), including its
    integration, supported scope and independent recovery evidence. Expand providers
    only for demonstrated needs of that workload.
 2. For a concrete workload, derive, enforce and inspect which dependencies are closed,

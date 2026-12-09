@@ -35,7 +35,7 @@ FILE = 'file:' + POLICY
 
 
 def workstation(version, content='PasswordAuthentication yes\n'):
-    """The MIGRATION.md workload: package, then policy, then service."""
+    """The ANSIBLE_MIGRATION.md workload: package, then policy, then service."""
     return {'packages': {'apt': {'openssh-server': {'version': version}}},
             'directories': {'/etc/ssh/sshd_config.d': {'after': [PACKAGE]}},
             'files': {POLICY: {'content': content, 'after': [PACKAGE, 'directory:/etc/ssh/sshd_config.d']}},

@@ -731,7 +731,7 @@ Each claim is bounded by its operator contract; none is general machine manageme
 
 ### Open: one real host
 
-- Selected: the [workstation OpenSSH migration](MIGRATION.md), a real generated-play
+- Selected: the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), a real generated-play
   responsibility with a declared initial scope and outstanding qualification.
 - [ ] Replace one real configuration playbook end to end: declare package, managed
   file and service; observe, plan, review, apply and independently verify; a
@@ -918,7 +918,7 @@ admission.
 - [ ] How should secret-bearing observations and external secret managers extend
   the opaque-input boundary without persisting plaintext (section 11)?
 - [ ] Which recovery and target-coordination guarantees does the selected
-  [workstation OpenSSH migration](MIGRATION.md) require in practice?
+  [workstation OpenSSH migration](ANSIBLE_MIGRATION.md) require in practice?
 
 Decided in [LANGUAGE.md](LANGUAGE.md): actor declarations, explicit effect
 yield, opt-in annotations, type-time regions, structural class membership and

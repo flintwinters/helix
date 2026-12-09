@@ -7,7 +7,7 @@ readable saved state when something goes wrong.
 The proving ground is a declared real playbook migration: an operator can carry
 out routine changes and recover an interrupted deployment with Helix alone,
 within a scope qualified by independent observations. The selected [workstation
-OpenSSH migration](MIGRATION.md) is not yet completed. Existing Docker and SSH fixtures are evidence for
+OpenSSH migration](ANSIBLE_MIGRATION.md) is not yet completed. Existing Docker and SSH fixtures are evidence for
 bounded pieces of this outcome, not evidence that the north star has been reached.
 
 This outcome joins the language, types, errors, tooling, providers and runtime:
