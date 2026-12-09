@@ -125,11 +125,9 @@ def recovery(d, inputs):
         # request is replayed by reconciliation.
         d.exec('python3', '-c', 'import os,signal,sys\ntry: os.kill(int(sys.argv[1]),signal.SIGKILL)\nexcept ProcessLookupError: pass', str(paused['pid']))
         d.fault()
-        payload = {'host': 'fixture', 'program': local.HOST,
-                   'args': ['files-install', json.dumps({'files': {
-                       path: {'content': local.expected_files(changed)[path], 'uid': 0, 'gid': 0, 'mode': 420}
-                       for path in local.FILES[:2]}, 'validate': True}, separators=(',', ':'), sort_keys=True)]}
-        # Match the exact retained argument spelling rather than reconstructing JSON
+        request = {'files': {path: {'content': local.expected_files(changed)[path], 'uid': 0, 'gid': 0, 'mode': 420}
+                             for path in local.FILES[:2]}, 'validate': True}
+        # Compare the retained stdin request as decoded JSON rather than its exact
         # whitespace; the independent probe above establishes the postcondition.
         def ordinary(value):
             if 'map' in value:
@@ -143,9 +141,9 @@ def recovery(d, inputs):
                 return None
             raise AssertionError(value)
         actual_payload = ordinary(pending['payload'])
-        assert actual_payload['host'] == payload['host'] and actual_payload['program'] == local.HOST
-        assert actual_payload['args'][0] == 'files-install'
-        assert json.loads(actual_payload['args'][1]) == json.loads(payload['args'][1])
+        assert actual_payload['host'] == 'fixture' and actual_payload['program'] == local.HOST
+        assert actual_payload['args'] == ['files-install', '-'], actual_payload
+        assert json.loads(actual_payload['stdin']) == request, actual_payload
         outcome = d.artifacts / 'observed-outcome.json'
         outcome.write_text(json.dumps({'request': {'id': pending['id'], 'operation': 'ssh_command', 'payload': actual_payload},
             'outcome': {'ok': {'code': 0, 'stdout': '{}\n', 'stderr': ''}}}))

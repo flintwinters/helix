@@ -41,8 +41,9 @@ stderr. Exit 2 means preview drift, 1 means failure, and 0 means successful
 resolution/observation, a no-op, or completed application. The harness drives
 these same library responsibilities through the normal effect engine.
 
-`host.py` accepts `OP JSON` and emits one JSON value, or exits nonzero with an
-`error` value. Its fixed paths are `/etc/helix-nginx/nginx.conf`,
+`host.py` accepts `OP -` with a JSON request on stdin (the `std:helper` framing
+`std:nginx` uses) or `OP JSON` for direct harness probes, and emits one JSON value,
+or exits nonzero with an `error` value. Its fixed paths are `/etc/helix-nginx/nginx.conf`,
 `/etc/helix-nginx/server.conf`, and `/var/lib/helix-nginx/index.html`. Observations
 include exact content, numeric UID/GID/mode, package version, persistent fixture
 target identity, and actual HTTP response/activation. Missing resources are null;
