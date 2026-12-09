@@ -60,6 +60,7 @@ judged by recorded agent behavior.
   composes types, inventory, orchestration and providers on the ordinary evaluator.
   A workload is qualified only for the fixture environment
   [tests/README.md](tests/README.md) describes, not for general fleets or services.
+  The supported platform is Debian only (APT-managed); other distributions are unsupported.
 - [manage.py](manage.py) is the single tooling and testing entrypoint
   (`./manage.py --help`, `./manage.py test --describe`); [tests/README.md](tests/README.md)
   owns test operation and evidence. Use its wrappers so runtime invocations reach the
