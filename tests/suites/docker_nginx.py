@@ -402,7 +402,7 @@ def assert_failure(report, kind, phase=None, *, resource=None, host_kind=None, c
         for dependent in {"package": ("configuration", "content", "service"), "configuration": ("content", "service"), "content": ("service",), "service": ()}[resource]:
             assert resources[dependent] == {"status": "skipped", "reason": "prerequisite_failed"}, resources
         error = resources[resource]["error"]
-    assert error["kind"] == kind and {"path", "line", "column"} <= error.keys(), error
+    assert error["kind"] == kind and {"reference", "line", "column"} <= error.keys(), error
     message = error["message"]
     if host_kind is not None:
         assert kind == "nginx_host" and error["data"]["code"] != 0, error
