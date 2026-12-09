@@ -172,7 +172,8 @@ class Docker:
         (self.artifacts / "docker-security-options.json").write_text(security.stdout)
         context = self.artifacts / "context"
         context.mkdir()
-        for name in ("Cargo.toml", "Cargo.lock"):
+        # The executable embeds these references (src/tooling/docs.rs), so the build needs them.
+        for name in ("Cargo.toml", "Cargo.lock", "LANGUAGE.md", "LIBRARY.md", "HOST.md"):
             shutil.copy2(self.root / name, context / name)
         for name in ("src", "std", "editor", "tests/programs", f"tests/fixtures/{self.fixture}"):
             shutil.copytree(self.root / name, context / name)

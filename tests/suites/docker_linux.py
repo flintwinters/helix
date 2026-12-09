@@ -128,6 +128,7 @@ def desired(**changes):
                         "/srv/helix/app": {"owner": "helix-app", "group": "helix-app", "mode": 0o750}},
         "files": {"/etc/helix-demo/app.conf": {"content": "listen = 8080\n", "group": "helix-app", "mode": 0o640},
                   "/srv/helix/app/README": {"content": "Managed by Helix\n", "owner": "helix-app", "group": "helix-app"}},
+        "services": {},  # resolution materializes every section; this fixture has no init to manage
         "symlinks": {"/etc/helix-demo/current": {"target": "/srv/helix/app"}},
         **changes}
 

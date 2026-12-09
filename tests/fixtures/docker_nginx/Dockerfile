@@ -3,7 +3,7 @@ ARG HELIX_BUILDER_IMAGE
 ARG HELIX_RUNTIME_IMAGE
 FROM ${HELIX_BUILDER_IMAGE} AS build
 WORKDIR /build
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml Cargo.lock LANGUAGE.md LIBRARY.md HOST.md ./
 COPY src ./src
 COPY std ./std
 COPY editor/helix.schema.json ./editor/helix.schema.json
