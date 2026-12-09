@@ -1,6 +1,8 @@
 """Facts parser, observation and dependency contracts with independent Python oracles."""
 import json
 import re
+import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 import yaml
@@ -63,6 +65,17 @@ def verify(h):
     service_reply = dict(code=0, stdout=json.dumps([dict(unit='fixture.service', active='active', sub='running', load='loaded')]), stderr='')
     assert run('services_projection', c('facts.decode', 'services', lit(service_reply)))['value'] == [
         dict(unit='fixture.service', active='active', sub='running')]
+    if Path('/run/systemd/system').is_dir() and shutil.which('systemctl'):
+        # Canned replies cannot notice a flag the installed systemctl rejects; observe a booted host.
+        live = run('services_live', c('get', c('get', c('facts.gather', None, lit({'select': ['services'], 'custom': []})),
+                                                'facts'), 'services'), perform=True, flags=('--allow-command', 'sh'))
+        assert live['status'] == 'known', live
+        listing = subprocess.run(['systemctl', '--no-pager', '--plain', '--no-legend', '--type=service', '--state=running',
+                                  'list-units'], capture_output=True, text=True, check=True).stdout
+        # Units may start or stop between the two observations; require substantial agreement.
+        expected = {line.split()[0] for line in listing.splitlines() if line.strip()}
+        observed = {row['unit'] for row in live['value']}
+        assert len(expected & observed) >= 0.8 * len(expected | observed), (expected ^ observed)
     decl = {'name': 'fixture', 'version': '1', 'value_type': r('integer'),
             'command': {'program': 'printf', 'args': ['%s', '{"version":1,"value":42}']}}
     custom = c('dict', 'select', [], 'custom', c('list', decl))

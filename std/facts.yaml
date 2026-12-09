@@ -199,7 +199,7 @@
         command:
           args:
             - "-c"
-            - "test -d /run/systemd/system || exit 69; exec systemctl --no-pager --json=short --type=service --state=running list-units"
+            - "test -d /run/systemd/system || exit 69; exec systemctl --no-pager --output=json --type=service --state=running list-units"
           program: sh
         parse: !call
           - fn
