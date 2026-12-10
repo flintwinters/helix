@@ -1,8 +1,16 @@
 # Helix Language Reference
 
-Core syntax, evaluation, types and execution semantics live here. See the
-[standard library reference](LIBRARY.md) for reusable helpers and testing, and
-the [host operations reference](HOST.md) for resource lifecycles and caller grants.
+Syntax, evaluation, types and machine semantics. Read in order; each part
+builds on the previous one.
+
+1. **Core language:** quick start, values, expressions, functions, builtins.
+2. **Types and configuration:** first-class types, imports, checking, classes and drift.
+3. **Errors and limits:** error kinds, debugging and recovery, resource bounds.
+4. **Machines:** immutable machines, source evidence, promises, disk snapshots.
+
+Elsewhere: [LIBRARY.md](LIBRARY.md) owns `std:` modules, testing, data toolkits
+(YAML, JSON, CSV), source search and the streaming `exec`/`search` CLI.
+[HOST.md](HOST.md) owns effects, caller grants, commands, SSH and recovery journals.
 
 ## Quick start
 
@@ -127,44 +135,6 @@ an effect, advances a child machine, enters type time, or encounters an error
 does not populate the cache. Functions and machines are not cached here.
 
 `!call [finally, !ref expr, !ref cleanup]` evaluates `expr`, then evaluates `cleanup` whether `expr` succeeds or fails. A successful cleanup discards its own value and preserves the original result or error. A failing cleanup replaces the original result or error. Cleanup is an expression, not a callback; use a function call when needed. This applies to evaluation errors; parse and import failures happen before evaluation.
-
-## Immutable machines and inspection
-
-`!call [vm, !ref function]` requires a zero-argument function and returns a **ready** child without executing its body. The child retains the function's lexical environment and has independent memoization, limits and cycle guards. `!call [step, !ref child]` returns a new version after one engine transition. Retaining `child` preserves its original meaning; advancing two branches is independent. Stepping a finished, failed or signaled machine returns the same logical state. `!call [type, !ref child]` reports `vm`, also a primitive type for annotations and membership checks.
-
-`!call [inspect, !ref child]` returns ordinary read-only data with `status`, current `location`, `continuations`, `environments`, `intermediate`, `active` cycle guards, `memoized` results, `limits`, `outcome` and a named `objects` table for code, functions and child machines. Source references contain `source` and a `path` list whose segments are string keys or integer indices. `[]`, `[""]`, `["a/b"]`, `["0"]` and `[0]` are distinct paths. Inspection performs no child execution. The named program object includes immutable source code with explicit call and reference forms; scalar quoting has no language meaning.
-
-A result containing functions or machines is printed as an inspection graph:
-
-```yaml
-status: finished
-root: {ref: object0}
-objects:
-  object0: # named function or machine, with readable references to other objects
-    kind: function
-    # code, lexical environment, program and location follow
-```
-
-Ordinary data retains its compact representation. An inspection graph keeps the normal `root` or `error` projection and places its named `objects` table beside it in the state envelope, so recursive lexical references stay finite and ordinary user keys cannot collide with metadata. It is **not a resumable file format**; loading this output yields ordinary data, not reconstructed functions or machines. Machines compare by logical execution state rather than allocation identity. Transition counts and continuation details are implementation details: wait for a status or observable condition rather than counting steps.
-
-`helix run` prints the result or error by default and marks omitted inspection graphs
-with `objects_omitted: true`. References in that view can be resolved with
-`helix run --details FILE`, which includes the object table.
-
-Successful `expect`, function parameter and result checks add optional `annotations` evidence
-beside the ordinary state projection and in machine inspection. `helix run` omits it by default
-(reporting `annotations_omitted: N`); pass `--annotations` to include it and the object table. Each entry records its
-kind, target source reference, governing declaration's source reference and original code,
-evaluated type, and checked value; ordinary values are not wrapped or changed, and retained
-machine versions keep their own histories. Ordinary data is exact; runtime functions and machines
-are summarized by kind, location or status with `runtime_values_omitted: true`, without traversing
-captured environments or continuations. The retained prefix uses at most 16,384 value/string-byte
-units (or the smaller configured per-value budget) and the existing nesting limit;
-`annotations_truncated: true` marks omitted later evidence without failing the computation.
-This is inspection evidence, not executable restoration: data-only types round-trip through a
-`!literal` root, while predicate functions and machine graphs require their original sources.
-
-The Rust API has the same semantics: `Vm::step(&self) -> Vm`, `Vm::inspect()`, and `run(&mut self)` over the same transitions. The dispatcher represents calls, iteration progress, annotations, pending refinement predicates and cleanup explicitly. Nested child advancement uses the same iterative scheduler. See `tests/cases/vm_parent_child.yaml` for a parent that retains an earlier child, inspects both versions and independently finishes two branches. Executable disk snapshots and restoration validation use the separate versioned format described below. Machine promises enforce bounded reversibility as described below. Explicit host effects are described below.
 
 ## Type rules
 
@@ -483,10 +453,6 @@ names its operand (`` `if` condition: ``, `` `filter` predicate result: ``). Ari
 name the declared parameters. Parse messages leave the position to the error's `line` and
 `column`.
 
-## Testing in Helix
-
-See [Testing in Helix](LIBRARY.md#testing-in-helix).
-
 ## Debugging and pure failed-run recovery
 
 Function failures carry an optional `calls` list, ordered from the innermost call outward.
@@ -516,14 +482,6 @@ imports. Imported sources are reloaded and must still be available. Parse/link f
 have no executable checkpoint. Recovery uses the same result/error and object-inspection contracts as `run` and `check`.
 Recovery applies only to the current pure evaluator; effectful retry will require the
 complete continuation and effect-state contract in charter section 2.
-
-### YAML toolkit
-
-See [YAML toolkit](LIBRARY.md#yaml-toolkit).
-
-### JSON and CSV toolkits
-
-See [JSON and CSV toolkits](LIBRARY.md#json-and-csv-toolkits).
 
 ## Resource bounds and confined loading
 
@@ -561,14 +519,43 @@ This is an import capability boundary, not operating-system isolation: a host co
 
 Retained functions and machines can form deep object graphs even with shallow source. Cleanup releases those graphs iteratively on the dropping host thread, including during thread-local teardown; releasing them must not overflow the host stack. Programs retaining growing capture graphs can still use proportionate memory under the existing work and data budgets.
 
-### Host effects and explicit grants
+## Immutable machines and inspection
 
-See [Host effects and explicit grants](HOST.md#host-effects-and-explicit-grants).
+`!call [vm, !ref function]` requires a zero-argument function and returns a **ready** child without executing its body. The child retains the function's lexical environment and has independent memoization, limits and cycle guards. `!call [step, !ref child]` returns a new version after one engine transition. Retaining `child` preserves its original meaning; advancing two branches is independent. Stepping a finished, failed or signaled machine returns the same logical state. `!call [type, !ref child]` reports `vm`, also a primitive type for annotations and membership checks.
 
-#### Bounded command operations
+`!call [inspect, !ref child]` returns ordinary read-only data with `status`, current `location`, `continuations`, `environments`, `intermediate`, `active` cycle guards, `memoized` results, `limits`, `outcome` and a named `objects` table for code, functions and child machines. Source references contain `source` and a `path` list whose segments are string keys or integer indices. `[]`, `[""]`, `["a/b"]`, `["0"]` and `[0]` are distinct paths. Inspection performs no child execution. The named program object includes immutable source code with explicit call and reference forms; scalar quoting has no language meaning.
 
-See [Bounded command operations](HOST.md#bounded-command-operations).
+A result containing functions or machines is printed as an inspection graph:
 
+```yaml
+status: finished
+root: {ref: object0}
+objects:
+  object0: # named function or machine, with readable references to other objects
+    kind: function
+    # code, lexical environment, program and location follow
+```
+
+Ordinary data retains its compact representation. An inspection graph keeps the normal `root` or `error` projection and places its named `objects` table beside it in the state envelope, so recursive lexical references stay finite and ordinary user keys cannot collide with metadata. It is **not a resumable file format**; loading this output yields ordinary data, not reconstructed functions or machines. Machines compare by logical execution state rather than allocation identity. Transition counts and continuation details are implementation details: wait for a status or observable condition rather than counting steps.
+
+`helix run` prints the result or error by default and marks omitted inspection graphs
+with `objects_omitted: true`. References in that view can be resolved with
+`helix run --details FILE`, which includes the object table.
+
+Successful `expect`, function parameter and result checks add optional `annotations` evidence
+beside the ordinary state projection and in machine inspection. `helix run` omits it by default
+(reporting `annotations_omitted: N`); pass `--annotations` to include it and the object table. Each entry records its
+kind, target source reference, governing declaration's source reference and original code,
+evaluated type, and checked value; ordinary values are not wrapped or changed, and retained
+machine versions keep their own histories. Ordinary data is exact; runtime functions and machines
+are summarized by kind, location or status with `runtime_values_omitted: true`, without traversing
+captured environments or continuations. The retained prefix uses at most 16,384 value/string-byte
+units (or the smaller configured per-value budget) and the existing nesting limit;
+`annotations_truncated: true` marks omitted later evidence without failing the computation.
+This is inspection evidence, not executable restoration: data-only types round-trip through a
+`!literal` root, while predicate functions and machine graphs require their original sources.
+
+The Rust API has the same semantics: `Vm::step(&self) -> Vm`, `Vm::inspect()`, and `run(&mut self)` over the same transitions. The dispatcher represents calls, iteration progress, annotations, pending refinement predicates and cleanup explicitly. Nested child advancement uses the same iterative scheduler. See `tests/cases/vm_parent_child.yaml` for a parent that retains an earlier child, inspects both versions and independently finishes two branches. Executable disk snapshots and restoration validation use the separate versioned format described below. Machine promises enforce bounded reversibility as described below. Explicit host effects are described below.
 
 ## Evaluated-value source evidence
 
@@ -710,109 +697,3 @@ running yields pending effects without applying them; a caller must supply a
 fresh authorized host. Completed outcomes stay completed. An externally started
 operation whose reply was never recorded is uncertain, and must not be blindly
 replayed merely because its VM request is still pending.
-
-### Streaming execution inputs
-
-`helix exec --input DATA --file QUERY` evaluates QUERY once, then invokes its
-one-argument function with ordinary YAML data from DATA (`-` means stdin).
-`helix exec --stream --file QUERY` consumes YAML documents incrementally, framed with `---` and `...` (or legacy single-line JSON records); each invocation
-uses fresh execution state and returns a list of ordinary-data output records.
-Empty lists suppress records. Outputs flush per input; earlier outputs survive a
-later failure. Queries link once, retaining their immutable lexical captures.
-YAML is the default stream format. Use `--json` for an explicit JSON export.
-Inline queries remain accepted. Inputs never become executable source.
-
-### Streaming source discovery and explicit probes
-
-`helix search index [PATH ...] [--library PATH_OR_STD_MODULE] [--no-std]`
-recursively observes selected paths and embedded standard modules. Without paths
-it selects the current directory. Repeated `--library` adds roots or embedded
-modules. Git tracking has no meaning. Canonical paths and embedded identities
-are deduplicated, and directory symlinks are not followed during discovery.
-Explicit files accept any extension; discovered source uses `.yaml`/`.yml` and
-prose uses `.md`/`.markdown`/`.txt`. File observations are bounded to 1 MB each.
-
-Default excluded directory names are `.git`, `.hg`, `.svn`, `.worktrees`,
-`.claude`, `.codex`, `target`, `runtime`, `node_modules`, `vendor`, `.venv`,
-`venv`, `__pycache__`, `dist` and `build`. `--no-default-excludes` disables them;
-an explicitly selected directory is always visited. `search parse FILE_OR_STDIN`
-reflects one source without linking imports. Both operations emit a stream of YAML documents, each
-with `version: 1`. Index emits source, function, call, reference and documentation records,
-individual diagnostic records and a final completeness summary. Incomplete
-scans exit 1, argument errors exit 2; a complete empty selection succeeds.
-No indexing operation evaluates annotations, function bodies or host effects.
-Literal imports use the ordinary confined linker with selected filesystem roots.
-Resolved edges may name imported definitions. Unsupported aliases and computed
-callees remain unresolved; `none_found` means the conservative scan found no
-effect, not that execution has been tested.
-
-Example pipeline (query files return a function):
-
-```sh
-helix search index std --no-std \
-  | helix exec --stream --file examples/search/functions.yaml \
-  | helix exec --stream --file examples/search/named.yaml
-```
-
-[examples/search/functions.yaml](examples/search/functions.yaml):
-
-```yaml
-!call
-  - let
-  - {search: !call [import, "std:search"]}
-  - !call
-      - fn
-      - [record]
-      - !call [search.keep, !ref record, !ref search.functions]
-```
-
-[examples/search/named.yaml](examples/search/named.yaml):
-
-```yaml
-!call
-  - let
-  - {search: !call [import, "std:search"]}
-  - !call
-      - fn
-      - [record]
-      - !call
-          - search.keep
-          - !ref record
-          - !call
-              - fn
-              - [candidate]
-              - !call [search.name_matches, !ref candidate, "map|filter"]
-```
-
-`helix search probe --cases examples.yaml [--harness harness.yaml] [--root PATH]`
-reads selected function records on stdin. Other records pass through. Each case
-is `{args: [...], expected: VALUE}`; `expected` is optional. The default adapter
-loads the module and selects the exported function through its result record.
-Internal source definitions are unsupported. A harness is a function receiving
-the selected function and argument list, returning a zero-argument function; it can
-adapt an exported factory to a captured closure. Module setup, harness setup and
-invocation share a 2,000,000-transition allowance per example, in addition to the
-ordinary evaluator bounds. Each example starts afresh. Imports require explicit
-`--root` grants; there is no host-effect dispatch. The selected source is reread
-and must exactly match the indexed `revision` (the complete source text).
-Results distinguish `observed`, `matched`, `mismatch`, `source_changed`,
-`execution_error`, `attempted_effect`, `unsupported_target`, `unsupported_result`
-and `exhausted_budget`. Probe records retain input, source blame and the revision
-actually executed. Examples establish observations only for their supplied inputs.
-
-Streaming query/probe inputs share a 16 MB per-record byte bound and the ordinary
-data graph size/nesting bounds. The stream does not accumulate prior records.
-For source-aware queries that preserve code through multiple stages, try:
-
-```sh
-helix search index std --no-std \
-  | helix exec --stream --file examples/search/reusable-functions.yaml \
-  | helix exec --stream --file examples/search/returning-records.yaml
-```
-
-`probe --max-steps N` replaces the default per-example transition allowance;
-`N` must be positive. Setup and invocation consume the same allowance. Choose a
-smaller allowance for exploratory probes of unknown candidates. Probe export
-selection examines actual function values in the initialized result (including
-lists and result wrappers), preserving their captures. A definition instantiated
-as multiple exported functions is reported as ambiguous.
