@@ -418,8 +418,8 @@ soundness or mechanization obligations below.
   trusted components and the correspondence with the Rust implementation
 - [ ] Reproducible algebra-law, generated-counterexample and differential checks
   through `./manage.py`, with minimized failures kept as regressions
-- [x] Subtype laws over a generated type pool (`type_algebra`, including
-  `tests/suites/type_laws.py`)
+  - [x] Subtype laws over a generated type pool (`type_algebra`, including
+    `tests/suites/type_laws.py`)
 - [ ] Proof checking discoverable through `./manage.py`; a changed semantic rule
   updates proofs and executable cases together
 
