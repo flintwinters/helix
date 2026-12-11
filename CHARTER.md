@@ -263,7 +263,7 @@ inspection, content-based watch, JSON Schema/LSP and
 `cargo install`; agent-first command and library discovery with `helix find`
 (shell completion was removed); `std:test` supplies composable in-language
 assertions, comparisons and reports used by golden checks. Evidence: `interactive`,
-`inspection`, `static`, `cli`, `tooling_cli`, `find`, `search`, `source_reflection`,
+`inspection`, `static`, `cli`, `find`, `search`, `source_reflection`,
 `pipeline`, `workbook`, `editor`.
 
 Bounds: plain `check` neither evaluates nor opens imports; value-dependent
@@ -623,7 +623,9 @@ sequencing. Reconsider only against a measured failing caller.
 Python-to-Helix candidates (surveyed 2026-12-09; unverified leads, each subject to
 the migration bar and section 12 admission). Python keeps capture, host authority
 and bootstrap; only pure policy moves:
-- [ ] Suite assertions compared in Helix with `std:test` instead of Python `assert`
+- [ ] Remaining suitable suite assertions compared in Helix with `std:test`
+  instead of Python `assert`; equality comparisons in parts of `checks_find.py`,
+  `checks_inspection.py` and `checks_interactive.py` already use the helper
   (`tests/suites/checks_static.py`, `checks_inspection.py`, `checks_find.py`,
   `checks_interactive.py`, `test_reports.py`, `test_orchestration.py`, `golden.py`;
   `tooling/test_checks.py` is the working pattern, recorded in `DEBT.md`). Checks of
@@ -632,8 +634,7 @@ and bootstrap; only pure policy moves:
   per-file records; benchmark first, since grouping and sorting copy quadratically
 - [ ] `tooling/agent_bench.py` grouping, sums and pass rates in Helix; Wilson
   intervals need `sqrt`, which has no builtin (new builtins need human confirmation)
-- [ ] Record projection in `tooling/agent_review.py` (the duplicate untracked
-  `build_review.py` copy is gone); HTML/gzip output stays Python
+- [ ] Record projection in `tooling/agent_review.py`; HTML/gzip output stays Python
 - [ ] `tooling/usage_log.py` `report()` through `std:sqlite`; the append path
   already runs in `tooling/usage_log.yaml`
 - [ ] Lower confidence: `tooling/runtime_prune.py` selection policy (needs mtime/uid
@@ -698,7 +699,9 @@ Each claim is bounded by its operator contract; none is general machine manageme
   into a validated, reviewed dependency graph; explicit `state: absent` removes
   in reverse order and omission never deletes; a failed resource skips exactly
   its transitive dependents. Two container-resident controllers configure each
-  other over pinned SSH. Not established: services, boot persistence, templates,
+  other over pinned SSH. Service management is additionally exercised for the
+  OpenSSH chain in the booted systemd fixture below. Not established: general
+  service support, boot persistence, templates,
   cron, firewall, concurrent-controller or fleet recovery.
 - **Typed facts** (`std:facts`, `host_facts`, `docker_facts`, `docker_systemd`).
   Versioned schema with explicit `unknown`/`inaccessible` states; caller-granted
@@ -733,6 +736,13 @@ Each claim is bounded by its operator contract; none is general machine manageme
 
 - Selected: the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), a real generated-play
   responsibility with a declared initial scope and outstanding qualification.
+- `docker_systemd` exercises its package, file and service chain on a normally
+  booted Ubuntu 26.10 fixture, with independent package, file, effective SSH,
+  service and connectivity observations. Preview, first apply, no-op, file and
+  service drift, stale review and missing authority are covered; invalid
+  configuration, partial failure, controller-death recovery and integration into
+  the workstation workflow remain open. See the migration contract and
+  [fixture evidence](tests/README.md#booted-systemd-target) for bounds.
 - [ ] Replace one real configuration playbook end to end: declare package, managed
   file and service; observe, plan, review, apply and independently verify; a
   second run mutates nothing and introduced drift gets only the necessary repair.
@@ -905,8 +915,10 @@ complete. The reference manuals and suites keep the detail; these decisions stan
 - [ ] Migrate `std:nginx` onto the shared `std:helper` framing that `std:linux`
   already uses. Its goldens and qualification digests are pinned, so this is a
   deliberate consolidation with requalification, not incidental cleanup.
-  Code and goldens are migrated (stdin framing via `std:helper`); the Docker
-  and SSH nginx qualification digests still need a rerun on a Docker host.
+  Code and goldens are migrated (stdin framing via `std:helper`); the SSH suite
+  passed after the migration, but the committed Docker and SSH qualification
+  records still need updating with complete current-source runs. The local
+  `invalid_config` scenario passed; it is not a full local qualification.
 
 ---
 
