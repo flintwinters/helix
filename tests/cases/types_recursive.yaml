@@ -3,7 +3,7 @@ alpha_renamed: !call
   - list
   - !call [eq, !ref node, !ref renamed_node]
   - !call [subtype, !ref node, !ref renamed_node]
-  - !call [equivalent, !ref node, !ref renamed_node]
+  - !call [and, !call [subtype, !ref node, !ref renamed_node], !call [subtype, !ref renamed_node, !ref node]]
 deep_violation: !call [violations, !call [list, 1, !call [list, x]], !ref tree]
 empty_name: !call
   - try
@@ -45,7 +45,7 @@ subtyping: !call
   - !call [subtype, !ref tree, !ref tree]
   - !call [subtype, !ref tree, !ref nested_ints]
   - !call [subtype, !ref nested_ints, !ref tree]
-  - !call [equivalent, !ref tree, !ref nested_ints]
+  - !call [and, !call [subtype, !ref tree, !ref nested_ints], !call [subtype, !ref nested_ints, !ref tree]]
   - !call [subtype, integer, !ref tree]
   - !call [subtype, !call [list_of, integer], !ref tree]
   - !call [subtype, !ref tree, !call [list_of, integer]]

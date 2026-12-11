@@ -13,7 +13,7 @@ ordered: !call
   - fn
   - [v]
   - !call [le, !call [get, !ref v, min], !call [get, !ref v, max]]
-parent_order_equivalent: !call [equivalent, !ref both, !ref flipped]
+parent_order_equivalent: !call [and, !call [subtype, !ref both, !ref flipped], !call [subtype, !ref flipped, !ref both]]
 parents_not_below_child: !call
   - list
   - !call [subtype, !ref left, !ref both]

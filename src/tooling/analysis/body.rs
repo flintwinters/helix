@@ -310,7 +310,6 @@ impl<'g> Checker<'g> {
             "let" => self.infer(operands[1]),
             "type_time" => self.infer(operands[0]),
             "map" | "filter" => self.collection(actor.name, operands[0], operands[1]),
-            "each" => { self.collection(actor.name, operands[0], operands[1]); Some(Ty::Null) }
             "call" => {
                 let name = match self.graph.syntax(operands[0]) { Syntax::Reference(name) => name, _ => "the computed callee" };
                 let signature = self.infer(operands[0]);

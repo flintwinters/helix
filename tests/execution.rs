@@ -158,7 +158,6 @@ fn execution_paths_pause_and_resume() {
         r##"{"!call": ["map", {"!call": ["fn", ["n"], {"!call": ["mul", {"!ref": "n"}, {"!ref": "n"}]}]}, {"!call": ["list", 1, 2, 3]}]}"##,
         r##"{"!call": ["filter", {"!call": ["fn", ["n"], {"!call": ["gt", {"!ref": "n"}, 1]}]}, {"!call": ["list", 1, 2, 3]}]}"##,
         r##"{"!call": ["fold", {"!call": ["fn", ["a", "b"], {"!call": ["add", {"!ref": "a"}, {"!ref": "b"}]}]}, 0, {"!call": ["list", 1, 2, 3]}]}"##,
-        r##"{"!call": ["each", {"!call": ["fn", ["n"], {"!ref": "n"}]}, {"!call": ["list", 1, 2]}]}"##,
         r##"{"!call": ["until", {"!call": ["fn", ["n"], {"!call": ["ge", {"!ref": "n"}, 4]}]}, {"!call": ["fn", ["n"], {"!call": ["add", {"!ref": "n"}, 1]}]}, 0]}"##,
         r##"{"positive": {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["n"], {"!call": ["gt", {"!ref": "n"}, 0]}]}]}, "f": {"!call": ["fn", [["n", {"!ref": "positive"}]], {"!call": ["add", {"!ref": "n"}, 1]}, {"!ref": "positive"}]}, "answer": {"!call": ["f", 41]}}"##,
         r##"{"t": {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["n"], {"!call": ["gt", {"!ref": "n"}, 0]}]}]}, "answer": {"!call": ["violations", {"!call": ["list", 1, -1, 2]}, {"!call": ["list_of", {"!ref": "t"}]}]}}"##,

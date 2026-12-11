@@ -24,9 +24,9 @@ disjoint_has_no_member: !call [is, 1, !call [intersection, integer, string]]
 disjoint_is_bottom: !call [subtype, !call [intersection, integer, string], !ref unit]
 equivalence: !call
   - list
-  - !call [equivalent, !call [union, integer, string], !call [union, string, integer]]
-  - !call [equivalent, !call [intersection, integer, any], integer]
-  - !call [equivalent, integer, float]
+  - !call [and, !call [subtype, !call [union, integer, string], !call [union, string, integer]], !call [subtype, !call [union, string, integer], !call [union, integer, string]]]
+  - !call [and, !call [subtype, !call [intersection, integer, any], integer], !call [subtype, integer, !call [intersection, integer, any]]]
+  - !call [and, !call [subtype, integer, float], !call [subtype, float, integer]]
   - !call [eq, !call [union, integer, string], !call [union, string, integer]]
 glb_below_each: !call
   - list

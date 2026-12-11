@@ -4,7 +4,7 @@ use crate::builtins::{Evaluation, Form, descriptor};
 
 fn iteration_form(name: &str) -> bool {
     matches!(descriptor(name).map(|actor| actor.evaluation),
-        Some(Evaluation::Form(Form::Map | Form::Filter | Form::Each | Form::Fold | Form::Until)))
+        Some(Evaluation::Form(Form::Map | Form::Filter | Form::Fold | Form::Until)))
 }
 fn arity(name: &str, count: usize) -> R<()> {
     let actor = descriptor(name).ok_or_else(|| format!("unknown actor {name}"))?;

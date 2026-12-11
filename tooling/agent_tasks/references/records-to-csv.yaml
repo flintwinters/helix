@@ -4,8 +4,9 @@ solve: !call
   - !call
     - let
     - columns: !call [get, !ref input, columns]
+      csv: !call [import, "std:csv"]
     - !call
-      - csv_dump
+      - csv.dump
       - !call
         - concat
         - !call [list, !ref columns]

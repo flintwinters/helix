@@ -153,9 +153,9 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
 
 pub(crate) fn export_example(module: &str, export: &str) -> Option<String> {
     match (module, export) {
-        ("csv", "dump") => super::docs::builtin_example("csv_dump").map(|source| {
-            format!("codec: !call [import, 'std:csv']\n{}", source.replace("csv_dump,", "codec.dump,"))
-        }),
+        ("csv", "dump") => Some(r#"# Output: "\"user,name\",note\r\nAda,\"\"\r\n"
+codec: !call [import, 'std:csv']
+csv: !call [codec.dump, [['user,name', note], [Ada, '']]]"#.into()),
         ("list", "take") => Some("# Output: [a, b]\nlist: !call [import, 'std:list']\nitems: !call [list.take, [a, b], 3]".into()),
         ("test", "equal") => Some("test: !call [import, 'std:test']\ncheck: !call [test.equal, !call [add, 1, 2], 3]".into()),
         _ => None,

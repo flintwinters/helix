@@ -59,8 +59,9 @@ objects:
                       - data
           deep_parents:
             "!call":
-              - parents
+              - get
               - "!ref": deep
+              - parents
           deep_source:
             "!call":
               - map

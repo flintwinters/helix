@@ -5,7 +5,21 @@
 join: !call
   - fn
   - [[parts, !call [list_of, !ref string]], [separator, !ref string]]
-  - !call [text_join, !ref parts, !ref separator]
+  # Halving keeps the copied text O(n log n); a left fold would copy every prefix.
+  - !call
+      - let
+      - {count: !call [len, !ref parts], middle: !call [div, !call [len, !ref parts], 2]}
+      - !call
+          - cond
+          - !call [eq, !ref count, 0]
+          - ""
+          - !call [eq, !ref count, 1]
+          - !call [get, !ref parts, 0]
+          - !call
+              - concat
+              - !call [join, !call [slice, !ref parts, 0, !ref middle], !ref separator]
+              - !ref separator
+              - !call [join, !call [slice, !ref parts, !ref middle, !ref count], !ref separator]
   - !ref string
 # Whether the regex matches anywhere in the text.
 matches: !call
@@ -41,22 +55,35 @@ quote: !call
 repeat: !call
   - fn
   - [[text, !ref string], [count, !ref integer]]
-  - !call [text_repeat, !ref text, !ref count]
+  # Doubling keeps the work logarithmic in count.
+  - !call
+      - cond
+      - !call [lt, !ref count, 0]
+      - !call
+          - raise
+          - range
+          - !call [concat, "repeat count ", !call [str, !ref count], " is negative"]
+      - !call [eq, !ref count, 0]
+      - ""
+      - !call
+          - let
+          - {half: !call [repeat, !ref text, !call [div, !ref count, 2]]}
+          - !call
+              - concat
+              - !ref half
+              - !ref half
+              - !call
+                  - if
+                  - !call [eq, !call [mod, !ref count, 2], 1]
+                  - !ref text
+                  - ""
   - !ref string
-# Literal, left-to-right, non-overlapping replacement of every `from` with `to`; an empty
-# `from` is rejected. `$` in `to` is data here, unlike the `$1` expansion of regex_replace.
+# Literal, left-to-right, non-overlapping replacement of every `from` with `to`; `from` follows
+# the separator rules of `split` (1-1024 characters). `$` in `to` is data.
 replace: !call
   - fn
   - [[source, !ref string], [from, !ref string], [to, !ref string]]
-  - !call
-      - if
-      - !call [eq, !call [len, !ref from], 0]
-      - !call [raise, range, replace pattern must not be empty]
-      - !call
-          - regex_replace
-          - !call [quote, !ref from]
-          - !ref source
-          - !call [regex_replace, "[$]", !ref to, "$$$$"]
+  - !call [join, !call [split, !ref source, !ref from], !ref to]
   - !ref string
 split: !call
   - fn

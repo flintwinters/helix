@@ -117,9 +117,15 @@ objects:
                       - max
           parent_order_equivalent:
             "!call":
-              - equivalent
-              - "!ref": both
-              - "!ref": flipped
+              - and
+              - "!call":
+                  - subtype
+                  - "!ref": both
+                  - "!ref": flipped
+              - "!call":
+                  - subtype
+                  - "!ref": flipped
+                  - "!ref": both
           parents_not_below_child:
             "!call":
               - list

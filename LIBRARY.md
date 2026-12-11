@@ -41,7 +41,7 @@ Standard libraries are Helix source embedded in the executable:
 
 `std:fuzz.plan` describes each line prefix followed by deletion of that line, then character prefixes at offsets 0, 5, 10 and so on (strictly before the end). It preserves duplicates and line terminators, recognizes CRLF as one boundary and also recognizes LF, CR, vertical tab, form feed, U+001C–U+001E, U+0085, U+2028 and U+2029. Empty input yields no variants; offsets count Unicode scalars. This pure policy supports host-supervised malformed-input testing: process crashes and timeouts must still be detected outside Helix. Each variant is a list of `[start, end]` source-slice spans; hosts concatenate those slices to materialize one damaged input at a time. The plan preserves mutation policy in Helix without retaining quadratic output text. Scanning immutable strings and accumulating spans can still consume quadratic work; runtime budgets apply.
 
-`std:text.split` preserves empty fields, including the one field in an empty source, and rejects separators outside 1–1024 Unicode scalar values with a `range` error. Splitting and joining use the bounded `text_split` and `text_join` builtins. `join` accepts a list of strings and a string separator; an empty list produces an empty string and an empty separator concatenates directly. `repeat(text, count)` produces padding or separators without a per-character callback and rejects negative counts. `replace` substitutes every literal, non-overlapping `from` (an empty `from` is a `range` error; `$` in `to` is plain text). Arguments are checked even for empty inputs. Scanning and immutable copies can take quadratic time and allocations; runtime iteration and work budgets apply.
+`std:text.split` preserves empty fields, including the one field in an empty source, and rejects separators outside 1–1024 Unicode scalar values with a `range` error. Splitting uses the bounded `text_split` builtin; `join`, `repeat` and `replace` are written in Helix. `join` accepts a list of strings and a string separator; an empty list produces an empty string and an empty separator concatenates directly. `repeat(text, count)` produces padding or separators without a per-character callback and rejects negative counts. `replace` substitutes every literal, non-overlapping `from`, which follows the separator rules of `split` (1–1024 characters, else a `range` error; `$` in `to` is plain text). Arguments are checked even for empty inputs. Scanning and immutable copies can take quadratic time and allocations; runtime iteration and work budgets apply.
 
 `std:diff.compare` accepts two maps and returns `added` and `removed` key lists plus `changed` records containing `key`, `before` and `after`. Added, removed and changed keys each follow canonical string-key order. Missing keys differ from explicit null; nested values are compared structurally as whole values. Lookup and immutable copying suit small configurations and may be quadratic.
 
@@ -221,8 +221,8 @@ neither a receipt nor a promise grants host authority. The
 ## JSON and CSV toolkits
 
 Import `std:json` or `std:csv` for `parse(source)` and `dump(value)`;
-the corresponding strict primitives are `json_parse`, `json_dump`, `csv_parse`
-and `csv_dump`. All are pure, data-only operations usable inside `type_time`.
+the strict primitives behind them are `json_parse`, `json_dump` and `csv_parse`;
+`std:csv.dump` is written in Helix. All are pure, data-only operations usable inside `type_time`.
 JSON parsing requires one complete JSON value, uses canonical object key order,
 and uses the last value for a duplicate key. Integer tokens must fit signed
 64-bit integers; decimal/exponent tokens must fit finite floats. JSON dumping

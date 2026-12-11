@@ -14,7 +14,7 @@
 use crate::value::Hash;
 use crate::value::Value;
 
-use super::construct::{descriptor, reflect, validate_field};
+use super::construct::{descriptor, validate_field};
 use super::ty::{check_ty, constraints, mapping, predicate, predicate_shape, same_predicate, subtype, value_kind, Field, Pred, Ty, ValueKind, Violation, DEFAULT_SOURCE};
 use crate::builtins::fault::Fault;
 use crate::builtins::value::{equal, is_function};
@@ -57,7 +57,6 @@ pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Valu
             Ok(realize(class, None, pred)?.to_value())
         }
         "realize" => Ok(realize(Class::from_value(&args[0], 0)?, Some(0), pred)?.to_value()),
-        "parents" => reflect_parents(&args[0]),
         "open_fields" => open_fields(&args[0]),
         "constrain" => {
             let mut class = Class::from_value(&args[0], 0)?;
@@ -74,10 +73,6 @@ pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Valu
     }
 }
 
-/// `[parents, class]`: the names of the classes it was built from.
-fn reflect_parents(class: &Value) -> Result<Value, Fault> {
-    reflect(class, "parents")
-}
 
 /// Required fields still needing a value; defaults and optional fields need no override.
 fn open_fields(value: &Value) -> Result<Value, Fault> {

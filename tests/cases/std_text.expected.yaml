@@ -304,6 +304,164 @@ annotations:
     value: ""
   - declaration:
       code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - "🙂"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ""
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - "世界"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ""
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "世界"
+  - declaration:
+      code:
         "!ref": string
       location:
         path:
@@ -476,6 +634,323 @@ annotations:
     value: "::"
   - declaration:
       code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - one
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "::"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: one
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - two
+      - three
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "::"
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - two
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "::"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: two
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - three
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "::"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: three
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "two::three"
+  - declaration:
+      code:
         "!ref": string
       location:
         path:
@@ -539,6 +1014,323 @@ annotations:
       source: "<root>"
     type: string
     value: ":"
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - ""
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ":"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ""
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - a
+      - ""
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ":"
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - a
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ":"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: a
+  - declaration:
+      code:
+        "!call":
+          - list_of
+          - "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+      source: "std:text"
+    type:
+      of: string
+      type: list
+    value:
+      - ""
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 3
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ":"
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: ""
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - join
+          - "!call"
+          - 3
+        source: "std:text"
+    kind: result
+    target:
+      path:
+        - join
+        - "!call"
+        - 2
+      source: "std:text"
+    type: string
+    value: "a:"
   - declaration:
       code:
         "!ref": string
@@ -743,357 +1535,52 @@ annotations:
     kind: parameter
     target:
       path:
-        - repeat_unicode
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "<root>"
-    type: string
-    value: "🙂 "
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - repeat
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - repeat_unicode
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "<root>"
-    type: integer
-    value: 2
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - repeat
-          - "!call"
-          - 3
-        source: "std:text"
-    kind: result
-    target:
-      path:
         - repeat
         - "!call"
         - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
       source: "std:text"
-    type: string
-    value: "🙂 🙂 "
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - repeat
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - repeat_zero
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "<root>"
-    type: string
-    value: a
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - repeat
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - repeat_zero
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "<root>"
-    type: integer
-    value: 0
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - repeat
-          - "!call"
-          - 3
-        source: "std:text"
-    kind: result
-    target:
-      path:
-        - repeat
-        - "!call"
-        - 2
-      source: "std:text"
-    type: string
-    value: ""
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": string
-      location:
-        path:
-          - join
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - roundtrip
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "<root>"
-    type:
-      of: string
-      type: list
-    value:
-      - ""
-      - a
-      - ""
-      - ""
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - join
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - roundtrip
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "<root>"
-    type: string
-    value: "::"
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - join
-          - "!call"
-          - 3
-        source: "std:text"
-    kind: result
-    target:
-      path:
-        - join
-        - "!call"
-        - 2
-      source: "std:text"
-    type: string
-    value: "::a::::"
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": string
-      location:
-        path:
-          - join
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - single
-        - "!call"
-        - 1
-      source: "<root>"
-    type:
-      of: string
-      type: list
-    value:
-      - hello
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - join
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - single
-        - "!call"
-        - 2
-      source: "<root>"
-    type: string
-    value: "|"
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - join
-          - "!call"
-          - 3
-        source: "std:text"
-    kind: result
-    target:
-      path:
-        - join
-        - "!call"
-        - 2
-      source: "std:text"
-    type: string
-    value: hello
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - unicode
-        - "!call"
-        - 1
-      source: "<root>"
-    type: string
-    value: "🙂é🙂世界🙂"
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - unicode
-        - "!call"
-        - 2
-      source: "<root>"
     type: string
     value: "🙂"
   - declaration:
       code:
-        "!call":
-          - list_of
-          - "!ref": string
+        "!ref": integer
       location:
         path:
-          - split
+          - repeat
           - "!call"
-          - 3
+          - 1
+          - 1
+          - 1
         source: "std:text"
-    kind: result
+    kind: parameter
     target:
       path:
-        - split
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
         - "!call"
         - 2
       source: "std:text"
-    type:
-      of: string
-      type: list
-    value:
-      - ""
-      - "é"
-      - "世界"
-      - ""
+    type: integer
+    value: 500000
   - declaration:
       code:
         "!ref": string
       location:
         path:
-          - join
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - wrong_element
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "<root>"
-    type: string
-    value: ","
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": string
-      location:
-        path:
-          - join
+          - repeat
           - "!call"
           - 1
           - 0
@@ -1102,22 +1589,25 @@ annotations:
     kind: parameter
     target:
       path:
-        - wrong_empty_join_separator
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
         - "!call"
         - 1
+        - half
         - "!call"
         - 1
-      source: "<root>"
-    type:
-      of: string
-      type: list
-    value: []
+      source: "std:text"
+    type: string
+    value: "🙂"
   - declaration:
       code:
-        "!ref": string
+        "!ref": integer
       location:
         path:
-          - join
+          - repeat
           - "!call"
           - 1
           - 1
@@ -1126,20 +1616,25 @@ annotations:
     kind: parameter
     target:
       path:
-        - wrong_parts
-        - "!call"
-        - 1
+        - repeat
         - "!call"
         - 2
-      source: "<root>"
-    type: string
-    value: ","
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 250000
   - declaration:
       code:
         "!ref": string
       location:
         path:
-          - split
+          - repeat
           - "!call"
           - 1
           - 0
@@ -1148,20 +1643,25 @@ annotations:
     kind: parameter
     target:
       path:
-        - wrong_separator
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
         - "!call"
         - 1
+        - half
         - "!call"
         - 1
-      source: "<root>"
+      source: "std:text"
     type: string
-    value: abc
+    value: "🙂"
   - declaration:
       code:
-        "!ref": string
+        "!ref": integer
       location:
         path:
-          - split
+          - repeat
           - "!call"
           - 1
           - 1
@@ -1170,17 +1670,568 @@ annotations:
     kind: parameter
     target:
       path:
-        - wrong_source
-        - "!call"
-        - 1
+        - repeat
         - "!call"
         - 2
-      source: "<root>"
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 125000
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
     type: string
-    value: ","
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 62500
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 31250
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 15625
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 7812
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 3906
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 1953
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 976
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 488
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 244
+  - declaration:
+      code:
+        "!ref": string
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 1
+      source: "std:text"
+    type: string
+    value: "🙂"
+  - declaration:
+      code:
+        "!ref": integer
+      location:
+        path:
+          - repeat
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:text"
+    kind: parameter
+    target:
+      path:
+        - repeat
+        - "!call"
+        - 2
+        - "!call"
+        - 5
+        - "!call"
+        - 1
+        - half
+        - "!call"
+        - 2
+      source: "std:text"
+    type: integer
+    value: 122
+annotations_truncated: true
 objects:
   object0:
-    bindings: {}
+    bindings:
+      join:
+        code:
+          path:
+            - join
+          source: "std:text"
     code:
       "!call":
         - fn
@@ -1191,9 +2242,52 @@ objects:
           - - separator
             - "!ref": string
         - "!call":
-            - text_join
-            - "!ref": parts
-            - "!ref": separator
+            - let
+            - count:
+                "!call":
+                  - len
+                  - "!ref": parts
+              middle:
+                "!call":
+                  - div
+                  - "!call":
+                      - len
+                      - "!ref": parts
+                  - 2
+            - "!call":
+                - cond
+                - "!call":
+                    - eq
+                    - "!ref": count
+                    - 0
+                - ""
+                - "!call":
+                    - eq
+                    - "!ref": count
+                    - 1
+                - "!call":
+                    - get
+                    - "!ref": parts
+                    - 0
+                - "!call":
+                    - concat
+                    - "!call":
+                        - join
+                        - "!call":
+                            - slice
+                            - "!ref": parts
+                            - 0
+                            - "!ref": middle
+                        - "!ref": separator
+                    - "!ref": separator
+                    - "!call":
+                        - join
+                        - "!call":
+                            - slice
+                            - "!ref": parts
+                            - "!ref": middle
+                            - "!ref": count
+                        - "!ref": separator
         - "!ref": string
     environment: []
     kind: function
@@ -1294,7 +2388,12 @@ objects:
     program:
       ref: object6
   object3:
-    bindings: {}
+    bindings:
+      repeat:
+        code:
+          path:
+            - repeat
+          source: "std:text"
     code:
       "!call":
         - fn
@@ -1303,9 +2402,51 @@ objects:
           - - count
             - "!ref": integer
         - "!call":
-            - text_repeat
-            - "!ref": text
-            - "!ref": count
+            - cond
+            - "!call":
+                - lt
+                - "!ref": count
+                - 0
+            - "!call":
+                - raise
+                - range
+                - "!call":
+                    - concat
+                    - "repeat count "
+                    - "!call":
+                        - str
+                        - "!ref": count
+                    - " is negative"
+            - "!call":
+                - eq
+                - "!ref": count
+                - 0
+            - ""
+            - "!call":
+                - let
+                - half:
+                    "!call":
+                      - repeat
+                      - "!ref": text
+                      - "!call":
+                          - div
+                          - "!ref": count
+                          - 2
+                - "!call":
+                    - concat
+                    - "!ref": half
+                    - "!ref": half
+                    - "!call":
+                        - if
+                        - "!call":
+                            - eq
+                            - "!call":
+                                - mod
+                                - "!ref": count
+                                - 2
+                            - 1
+                        - "!ref": text
+                        - ""
         - "!ref": string
     environment: []
     kind: function
@@ -1317,10 +2458,15 @@ objects:
       ref: object6
   object4:
     bindings:
-      quote:
+      join:
         code:
           path:
-            - quote
+            - join
+          source: "std:text"
+      split:
+        code:
+          path:
+            - split
           source: "std:text"
     code:
       "!call":
@@ -1332,28 +2478,12 @@ objects:
           - - to
             - "!ref": string
         - "!call":
-            - if
+            - join
             - "!call":
-                - eq
-                - "!call":
-                    - len
-                    - "!ref": from
-                - 0
-            - "!call":
-                - raise
-                - range
-                - replace pattern must not be empty
-            - "!call":
-                - regex_replace
-                - "!call":
-                    - quote
-                    - "!ref": from
+                - split
                 - "!ref": source
-                - "!call":
-                    - regex_replace
-                    - "[$]"
-                    - "!ref": to
-                    - "$$$$"
+                - "!ref": from
+            - "!ref": to
         - "!ref": string
     environment: []
     kind: function
@@ -1609,9 +2739,52 @@ objects:
                 - - separator
                   - "!ref": string
               - "!call":
-                  - text_join
-                  - "!ref": parts
-                  - "!ref": separator
+                  - let
+                  - count:
+                      "!call":
+                        - len
+                        - "!ref": parts
+                    middle:
+                      "!call":
+                        - div
+                        - "!call":
+                            - len
+                            - "!ref": parts
+                        - 2
+                  - "!call":
+                      - cond
+                      - "!call":
+                          - eq
+                          - "!ref": count
+                          - 0
+                      - ""
+                      - "!call":
+                          - eq
+                          - "!ref": count
+                          - 1
+                      - "!call":
+                          - get
+                          - "!ref": parts
+                          - 0
+                      - "!call":
+                          - concat
+                          - "!call":
+                              - join
+                              - "!call":
+                                  - slice
+                                  - "!ref": parts
+                                  - 0
+                                  - "!ref": middle
+                              - "!ref": separator
+                          - "!ref": separator
+                          - "!call":
+                              - join
+                              - "!call":
+                                  - slice
+                                  - "!ref": parts
+                                  - "!ref": middle
+                                  - "!ref": count
+                              - "!ref": separator
               - "!ref": string
           matches:
             "!call":
@@ -1686,9 +2859,51 @@ objects:
                 - - count
                   - "!ref": integer
               - "!call":
-                  - text_repeat
-                  - "!ref": text
-                  - "!ref": count
+                  - cond
+                  - "!call":
+                      - lt
+                      - "!ref": count
+                      - 0
+                  - "!call":
+                      - raise
+                      - range
+                      - "!call":
+                          - concat
+                          - "repeat count "
+                          - "!call":
+                              - str
+                              - "!ref": count
+                          - " is negative"
+                  - "!call":
+                      - eq
+                      - "!ref": count
+                      - 0
+                  - ""
+                  - "!call":
+                      - let
+                      - half:
+                          "!call":
+                            - repeat
+                            - "!ref": text
+                            - "!call":
+                                - div
+                                - "!ref": count
+                                - 2
+                      - "!call":
+                          - concat
+                          - "!ref": half
+                          - "!ref": half
+                          - "!call":
+                              - if
+                              - "!call":
+                                  - eq
+                                  - "!call":
+                                      - mod
+                                      - "!ref": count
+                                      - 2
+                                  - 1
+                              - "!ref": text
+                              - ""
               - "!ref": string
           replace:
             "!call":
@@ -1700,28 +2915,12 @@ objects:
                 - - to
                   - "!ref": string
               - "!call":
-                  - if
+                  - join
                   - "!call":
-                      - eq
-                      - "!call":
-                          - len
-                          - "!ref": from
-                      - 0
-                  - "!call":
-                      - raise
-                      - range
-                      - replace pattern must not be empty
-                  - "!call":
-                      - regex_replace
-                      - "!call":
-                          - quote
-                          - "!ref": from
+                      - split
                       - "!ref": source
-                      - "!call":
-                          - regex_replace
-                          - "[$]"
-                          - "!ref": to
-                          - "$$$$"
+                      - "!ref": from
+                  - "!ref": to
               - "!ref": string
           split:
             "!call":

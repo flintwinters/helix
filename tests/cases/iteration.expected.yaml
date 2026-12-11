@@ -21,11 +21,6 @@ objects:
     kind: program
     sources:
       - code:
-          done:
-            "!call":
-              - each
-              - "!ref": double
-              - "!ref": xs
           double:
             "!call":
               - fn
@@ -100,7 +95,6 @@ objects:
             - 6
         source: "<root>"
 root:
-  done: ~
   double:
     ref: object0
   doubled:

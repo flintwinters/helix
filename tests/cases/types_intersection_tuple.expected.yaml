@@ -111,26 +111,53 @@ objects:
             "!call":
               - list
               - "!call":
-                  - equivalent
+                  - and
                   - "!call":
-                      - union
-                      - integer
-                      - string
+                      - subtype
+                      - "!call":
+                          - union
+                          - integer
+                          - string
+                      - "!call":
+                          - union
+                          - string
+                          - integer
                   - "!call":
-                      - union
-                      - string
-                      - integer
+                      - subtype
+                      - "!call":
+                          - union
+                          - string
+                          - integer
+                      - "!call":
+                          - union
+                          - integer
+                          - string
               - "!call":
-                  - equivalent
+                  - and
                   - "!call":
-                      - intersection
+                      - subtype
+                      - "!call":
+                          - intersection
+                          - integer
+                          - any
                       - integer
-                      - any
-                  - integer
+                  - "!call":
+                      - subtype
+                      - integer
+                      - "!call":
+                          - intersection
+                          - integer
+                          - any
               - "!call":
-                  - equivalent
-                  - integer
-                  - float
+                  - and
+                  - "!call":
+                      - subtype
+                      - integer
+                      - float
+                  - "!call":
+                      - subtype
+                      - float
+                      - integer
               - "!call":
                   - eq
                   - "!call":

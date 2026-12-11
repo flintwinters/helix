@@ -285,9 +285,7 @@ def builtin_catalog(h):
     listing = h.helix("builtins", "--yaml")
     for command, name, expected in (
         ("builtins", "regex_find", {"whole": "<x>", "group": "x"}),
-        ("builtins", "csv_dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
         ("std", "csv.dump", {"csv": '"user,name",note\r\nAda,""\r\n'}),
-        ("builtins", "text_starts_with", {"match": True}),
         ("std", "list.take", {"items": ["a", "b"]}),
     ):
         report = h.helix(command, name, "--yaml")
@@ -297,13 +295,6 @@ def builtin_catalog(h):
         result = checked(h, example)
         assert all(result[key] == value for key, value in expected.items()), (name, result)
     assert listing.returncode == 0 and not listing.stderr, listing
-    prefix = checked(h, """start: !call [text_starts_with, abc, ab]
-short: !call [text_starts_with, 'éa', ab, 1]
-end: !call [text_starts_with, é, '', 1]
-past_end: !call [text_starts_with, é, '', 2]""")
-    assert prefix == {"start": True, "short": False, "end": True, "past_end": False}
-    negative = h.helix("run", "-", stdin="out: !call [text_starts_with, abc, a, -1]")
-    assert negative.returncode == 1 and yaml.safe_load(negative.stdout)["error"]["kind"] == "range"
     builtins = yaml.safe_load(listing.stdout)
     assert {"add", "get", "fn", "let", "raise"} <= {b["name"] for b in builtins}, builtins
     program = "\n".join(f"b{i}: !call [{b['name']}]" for i, b in enumerate(builtins))

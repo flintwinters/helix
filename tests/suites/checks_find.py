@@ -22,10 +22,10 @@ def check(ctx):
     # Text: exact names outrank substrings, every word must match, scope narrows.
     report = find(ctx, "split")
     equal("exact name ranks first", list(names(report)[0]), ["std:text", "split"])
-    assert (None, "text_repeat") in names(find(ctx, "padding"))
+    assert ("std:text", "repeat") in names(find(ctx, "padding"))
     prefixes = find(ctx, "prefix", "--examples")
-    assert {(None, "text_starts_with"), ("std:list", "take")} <= set(names(prefixes))
-    assert all(row["example"] for row in prefixes["results"] if row["name"] in {"text_starts_with", "take"})
+    assert ("std:list", "take") in names(prefixes)
+    assert all(row["example"] for row in prefixes["results"] if row["name"] == "take")
     csv = find(ctx, "write", "csv", "--in", "std", "--returns", "string", "--examples")
     equal("csv dump ranks first", list(names(csv)[0]), ["std:csv", "dump"])
     assert "codec.dump" in csv["results"][0]["example"]
@@ -33,7 +33,7 @@ def check(ctx):
     assert compact.returncode == 0 and "No full matches." in compact.stdout, compact
     assert "text.split(" in compact.stdout and "text: !call [import, 'std:text']" in compact.stdout, compact
     equal("compact keeps results", find(ctx, "split", "--compact")["results"], report["results"])
-    args = ("find", "csv_dump", "--limit", "1", "--examples")
+    args = ("find", "take", "--in", "list", "--limit", "1", "--examples")
     compact = ctx.helix(*args, "--compact")
     signatures = ctx.helix(*args, "--signatures-only")
     assert compact.returncode == signatures.returncode == 0
@@ -51,7 +51,9 @@ def check(ctx):
     split = next(row for row in strings["results"] if row["name"] == "split")
     equal("split signature", [split["params"], split["returns"]],
           [[{"name": "source", "type": "string"}, {"name": "separator", "type": "string"}], "list_of(string)"])
-    equal("three string parameters match no split", find(ctx, "--takes", "string", "--takes", "string", "--takes", "string", "--in", "text", "split")["total"], 0)
+    # `replace` documents that it follows split's rules, so only `split` itself must be filtered out.
+    three = find(ctx, "--takes", "string", "--takes", "string", "--takes", "string", "--in", "text", "split")
+    equal("three string parameters exclude split", ("std:text", "split") in names(three), False)
     wildcard = find(ctx, "--returns", "list_of(_)", "--in", "text")
     assert ("std:text", "split") in names(wildcard)
     assert find(ctx, "--arity", "2", "--in", "text")["results"]
@@ -59,7 +61,7 @@ def check(ctx):
 
     # Builtins carry written types too; `number` abbreviates union(integer, float) and unions match by alternative.
     each = find(ctx, "--takes", "list", "--takes", "function", "--in", "builtins")
-    assert {"map", "filter", "fold", "each"} <= {row["name"] for row in each["results"]}, names(each)
+    assert {"map", "filter", "fold"} <= {row["name"] for row in each["results"]}, names(each)
     arithmetic = find(ctx, "--takes", "integer", "--returns", "float", "--in", "builtins")
     assert {"add", "div"} <= {row["name"] for row in arithmetic["results"]} and "len" not in {row["name"] for row in arithmetic["results"]}
     assert find(ctx, "--takes", "any", "--in", "builtins")["results"], "`any` is matched as written"

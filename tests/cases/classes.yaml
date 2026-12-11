@@ -13,7 +13,7 @@ not_yet: !call
       - fn
       - [e]
       - !ref e
-parents_of: !call [parents, !ref web01]
+parents_of: !call [get, !ref web01, parents]
 port: !call [refine, !ref integer, !ref in_port]
 realized_twice: !call [eq, !call [realize, !ref web01], !ref web01]
 server: !call

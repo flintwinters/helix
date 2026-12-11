@@ -13,9 +13,6 @@ pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
         "len" => len(&args[0]),
         "concat" => concat(args),
         "text_split" => text_split(args),
-        "text_join" => text_join(args),
-        "text_repeat" => text_repeat(args),
-        "text_starts_with" => text_starts_with(args),
         "slice" => slice(args),
         "get" => get(args),
         "set" => set(args),
@@ -78,52 +75,6 @@ fn text_split(args: &[Value]) -> Result<Value, Fault> {
     Ok(Value::Array(fields.into()))
 }
 
-fn text_join(args: &[Value]) -> Result<Value, Fault> {
-    let Value::Array(parts) = &args[0] else {
-        return Err(Fault::expected(0, "list of strings", &args[0]));
-    };
-    let separator = string(args, 1)?;
-    let limit = crate::model::MAX_VALUE_SIZE;
-    let mut joined = String::new();
-    for (index, part) in parts.iter().enumerate() {
-        let Value::String(part) = part else {
-            return Err(Fault::expected(0, "list of strings", &args[0]));
-        };
-        let prefix = if index == 0 { "" } else { separator };
-        if joined.len() + prefix.len() + part.len() >= limit {
-            return Err(Fault::whole("limit", format!("value exceeds {limit} units")));
-        }
-        joined.push_str(prefix);
-        joined.push_str(part);
-    }
-    Ok(Value::String(joined))
-}
-
-fn text_repeat(args: &[Value]) -> Result<Value, Fault> {
-    let text = string(args, 0)?;
-    let count = index(args, 1)?;
-    let limit = crate::model::MAX_VALUE_SIZE;
-    if text.len().checked_mul(count).is_none_or(|size| size >= limit) {
-        return Err(Fault::whole("limit", format!("value exceeds {limit} units")));
-    }
-    Ok(Value::String(text.repeat(count)))
-}
-
-fn text_starts_with(args: &[Value]) -> Result<Value, Fault> {
-    let text = string(args, 0)?;
-    let prefix = string(args, 1)?;
-    let start = if args.len() == 3 { index(args, 2)? } else { 0 };
-    let tail = if text.is_ascii() {
-        text.get(start..)
-    } else {
-        text.char_indices().map(|(offset, _)| offset)
-            .chain(std::iter::once(text.len()))
-            .nth(start)
-            .map(|offset| &text[offset..])
-    };
-    Ok(Value::Boolean(tail.is_some_and(|tail| tail.starts_with(prefix))))
-}
-
 /// All arguments must be strings, or all lists.
 fn concat(args: &[Value]) -> Result<Value, Fault> {
     match &args[0] {
@@ -162,7 +113,7 @@ fn slice(args: &[Value]) -> Result<Value, Fault> {
             let hint = if start > end {
                 "the start index must be at or before the end index"
             } else if matches!(&args[0], Value::String(_)) {
-                "guard the range with len; to test a literal prefix at an offset use `!call [text_starts_with, text, prefix, start]`"
+                "guard the range with len; compare a prefix with `!call [eq, !call [slice, text, start, end], prefix]` after checking `len`"
             } else {
                 "guard the range with len; for up to n list elements use `helix std list.take`"
             };

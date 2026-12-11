@@ -30,7 +30,6 @@ impl Evaluator {
         } else {
             self.finish(match iteration.name.as_str() {
                 "fold" => iteration.state,
-                "each" => Value::Null,
                 _ => Value::Array(iteration.output.into()),
             });
         }

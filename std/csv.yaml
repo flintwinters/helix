@@ -1,10 +1,52 @@
 # Read or write comma-separated values (CSV), including quoted fields and CRLF row endings.
+# `dump` ends every row with CRLF and quotes a field when it is empty or holds a comma, quote,
+# CR or LF.
 dump: !call
   - fn
-  - [value]
-  - !call [csv_dump, !ref value]
+  - [[rows, !call [list_of, !call [list_of, !ref string]]]]
+  - !call
+      - text.join
+      - !call
+          - map
+          - !call
+              - fn
+              - [row]
+              - !call
+                  - if
+                  - !call [eq, !call [len, !ref row], 0]
+                  - !call [raise, type, CSV rows must contain at least one string field]
+                  - !call
+                      - concat
+                      - !call
+                          - text.join
+                          - !call
+                              - map
+                              - !call
+                                  - fn
+                                  - [field]
+                                  - !call
+                                      - if
+                                      - !call
+                                          - or
+                                          - !call [eq, !ref field, ""]
+                                          - !call [has, !ref field, ","]
+                                          - !call [has, !ref field, "\""]
+                                          - !call [has, !ref field, "\r"]
+                                          - !call [has, !ref field, "\n"]
+                                      - !call
+                                          - concat
+                                          - "\""
+                                          - !call [text.replace, !ref field, "\"", "\"\""]
+                                          - "\""
+                                      - !ref field
+                              - !ref row
+                          - ","
+                      - "\r\n"
+          - !ref rows
+      - ""
   - !ref string
 parse: !call
   - fn
   - [[source, !ref string]]
   - !call [csv_parse, !ref source]
+text: !call [import, "std:text"]

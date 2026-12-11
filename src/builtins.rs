@@ -39,7 +39,7 @@ pub(crate) fn prepare_policy(actor: &str, args: &[Value], pred: &mut Pred) -> Re
 /// Evaluator-owned forms. Exhaustive dispatch keeps registration and evaluation policy aligned.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Form {
-    Call, If, And, Or, Cond, Let, Fn, Map, Filter, Fold, Each, Until,
+    Call, If, And, Or, Cond, Let, Fn, Map, Filter, Fold, Until,
     Try, Finally, Refine, Import, TypeTime, Vm,
 }
 
@@ -137,7 +137,6 @@ const ACTORS: &[Descriptor] = &[
     actor("json_parse", "text", "string -> any", "strict JSON text to a value", Evaluation::Data),
     actor("json_dump", "value", "any -> string", "a value to JSON text", Evaluation::Data),
     actor("csv_parse", "text", "string -> list", "strict CSV text to a list of rows", Evaluation::Data),
-    actor("csv_dump", "rows", "list -> string", "write CSV from a list of string rows, including headers, field quoting and CRLF row endings", Evaluation::Data),
     actor("add", "a, b, more...", "number, number, number... -> number", "sum, folded left; int + int stays int, any float makes a float", Evaluation::Number),
     actor("mul", "a, b, more...", "number, number, number... -> number", "product, folded left", Evaluation::Number),
     actor("sub", "a, b", "number, number -> number", "a minus b", Evaluation::Number),
@@ -161,7 +160,6 @@ const ACTORS: &[Descriptor] = &[
     actor("map", "f, list", "function, list -> list", "list of f(item) for each item", Evaluation::Form(Form::Map)),
     actor("filter", "f, list", "function, list -> list", "items for which f(item) is true", Evaluation::Form(Form::Filter)),
     actor("fold", "f, init, list", "function, any, list -> any", "left fold: f(accumulator, item) from init", Evaluation::Form(Form::Fold)),
-    actor("each", "f, list", "function, list -> null", "call f(item) for each item in order, for effects; returns null", Evaluation::Form(Form::Each)),
     actor("until", "done, step, init", "function, function, any -> any", "repeat state = step(state) until done(state); at most 100000 steps", Evaluation::Form(Form::Until)),
     actor("len", "x", "union(string, list, map) -> integer", "length of a string, list or map", Evaluation::Collection),
     actor("concat", "a, b, more...", "union(string, list), union(string, list), union(string, list)... -> union(string, list)", "join strings or concatenate lists by merging their elements into one list", Evaluation::Collection),
@@ -175,9 +173,6 @@ const ACTORS: &[Descriptor] = &[
     actor("yaml_parse", "text", "string -> any", "strict YAML text to a value", Evaluation::Data),
     actor("yaml_dump", "value", "any -> string", "a value to YAML text", Evaluation::Data),
     actor("text_split", "source, separator", "string, string -> list_of(string)", "split text into fields or lines by a literal separator, preserving empty fields; also std:text.split", Evaluation::Collection),
-    actor("text_join", "parts, separator", "list_of(string), string -> string", "join strings with a literal separator; also std:text.join", Evaluation::Collection),
-    actor("text_repeat", "text, count", "string, integer -> string", "repeat a string count times for padding or separators; zero yields empty text", Evaluation::Collection),
-    actor("text_starts_with", "text, prefix[, start]", "string, string, integer -> boolean", "test a literal text prefix at character offset start (default zero), including short lookahead near the end", Evaluation::Collection),
     actor("str", "scalar", "union(string, number, boolean, null) -> string", "text of a string, number, boolean or null", Evaluation::Text),
     actor("int", "x", "union(number, string) -> integer", "integer from a number (truncating) or numeric string", Evaluation::Number),
     actor("float", "x", "union(number, string) -> float", "float from a number or numeric string", Evaluation::Number),
@@ -205,13 +200,11 @@ const ACTORS: &[Descriptor] = &[
     actor("violations", "value, type", "any, type -> list", "every nested violation of type by value", Evaluation::Typing),
     actor("expect", "value, type", "any, type -> any", "value if it fits type, else a structured type error", Evaluation::Typing),
     actor("subtype", "a, b", "type, type -> boolean", "whether type a is provably below type b", Evaluation::Typing),
-    actor("equivalent", "a, b", "type, type -> boolean", "whether two types are provably mutual subtypes", Evaluation::Typing),
     actor("secret", "ref", "string -> any", "an opaque secret handle; secret-typed fields accept only these", Evaluation::Policy("type_descriptor")),
     actor("class", "name, record_type[, values]", "string, type, map -> type", "declare a class from a record type and fixed values", Evaluation::Typing),
     actor("extend", "name, parents, own_record, values", "string, list, type, map -> type", "child class with parents, its own fields and values", Evaluation::Typing),
     actor("inherit", "name, parents, values", "string, list, map -> type", "realized child class of parents with values", Evaluation::Typing),
     actor("realize", "class", "type -> type", "fill defaults, check values and constraints, mark concrete", Evaluation::Typing),
-    actor("parents", "class", "type -> list", "immediate parent names in declaration order", Evaluation::Typing),
     actor("open_fields", "class", "type -> list", "required fields that still need values", Evaluation::Typing),
     actor("constrain", "class, predicate", "type, function -> type", "class with a whole-record predicate added", Evaluation::Typing),
     actor("drift", "class, actual", "type, map -> map", "`{missing, changed, extra}` between configured and observed values", Evaluation::Policy("convergence")),

@@ -6,6 +6,14 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
+- Removed builtins `each`, `equivalent`, `parents` and `text_starts_with`: use
+  `map`, `subtype` in both directions, `!call [get, class, parents]` and `slice`
+  with `eq`. `text_join`, `text_repeat` and `csv_dump` moved into `std:text.join`,
+  `std:text.repeat` and `std:csv.dump`, written in Helix; `std:text.replace` is now
+  `join(split(...))`, so it no longer needs the `regex` feature and its `from`
+  follows `split`'s 1–1024 character rule. Snapshots holding an `each`
+  continuation are refused as an unknown actor.
+
 - Executable snapshots are version 5: version 3 adds error hints, version 4 drops
   slash-joined error `path` strings and version 5 shares lazy data bindings within
   their activation. Versions 1–4 migrate on restore and are pinned by checkpoints

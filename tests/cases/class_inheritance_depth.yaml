@@ -11,7 +11,7 @@ deep_missing_leaf: !call
       - fn
       - [e]
       - !call [get, !ref e, data]
-deep_parents: !call [parents, !ref deep]
+deep_parents: !call [get, !ref deep, parents]
 deep_source: !call
   - map
   - !call

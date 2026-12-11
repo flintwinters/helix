@@ -81,8 +81,9 @@ objects:
                   - "!ref": e
           parents_of:
             "!call":
-              - parents
+              - get
               - "!ref": web01
+              - parents
           port:
             "!call":
               - refine

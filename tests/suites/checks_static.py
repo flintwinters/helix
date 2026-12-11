@@ -823,7 +823,6 @@ def verify_complete(ctx):
     f = {'!ref': 'f'}
     forms = [(['call', f, 1], function_of(['integer'], 'integer'), ['/!call/2']),
              (['fold', f, 0, xs], function_of(['integer', 'integer'], 'integer'), ['/!call/2/!call/1']),
-             (['each', f, xs], function_of(['integer'], 'null'), ['/!call/2/!call/1']),
              (['until', {'!call': ['fn', [['x', 'integer']], True, 'boolean']}, f, 0],
               function_of(['integer'], 'integer'), ['/!call/2/!call/1', '/!call/2/!call/2']),
              (['try', 1, f], function_of(['map'], 'integer'), ['/!call/2/!call/2'])]

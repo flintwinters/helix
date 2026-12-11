@@ -368,7 +368,7 @@ Complete (`types_bottom`, `types_intersection_tuple`, `types_function_signatures
 fixed-length tuples; typed map keys; `function_of` with contravariant
 parameters and covariant results; `pure_function_of` and static purity of code
 reachable from `type_time`; guarded named recursion through an explicit
-`rec`/`var` binder; `subtype` and `equivalent` (mutual subtyping) kept separate
+`rec`/`var` binder; `subtype` (mutual subtyping for equivalence) kept separate
 from structural `eq`; inherited class constraints combined by intersection;
 default selection kept separate from membership.
 

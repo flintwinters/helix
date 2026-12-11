@@ -55,11 +55,6 @@ pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Valu
             Err(Fault { hint: None, cause: None, kind: "type".into(), message, arg: Some(0), data: Some(data) })
         }
         "subtype" => Ok(Value::Boolean(subtype(&type_arg(args, 0)?, &type_arg(args, 1)?, pred))),
-        // Mutual subtyping: exactly as strong as `subtype`, so `false` also means unproved.
-        "equivalent" => {
-            let (a, b) = (type_arg(args, 0)?, type_arg(args, 1)?);
-            Ok(Value::Boolean(subtype(&a, &b, pred) && subtype(&b, &a, pred)))
-        }
         _ => unreachable!("`{actor}` is not a type builtin"),
     }
 }
@@ -83,7 +78,7 @@ fn predicate_fault(found: &[Violation], arg: usize) -> Result<(), Fault> {
 }
 
 /// `fields` / `parents` of a record or class type, as the data it was declared with.
-pub(super) fn reflect(ty: &Value, member_name: &str) -> Result<Value, Fault> {
+fn reflect(ty: &Value, member_name: &str) -> Result<Value, Fault> {
     match ty {
         Value::Hash(map) if matches!(text(map, "type"), Some("record" | "class")) => map.get(&s(member_name)).cloned().ok_or_else(|| Fault::at(0, "type", format!("this type has no `{member_name}`"))),
         other => Err(Fault::expected(0, "a record or class type", other)),

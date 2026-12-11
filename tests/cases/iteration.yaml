@@ -1,5 +1,4 @@
 # Helix explicit syntax; migrated from legacy source.
-done: !call [each, !ref double, !ref xs]
 double: !call
   - fn
   - ["n"]

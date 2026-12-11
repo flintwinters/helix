@@ -27,7 +27,7 @@ pub(crate) enum Effects {
 /// Builtins that call a function operand, by operand position.
 fn callees(name: &str) -> &'static [usize] {
     match name {
-        "map" | "filter" | "fold" | "each" | "call" => &[1],
+        "map" | "filter" | "fold" | "call" => &[1],
         "until" => &[1, 2],
         "try" => &[2],
         _ => &[],

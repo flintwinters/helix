@@ -72,38 +72,3 @@ pub(super) fn parse(text: &str) -> Result<Value, Fault> {
     Ok(Value::Array(rows.into()))
 }
 
-pub(super) fn dump(value: &Value) -> Result<String, Fault> {
-    let Value::Array(rows) = value else {
-        return Err(Fault::expected(0, "list of CSV rows", value));
-    };
-    let mut output = String::new();
-    for row in rows {
-        let Value::Array(fields) = row else {
-            return Err(Fault::expected(0, "list of CSV rows", row));
-        };
-        if fields.is_empty() {
-            return Err(Fault::at(
-                0,
-                "type",
-                "CSV rows must contain at least one string field".into(),
-            ));
-        }
-        for (index, field) in fields.iter().enumerate() {
-            let Value::String(text) = field else {
-                return Err(Fault::expected(0, "string CSV field", field));
-            };
-            if index != 0 {
-                output.push(',');
-            }
-            if text.contains([',', '"', '\r', '\n']) || text.is_empty() {
-                output.push('"');
-                output.push_str(&text.replace('"', "\"\""));
-                output.push('"');
-            } else {
-                output.push_str(text);
-            }
-        }
-        output.push_str("\r\n");
-    }
-    Ok(output)
-}

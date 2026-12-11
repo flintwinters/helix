@@ -24,4 +24,4 @@ invalid: !call
       - [e]
       - !ref e
 open: !call [open_fields, !ref child]
-parents_of: !call [parents, !ref child]
+parents_of: !call [get, !ref child, parents]

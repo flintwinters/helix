@@ -20,7 +20,6 @@ pub(super) fn apply(actor: &str, value: &Value) -> Result<Value, Fault> {
                     .map_err(|message| Fault::at(0, "type", message.into()))
             }
         }
-        "csv_dump" => csv::dump(value).map(Value::String),
         _ => {
             let Value::String(text) = value else {
                 return Err(Fault::expected(0, "string", value));

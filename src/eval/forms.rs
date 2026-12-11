@@ -99,7 +99,7 @@ impl Evaluator {
             Form::Vm => {
                 self.form_values(id, name.into(), args, Vec::new(), 0)?;
             }
-            Form::Call | Form::Map | Form::Filter | Form::Each | Form::Fold | Form::Until => {
+            Form::Call | Form::Map | Form::Filter | Form::Fold | Form::Until => {
                 self.form_values(id, name.into(), args, Vec::new(), 0)?
             }
         }
