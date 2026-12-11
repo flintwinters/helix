@@ -27,22 +27,11 @@ completed element does *not* establish stays written here.
 **Direction:** follow the north star through first-class types, pure
 resolution and validation, and caller-authorized effects.
 
-**Status:** sections 0–7 are complete within stated bounds:
-core language, bounded reversible machines, host adapters, CLI/editor tooling
-and runtime trust contracts. Versioned snapshots restore execution;
-caller-owned journals refuse uncertain effect replay. Qualified workloads: Docker
-nginx locally and over SSH with controller-death recovery (historical qualification;
-current-source requalification is open); typed Debian resources
-(`std:linux`) including two mutually configuring container peers; typed Ubuntu
-facts. The type algebra has intersections, tuples, typed map keys, function
-signatures, purity contracts and named recursive types, with a bounded static
-checker that infers within a documented fragment and a fail-closed strict scalar
-mode. Bounded evidence includes checked transformation receipts (`std:transform`),
-replayable subtype derivations (`std:proof`) and exhaustive finite-domain checks.
-None of this establishes
-general machine application, a real playbook migration, secret-safe arbitrary
-data, remote fencing, fleet recovery, independently distributed reversibility,
-formal type-system proofs or daily-driver adoption.
+**Status:** sections 0–7 are complete within their stated runtime bounds.
+Qualified workloads and their limits are in section 11. Type evidence remains
+bounded (section 8). This does not establish general machine application, a real
+playbook migration, secret-safe arbitrary data, remote fencing, fleet recovery,
+independently distributed reversibility, formal type-system proofs or adoption.
 
 **Current focus:** the "Current big tasks" in [AGENTS.md](AGENTS.md) are the live
 list. First-class errors and recovery are part of the execution model (sections
@@ -85,34 +74,16 @@ dispatch and arbitrary effect replies. `PromisedSystem` composes promised
 participants through atomic `peer_send`/`peer_receive` rendezvous in one
 checkpoint; **the complete system is the restoration boundary**.
 
-Completed, with evidence in `snapshots`, `library`, `execution`, `memory` and the
-`promises`/`yaml_model` goldens:
-
-- Explicit `snapshot`/`restore` continue complete bounded execution in fresh
-  processes, from the checkpoint and a compatible runtime alone (original source
-  and imports deleted). The current format (version 5) is written as canonical block YAML and
-  JSON checkpoints still load; versions 1–4 migrate explicitly (error hints at
-  3, slash error paths dropped at 4, shared lazy bindings at 5), each pinned by a
-  checkpoint from its historical runtime. Unsupported versions and documents using
-  fields or continuations newer than their version are rejected. Future incompatible changes need a migration or
-  documented rejection, and must extend the committed fixtures.
-- All five statuses (`ready`, `running`, `finished`, `error`, `signaled`)
-  round-trip. Positions persist as source-qualified root-relative paths; object
-  names preserve sharing within one checkpoint, not global identity.
-- Save/resume at every transition equals uninterrupted execution for the bounded
-  nested-call, iteration, annotation, refinement, handler and child-machine programs.
-- Editing a suspended live parameter resumes to a different result. Pure
-  continuation replay is deterministic; future effect replies are external inputs.
-- Joint promised systems keep exact delivery receipts, idempotent duplicates and
-  both participants on failed delivery.
-- `std:transform.strengthen` adds a promise to a retained machine through `mixin`
-  admission; transformation receipts bind one reviewed transition, not history
-  (`transform_checks`).
-- Latest evaluated-value evidence carries producing paths/spans in bounded,
-  explicitly truncated summaries. This is not a per-invocation trace.
-- Canonical key order, byte-stable zero-step restoration and bounded transition diffs.
-- YAML boundaries: bounded acyclic aliases and standard tags supported; cyclic
-  aliases, unknown custom tags and non-string keys rejected.
+Evidence: `snapshots`, `library`, `execution`, `memory` and the
+`promises`/`yaml_model` goldens. Versioned snapshots restore bounded execution in
+fresh processes without source or imports, including all machine statuses and
+shared bindings. Historical versions have migration fixtures; incompatible
+changes require migration or documented rejection and updated fixtures.
+Save/resume at every transition is compared with uninterrupted execution.
+Joint systems retain delivery receipts and participants on failed delivery;
+transformation receipts bind one transition, not history. Provenance is bounded,
+not a per-invocation trace. YAML boundaries and serialization contracts are
+documented in `LANGUAGE.md` and `HOST.md`.
 
 Standing decisions:
 
@@ -326,40 +297,15 @@ web01: !call [inherit, !call [server, !ref has_ssh], {hostname: web01, packages:
 
 ### Declarative and first-class types — complete within documented bounds
 
-`LANGUAGE.md` owns the rules; `type_algebra`, `type_time`, `static`,
-`execution`, `errors` and the `types_*` goldens own the evidence.
+`LANGUAGE.md` owns the type and type-time contracts; `type_algebra`, `type_time`,
+`static`, `execution`, `errors` and the `types_*` goldens supply evidence.
+Types are ordinary values, and type-time evaluation is pure and bounded.
+Inspection is not executable restoration, and saved evidence may be truncated.
 
-- Types are plain YAML source nodes: scalars, `any`, lists, maps, closed records
-  (required/optional/defaulted fields), unions, enums, literals and stackable
-  refinements whose predicates are ordinary `fn`s. Declarations are
-  order-independent; malformed declarations blame the declaration.
-- Opt-in annotations on values and `fn` parameters/results. A mismatch is a
-  structured `type` error with expected label, actual value and inner path.
-  Unannotated programs keep their semantics.
-- Every violation of one value is collected in one pass, in a documented stable order.
-- Types are values: bound, passed, returned, stored, compared with `eq`. Type
-  constructors are ordinary functions. Reflection reads fields, defaults and
-  parents as data, and reflected types re-read as the same type.
-- Type time is ordinary evaluation under a pure, bounded contract. An attempted
-  effect is a structured error; closed regions preflight before the first
-  run-time step; recorded `type_time_inputs` name run-time values read.
-
-Bounds: records are closed. Saved annotation evidence is bounded and may be
-truncated. Inspection is not executable restoration. Regions inside `try`, the
-function given to `vm`, an unreached function or reading a parameter keep ordinary order.
-
-### Static checking and inference — complete within the documented fragment
-
-`helix check` verifies a stated static fragment without executing
-(`LANGUAGE.md`, "Static fragment, inference scope and guarantees"; `static`):
-annotated function bodies, both conditional branches, and inferred expression,
-binding and unannotated function-result types. It reuses the authoritative
-subtype rules instead of a competing semantics. Encountered unresolved obligations
-are reported `unchecked`, with analysis-budget exhaustion reported separately;
-not every unsupported call or expression creates an obligation. A clean ordinary
-report does not establish coverage or successful execution, and `type_time` does
-not prove unexecuted code safe. The fail-closed strict scalar fragment states a
-narrower source-local claim and rejects unsupported reachable dependencies.
+`helix check` analyzes a documented fragment without executing. Unresolved
+obligations and exhausted budgets are explicit; a clean ordinary report does not
+prove coverage or successful execution. Strict scalar checking makes a narrower,
+fail-closed claim. Neither checking nor type time proves unexecuted code safe.
 
 ### Expanding the type algebra
 
@@ -367,16 +313,9 @@ State the meaning of each operation before choosing its syntax. Membership,
 subtyping and equivalence are different questions. Every new former must compose
 with existing types, reflection, diagnostics and the YAML round trip.
 
-Complete (`types_bottom`, `types_intersection_tuple`, `types_function_signatures`,
-`types_function_purity`, `types_recursive`, `type_laws` in `type_algebra`): top
-`any` and bottom `never`; intersections with exact rules for
-`T <: intersection` and `union <: T` and a sound-only `intersection <: T`;
-fixed-length tuples; typed map keys; `function_of` with contravariant
-parameters and covariant results; `pure_function_of` and static purity of code
-reachable from `type_time`; guarded named recursion through an explicit
-`rec`/`var` binder; `subtype` (mutual subtyping for equivalence) kept separate
-from structural `eq`; inherited class constraints combined by intersection;
-default selection kept separate from membership.
+The implemented algebra and its bounds are specified in `LANGUAGE.md`, with
+`type_algebra` and `types_*` golden evidence. Membership, subtyping, equivalence
+and structural equality remain distinct.
 
 - [ ] Difference, complement and negation, only within a defined universe and a
   documented decidable fragment
@@ -438,16 +377,9 @@ nothing open. Classes are small and combined freely rather than arranged in a
 deep tree. The merge rules are the heart: few, written down, deterministic, and
 they refuse to guess. An unresolved ambiguity is an error, never a quiet winner.
 
-Complete (`LANGUAGE.md#classes-machines-and-drift`; `class_*`,
-`types_class_membership`, `classes`, `dogfood_class_conflict*` goldens):
-fixed/defaulted/open fields and whole-record constraints; single, multiple,
-diamond and deep inheritance; structural membership (parents drive composition
-and provenance, not nominal identity); agreement-or-explicit-resolution merges;
-child values override parent defaults and differing parent defaults conflict;
-whole-value collection replacement with explicit `concat`/`std:map.merge`;
-parent order never changes the result; every parent constraint holds on the
-realized result; all missing fields listed at once with the demanding class;
-provenance queryable as data; parametric classes as ordinary type-checked `fn`s.
+The implemented merge, membership and provenance contracts are in
+[LANGUAGE.md](LANGUAGE.md#classes-machines-and-drift), with `class_*`,
+`types_class_membership`, `classes` and `dogfood_class_conflict*` evidence.
 
 - [ ] A class is a type value: everything under first-class types applies to it
 - [ ] The inherited result emits as a plain flattened type that reads as hand-written
@@ -524,69 +456,16 @@ resolved only while dispatching a consuming effect (`secret_effects`,
 
 ## 9. Dogfooding milestones
 
-Real programs, grouped by what unlocks them. Each is a checkbox only when I
-actually use it, not when it merely could work. Golden coverage is evidence of
-executable examples, not adoption. Write down what was awkward: that friction is
-the real roadmap, but not every awkward expression is a feature obligation.
+Executable examples and goldens do not establish adoption. Record actual use,
+friction and fallbacks; admit improvements through section 12. The defining
+workload is the selected real playbook migration, not an accumulation of examples.
 
-### With the pure core
-- [ ] Classic small problems in real use (executable: `dogfood_classics`)
-- [ ] A 100+ line program written without fighting the language (executable: `dogfood_work_queue`)
-- [ ] One real data-reshaping task: paste YAML in, compute a report, use the emitted `root`
-- [ ] Review a real change from a configuration diff report (executable: `dogfood_config_diff`)
-- [ ] Fix real inventory data from a validation report (executable: `dogfood_project_inventory`)
-- [ ] Order a small set of real tasks, recovering from missing and cyclic dependencies (executable: `dogfood_dependency_order`)
-- [ ] Correct real inventories or expense lists from reconciliation findings (executable: `dogfood_expense_reconciliation`)
-- [ ] Turn friction from actual programs into one concrete improvement or a recorded deferral
-
-Recorded friction: tokenization folds over character slices; nested changes
-report at the top-level key; immutable removals and insertion sort copy
-quadratically; currency units and matching keys are user conventions; lazy
-bindings need assertions in the result dependency chain. `dogfood_errors*`
-covers validation, recovery, retry histories, cause wrapping and cleanup without
-establishing external retry or resource-management guarantees.
-
-### With suspend/resume (section 2)
-- [ ] A long computation stopped midway, its state read in `git diff`, resumed to the same result
-- [ ] Resume a run that stopped on an error after fixing its cause by hand, without redoing preceding work
-- Executable in `snapshots`: live-parameter repair, stopping inside nested calls
-  and iteration, relocation without source, and diffing two retained branches.
-
-### With effects and imports (sections 3–5)
-- [ ] Replace one small shell script with Helix
-- [ ] A config-transform pipeline (read YAML in, compute, write YAML out)
-- [ ] Audit real project files for broken local links and repair them from the report
-- [ ] Turn a real CSV export into a summary used in a recurring report
-- [ ] Generate a changelog draft from git history, source commits retained in the saved state
-- [ ] Call a paginated HTTP API, save progress between pages, resume after a failed request
-- [ ] A batch file transformation with preview, explicit apply and an undo manifest
-- [ ] Share one imported helper between two real scripts
-- [ ] Recover a failed external-command workflow without repeating completed steps
-- [ ] A task runner for this repo (`./manage.py` logic expressed in Helix)
-- [ ] A long-running workflow that suspends on an external event and resumes days later
-- [ ] A program that inspects and edits another Helix program's saved state
-- [ ] Helix running its own test suite
-
-### With daily tooling and trust (sections 6–7)
-- [ ] Diagnose a real failed script from its saved state and turn it into a regression case
-- [ ] Run an unfamiliar program with restricted permissions, granting only what it needs
-- [ ] Upgrade Helix and resume a state saved by the previous version
-- [ ] Someone else installs Helix, runs and adapts a script using only the documentation
-
-### With types and machine configs (section 8)
-- [x] Declared types replace hand-rolled checks (`dogfood_project_inventory`);
-  a type-returning function removes real duplication (`dogfood_derived_changes`);
-  a deliberate parent conflict is fixed from the error alone (`dogfood_class_conflict*`)
-- [ ] Model my own machines as types: a laptop and a server sharing abstract classes
-- [ ] Review a config change as a `git diff` of the resolved type before anything is applied
-- [ ] Manage one real piece of one real machine from its Helix type for a month
-- [ ] Rebuild a machine, or bring up a second one, from its type alone; record everything done by hand
-
-### The bar
-- [ ] A week where I reach for Helix first without thinking about it
-- [ ] Three recurring personal or repo workflows stay in Helix for a month; record each fallback and its reason
-
----
+Open adoption evidence includes real use of data transformations and diagnostics;
+inspecting, editing and resuming retained state; using restricted permissions and
+upgrading across snapshots; independent installation and adaptation; and reviewing
+and managing real machine configuration. The longer-term bar is a week reaching
+for Helix first and three recurring personal or repository workflows maintained
+for a month, with fallbacks recorded.
 
 ## 10. Super dogfood
 
@@ -599,64 +478,15 @@ are candidates, not architectural obligations. Success is useful responsibility 
 language feedback, not code volume. Preserve an independent build bootstrap and
 independent host failure detection.
 
-Complete, each with a production caller and its replaced Rust policy removed:
-`std:math`, `std:list` (including the former `duplicates` builtin), `std:map`, `std:text`, `std:group`, `std:diff`,
-`std:validation`, `std:dependency`, `std:type_descriptor` (descriptor assembly),
-`std:convergence` (drift/plan policy), and test policy (`std:test`,
-`std:fuzz.plan`, general `std:test` assertions and reports composed for golden
-checks, and `tooling/test_policy.yaml` driving `./manage.py test` selection,
-ordering, reruns and reports). Python captures executions, validates terminal
-states, supervises ordinary-root replay and writes explicitly blessed expectations
-after checks pass; CI never blesses. It consumes Helix check reports without
-reimplementing their comparisons. Independent harness fault injection detects
-invalid output, nondeterminism, mismatches and failed replay. Python also validates
-suite-policy consistency and authority and detects interpreter failures. Immutable copying costs are quadratic in places and
-documented in `LIBRARY.md`; these modules suit small inputs.
+Existing dogfood responsibilities and their contracts are discoverable in
+`LIBRARY.md` and the test evidence. Host code retains build bootstrap, authority,
+process supervision and independent failure detection. Type checking and class
+realization remain deferred for migration until a measured caller justifies it.
 
-Deferred by section 12's boundary audit: moving the type checker or class
-realization into Helix. Both need shared validation, predicate scheduling,
-resource bounds and source blame; moving only assembly adds cross-language
-sequencing. Reconsider only against a measured failing caller.
-
-- [ ] Formatting/inspection policy in Helix, only if it improves on `src/emit.rs`:
-  needs lossless scalar/source reflection, escaping support and a bootstrap
-  output path that does not recurse into the formatter
-- [ ] Helix graph passes for a concrete static-analysis workload; the Rust checker
-  stays until a replacement shows a benefit. The `static` suite already checks
-  production `std/` and `tooling/` sources and keeps unresolved obligations explicit
-- [ ] Further test/task feedback improvements against a measured target; filesystem
-  discovery, process supervision and build/lint invocation stay host-owned
-
-Python-to-Helix candidates (surveyed 2026-12-09; unverified leads, each subject to
-the migration bar and section 12 admission). Python keeps capture, host authority
-and bootstrap; only pure policy moves:
-- [ ] Remaining suitable suite assertions compared in Helix with `std:test`
-  instead of Python `assert`; equality comparisons in parts of `checks_find.py`,
-  `checks_inspection.py` and `checks_interactive.py` already use the helper
-  (`tests/suites/checks_static.py`, `checks_inspection.py`, `checks_find.py`,
-  `checks_interactive.py`, `test_reports.py`, `test_orchestration.py`, `golden.py`;
-  `tooling/test_checks.py` is the working pattern, recorded in `DEBT.md`). Checks of
-  Python-side facts (`git ls-files`, PyYAML node positions) stay Python
-- [ ] `tooling/coverage.py` summary and ranking as a Helix reduction over captured
-  per-file records; benchmark first, since grouping and sorting copy quadratically
-- [ ] `tooling/agent_bench.py` grouping, sums and pass rates in Helix; Wilson
-  intervals need `sqrt`, which has no builtin (new builtins need human confirmation)
-- [ ] Record projection in `tooling/agent_review.py`; HTML/gzip output stays Python
-- [ ] `tooling/usage_log.py` `report()` through `std:sqlite`; the append path
-  already runs in `tooling/usage_log.yaml`
-- [ ] Lower confidence: `tooling/runtime_prune.py` selection policy (needs mtime/uid
-  and the clock passed as observations; deletion stays host-owned) and
-  `tooling/source_format.py` status classification
-
-Deliberately not candidates: `tooling/agent_tasks/*.py` (independent oracles; porting
-makes the benchmark circular), `tests/fixtures/*/host.py` and supervisors, build
-and bootstrap code, `tooling/test_policy.py` validators (independent host checks),
-and `editor/web/workbook.py` merging (`std:yaml.dump` drops comments).
-
-Recorded friction: output-map fields shadow same-named enclosing bindings; distinct
-names and `dict` address it without new evaluation rules. Lazy data bindings
-repeating work in callbacks is resolved: bindings are shared within their
-activation (snapshot version 5).
+Candidate migrations include formatting, static analysis and pure test or tooling
+policy. Each needs a concrete benefit and must preserve independent oracles;
+quadratic immutable copying can limit realistic input sizes. These are leads, not
+commitments.
 
 **Migration bar:** move one complete responsibility at a time. The Helix module
 becomes authoritative, production callers use it, and the replaced host policy
@@ -889,47 +719,16 @@ when they obstruct that simpler design.
 
 ### Decisions from the completed nginx consolidation
 
-The first defining workload (Docker nginx) and its consolidation audit are
-complete. The reference manuals and suites keep the detail; these decisions stand:
+The Docker nginx workload and consolidation audit are complete within the
+qualification bounds in section 11. Contracts belong in `LANGUAGE.md`,
+`LIBRARY.md` and `HOST.md`; the audit's history belongs in Git. Membership,
+realization, subtyping and convergence remain distinct, as do provider lifecycle
+and orchestration. Independent observations establish application outcomes.
 
-- Desired-state policy lives in `std:nginx`, provider lifecycle in
-  `std:provider`, dependency scheduling in `std:orchestration`. Planning
-  (`std:diff`, `std:convergence`) and type membership answer different questions
-  and stay separate.
-- `type_time` and preflight are one evaluation contract over the same pure
-  engine ([phase contract](LANGUAGE.md#type-time-evaluation)); linked file and
-  embedded modules evaluate through it.
-- Membership, realization, subtyping and drift/convergence are genuinely
-  different questions sharing one field checker and predicate engine
-  ([boundaries](LANGUAGE.md#classes-machines-and-drift)). Full algebra
-  completeness, certification of edited descriptors and empty-plan equivalence
-  to membership remain unresolved promises.
-- Runtime keeps scheduling, laziness, captures, representation access, numeric
-  operations, format grammars, the shared type/field parser and conservative
-  proofs. Libraries own collection, testing, descriptor-assembly and
-  configuration policy. The unused `closure` builtin is removed: `let` plus `fn`
-  covers it.
-- Provider review compares canonical data encodings. Activation claims require
-  fresh observations and exact responses. Atomic file replacement is partial
-  progress, not rollback.
-- Core semantics, library contracts and host operation live in `LANGUAGE.md`,
-  `LIBRARY.md` and `HOST.md` with one authoritative description per contract; a
-  basic program requires no provider or retry knowledge.
-- No syntax expansion is justified by the readability review. Retained friction:
-  lexical fields can shadow outer names, YAML call wrappers are verbose,
-  callback argument orders differ, and review/phase/effect metadata needs
-  careful reading.
-- No performance claim: repeated descriptor construction keeps growing-map
-  copying costs and exact review adds bounded encoding work. Optimization needs
-  measurements of actual callers.
-
-- [ ] Migrate `std:nginx` onto the shared `std:helper` framing that `std:linux`
-  already uses. Its goldens and qualification digests are pinned, so this is a
-  deliberate consolidation with requalification, not incidental cleanup.
-  Code and goldens are migrated (stdin framing via `std:helper`); the SSH suite
-  passed after the migration, but the committed Docker and SSH qualification
-  records still need updating with complete current-source runs. The local
-  `invalid_config` scenario passed; it is not a full local qualification.
+- [ ] Requalify the migrated `std:nginx` helper framing with complete
+  current-source Docker and SSH runs and update the committed qualification
+  records. The SSH suite and local `invalid_config` scenario passed, but do not
+  constitute complete current-source qualification.
 
 ---
 
