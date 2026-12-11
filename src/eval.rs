@@ -137,8 +137,12 @@ impl Evaluator {
         }
         self.answer = Some(Err(error));
     }
+    /// The next transition advances a child machine, held as the current result.
+    pub fn awaits_child(&self) -> bool {
+        matches!(self.requests.last(), Some(Request::AdvanceChild))
+    }
     pub fn take_child(&mut self) -> Option<Vm> {
-        if !matches!(self.requests.last(), Some(Request::AdvanceChild)) {
+        if !self.awaits_child() {
             return None;
         }
         self.requests.pop();
