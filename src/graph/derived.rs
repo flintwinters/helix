@@ -36,6 +36,7 @@ pub(crate) struct Tables {
     ancestors: Vec<OnceLock<Box<[NodeId]>>>,
     /// Mapping values by key, so name lookup does not scan the mapping.
     entries: Vec<OnceLock<HashMap<String, NodeId>>>,
+    lowerable: Vec<OnceLock<bool>>,
 }
 
 /// Lazily built per graph; reset by every mutation. Clones start empty; equality and debug
@@ -77,6 +78,7 @@ impl Graph {
             parameters: cells(self.nodes.len()),
             ancestors: cells(self.nodes.len()),
             entries: cells(self.nodes.len()),
+            lowerable: cells(self.nodes.len()),
         })
     }
 
@@ -123,6 +125,11 @@ impl Graph {
             .get_or_init(|| entries.iter().cloned().collect())
             .get(key)
             .copied()
+    }
+
+    /// `compute`d once: whether the lowered tier may evaluate the call at `call`.
+    pub(super) fn lowerable_cached(&self, call: NodeId, compute: impl FnOnce() -> bool) -> bool {
+        *self.tables().lowerable[call].get_or_init(compute)
     }
 
     /// The `fn` nodes enclosing `node`, innermost first.

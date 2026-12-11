@@ -4,6 +4,7 @@
 mod derived;
 mod effects;
 mod hint;
+mod lowerable;
 pub(crate) mod http;
 mod scope;
 mod syntax;

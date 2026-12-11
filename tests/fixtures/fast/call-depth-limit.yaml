@@ -1,0 +1,3 @@
+down: !call [fn, [n], !call [if, !call [eq, !ref n, 0], 0, !call [add, 1, !call [down, !call [sub, !ref n, 1]]]]]
+ok: !call [down, 150]
+deep: !call [try, !call [down, 400], !call [fn, [e], -1]]

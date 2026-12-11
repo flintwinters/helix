@@ -37,7 +37,9 @@ impl Evaluator {
             return Ok(());
         }
         let local = self.in_function(id);
-        if local && matches!(program.graph.syntax(id), Syntax::Call(_)) && self.fast_region(id) {
+        if matches!(program.graph.syntax(id), Syntax::Call(_))
+            && ((local && self.fast_region(id)) || self.lowered_region(id))
+        {
             return Ok(());
         }
         let depth = if local { self.depth } else { 0 };

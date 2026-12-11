@@ -1,0 +1,3 @@
+double: !call [fn, [x], !call [mul, !ref x, 2]]
+quad: !call [fn, [x], !call [double, !call [double, !ref x]]]
+answer: !call [add, !call [quad, 3], !call [quad, !call [double, 2]]]

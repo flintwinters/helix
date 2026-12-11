@@ -6,11 +6,11 @@
 //! changes and the stepwise engine evaluates the node, producing its exact errors and traces.
 use crate::builtins::{self, Evaluation};
 use crate::graph::Syntax;
-use crate::model::{Binding, Evaluator, NodeId, Value};
+use crate::model::{Binding, Evaluator, Measure, NodeId, Value};
 
 /// `HELIX_NO_FAST` turns regions off so the differential suite can compare exported states
 /// against pure stepwise evaluation; it changes no semantics.
-fn disabled() -> bool {
+pub(super) fn disabled() -> bool {
     static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *OFF.get_or_init(|| std::env::var_os("HELIX_NO_FAST").is_some())
 }
@@ -55,6 +55,14 @@ impl Evaluator {
         true
     }
 
+    /// Whether a value of this size passes the structural limits `charge_value` enforces
+    /// (the produced-value budget is tracked by the caller).
+    pub(super) fn admissible(&self, measure: &Measure) -> bool {
+        measure.height <= crate::graph::MAX_NESTING
+            && measure.nodes <= crate::graph::MAX_NODES
+            && measure.units <= self.limits.max_value_size
+    }
+
     /// The node's value, in post-order into `done`, and the height of its subtree;
     /// `None` when the stepwise engine must evaluate it.
     fn pure(&self, id: NodeId, done: &mut Vec<Done>, units: &mut usize) -> Option<usize> {
@@ -85,10 +93,7 @@ impl Evaluator {
             _ => return None,
         };
         let measure = value.measure();
-        if measure.height > crate::graph::MAX_NESTING
-            || measure.nodes > crate::graph::MAX_NODES
-            || measure.units > self.limits.max_value_size
-        {
+        if !self.admissible(&measure) {
             return None;
         }
         *units += measure.units * charges;
