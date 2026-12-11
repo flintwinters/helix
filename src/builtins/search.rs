@@ -94,9 +94,11 @@ fn replace(re: &regex::Regex, text: &str, replacement: &Value) -> Result<Value, 
 
 /// Compilation is a pure function of the pattern, so successful compiles are reused;
 /// the bounded per-thread cache is cleared when full rather than tracking recency.
-fn compiled(pattern: &str) -> Result<regex::Regex, Fault> {
+/// Entries are shared rather than cloned: a cloned `Regex` starts with an empty matching
+/// cache pool, so each call would rebuild its lazy automata.
+fn compiled(pattern: &str) -> Result<std::rc::Rc<regex::Regex>, Fault> {
     thread_local! {
-        static CACHE: std::cell::RefCell<std::collections::HashMap<String, regex::Regex>> = Default::default();
+        static CACHE: std::cell::RefCell<std::collections::HashMap<String, std::rc::Rc<regex::Regex>>> = Default::default();
     }
     if let Some(re) = CACHE.with_borrow(|cache| cache.get(pattern).cloned()) {
         return Ok(re);
@@ -116,7 +118,8 @@ fn compiled(pattern: &str) -> Result<regex::Regex, Fault> {
                 },
                 e.to_string(),
             )
-        })?;
+        })
+        .map(std::rc::Rc::new)?;
     CACHE.with_borrow_mut(|cache| {
         if cache.len() >= 64 {
             cache.clear();
