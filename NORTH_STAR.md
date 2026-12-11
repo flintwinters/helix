@@ -1,28 +1,28 @@
 # North star
 
-**North star:** A person or agent can use Helix to specify, review and reliably
-carry out real work, then understand and resume it from readable saved state
-when something goes wrong.
+**North star:** Make computation and its execution understandable and usable as
+data, so people and agents can express, inspect, carry out and recover real work
+with confidence.
 
-The proving ground is a declared real playbook migration: an operator can carry
-out routine changes and recover an interrupted deployment with Helix alone,
-within a scope qualified by independent observations. The selected [workstation
-OpenSSH migration](ANSIBLE_MIGRATION.md) is not yet completed. Existing Docker and SSH fixtures are evidence for
-bounded pieces of this outcome, not evidence that the north star has been reached.
+Helix brings programs, values and execution state into a readable, composable
+model. Work should be reviewable before it acts, authority explicit at external
+boundaries, and progress, failures and uncertainty visible throughout execution.
+Saved state should support understanding and resumption within its actual
+guarantees; it does not by itself undo or reproduce the outside world. Language,
+types, errors, tooling and runtime all serve this outcome.
 
-This outcome joins the language, types, errors, tooling, providers and runtime:
-work is expressed and validated as ordinary Helix data; effects require
-caller authority and review; execution and uncertainty remain legible; recovery
-respects the actual external boundary. Agents should be able to discover and use
-these facilities, and learn from failures. Daily scripting and dogfooding expose
-friction in the same language and help make the defining workflow practical.
+Real use tests whether these ideas work together. The current proving ground is
+the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md): a declared workload
+whose operation and recovery require independent qualification. It is not yet
+complete, and existing fixtures establish only their bounded outcomes. Other
+workflows, including daily scripting and development dogfooding, expose friction
+and can inform the direction without implying general support.
 
-**Decision filter:** Prefer work that removes a demonstrated obstacle to such
-end-to-end work, its trustworthy recovery, or its independent qualification.
-Use the selected migration and its declared scope to guide provider coverage.
-Defer capabilities without a concrete connection to the active workload;
-retain correctness, security and diagnostic repairs. When alternatives compete,
-prefer the one that reduces concepts and obligations across the whole workflow,
-subject to the contracts and admission rules in section 12. A completed feature,
-fixture or benchmark is progress only for the specific evidence it supplies.
-
+**Decision filter:** Prefer work that makes real workflows more expressive,
+understandable or trustworthy, grounded in demonstrated needs and evidence.
+Use the active workload to focus implementation and qualification, while
+retaining correctness, security and diagnostic repairs. Prefer fewer concepts
+and obligations across the whole workflow, subject to the
+[charter's admission rules](CHARTER.md#12-complexity-backpressure-and-consolidation).
+A feature, fixture or benchmark establishes only the specific evidence it
+supplies.
