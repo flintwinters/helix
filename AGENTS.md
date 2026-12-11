@@ -12,8 +12,8 @@ Stepping one machine never changes a retained copy. Ordinary data round-trips
 through YAML; inspection output is read-only, not restorable. Editing source or
 saved state neither invalidates completed work nor certifies the edited values.
 
-Errors are first-class data and the main way users and agents learn Helix: every
-failure should say what was rejected, where, and how to fix it.
+Errors are first-class data. Do not assume an error can explain its cause or
+prescribe a fix.
 
 **Development gate:** No development proceeds unless it can be justifiably shown
 to further the [north star](NORTH_STAR.md) directionally. State the connection to

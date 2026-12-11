@@ -44,8 +44,8 @@ data, remote fencing, fleet recovery, independently distributed reversibility,
 formal type-system proofs or daily-driver adoption.
 
 **Current focus:** the "Current big tasks" in [AGENTS.md](AGENTS.md) are the live
-list. First-class errors take priority throughout: every failure says what was
-rejected, where, and the concrete correction (sections 4–5).
+list. First-class errors and recovery are part of the execution model (sections
+4–5).
 
 Everything else open in sections 8–11 is a deferred possibility, not an
 automatic next task. Building a UI is out of scope; execution remains accessible
@@ -226,11 +226,10 @@ bounded promise remain open.
 
 ## 4–5. Errors and reuse
 
-Powerful errors and debugging are a founding paradigm, not polish. An error is
-first-class data and the primary teaching channel: users and agents, including
-small models with no documentation in context, learn the language from what a
-failure tells them. Diagnostic repairs are always admissible (section 12); a new
-diagnostic field or command still justifies itself with an observed failure.
+Errors are first-class data that programs can inspect and handle. An error cannot
+be expected to explain its cause or prescribe a correction. Diagnostic repairs
+are always admissible (section 12); a new diagnostic field or command still
+justifies itself with an observed failure.
 
 ### Structured errors and recovery — complete
 
@@ -419,7 +418,8 @@ soundness or mechanization obligations below.
   trusted components and the correspondence with the Rust implementation
 - [ ] Reproducible algebra-law, generated-counterexample and differential checks
   through `./manage.py`, with minimized failures kept as regressions
-  - [x] Subtype laws over a generated type pool (`type_laws`)
+- [x] Subtype laws over a generated type pool (`type_algebra`, including
+  `tests/suites/type_laws.py`)
 - [ ] Proof checking discoverable through `./manage.py`; a changed semantic rule
   updates proofs and executable cases together
 
@@ -652,7 +652,7 @@ repeating work in callbacks is resolved: bindings are shared within their
 activation (snapshot version 5).
 
 **Migration bar:** move one complete responsibility at a time. The Helix module
-becomes authoritative, production callers use it, and the replaced Rust policy
+becomes authoritative, production callers use it, and the replaced host policy
 is removed; a forwarding wrapper does not count. Preserve public syntax,
 structured errors, locations and state round trips, with parity shown through
 focused assertions, serialized-contract goldens, malformed-input coverage and
@@ -681,7 +681,9 @@ Each claim is bounded by its operator contract; none is general machine manageme
 
 - **Docker nginx** (`docker_nginx`, `ssh_nginx`, `nginx_types`;
   [contract](tests/fixtures/docker_nginx/README.md), local and SSH qualification
-  records beside it). One readable configuration installs nginx, manages
+  records beside it). The committed records predate the `std:helper` framing
+  migration; current-source requalification remains open in section 12. One
+  readable configuration installs nginx, manages
   configuration and content, and keeps it serving inside one digest-pinned
   Debian container. Qualified scenarios: clean preview, first application,
   repeated no-op, configuration and content updates, independent and combined
