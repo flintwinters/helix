@@ -19,8 +19,8 @@ MUTATIONS = [
     ("arithmetic", "src/builtins/number.rs", '"add" => acc.checked_add(x)',
      '"add" => acc.checked_sub(x)', "generated"),
     ("source-blame", "src/graph.rs", 'col: m.col() + 1', 'col: m.col() + 2', "parser"),
-    ("serialization", "src/emit.rs", r"""'\n' => quoted.push_str("\\n")""",
-     r"""'\n' => quoted.push_str(" ")""", "golden"),
+    ("serialization", "src/emit.rs", r"""'\n' => Some("\\n")""",
+     r"""'\n' => Some(" ")""", "golden"),
     ("call-syntax", "src/graph/syntax.rs", '"call" => Some(Self::Call)', '"ca11" => Some(Self::Call)', "yaml_model"),
 ]
 
