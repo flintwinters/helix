@@ -1,9 +1,9 @@
-# Reflection and declaration are inverse: a class is recovered from its reflected parts plus its
-# parent classes, with provenance, fixed values and constraints, so `eq` holds with the original.
+# Reflection and declaration are inverse: a shape is recovered from its reflected parts plus its
+# parent shapes, with provenance, fixed values and constraints, so `eq` holds with the original.
 base: !call
   - constrain
   - !call
-      - class
+      - shape
       - base
       - !call
           - record
@@ -16,7 +16,7 @@ base: !call
       - {min: 1}
   - !ref ordered
 base_again: !call [eq, !ref base, !call [t.redeclare, !ref base, []]]
-leaf: !call [inherit, leaf, !call [list, !ref mid], {zone: a}]
+leaf: !call [from_parents, leaf, !call [list, !ref mid], {zone: a}]
 leaf_again: !call [eq, !ref leaf, !call [t.redeclare, !ref leaf, !call [list, !ref mid]]]
 mid: !call
   - extend

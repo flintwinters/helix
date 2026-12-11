@@ -421,7 +421,7 @@ objects:
                   - "!call":
                       - raise
                       - type
-                      - expected a class declaration
+                      - expected a shape declaration
             - "!call":
                 - let
                 - constraints_present:
@@ -501,7 +501,7 @@ objects:
                         - "!call":
                             - raise
                             - type
-                            - Redeclaration must preserve every inherited requirement
+                            - Redeclaration must preserve every merged requirement
     environment: []
     kind: function
     location:
@@ -874,7 +874,7 @@ objects:
                         - "!call":
                             - raise
                             - type
-                            - expected a class declaration
+                            - expected a shape declaration
                   - "!call":
                       - let
                       - constraints_present:
@@ -954,7 +954,7 @@ objects:
                               - "!call":
                                   - raise
                                   - type
-                                  - Redeclaration must preserve every inherited requirement
+                                  - Redeclaration must preserve every merged requirement
           without_field:
             "!call":
               - fn
@@ -1071,7 +1071,7 @@ root:
     file: "std:types"
     kind: type
     line: 31
-    message: "`fields` argument 1: expected a record or class type, got string \"integer\""
+    message: "`fields` argument 1: expected a record or shape type, got string \"integer\""
     phase: type
     reference:
       - optional_fields

@@ -1,7 +1,7 @@
 # Helix explicit syntax; migrated from legacy source.
-a: !call [class, a, !call [record, port, !ref integer, mode, !ref string], {mode: fast}]
-b: !call [class, b, !call [record, port, !ref string, mode, !ref string], {mode: slow}]
-b2: !call [class, b2, !call [record, port, !ref integer], {}]
+a: !call [shape, a, !call [record, port, !ref integer, mode, !ref string], {mode: fast}]
+b: !call [shape, b, !call [record, port, !ref string, mode, !ref string], {mode: slow}]
+b2: !call [shape, b2, !call [record, port, !ref integer], {}]
 compatible_parents: !call
   - try
   - !call [extend, ab2, !call [list, !ref a, !ref b2], !call [record], {}]
@@ -14,7 +14,7 @@ mode_clash: !call
   - !call
       - extend
       - m
-      - !call [list, !ref a, !call [class, c, !call [record, mode, !ref string], {mode: slow}]]
+      - !call [list, !ref a, !call [shape, c, !call [record, mode, !ref string], {mode: slow}]]
       - !call [record]
       - {}
   - !call
@@ -37,7 +37,7 @@ positive: !call
 resolved: !call
   - extend
   - m2
-  - !call [list, !ref a, !call [class, c, !call [record, mode, !ref string], {mode: slow}]]
+  - !call [list, !ref a, !call [shape, c, !call [record, mode, !ref string], {mode: slow}]]
   - !call [record]
   - {mode: fast}
 same_declaration_ok: !call

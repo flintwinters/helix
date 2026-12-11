@@ -45,13 +45,13 @@ fn type_cost(ty: &Ty, limit: usize, byte_limit: usize) -> Option<(usize, usize)>
                 if members.len() > limit - size { return None; }
                 pending.extend(members);
             }
-            Ty::Record(fields) | Ty::Class(fields, ..) => {
+            Ty::Record(fields) | Ty::Shape(fields, ..) => {
                 if fields.len() > limit - size { return None; }
                 for (name, field) in fields {
                     bytes = bytes.checked_add(name.len())?;
                     size = size.checked_add(usize::from(field.default.is_some()))?;
                 }
-                if let Ty::Class(_, fixed, constraints) = ty {
+                if let Ty::Shape(_, fixed, constraints) = ty {
                     size = size.checked_add(fixed.len())?.checked_add(constraints.len())?;
                     for (name, _) in fixed { bytes = bytes.checked_add(name.len())?; }
                 }
@@ -744,7 +744,7 @@ impl<'g> Checker<'g> {
                 let mut defaults = false;
                 while let Some(part) = pending.pop() {
                     match part {
-                        Ty::Record(fields) | Ty::Class(fields, ..) => {
+                        Ty::Record(fields) | Ty::Shape(fields, ..) => {
                             defaults |= fields.iter().any(|(_, field)| field.default.is_some());
                             pending.extend(fields.iter().map(|(_, field)| &field.ty));
                         }
@@ -991,7 +991,7 @@ fn search_type(ty: &Ty) -> Option<Value> {
         Ty::Enum(values) => describe("enum", [("values",Value::Array(values.clone().into()))]),
         Ty::Rec(name, of) => describe("rec", [("name", s(name)), ("of", search_type(of)?)]),
         Ty::Var(name) => describe("var", [("name", s(name))]),
-        Ty::Class(..) | Ty::Refine(..) | Ty::Promise(..) => return None,
+        Ty::Shape(..) | Ty::Refine(..) | Ty::Promise(..) => return None,
         _ => s(&ty.name()),
     })
 }

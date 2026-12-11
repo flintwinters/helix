@@ -505,7 +505,7 @@
               - strengthened
               - !ref machine
               - !ref obligation
-              - !call [mixin, !ref machine, !ref obligation]
+              - !call [with_promise, !ref machine, !ref obligation]
           - !call
               - fn
               - [error]

@@ -1,6 +1,6 @@
 root:
   conflict:
-    column: 38
+    column: 43
     data:
       field: port
       sources:
@@ -32,7 +32,7 @@ root:
         type: first
         value: default of first
         value_kind: default
-    type: class
+    type: shape
     values:
       port: 80
   membership_absent: true
@@ -53,7 +53,7 @@ root:
         type: first
         value: child
         value_kind: explicit
-    type: class
+    type: shape
     values:
       port: 443
   resolved:
@@ -69,7 +69,7 @@ root:
         type: child
         value: child
         value_kind: explicit
-    type: class
+    type: shape
     values:
       port: 443
 status: finished

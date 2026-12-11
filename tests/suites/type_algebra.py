@@ -33,16 +33,16 @@ def accepts(value, spec):
 
 
 def verify_fixed_origins(h):
-    """Class names are labels; fixed-value membership must not parse their display text."""
+    """Shape names are labels; fixed-value membership must not parse their display text."""
     for name in ("ordinary", "default of base", "default of default of base"):
         source = {
             "types": {"!call": ["import", "std:types"]},
-            "base": {"!call": ["class", "base", {"!call": ["record", "value", {"!call": ["default", "integer", 7]}]}]},
+            "base": {"!call": ["shape", "base", {"!call": ["record", "value", {"!call": ["default", "integer", 7]}]}]},
             "defaulted": {"!call": ["realize", {"!ref": "base"}]},
             "fixed": {"!call": ["extend", name, [{"!ref": "defaulted"}], {"!call": ["record"]}, {"value": 7}]},
             "realized": {"!call": ["realize", {"!ref": "fixed"}]},
-            "child": {"!call": ["inherit", "child", [{"!ref": "realized"}], {}]},
-            "default_child": {"!call": ["inherit", name, [{"!ref": "base"}], {}]},
+            "child": {"!call": ["from_parents", "child", [{"!ref": "realized"}], {}]},
+            "default_child": {"!call": ["from_parents", name, [{"!ref": "base"}], {}]},
             "redeclared": {"!call": ["types.redeclare", {"!ref": "default_child"}, [{"!ref": "base"}]]},
             "default_first": {"!call": ["extend", "joined", [{"!ref": "defaulted"}, {"!ref": "fixed"}], {"!call": ["record"]}, {}]},
             "fixed_first": {"!call": ["extend", "joined", [{"!ref": "fixed"}, {"!ref": "defaulted"}], {"!call": ["record"]}, {}]},
@@ -97,25 +97,25 @@ def verify_redeclaration(h):
         'types': call('import', 'std:types'),
         'capture': capture,
         'callback': call('capture', 1.0),
-        'base': call('class', 'owner', call('record',
+        'base': call('shape', 'owner', call('record',
             'required', 'integer', 'optional', call('optional', 'string'),
             'defaulted', call('default', 'integer', 7),
             'guarded', call('refine', 'integer', call('fn', ['value'], call('effect', 'time', None))))),
         'rebuilt': call('types.redeclare', ref('base'), []),
-        'realized': call('realize', call('class', 'concrete', call('record',
+        'realized': call('realize', call('shape', 'concrete', call('record',
             'number', call('default', 'integer', 7), 'fixed', 'any',
             'callback', call('default', 'function', ref('callback')),
             'optional', call('optional', 'string')), {'fixed': 1.0})),
         'reconstructed': call('types.redeclare', ref('realized'), []),
-        'parent': call('class', 'parent', call('record', 'required', 'integer')),
+        'parent': call('shape', 'parent', call('record', 'required', 'integer')),
     }
     observations = {
         'fields_preserved': call('eq', ref('base.fields'), ref('rebuilt.fields')),
         'field_names': call('keys', ref('rebuilt.fields')),
         'optional': ref('rebuilt.fields.optional'),
         'defaulted': ref('rebuilt.fields.defaulted'),
-        'abstract': call('not', ref('rebuilt.concrete')),
-        'abstract_values': ref('rebuilt.values'),
+        'unfilled': call('not', ref('rebuilt.concrete')),
+        'unfilled_values': ref('rebuilt.values'),
         'realized': ref('reconstructed.concrete'),
         'provenance': ref('reconstructed.provenance'),
         'number': ref('reconstructed.values.number'),
@@ -139,7 +139,7 @@ def verify_redeclaration(h):
         'fields_preserved': True, 'field_names': ['defaulted', 'guarded', 'optional', 'required'],
         'optional': {'type': 'optional', 'of': 'string'},
         'defaulted': {'type': 'default', 'of': 'integer', 'default': 7},
-        'abstract': True, 'abstract_values': {}, 'realized': True,
+        'unfilled': True, 'unfilled_values': {}, 'realized': True,
         'provenance': {
             'number': {'type': 'concrete', 'value': 'default of concrete', 'value_kind': 'default'},
             'callback': {'type': 'concrete', 'value': 'default of concrete', 'value_kind': 'default'},
@@ -162,9 +162,9 @@ def verify(h):
     from tests.suites.declarative_violations import verify as verify_violations
     verify_violations(h)
     verify_redeclaration(h)
-    from tests.suites.class_realization import verify as verify_realization
+    from tests.suites.shape_realization import verify as verify_realization
     verify_realization(h)
-    from tests.suites.class_merge_identity import verify as verify_merge_identity
+    from tests.suites.shape_merge_identity import verify as verify_merge_identity
     verify_merge_identity(h)
     from tests.suites.predicate_identity import verify as verify_predicates
     verify_predicates(h)
@@ -235,13 +235,13 @@ def verify(h):
     assert rejected[0]['message'] == 'failed its refinement check'
     assert len(broken) == 1 and broken[0]['rule'] == 'predicate_error'
     assert broken[0]['message'] == 'refinement check failed to run: returned integer 1, expected boolean'
-    constraint = checked(h, '{"!call": ["try", {"!call": ["realize", {"!call": ["constrain", {"!call": ["class", "checked", {"!call": ["record"]}, {}]}, {"!call": ["fn", ["x"], 1]}]}]}, {"!call": ["fn", ["e"], {"!ref": "e"}]}]}')
+    constraint = checked(h, '{"!call": ["try", {"!call": ["realize", {"!call": ["constrain", {"!call": ["shape", "checked", {"!call": ["record"]}, {}]}, {"!call": ["fn", ["x"], 1]}]}]}, {"!call": ["fn", ["e"], {"!ref": "e"}]}]}')
     message = 'constraint 0 of `checked` failed to run: returned integer 1, expected boolean'
     assert constraint['kind'] == 'predicate' and constraint['message'] == message, constraint
     violation, = constraint['data']['violations']
     assert violation['at'] == '/' and violation['message'] == message and violation['rule'] == 'predicate_error', constraint
     print(f'types: {len(specs)} descriptions x {len(values)} values = {len(expected)} independent membership judgments')
-    source = '{"base": {"!call": ["class", "base", {"!call": ["record", "x", {"!ref": "integer"}]}, {"x": 1}]}, "a": {"!call": ["extend", "a", {"!call": ["list", {"!ref": "base"}]}, {"!call": ["record", "y", {"!ref": "string"}]}, {"y": "v"}]}, "b": {"!call": ["extend", "b", {"!call": ["list", {"!ref": "base"}]}, {"!call": ["record", "z", {"!ref": "boolean"}]}, {"z": true}]}, "ab": {"!call": ["realize", {"!call": ["extend", "joined", {"!call": ["list", {"!ref": "a"}, {"!ref": "b"}]}, {"!call": ["record"]}, {}]}]}, "ba": {"!call": ["realize", {"!call": ["extend", "joined", {"!call": ["list", {"!ref": "b"}, {"!ref": "a"}]}, {"!call": ["record"]}, {}]}]}, "missing": {"!call": ["try", {"!call": ["realize", {"!call": ["class", "needs", {"!call": ["record", "x", {"!ref": "integer"}, "y", {"!ref": "string"}]}, {}]}]}, {"!call": ["fn", ["e"], {"!ref": "e"}]}]}}'
+    source = '{"base": {"!call": ["shape", "base", {"!call": ["record", "x", {"!ref": "integer"}]}, {"x": 1}]}, "a": {"!call": ["extend", "a", {"!call": ["list", {"!ref": "base"}]}, {"!call": ["record", "y", {"!ref": "string"}]}, {"y": "v"}]}, "b": {"!call": ["extend", "b", {"!call": ["list", {"!ref": "base"}]}, {"!call": ["record", "z", {"!ref": "boolean"}]}, {"z": true}]}, "ab": {"!call": ["realize", {"!call": ["extend", "joined", {"!call": ["list", {"!ref": "a"}, {"!ref": "b"}]}, {"!call": ["record"]}, {}]}]}, "ba": {"!call": ["realize", {"!call": ["extend", "joined", {"!call": ["list", {"!ref": "b"}, {"!ref": "a"}]}, {"!call": ["record"]}, {}]}]}, "missing": {"!call": ["try", {"!call": ["realize", {"!call": ["shape", "needs", {"!call": ["record", "x", {"!ref": "integer"}, "y", {"!ref": "string"}]}, {}]}]}, {"!call": ["fn", ["e"], {"!ref": "e"}]}]}}'
     root = checked(h, source)
     for field in ('fields', 'values', 'provenance'):
         assert root['ab'][field] == root['ba'][field], (field, root['ab'], root['ba'])
@@ -249,7 +249,7 @@ def verify(h):
     assert root['ab']['provenance'] == {'x': {'type': 'base', 'value': 'base', 'value_kind': 'explicit'},
                                        'y': {'type': 'a', 'value': 'a', 'value_kind': 'explicit'},
                                        'z': {'type': 'b', 'value': 'b', 'value_kind': 'explicit'}}
-    assert root['missing']['kind'] == 'abstract'
+    assert root['missing']['kind'] == 'unfilled'
     assert root['missing']['data']['missing'] == [{'field': 'x', 'required_by': 'needs'},
                                                   {'field': 'y', 'required_by': 'needs'}]
 
@@ -259,7 +259,7 @@ def verify_constraint_descriptors(h):
     call = lambda actor, *args: {"!call": [actor, *args]}
     literal = lambda value: {"!literal": value}
     ref = lambda name: {"!ref": name}
-    base_expression = call("realize", call("class", "checked", call("record", "x", ref("integer")), {"x": 1}))
+    base_expression = call("realize", call("shape", "checked", call("record", "x", ref("integer")), {"x": 1}))
     base = checked(h, json.dumps(base_expression))
     predicate = call("fn", ["value"], True)
 
@@ -270,7 +270,7 @@ def verify_constraint_descriptors(h):
             "invalid_field": call("is", {"x": "wrong"}, literal(descriptor)),
             "realize": call("realize", literal(descriptor)),
             "constrain": call("constrain", literal(descriptor), predicate),
-            "inherit": call("inherit", "child", [literal(descriptor)], {}),
+            "from_parents": call("from_parents", "child", [literal(descriptor)], {}),
             "drift": call("drift", literal(descriptor), {}),
         }
 
@@ -284,12 +284,12 @@ def verify_constraint_descriptors(h):
             assert error["reference"][0] == "probe", error
 
     # Both omission and an explicit empty list are valid declarations; controls
-    # prove rejection is about malformed constraints, not every class descriptor.
+    # prove rejection is about malformed constraints, not every shape descriptor.
     for descriptor in (base, {**base, "constraints": []}):
         result = checked(h, json.dumps(operations(descriptor)))
         assert result["subtype"] is True and result["empty_list"] is True, result
         assert result["invalid_field"] is False and result["realize"]["concrete"] is True, result
-        assert result["constrain"]["concrete"] is False and result["inherit"]["concrete"] is True, result
+        assert result["constrain"]["concrete"] is False and result["from_parents"]["concrete"] is True, result
         assert result["drift"] == {"missing": {"x": 1}, "changed": {}, "extra": {}}, result
 
     for value in (None, False, 3, "not a function", {}, []):

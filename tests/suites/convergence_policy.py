@@ -22,7 +22,7 @@ def verify(h):
     ref = lambda name: {"!ref": name}
     schema = {"type": "record", "fields": {key: "any" for key in wanted}}
     source = {
-        "configured": call("realize", call("class", "managed", schema, wanted)),
+        "configured": call("realize", call("shape", "managed", schema, wanted)),
         "drift": call("drift", ref("configured"), observed),
         "plan": call("converge", ref("configured"), observed),
         "pure": call("type_time", call("converge", ref("configured"), observed)),
@@ -33,7 +33,7 @@ def verify(h):
     assert result["plan"] == result["pure"] == plan, result
     assert result["noop"] == [], result
     for actor in ("drift", "converge"):
-        for configured, observation, kind in ((call("class", "abstract", schema), {}, "abstract"),
+        for configured, observation, kind in ((call("shape", "unfilled", schema), {}, "unfilled"),
                                              (ref("configured"), None, "type")):
             source["invalid"] = call("try", call(actor, configured, observation),
                                      call("fn", ["error"], ref("error")))
@@ -47,7 +47,7 @@ def verify_membership_planning_boundary(h):
     """Membership checks permitted values; planning compares configured values."""
     call = lambda actor, *args: {"!call": [actor, *args]}
     ref = lambda name: {"!ref": name}
-    configured = call("realize", call("class", "defaulted",
+    configured = call("realize", call("shape", "defaulted",
                       call("record", "x", call("default", ref("integer"), 7))))
     cases = [
         ({}, True, {"missing": {"x": 7}, "changed": {}, "extra": {}},
@@ -67,14 +67,14 @@ def verify_membership_planning_boundary(h):
 
 
 def verify_constraint_realization(h):
-    source = (h.root / "tests" / "cases" / "class_constraints_realized.yaml").read_text()
+    source = (h.root / "tests" / "cases" / "shape_constraints_realized.yaml").read_text()
     result = checked(h, source)
     assert result["original_concrete"] is True and result["original_plan"] == [], result
     assert result["rejected_concrete"] is False and result["accepted_concrete"] is False, result
     assert result["values_retained"] is True and result["provenance_retained"] is True, result
     assert result["open_fields"] == {} and result["rejected_membership"] is False, result
     for key in ("pending_drift", "pending_converge", "accepted_pending_converge"):
-        assert result[key]["kind"] == "abstract" and "realize it first" in result[key]["message"], result[key]
+        assert result[key]["kind"] == "unfilled" and "realize it first" in result[key]["message"], result[key]
     error = result["rejected_realization"]
     assert error["kind"] == "type" and "constraint 0 of `service` does not hold" in error["message"], error
     assert result["revalidated_concrete"] is True, result
@@ -87,7 +87,7 @@ def verify_constraint_realization(h):
     for predicate, detail in ((7, "returned integer 7, expected boolean"),
                               (call("raise", "constraint_probe", "predicate invoked"), "predicate invoked")):
         source = call("let", {
-            "base": call("realize", call("class", "probe", call("record"), {})),
+            "base": call("realize", call("shape", "probe", call("record"), {})),
             "pending": call("constrain", ref("base"), call("fn", ["values"], predicate)),
         }, {"concrete": ref("pending.concrete"),
             "rechecked": call("try", call("realize", ref("pending")), call("fn", ["error"], ref("error")))})

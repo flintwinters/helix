@@ -2,13 +2,13 @@
 inherited_twice: !call
   - get
   - !call
-      - inherit
+      - from_parents
       - d
       - !call [list, !ref sane, !call [extend, x, !call [list, !ref sane], !call [record], {}]]
       - {max: 2, min: 1}
   - constraints
-machine: !call [class, machine, !call [record, min, !ref integer, max, !ref integer]]
-ok: !call [get, !call [inherit, ok, !call [list, !ref sane], {max: 5, min: 1}], values]
+machine: !call [shape, machine, !call [record, min, !ref integer, max, !ref integer]]
+ok: !call [get, !call [from_parents, ok, !call [list, !ref sane], {max: 5, min: 1}], values]
 open_after_partial: !call
   - open_fields
   - !call [extend, p, !call [list, !ref sane], !call [record], {min: 1}]
@@ -20,7 +20,7 @@ ordered: !call
 sane: !call [constrain, !ref machine, !ref ordered]
 violated: !call
   - try
-  - !call [inherit, bad, !call [list, !ref sane], {max: 5, min: 9}]
+  - !call [from_parents, bad, !call [list, !ref sane], {max: 5, min: 9}]
   - !call
       - fn
       - [e]

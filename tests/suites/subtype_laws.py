@@ -42,8 +42,8 @@ def verify(h):
     cases.append(("correlated_refinement", literal([1, 1]), call("refine", "list", predicate), [1.0, 1.0], False))
     mapping_predicate = call("fn", ["row"], call("not", call("and", *(
         call("eq", call("type", call("get", ref("row"), key)), "float") for key in ("x", "y")))))
-    constrained = call("constrain", call("class", "numbers", call("record", "x", number, "y", number)), mapping_predicate)
-    cases.append(("correlated_class", literal({"x": 1, "y": 1}), constrained, {"x": 1.0, "y": 1.0}, False))
+    constrained = call("constrain", call("shape", "numbers", call("record", "x", number, "y", number)), mapping_predicate)
+    cases.append(("correlated_shape", literal({"x": 1, "y": 1}), constrained, {"x": 1.0, "y": 1.0}, False))
 
     # A structural proof must factor through element types rather than enumerate
     # the exponentially many int/float assignments admitted by these literals.

@@ -29,11 +29,11 @@ def verify(h):
         predicate = call("fn", ["record"], call("eq", call("json_dump", ref("record.x")),
                                                 call("json_dump", left)))
         schema = call("record", "x", "any")
-        bindings[f"{label}_left"] = call("constrain", call("class", "left", schema, {"x": left}), predicate)
-        bindings[f"{label}_right"] = call("class", "right", schema, {"x": right})
-        bindings[f"{label}_same"] = call("class", "same", schema, {"x": left})
+        bindings[f"{label}_left"] = call("constrain", call("shape", "left", schema, {"x": left}), predicate)
+        bindings[f"{label}_right"] = call("shape", "right", schema, {"x": right})
+        bindings[f"{label}_same"] = call("shape", "same", schema, {"x": left})
         observations[f"{label}_language_equal"] = call("eq", left, right)
-        observations[f"{label}_fixed_membership"] = call("is", {"x": right}, call("class", "pin", schema, {"x": left}))
+        observations[f"{label}_fixed_membership"] = call("is", {"x": right}, call("shape", "pin", schema, {"x": left}))
         expected.update({f"{label}_language_equal": True, f"{label}_fixed_membership": True})
         observations[f"{label}_exact_repetition"] = outcome(call("extend", "joined",
             [ref(f"{label}_left"), ref(f"{label}_same")], call("record"), {}))
@@ -50,7 +50,7 @@ def verify(h):
     # Default declarations choose data at realization even before a parent has
     # supplied a value. Resolve their disagreement by redeclaring the field.
     for label, value in (("integer", 1), ("float", 1.0)):
-        bindings[f"default_{label}"] = call("class", label, call("record", "x", call("default", "any", value)))
+        bindings[f"default_{label}"] = call("shape", label, call("record", "x", call("default", "any", value)))
     bindings["default_checked"] = call("constrain", ref("default_integer"),
                                        call("fn", ["record"], call("eq", call("type", ref("record.x")), "integer")))
     for direction, parents in (("forward", [ref("default_checked"), ref("default_float")]),
@@ -94,7 +94,7 @@ def verify(h):
     bindings["callback"] = call("fn", ["tag"], call("fn", [], call("type", ref("tag"))))
     for name, tag in (("int_callback", 1), ("float_callback", 1.0), ("same_callback", 1)):
         bindings[name] = call("callback", tag)
-        bindings[f"{name}_class"] = call("class", name, call("record", "x", "function"), {"x": ref(name)})
+        bindings[f"{name}_shape"] = call("shape", name, call("record", "x", "function"), {"x": ref(name)})
     observations["callback_language_equal"] = call("eq", ref("int_callback"), ref("float_callback"))
     observations["callback_behavior"] = [call("int_callback"), call("float_callback")]
     expected.update({"callback_language_equal": True, "callback_behavior": ["integer", "float"]})
@@ -102,16 +102,16 @@ def verify(h):
                           ("reverse", ("float_callback", "int_callback")),
                           ("same", ("int_callback", "same_callback"))):
         key = f"callback_merge_{label}"
-        observations[key] = outcome(call("extend", "joined", [ref(f"{name}_class") for name in names], call("record"), {}))
+        observations[key] = outcome(call("extend", "joined", [ref(f"{name}_shape") for name in names], call("record"), {}))
         expected[key] = True if label == "same" else "conflict"
     bindings["callback_resolved"] = call("realize", call("extend", "joined",
-        [ref("int_callback_class"), ref("float_callback_class")], call("record"), {"x": ref("int_callback")}))
+        [ref("int_callback_shape"), ref("float_callback_shape")], call("record"), {"x": ref("int_callback")}))
     observations["callback_resolved_behavior"] = call("callback_resolved.values.x")
     expected["callback_resolved_behavior"] = "integer"
 
     # Duplicate declaration agreement must still validate a shared malformed
-    # field before returning the extended class, even when it has no value yet.
-    malformed = {"type": "class", "name": "parent", "parents": [], "concrete": False,
+    # field before returning the extended shape, even when it has no value yet.
+    malformed = {"type": "shape", "name": "parent", "parents": [], "concrete": False,
                  "fields": {"x": {"type": "list", "of": None}}, "values": {},
                  "provenance": {"x": {"type": "parent"}}}
     differing = {**malformed, "fields": {"x": "integer"}}

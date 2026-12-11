@@ -1,14 +1,14 @@
 # Helix explicit syntax; migrated from legacy source.
 abstract_stays: !call [get, !ref server, concrete]
-has_ssh: !call [class, has_ssh, !call [record, ssh_port, !call [default, !ref port, 22]]]
+has_ssh: !call [shape, has_ssh, !call [record, ssh_port, !call [default, !ref port, 22]]]
 in_port: !call
   - fn
   - ["n"]
   - !call [and, !call [ge, !ref "n", 1], !call [le, !ref "n", 65535]]
-machine: !call [class, machine, !call [record, hostname, !ref string]]
+machine: !call [shape, machine, !call [record, hostname, !ref string]]
 not_yet: !call
   - try
-  - !call [inherit, bare, !call [list, !ref server], {hostname: bare}]
+  - !call [from_parents, bare, !call [list, !ref server], {hostname: bare}]
   - !call
       - fn
       - [e]
@@ -25,24 +25,24 @@ server: !call
 server_fields: !call [fields, !ref server]
 undeclared: !call
   - try
-  - !call [inherit, typo, !call [list, !ref machine], {hostnam: x}]
+  - !call [from_parents, typo, !call [list, !ref machine], {hostnam: x}]
   - !call
       - fn
       - [e]
       - !call [get, !ref e, message]
 web01: !call
-  - inherit
+  - from_parents
   - web01
   - !call [list, !ref server, !ref has_ssh]
   - {hostname: web01, packages: [nginx]}
 web02: !call
-  - inherit
+  - from_parents
   - web02
   - !call [list, !ref server, !ref has_ssh]
   - {hostname: web02, packages: [], ssh_port: 2222}
 wrong_value: !call
   - try
-  - !call [inherit, bad, !call [list, !ref machine], {hostname: 5}]
+  - !call [from_parents, bad, !call [list, !ref machine], {hostname: 5}]
   - !call
       - fn
       - [e]

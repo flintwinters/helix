@@ -176,7 +176,7 @@ checking does not make arbitrary callback code harmless.
 Steps are ordinary-data records `{field, op, to}` with optional `from`. Each
 `field` is a nonempty resource field name and appears once; `op` is `set` or
 `remove`. Set steps use the existing `converge` representation; providers may
-reuse `drift` and `converge` for class-based desired state. Their list order is
+reuse `drift` and `converge` for shape-based desired state. Their list order is
 execution order. An empty list means the observed resource satisfies the requested
 state. Missing configuration means no requested change,
 never implicit deletion. Providers must preserve unmanaged state and return an

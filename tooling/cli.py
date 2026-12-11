@@ -37,7 +37,7 @@ SUITES = {
     "editor": "Browser editor highlighting of Helix structure, tags and rejected YAML forms (needs Node.js)",
     "workbook": "Interactive workbook lessons: solutions pass, starters fail, prose examples run as labelled",
     "inspection": "Stepping, trace streams, hotspot profiles and observational saved-state summaries",
-    "nginx_types": "Pure class realization, defaults and provenance feeding the existing nginx lifecycle",
+    "nginx_types": "Pure shape realization, defaults and provenance feeding the existing nginx lifecycle",
     "target_coordination": "Cross-journal target exclusion and persistent crash uncertainty for cooperating controllers",
     "secret_effects": "Opaque host secret inputs, suppressed captures, fresh grants and safe durable reconciliation",
     "durable_effects": "Disk effect recovery, controller death, uncertain-outcome reconciliation and fresh grants",

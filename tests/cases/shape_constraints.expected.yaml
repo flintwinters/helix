@@ -31,7 +31,7 @@ objects:
             "!call":
               - get
               - "!call":
-                  - inherit
+                  - from_parents
                   - d
                   - "!call":
                       - list
@@ -50,7 +50,7 @@ objects:
               - constraints
           machine:
             "!call":
-              - class
+              - shape
               - machine
               - "!call":
                   - record
@@ -62,7 +62,7 @@ objects:
             "!call":
               - get
               - "!call":
-                  - inherit
+                  - from_parents
                   - ok
                   - "!call":
                       - list
@@ -109,7 +109,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - bad
                   - "!call":
                       - list
@@ -139,7 +139,7 @@ root:
         type: machine
       min:
         type: machine
-    type: class
+    type: shape
     values: {}
   ok:
     max: 5
@@ -165,7 +165,7 @@ root:
         type: machine
       min:
         type: machine
-    type: class
+    type: shape
     values: {}
   violated:
     violations:
@@ -174,7 +174,7 @@ root:
           min: 9
         actual_present: true
         at: /
-        expected: class
+        expected: shape
         message: "constraint 0 of `bad` does not hold"
         predicate:
           column: 3

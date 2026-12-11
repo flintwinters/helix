@@ -1,15 +1,15 @@
-//! Type classes: incomplete descriptions of a record that combine by inheritance. A class is
-//! `{type: class, name, parents, fields, values, provenance, concrete}`. Inheriting merges fields,
+//! Shapes: incomplete descriptions of a record that combine by parent merging. A shape is
+//! `{type: shape, name, parents, fields, values, provenance, concrete}`. Merging parents merges fields,
 //! defaults and fixed values and nothing else (no methods, no dispatch), so the result is always
 //! the flat record one could have written by hand.
 //!
 //! Merge rules, in full:
 //! - parents contribute in order; a field's declaration and its fixed value each come from one source;
 //! - two parents that disagree on a field's declaration, or on its fixed value, are a `conflict`
-//!   unless the inheriting class resolves it: it may redeclare the field (as a subtype of every
+//!   unless the merging parents shape resolves it: it may redeclare the field (as a subtype of every
 //!   parent's declaration) and set the value;
 //! - lists and maps never merge element-wise: a value is taken whole or conflicts;
-//! - `realize` fills defaults and refuses (`abstract`) while a required field has no value.
+//! - `realize` fills defaults and refuses (`unfilled`) while a required field has no value.
 
 use crate::value::Hash;
 use crate::value::Value;
@@ -20,7 +20,7 @@ use crate::builtins::fault::Fault;
 use crate::builtins::value::{equal, is_function};
 use crate::model::string as s;
 
-/// One field of a class: its declaration, who declared it, and its value with who supplied it.
+/// One field of a shape: its declaration, who declared it, and its value with who supplied it.
 #[derive(Clone)]
 struct Slot {
     name: String,
@@ -36,49 +36,49 @@ struct Where {
     values: usize,
 }
 
-struct Class {
+struct Shape {
     name: String,
     parents: Vec<String>,
     slots: Vec<Slot>,
-    /// Raw predicates over the whole record of values, checked when the class is realized.
+    /// Raw predicates over the whole record of values, checked when the shape is realized.
     constraints: Vec<Value>,
     concrete: bool,
 }
 
 pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault> {
     match actor {
-        "class" => {
+        "shape" => {
             let values = if args.len() > 2 { hash_arg(args, 2)? } else { &Hash::new() };
             Ok(extend(name_arg(args, 0)?, &[], fields_arg(args, 1)?, values, Where { fields: 1, values: 2 }, pred)?.to_value())
         }
         "extend" => Ok(extend(name_arg(args, 0)?, &parents_arg(args, 1)?, fields_arg(args, 2)?, hash_arg(args, 3)?, Where { fields: 2, values: 3 }, pred)?.to_value()),
-        "inherit" => {
-            let class = extend(name_arg(args, 0)?, &parents_arg(args, 1)?, &Hash::new(), hash_arg(args, 2)?, Where { fields: 1, values: 2 }, pred)?;
-            Ok(realize(class, None, pred)?.to_value())
+        "from_parents" => {
+            let shape = extend(name_arg(args, 0)?, &parents_arg(args, 1)?, &Hash::new(), hash_arg(args, 2)?, Where { fields: 1, values: 2 }, pred)?;
+            Ok(realize(shape, None, pred)?.to_value())
         }
-        "realize" => Ok(realize(Class::from_value(&args[0], 0)?, Some(0), pred)?.to_value()),
+        "realize" => Ok(realize(Shape::from_value(&args[0], 0)?, Some(0), pred)?.to_value()),
         "open_fields" => open_fields(&args[0]),
         "constrain" => {
-            let mut class = Class::from_value(&args[0], 0)?;
+            let mut shape = Shape::from_value(&args[0], 0)?;
             if !is_function(&args[1]) {
                 return Err(Fault::expected(1, "function", &args[1]));
             }
             predicate_shape(&args[1]).map_err(|why| Fault::at(1, "type", why))?;
-            class.constraints.push(args[1].clone());
+            shape.constraints.push(args[1].clone());
             // A stronger declaration needs explicit realization before its values are planned.
-            class.concrete = false;
-            Ok(class.to_value())
+            shape.concrete = false;
+            Ok(shape.to_value())
         }
-        _ => unreachable!("`{actor}` is not a class builtin"),
+        _ => unreachable!("`{actor}` is not a shape builtin"),
     }
 }
 
 
 /// Required fields still needing a value; defaults and optional fields need no override.
 fn open_fields(value: &Value) -> Result<Value, Fault> {
-    let class = Class::from_value(value, 0)?;
+    let shape = Shape::from_value(value, 0)?;
     let mut fields = Hash::new();
-    for slot in class.slots {
+    for slot in shape.slots {
         let field = Field::parse(&slot.spec).map_err(|why| Fault::at(0, "type", why))?;
         if slot.value.is_none() && field.required && field.default.is_none() {
             fields.insert(s(&slot.name), slot.spec);
@@ -90,7 +90,7 @@ fn open_fields(value: &Value) -> Result<Value, Fault> {
 fn name_arg(args: &[Value], at: usize) -> Result<&str, Fault> {
     match &args[at] {
         Value::String(name) if !name.is_empty() => Ok(name),
-        other => Err(Fault::expected(at, "a non-empty class name", other)),
+        other => Err(Fault::expected(at, "a non-empty shape name", other)),
     }
 }
 
@@ -112,24 +112,24 @@ fn fields_arg(args: &[Value], at: usize) -> Result<&Hash, Fault> {
     }
 }
 
-fn parents_arg(args: &[Value], at: usize) -> Result<Vec<Class>, Fault> {
+fn parents_arg(args: &[Value], at: usize) -> Result<Vec<Shape>, Fault> {
     match &args[at] {
-        Value::Array(items) => items.iter().map(|item| Class::from_value(item, at)).collect(),
-        other => Err(Fault::expected(at, "list of classes", other)),
+        Value::Array(items) => items.iter().map(|item| Shape::from_value(item, at)).collect(),
+        other => Err(Fault::expected(at, "list of shapes", other)),
     }
 }
 
-impl Class {
-    fn from_value(class: &Value, arg: usize) -> Result<Class, Fault> {
-        let bad = || Fault::at(arg, "type", "expected a class".into());
-        let Value::Hash(map) = class else { return Err(bad()) };
+impl Shape {
+    fn from_value(shape: &Value, arg: usize) -> Result<Shape, Fault> {
+        let bad = || Fault::at(arg, "type", "expected a shape".into());
+        let Value::Hash(map) = shape else { return Err(bad()) };
         let get = |k: &str| map.get(&s(k));
         let (Some(Value::String(name)), Some(Value::Hash(fields)), Some(Value::Hash(values)), Some(Value::Hash(prov)), Some(Value::Array(parents)), Some(Value::Boolean(concrete))) =
             (get("name"), get("fields"), get("values"), get("provenance"), get("parents"), get("concrete"))
         else {
             return Err(bad());
         };
-        if get("type") != Some(&s("class")) {
+        if get("type") != Some(&s("shape")) {
             return Err(bad());
         }
         let source = |field: &str, which: &str| match prov.get(&s(field)) {
@@ -152,7 +152,7 @@ impl Class {
             })
             .collect::<Result<_, _>>()?;
         let parents = parents.iter().map(|p| if let Value::String(p) = p { Ok(p.clone()) } else { Err(bad()) }).collect::<Result<_, _>>()?;
-        Ok(Class { name: name.clone(), parents, slots, constraints, concrete: *concrete })
+        Ok(Shape { name: name.clone(), parents, slots, constraints, concrete: *concrete })
     }
 
     fn to_value(&self) -> Value {
@@ -168,8 +168,8 @@ impl Class {
             }
             provenance.insert(s(&slot.name), Value::Hash(origin));
         }
-        let mut class = descriptor("class", [("name", s(&self.name)), ("parents", Value::Array(self.parents.iter().map(|p| s(p)).collect()))]);
-        if let Value::Hash(map) = &mut class {
+        let mut shape = descriptor("shape", [("name", s(&self.name)), ("parents", Value::Array(self.parents.iter().map(|p| s(p)).collect()))]);
+        if let Value::Hash(map) = &mut shape {
             for (k, v) in [("fields", fields), ("values", values)] {
                 map.insert(s(k), Value::Hash(v));
             }
@@ -179,7 +179,7 @@ impl Class {
             map.insert(s("provenance"), Value::Hash(provenance));
             map.insert(s("concrete"), Value::Boolean(self.concrete));
         }
-        class
+        shape
     }
 }
 
@@ -189,8 +189,8 @@ fn conflict(field: &str, first: &str, second: &str, what: &str, resolver: &str) 
     Fault { hint: None, cause: None, kind: "conflict".into(), message, arg: Some(1), data: Some(data) }
 }
 
-/// Merge `parents` with this class's own `fields` and `values` (arguments 2 and 3 of `extend`).
-fn extend(name: &str, parents: &[Class], fields: &Hash, values: &Hash, at: Where, pred: &mut Pred) -> Result<Class, Fault> {
+/// Merge `parents` with this shape's own `fields` and `values` (arguments 2 and 3 of `extend`).
+fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where, pred: &mut Pred) -> Result<Shape, Fault> {
     let mut order: Vec<&str> = Vec::new();
     for slot in parents.iter().flat_map(|p| &p.slots) {
         if !order.contains(&slot.name.as_str()) {
@@ -200,31 +200,31 @@ fn extend(name: &str, parents: &[Class], fields: &Hash, values: &Hash, at: Where
     let own_order: Vec<String> = fields.keys().map(|k| if let Value::String(k) = k { k.clone() } else { String::new() }).collect();
     let mut slots = Vec::new();
     for field in order.iter().map(|f| f.to_string()).chain(own_order.into_iter().filter(|f| !parents.iter().any(|p| p.slots.iter().any(|s| s.name == *f)))) {
-        let inherited: Vec<&Slot> = parents.iter().filter_map(|p| p.slots.iter().find(|s| s.name == field)).collect();
+        let merged: Vec<&Slot> = parents.iter().filter_map(|p| p.slots.iter().find(|s| s.name == field)).collect();
         let own_spec = fields.get(&s(&field));
         let own_value = values.get(&s(&field));
         let (spec, declared_by) = match own_spec {
             Some(spec) => {
-                narrow(&field, spec, &inherited, name, at.fields, pred)?;
+                narrow(&field, spec, &merged, name, at.fields, pred)?;
                 (spec.clone(), name.to_string())
             }
             None => {
                 // Defaults and captured predicates can distinguish language-equal values;
-                // choosing an inherited declaration must not change behavior with parent order.
-                for other in inherited.iter().skip(1) {
-                    if !other.spec.same_view(&inherited[0].spec) {
-                        return Err(conflict(&field, &inherited[0].declared_by, &other.declared_by, "different declarations", name));
+                // choosing an merged declaration must not change behavior with parent order.
+                for other in merged.iter().skip(1) {
+                    if !other.spec.same_view(&merged[0].spec) {
+                        return Err(conflict(&field, &merged[0].declared_by, &other.declared_by, "different declarations", name));
                     }
                     // Preserve validation of duplicate declarations even when no value is set.
-                    Field::parse(&inherited[0].spec).map_err(|why| Fault::at(1, "type", why))?;
+                    Field::parse(&merged[0].spec).map_err(|why| Fault::at(1, "type", why))?;
                 }
-                (inherited[0].spec.clone(), inherited[0].declared_by.clone())
+                (merged[0].spec.clone(), merged[0].declared_by.clone())
             }
         };
         let value = match own_value {
             Some(v) => Some((v.clone(), name.to_string(), ValueKind::Explicit)),
             None => {
-                let supplied: Vec<&(Value, String, ValueKind)> = inherited.iter().filter_map(|s| s.value.as_ref()).collect();
+                let supplied: Vec<&(Value, String, ValueKind)> = merged.iter().filter_map(|s| s.value.as_ref()).collect();
                 match supplied.iter().find(|other| !equal(&other.0, &supplied[0].0)) {
                     Some(other) => return Err(conflict(&field, &supplied[0].1, &other.1, "different values", name)),
                     None => {
@@ -255,15 +255,15 @@ fn extend(name: &str, parents: &[Class], fields: &Hash, values: &Hash, at: Where
             constraints.push(constraint.clone());
         }
     }
-    let class = Class { name: name.to_string(), parents: parents.iter().map(|p| p.name.clone()).collect(), slots, constraints, concrete: false };
-    validate(&class, Some(at.fields), pred)?;
-    Ok(class)
+    let shape = Shape { name: name.to_string(), parents: parents.iter().map(|p| p.name.clone()).collect(), slots, constraints, concrete: false };
+    validate(&shape, Some(at.fields), pred)?;
+    Ok(shape)
 }
 
-/// A redeclared field must fit every inherited declaration (be a subtype, and no less required).
-fn narrow(field: &str, spec: &Value, inherited: &[&Slot], name: &str, arg: usize, pred: &mut Pred) -> Result<(), Fault> {
+/// A redeclared field must fit every merged declaration (be a subtype, and no less required).
+fn narrow(field: &str, spec: &Value, merged: &[&Slot], name: &str, arg: usize, pred: &mut Pred) -> Result<(), Fault> {
     let own = Field::parse(spec).map_err(|why| Fault::at(arg, "type", why))?;
-    for slot in inherited {
+    for slot in merged {
         let theirs = Field::parse(&slot.spec).map_err(|why| Fault::at(1, "type", why))?;
         if !subtype(&own.ty, &theirs.ty, pred) || (!own.required && theirs.required) {
             let message = format!("`{name}` redeclares field `{field}` in a way that does not fit the declaration from `{}`", slot.declared_by);
@@ -275,9 +275,9 @@ fn narrow(field: &str, spec: &Value, inherited: &[&Slot], name: &str, arg: usize
 }
 
 /// Every set value must fit its field's type; all misfits are reported together.
-fn validate(class: &Class, declaration_arg: Option<usize>, pred: &mut Pred) -> Result<(), Fault> {
+fn validate(shape: &Shape, declaration_arg: Option<usize>, pred: &mut Pred) -> Result<(), Fault> {
     let mut found = Vec::new();
-    for slot in &class.slots {
+    for slot in &shape.slots {
         let field = Field::parse(&slot.spec).map_err(|why| Fault { arg: declaration_arg, ..Fault::whole("type", why) })?;
         validate_field(&field, declaration_arg.unwrap_or(0), pred)
             .map_err(|fault| Fault { arg: declaration_arg, ..fault })?;
@@ -288,7 +288,7 @@ fn validate(class: &Class, declaration_arg: Option<usize>, pred: &mut Pred) -> R
     if found.is_empty() {
         return Ok(());
     }
-    let message = format!("{} misfit{} in the values of `{}`: {}", found.len(), if found.len() == 1 { "" } else { "s" }, class.name, found[0].1);
+    let message = format!("{} misfit{} in the values of `{}`: {}", found.len(), if found.len() == 1 { "" } else { "s" }, shape.name, found[0].1);
     let broken = found.iter().any(|(v, _)| matches!(v, Value::Hash(h) if h.get(&s("rule")).and_then(Value::as_str) == Some("predicate_error")));
     Err(Fault { hint: None, cause: None, kind: if broken { "predicate" } else { "type" }.into(), message, arg: None, data: Some(mapping([("violations", Value::Array(found.into_iter().map(|f| f.0).collect()))])) })
 }
@@ -306,16 +306,16 @@ fn check_slot(field: &str, value: &Value, ty: &Ty, pred: &mut Pred) -> Vec<(Valu
 }
 
 /// Whole-record constraints run on the realized values; each failure is reported.
-fn constrained(class: &Class, pred: &mut Pred) -> Result<(), Fault> {
-    let values = Value::Hash(class.slots.iter().filter_map(|slot| slot.value.as_ref().map(|(v, _, _)| (s(&slot.name), v.clone()))).collect());
+fn constrained(shape: &Shape, pred: &mut Pred) -> Result<(), Fault> {
+    let values = Value::Hash(shape.slots.iter().filter_map(|slot| slot.value.as_ref().map(|(v, _, _)| (s(&slot.name), v.clone()))).collect());
     let mut found = Vec::new();
-    for (i, check) in class.constraints.iter().enumerate() {
+    for (i, check) in shape.constraints.iter().enumerate() {
         let (rule, why) = match predicate(pred, check, &values) {
             Ok(true) => continue,
-            Ok(false) => ("constraint", format!("constraint {i} of `{}` does not hold", class.name)),
-            Err(why) => ("predicate_error", format!("constraint {i} of `{}` failed to run: {why}", class.name)),
+            Ok(false) => ("constraint", format!("constraint {i} of `{}` does not hold", shape.name)),
+            Err(why) => ("predicate_error", format!("constraint {i} of `{}` failed to run: {why}", shape.name)),
         };
-        found.push(Violation::new("/", &Ty::Class(Vec::new(), Vec::new(), Vec::new()), Some(&values), rule, why).predicate(check));
+        found.push(Violation::new("/", &Ty::Shape(Vec::new(), Vec::new(), Vec::new()), Some(&values), rule, why).predicate(check));
     }
     if found.is_empty() {
         return Ok(());
@@ -325,10 +325,10 @@ fn constrained(class: &Class, pred: &mut Pred) -> Result<(), Fault> {
     Err(Fault { hint: None, cause: None, kind: kind.into(), message: found[0].message().into(), arg: None, data: Some(mapping([("violations", Value::Array(entries.into()))])) })
 }
 
-/// Fill defaults and mark the class concrete, or fail listing every required field still open.
-fn realize(mut class: Class, arg: Option<usize>, pred: &mut Pred) -> Result<Class, Fault> {
+/// Fill defaults and mark the shape concrete, or fail listing every required field still open.
+fn realize(mut shape: Shape, arg: Option<usize>, pred: &mut Pred) -> Result<Shape, Fault> {
     let mut missing = Vec::new();
-    for slot in &mut class.slots {
+    for slot in &mut shape.slots {
         if slot.value.is_some() {
             continue;
         }
@@ -342,20 +342,20 @@ fn realize(mut class: Class, arg: Option<usize>, pred: &mut Pred) -> Result<Clas
     if !missing.is_empty() {
         let list = missing.iter().map(|m| format!("`{}` (required by {})", m.name, m.declared_by)).collect::<Vec<_>>().join(", ");
         let entries:Vec<_> = missing.iter().map(|m| mapping([("field", s(&m.name)), ("required_by", s(&m.declared_by))])).collect();
-        let message = format!("class `{}` is abstract: missing {list}", class.name);
-        return Err(Fault { hint: None, cause: None, kind: "abstract".into(), message, arg, data: Some(mapping([("missing", Value::Array(entries.into()))])) });
+        let message = format!("shape `{}` is unfilled: missing {list}", shape.name);
+        return Err(Fault { hint: None, cause: None, kind: "unfilled".into(), message, arg, data: Some(mapping([("missing", Value::Array(entries.into()))])) });
     }
-    validate(&class, arg, pred)?;
-    constrained(&class, pred)?;
-    class.concrete = true;
-    Ok(class)
+    validate(&shape, arg, pred)?;
+    constrained(&shape, pred)?;
+    shape.concrete = true;
+    Ok(shape)
 }
 
-/// The values of a realized class, for machine-level builtins.
-pub(super) fn concrete_values(class: &Value, arg: usize) -> Result<Hash, Fault> {
-    let parsed = Class::from_value(class, arg)?;
+/// The values of a realized shape, for machine-level builtins.
+pub(super) fn concrete_values(shape: &Value, arg: usize) -> Result<Hash, Fault> {
+    let parsed = Shape::from_value(shape, arg)?;
     if !parsed.concrete {
-        return Err(Fault::at(arg, "abstract", format!("class `{}` is abstract; realize it first", parsed.name)));
+        return Err(Fault::at(arg, "unfilled", format!("shape `{}` is unfilled; realize it first", parsed.name)));
     }
     Ok(parsed.slots.into_iter().filter_map(|slot| slot.value.map(|(v, _, _)| (s(&slot.name), v))).collect())
 }

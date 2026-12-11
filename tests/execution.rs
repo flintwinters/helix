@@ -164,12 +164,12 @@ fn execution_paths_pause_and_resume() {
         r##"{"!call": ["try", {"!call": ["finally", {"!call": ["div", 1, 0]}, {"!call": ["raise", "cleanup", "replacement"]}]}, {"!call": ["fn", ["e"], {"!call": ["get", {"!ref": "e"}, "kind"]}]}]}"##,
         r##"{"!call": ["finally", {"!call": ["div", 1, 0]}, 42]}"##,
         r##"{"make": {"!call": ["fn", ["t"], {"!call": ["fn", [["n", {"!ref": "t"}]], {"!ref": "n"}, {"!ref": "t"}]}]}, "f": {"!call": ["make", {"!ref": "integer"}]}, "answer": {"!call": ["f", 42]}}"##,
-        r##"{"t": {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["n"], {"!call": ["gt", {"!ref": "n"}, 0]}]}]}, "base": {"!call": ["class", "base", {"!call": ["record", "n", {"!call": ["default", {"!ref": "t"}, 1]}]}]}, "child": {"!call": ["inherit", "child", {"!call": ["list", {"!ref": "base"}]}, {"n": 2}]}}"##,
+        r##"{"t": {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["n"], {"!call": ["gt", {"!ref": "n"}, 0]}]}]}, "base": {"!call": ["shape", "base", {"!call": ["record", "n", {"!call": ["default", {"!ref": "t"}, 1]}]}]}, "child": {"!call": ["from_parents", "child", {"!call": ["list", {"!ref": "base"}]}, {"n": 2}]}}"##,
         r##"{"t": {"!call": ["refine", {"!ref": "integer"}, {"!call": ["fn", ["n"], {"!call": ["gt", {"!ref": "n"}, 0]}]}]}, "answer": {"!call": ["subtype", {"!call": ["enum", 1, 2]}, {"!ref": "t"}]}}"##,
         r##"{"!call": ["call", {"!call": ["fn", [], 42]}]}"##,
         r##"{"!call": ["type_time", {"!call": ["finally", {"!call": ["type_time", {"!call": ["add", 20, 22]}]}, null]}]}"##,
         r##"{"!call": ["try", {"!call": ["type_time", {"!call": ["div", 1, 0]}]}, {"!call": ["fn", ["e"], {"!call": ["get", {"!ref": "e"}, "phase"]}]}]}"##,
-        r##"{"c": {"!call": ["constrain", {"!call": ["class", "c", {"!call": ["record", "x", {"!call": ["default", {"!ref": "integer"}, 42]}]}]}, {"!call": ["fn", ["record"], {"!call": ["gt", {"!call": ["get", {"!ref": "record"}, "x"]}, 0]}]}]}, "r": {"!call": ["type_time", {"!call": ["realize", {"!ref": "c"}]}]}}"##,
+        r##"{"c": {"!call": ["constrain", {"!call": ["shape", "c", {"!call": ["record", "x", {"!call": ["default", {"!ref": "integer"}, 42]}]}]}, {"!call": ["fn", ["record"], {"!call": ["gt", {"!call": ["get", {"!ref": "record"}, "x"]}, 0]}]}]}, "r": {"!call": ["type_time", {"!call": ["realize", {"!ref": "c"}]}]}}"##,
         r##"{"!call": ["raise", "payload", "function", {"!call": ["fn", [], 42]}]}"##,
         r##"{"!call": ["try", {"!call": ["raise", "payload", "function", {"!call": ["fn", [], 42]}]}, {"!call": ["fn", ["e"], {"!call": ["call", {"!call": ["get", {"!ref": "e"}, "data"]}]}]}]}"##,
         r##"{"!call": ["try", {"!call": ["raise", "payload", "machine", {"!call": ["vm", {"!call": ["fn", [], 42]}]}]}, {"!call": ["fn", ["e"], {"!call": ["get", {"!call": ["inspect", {"!call": ["get", {"!ref": "e"}, "data"]}]}, "status"]}]}]}"##,
@@ -757,7 +757,7 @@ fn builtin_policies_retain_ordinary_continuations() {
 
 #[test]
 fn builtin_policy_sources_are_visible_when_execution_enters_them() {
-    let mut vm = Vm::load(r#"!call [converge, !call [realize, !call [class, c, !call [record, x, !ref integer], {x: 1}]], {}]"#);
+    let mut vm = Vm::load(r#"!call [converge, !call [realize, !call [shape, c, !call [record, x, !ref integer], {x: 1}]], {}]"#);
     let mut found = false;
     for _ in 0..20_000 {
         if !active(&vm) { break; }

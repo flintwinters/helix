@@ -74,7 +74,7 @@ annotations:
             type: users
             value: web1
             value_kind: explicit
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w1
@@ -139,7 +139,7 @@ annotations:
             type: users
             value: default of users
             value_kind: default
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w1
@@ -227,7 +227,7 @@ annotations:
             type: users
             value: web1
             value_kind: explicit
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w1
@@ -292,7 +292,7 @@ annotations:
             type: users
             value: default of users
             value_kind: default
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w1
@@ -457,7 +457,7 @@ annotations:
             type: users
             value: web1
             value_kind: explicit
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w1
@@ -522,7 +522,7 @@ annotations:
             type: users
             value: default of users
             value_kind: default
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w2
@@ -610,7 +610,7 @@ annotations:
             type: users
             value: web1
             value_kind: explicit
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w1
@@ -675,7 +675,7 @@ annotations:
             type: users
             value: default of users
             value_kind: default
-        type: class
+        type: shape
         values:
           files: {}
           hostname: w2
@@ -1882,16 +1882,11 @@ objects:
     kind: program
     sources:
       - code:
-          abstract:
-            "!call":
-              - get
-              - "!ref": m.machine
-              - concrete
           bad_file:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - bad
                   - "!call":
                       - list
@@ -1910,7 +1905,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - bad
                   - "!call":
                       - list
@@ -1934,7 +1929,7 @@ objects:
                   - "!ref": dup
           dup:
             "!call":
-              - inherit
+              - from_parents
               - dup
               - "!call":
                   - list
@@ -1953,7 +1948,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - bare
                   - "!call":
                       - list
@@ -1968,7 +1963,7 @@ objects:
                       - kind
           partial:
             "!call":
-              - inherit
+              - from_parents
               - partial
               - "!call":
                   - list
@@ -1997,13 +1992,18 @@ objects:
                   - is
                   - 65536
                   - "!ref": m.port
+          unfilled:
+            "!call":
+              - get
+              - "!ref": m.machine
+              - concrete
           unique:
             "!call":
               - m.unique_hostnames
               - "!ref": fleet
           web1:
             "!call":
-              - inherit
+              - from_parents
               - web1
               - "!call":
                   - list
@@ -2017,7 +2017,7 @@ objects:
                   - deploy
           web2:
             "!call":
-              - inherit
+              - from_parents
               - web2
               - "!call":
                   - list
@@ -2027,7 +2027,7 @@ objects:
       - code:
           files:
             "!call":
-              - class
+              - shape
               - files
               - "!call":
                   - record
@@ -2040,7 +2040,7 @@ objects:
                       - {}
           host:
             "!call":
-              - class
+              - shape
               - host
               - "!call":
                   - record
@@ -2085,7 +2085,7 @@ objects:
               - {}
           packages:
             "!call":
-              - class
+              - shape
               - packages
               - "!call":
                   - record
@@ -2115,7 +2115,7 @@ objects:
                           - 65535
           services:
             "!call":
-              - class
+              - shape
               - services
               - "!call":
                   - record
@@ -2145,7 +2145,7 @@ objects:
               - "!ref": boolean
           users:
             "!call":
-              - class
+              - shape
               - users
               - "!call":
                   - record
@@ -3304,7 +3304,6 @@ objects:
     program:
       ref: object34
 root:
-  abstract: false
   bad_file: type
   bad_service: type
   clashing: false
@@ -3364,7 +3363,7 @@ root:
         type: users
         value: default of users
         value_kind: default
-    type: class
+    type: shape
     values:
       files: {}
       hostname: w1
@@ -3427,7 +3426,7 @@ root:
           type: users
           value: web1
           value_kind: explicit
-      type: class
+      type: shape
       values:
         files: {}
         hostname: w1
@@ -3492,7 +3491,7 @@ root:
           type: users
           value: default of users
           value_kind: default
-      type: class
+      type: shape
       values:
         files: {}
         hostname: w2
@@ -3514,7 +3513,7 @@ root:
       provenance:
         files:
           type: files
-      type: class
+      type: shape
       values: {}
     host:
       concrete: false
@@ -3525,7 +3524,7 @@ root:
       provenance:
         hostname:
           type: host
-      type: class
+      type: shape
       values: {}
     hostnames:
       ref: object0
@@ -3656,7 +3655,7 @@ root:
           type: services
         users:
           type: users
-      type: class
+      type: shape
       values: {}
     packages:
       concrete: false
@@ -3672,7 +3671,7 @@ root:
       provenance:
         packages:
           type: packages
-      type: class
+      type: shape
       values: {}
     port:
       check:
@@ -3697,7 +3696,7 @@ root:
       provenance:
         services:
           type: services
-      type: class
+      type: shape
       values: {}
     unique_hostnames:
       ref: object33
@@ -3715,9 +3714,9 @@ root:
       provenance:
         users:
           type: users
-      type: class
+      type: shape
       values: {}
-  missing_hostname: abstract
+  missing_hostname: unfilled
   partial:
     concrete: true
     fields:
@@ -3741,7 +3740,7 @@ root:
         type: packages
         value: partial
         value_kind: explicit
-    type: class
+    type: shape
     values:
       hostname: p
       packages: []
@@ -3752,6 +3751,7 @@ root:
     - true
     - false
     - false
+  unfilled: false
   unique: true
   web1:
     concrete: true
@@ -3809,7 +3809,7 @@ root:
         type: users
         value: web1
         value_kind: explicit
-    type: class
+    type: shape
     values:
       files: {}
       hostname: w1
@@ -3875,7 +3875,7 @@ root:
         type: users
         value: default of users
         value_kind: default
-    type: class
+    type: shape
     values:
       files: {}
       hostname: w2

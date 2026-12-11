@@ -6,8 +6,14 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
+- Renamed the object-oriented type vocabulary to functional terms (breaking):
+  builtin `class` is `shape`, `inherit` is `from_parents`, `mixin` is
+  `with_promise`, the descriptor `type: class` is `type: shape`, and the
+  `abstract` error kind is `unfilled`. Snapshots that hold the old names are
+  refused as unknown; sources must be rewritten.
+
 - Removed builtins `each`, `equivalent`, `parents` and `text_starts_with`: use
-  `map`, `subtype` in both directions, `!call [get, class, parents]` and `slice`
+  `map`, `subtype` in both directions, `!call [get, shape, parents]` and `slice`
   with `eq`. `text_join`, `text_repeat` and `csv_dump` moved into `std:text.join`,
   `std:text.repeat` and `std:csv.dump`, written in Helix; `std:text.replace` is now
   `join(split(...))`, so it no longer needs the `regex` feature and its `from`
@@ -25,7 +31,7 @@ milestones, not stable releases; compatibility boundaries live in
   `propose` binds a review to the contract, base, arguments and candidate; `apply`
   rechecks it under the current contract (rejecting a malformed one before any
   callback runs) and returns a round-trippable receipt. `strengthen` adds a
-  promise to a retained machine through `mixin` admission. Receipts are not
+  promise to a retained machine through `with_promise` admission. Receipts are not
   signatures and grant no host authority.
 
 - `std:proof` derives and independently verifies bounded structural subtype
@@ -121,7 +127,7 @@ milestones, not stable releases; compatibility boundaries live in
 - Explicit YAML calls, lexical references and literals define a pure expression
   language with immutable collections, first-class closures and retained machines.
   Structured errors retain source locations, call chains and causes.
-- Type descriptors, refinements, annotations, class composition and pure type-time
+- Type descriptors, refinements, annotations, shape composition and pure type-time
   evaluation support configuration planning as ordinary values and functions.
 - Caller-authorized effects provide file/stream access, local commands, HTTP,
   environment, time and randomness. Pending effects and interruption preserve

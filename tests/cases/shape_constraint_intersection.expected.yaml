@@ -50,7 +50,7 @@ objects:
       - code:
           base:
             "!call":
-              - class
+              - shape
               - base
               - "!call":
                   - record
@@ -60,7 +60,7 @@ objects:
                   - "!ref": integer
           both:
             "!call":
-              - inherit
+              - from_parents
               - both
               - "!call":
                   - list
@@ -88,7 +88,7 @@ objects:
                   - constraints
           flipped:
             "!call":
-              - inherit
+              - from_parents
               - flipped
               - "!call":
                   - list
@@ -167,7 +167,7 @@ root:
         type: base
       min:
         type: base
-    type: class
+    type: shape
     values: {}
   both:
     concrete: true
@@ -190,7 +190,7 @@ root:
         type: base
         value: both
         value_kind: explicit
-    type: class
+    type: shape
     values:
       max: 5
       min: 1
@@ -219,7 +219,7 @@ root:
         type: base
         value: flipped
         value_kind: explicit
-    type: class
+    type: shape
     values:
       max: 5
       min: 1
@@ -237,7 +237,7 @@ root:
         type: base
       min:
         type: base
-    type: class
+    type: shape
     values: {}
   ordered:
     ref: object0
@@ -261,6 +261,6 @@ root:
         type: base
       min:
         type: base
-    type: class
+    type: shape
     values: {}
 status: finished

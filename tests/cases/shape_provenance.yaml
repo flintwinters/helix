@@ -1,9 +1,9 @@
 # Display labels must not decide whether a value is explicitly fixed or defaulted.
 !call
   - let
-  - base: !call [class, base, !call [record, value, !call [default, integer, 7]]]
-    child: !call [inherit, child, [!ref realized], {}]
-    default_child: !call [inherit, default of base, [!ref base], {}]
+  - base: !call [shape, base, !call [record, value, !call [default, integer, 7]]]
+    child: !call [from_parents, child, [!ref realized], {}]
+    default_child: !call [from_parents, default of base, [!ref base], {}]
     default_first: !call [extend, joined, [!ref defaulted, !ref fixed], !call [record], {}]
     defaulted: !call [realize, !ref base]
     fixed: !call [extend, default of base, [!ref defaulted], !call [record], {value: 7}]

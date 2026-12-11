@@ -1,8 +1,8 @@
-//! Types, classes and realization: the builtins that treat types as values. `ty` is the algebra
-//! (parse, check, subtype), `construct` the constructors and reflection, `class` inheritance, and
-//! `machine` comparison of a realized class with observed state.
+//! Types, shapes and realization: the builtins that treat types as values. `ty` is the algebra
+//! (parse, check, subtype), `construct` the constructors and reflection, `shape` parent merging, and
+//! `machine` comparison of a realized shape with observed state.
 
-mod class;
+mod shape;
 mod construct;
 mod machine;
 mod literal;
@@ -19,8 +19,8 @@ pub use ty::{is_primitive, primitives, violations, Ask, Pred, Violation};
 
 pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault> {
     match actor {
-        "promise" | "mixin" => promise::apply(actor, args),
-        "class" | "extend" | "inherit" | "realize" | "open_fields" | "constrain" => class::apply(actor, args, pred),
+        "promise" | "with_promise" => promise::apply(actor, args),
+        "shape" | "extend" | "from_parents" | "realize" | "open_fields" | "constrain" => shape::apply(actor, args, pred),
         "drift" | "converge" => unreachable!("machine policy is scheduled by the evaluator"),
         _ => construct::apply(actor, args, pred),
     }

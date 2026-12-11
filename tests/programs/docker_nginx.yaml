@@ -1,10 +1,10 @@
 # Compose a typed site and realize defaults without contacting a host.
-# The same class can be passed to nginx.plan/check/apply; nginx.explain reports provenance.
+# The same shape can be passed to nginx.plan/check/apply; nginx.explain reports provenance.
 !call
   - let
   - nginx: !call [import, "std:nginx"]
     site: !call
-      - inherit
+      - from_parents
       - helix.local
       - [!ref nginx.configuration]
       - content: "Hello from Helix\n"

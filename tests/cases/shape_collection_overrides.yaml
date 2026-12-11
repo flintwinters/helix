@@ -1,9 +1,9 @@
-# Inheritance replaces whole collection values. Merge/append are explicit code.
+# Parent merging replaces whole collection values. Merge/append are explicit code.
 !call
   - let
-  - base: !call [class, base, !ref schema, {packages: [base], settings: {keep: 1, shared: 1}}]
+  - base: !call [shape, base, !ref schema, {packages: [base], settings: {keep: 1, shared: 1}}]
     maps: !call [import, "std:map"]
-    other: !call [class, other, !ref schema, {packages: [extra], settings: {new: 2, shared: 2}}]
+    other: !call [shape, other, !ref schema, {packages: [extra], settings: {new: 2, shared: 2}}]
     replacements: {packages: [extra], settings: {new: 2, shared: 2}}
     schema: !call
       - record
@@ -14,12 +14,12 @@
     values: !call [get, !ref base, values]
   - emptied: !call
       - get
-      - !call [inherit, child, !call [list, !ref base], {packages: [], settings: {}}]
+      - !call [from_parents, child, !call [list, !ref base], {packages: [], settings: {}}]
       - values
     explicitly_combined: !call
       - get
       - !call
-          - inherit
+          - from_parents
           - child
           - !call [list, !ref base, !ref other]
           - packages: !call
@@ -33,19 +33,19 @@
       - values
     list_conflict: !call
       - try
-      - !call [inherit, child, !call [list, !ref base, !ref other], {}]
+      - !call [from_parents, child, !call [list, !ref base, !ref other], {}]
       - !call
           - fn
           - [error]
           - !call [get, !ref error, data]
     map_conflict: !call
       - try
-      - !call [inherit, child, !call [list, !ref base, !ref other], {packages: []}]
+      - !call [from_parents, child, !call [list, !ref base, !ref other], {packages: []}]
       - !call
           - fn
           - [error]
           - !call [get, !ref error, data]
     replaced: !call
       - get
-      - !call [inherit, child, !call [list, !ref base], !ref replacements]
+      - !call [from_parents, child, !call [list, !ref base], !ref replacements]
       - values

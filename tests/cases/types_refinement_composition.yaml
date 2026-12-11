@@ -10,7 +10,7 @@
       - fn
       - [value]
       - !call [raise, unexpected_predicate, Base rejection must skip this predicate]
-    member: !call [class, member, !call [record, count, !ref small], {}]
+    member: !call [shape, member, !call [record, count, !ref small], {}]
     one: !call [literal, 1]
     positive: !call
       - refine
@@ -60,13 +60,13 @@
           - !call [lt, !ref "n", 10]
   - base_short_circuit: !call [violations, 0, !call [refine, !ref positive, !ref impossible]]
     bottom_rejection: !call [is, ~, !call [refine, !ref never, !ref impossible]]
-    class_realized: !call
+    shape_realized: !call
       - get
-      - !call [realize, !call [inherit, child, !call [list, !ref member], {count: 2}]]
+      - !call [realize, !call [from_parents, child, !call [list, !ref member], {count: 2}]]
       - values
-    class_rejected: !call
+    shape_rejected: !call
       - try
-      - !call [inherit, child, !call [list, !ref member], {count: 10}]
+      - !call [from_parents, child, !call [list, !ref member], {count: 10}]
       - !call
           - fn
           - [error]

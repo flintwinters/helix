@@ -195,15 +195,15 @@ freeze deterministic plans, structured failures and callback reports. Their name
 acceptance suites independently check actual host observations and mutations.
 `long_commands` freezes the pending request and is also performed by its suite
 with a caller-owned extended deadline; retry/cancellation/output budgets remain
-host policy tested with real subprocesses. `class_defaults` fixes default
-inheritance, explicit overrides, conflicting-parent diagnostics and their
-separation from membership. `class_collection_overrides` covers whole-value
+host policy tested with real subprocesses. `shape_defaults` fixes default
+parent merging, explicit overrides, conflicting-parent diagnostics and their
+separation from membership. `shape_collection_overrides` covers whole-value
 replacement and explicit list/map composition; `types_refinement_composition`
 covers stacked predicates across the existing type formers, and
 `types_violation_order` fixes nested diagnostic traversal order.
 `types_refinement_failures` separates rejection from predicates that return
-non-booleans or raise; `class_inheritance_depth` covers deep inheritance, parent
-order independence and classes used as ordinary type values.
+non-booleans or raise; `shape_parent_merging_depth` covers deep parent merging, parent
+order independence and shapes used as ordinary type values.
 
 ## Testing contracts and known gaps
 
@@ -238,7 +238,7 @@ its exact CLI command. Promote confirmed bugs to paired golden regression cases.
 | Checked transformations, stale reviews, retained promise strengthening and checkpoint migration | `dogfood`; `tests/dogfood/transform*.yaml`; `golden` (`transform_review`); `snapshots` | Concrete transitions and caller promises only; receipts are ordinary, noncryptographic evidence, and machine bundles require executable snapshots |
 | Shared import dependencies, cycles, missing/malformed files, isolation and imported blame | `imports`; generated file trees | Symlink/path-platform combinations not exhaustive |
 | Versioned executable continuations, embedded imports, live-local edits, compatibility and damaged snapshots | `snapshots`; public `library` boundary tests | Bounded format; inspection is separate, and arbitrary source edits do not invalidate memoized work |
-| Pure class defaults, inherited constraints, provenance and equivalent nginx plans | `nginx_types`; `docker_nginx` baseline | One supported workload; not general machine-type membership or fleet realization |
+| Pure shape defaults, merged constraints, provenance and equivalent nginx plans | `nginx_types`; `docker_nginx` baseline | One supported workload; not general machine-type membership or fleet realization |
 | Different journals targeting one lock domain, live-owner exclusion and crash-marker recovery | `target_coordination` | Cooperating controllers and working shared Unix locks; no remote fencing or implicit mutator quiescence |
 | Opaque secret delivery, transformed-output suppression, timeout failures and durable reconciliation | `secret_effects`, `ssh_host` | Caller-granted host inputs; ordinary plaintext and external program behavior are outside this boundary |
 | Controller death, live read-only journal inspection, uncertain effects, exact-request reconciliation and fresh grants | `durable_effects` | One caller-owned journal; no distributed target lock or exactly-once external execution |
@@ -370,7 +370,7 @@ evidence for a restricted fragment, not a formal proof of runtime soundness.
 independent host observations cover malformed domains, numeric representation exclusions,
 failed predicates and purity errors.
 
-`semantics` records successful scenario counts per actor and rejects missing witnesses when the builtin registry changes. `type_algebra` checks independent membership judgments over nested descriptions and mixed values, plus ordered violations, class diamonds, and numeric literal subtype implications with independent equality-class witnesses, and predicate identity across inheritance and reconstruction, and parent-order independence for distinguishable inherited representations. This is evidence for the implemented structural fragment; section 8 retains normalization, recursive types and formal proof obligations. Declarative contracts live in `declarative_diagnostics.py`, `declarative_violations.py`, `raw_defaults.py` and `annotation_evidence.py`, all reached through `type_algebra`: declaration-first default validation, individual argument and predicate blame, complete nested violation data, and bounded source-preserving evidence. `execution` tests retained annotation histories; `errors` tests source-based annotated recovery. The static suite checks literal YAML declarations and applies the production mutation generator to annotated source; it asserts explicit unresolved obligations rather than treating a clean diagnostic list as proof.
+`semantics` records successful scenario counts per actor and rejects missing witnesses when the builtin registry changes. `type_algebra` checks independent membership judgments over nested descriptions and mixed values, plus ordered violations, shape diamonds, and numeric literal subtype implications with independent equality-class witnesses, and predicate identity across parent merging and reconstruction, and parent-order independence for distinguishable merged representations. This is evidence for the implemented structural fragment; section 8 retains normalization, recursive types and formal proof obligations. Declarative contracts live in `declarative_diagnostics.py`, `declarative_violations.py`, `raw_defaults.py` and `annotation_evidence.py`, all reached through `type_algebra`: declaration-first default validation, individual argument and predicate blame, complete nested violation data, and bounded source-preserving evidence. `execution` tests retained annotation histories; `errors` tests source-based annotated recovery. The static suite checks literal YAML declarations and applies the production mutation generator to annotated source; it asserts explicit unresolved obligations rather than treating a clean diagnostic list as proof.
 
 `memory` requires Linux and GNU `/usr/bin/time`. It measures only interpreter peak RSS (KiB), records platform/Python/debug-profile metadata, and saves exact sources and states. Workloads use 1,001/4,001/10,001-node arithmetic maps (each under two seconds and 192 MiB), with a broad 12x-plus-16-MiB scaling allowance, and compare 999 versus 99,999 constant-state iterations (at most 8 MiB extra RSS). The `scale` suite enforces a 0.8-second 10k-node bound, including Python YAML decoding. These tolerances catch large regressions while allowing allocator and host noise; they are not a historical statistical baseline. The manually dispatched full CI sweep runs these measurements and compiled mutation checks on Linux and uploads the reports even on success.
 
@@ -404,7 +404,7 @@ Mutation benchmarks check the complete ordered span plan against an independent
 Python line-boundary oracle, including duplicates; they measure planning rather
 than execution of the generated mutations. The
 machine workload checks complete descriptors, including defaults, fixed values,
-provenance and parent names. A separate persisted 128-field class measures
+provenance and parent names. A separate persisted 128-field shape measures
 redeclaration of own required, optional and default fields without first building
 the input through `from_fields`. Report inputs use the suite catalog with retained logs, mixed outcomes
 and a failure-heavy variant; Python checks every output row and summary. The

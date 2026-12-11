@@ -2,20 +2,20 @@
 # replace defaults; different inherited defaults require a child declaration.
 !call
   - let
-  - first: !call [class, first, !call [record, port, !call [default, !ref integer, 80]], {}]
-    second: !call [class, second, !call [record, port, !call [default, !ref integer, 8080]], {}]
+  - first: !call [shape, first, !call [record, port, !call [default, !ref integer, 80]], {}]
+    second: !call [shape, second, !call [record, port, !call [default, !ref integer, 8080]], {}]
   - conflict: !call
       - try
-      - !call [inherit, child, !call [list, !ref first, !ref second], {}]
+      - !call [from_parents, child, !call [list, !ref first, !ref second], {}]
       - !call
           - fn
           - [error]
           - !ref error
-    inherited: !call [realize, !call [inherit, child, !call [list, !ref first], {}]]
+    inherited: !call [realize, !call [from_parents, child, !call [list, !ref first], {}]]
     membership_absent: !call [is, {}, !ref first]
     membership_different: !call [is, {port: 443}, !ref first]
     membership_wrong_type: !call [is, {port: wrong}, !ref first]
-    overridden: !call [realize, !call [inherit, child, !call [list, !ref first], {port: 443}]]
+    overridden: !call [realize, !call [from_parents, child, !call [list, !ref first], {port: 443}]]
     resolved: !call
       - realize
       - !call

@@ -293,7 +293,7 @@ result: !call [run]
     assert report['errors'][0]['kind'] == 'snapshot' and 'version 5' in report['errors'][0]['message'], report
 
     # Sample established language interactions against the ordinary run oracle.
-    for name in ('types_function_signatures', 'class_constraints', 'std_convergence',
+    for name in ('types_function_signatures', 'shape_constraints', 'std_convergence',
                  'std_typing', 'types_type_time_preflight_forms', 'types_annotations',
                  'dogfood_errors', 'types_refinement_failures', 'nginx_ssh_request'):
         path = h.root / 'tests/cases' / f'{name}.yaml'

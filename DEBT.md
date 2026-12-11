@@ -6,7 +6,7 @@
   `std/type_descriptor.yaml` owns (`structural` shares the type-only ones with builtin
   prototypes), so a new constructor must be added there by hand or it becomes unchecked.
   A third encoder, `search_type`, mirrors `src/builtins/typing`.
-- Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` classes:
+- Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` shapes:
   `strict` (`source.rs`, scalar builtins and `integer|float|boolean`), `infer_call` (~25 arms),
   and `eval.rs` engine dispatch.
 - `strict()` (`source.rs`) is a ~125-line walk with six parallel accumulators; its scoping and
@@ -56,7 +56,7 @@
 
 ## Runtime robustness (`src/`)
 
-- Edited snapshots are an explicit input class, yet many internal invariants are `unwrap`/
+- Edited snapshots are an explicit input shape, yet many internal invariants are `unwrap`/
   `unreachable!`/`expect` rather than `HelixError`: `eval/annotations.rs` (row `location`/`value`
   lookups), `eval/atomic.rs` (policy lookups, `Request::Atomic` shapes), `vm.rs` (`evaluator`
   unwraps, `take_child`), `graph/scope.rs`. `snapshot/validate::next` covers only some of them;

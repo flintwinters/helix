@@ -48,7 +48,7 @@ objects:
         - - - p
             - "!ref": integer
         - "!call":
-            - class
+            - shape
             - "!call":
                 - concat
                 - web_
@@ -79,7 +79,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - both
                   - "!call":
                       - list
@@ -95,7 +95,7 @@ objects:
                       - data
           front:
             "!call":
-              - inherit
+              - from_parents
               - front
               - "!call":
                   - list
@@ -115,7 +115,7 @@ objects:
               - - - p
                   - "!ref": integer
               - "!call":
-                  - class
+                  - shape
                   - "!call":
                       - concat
                       - web_
@@ -149,7 +149,7 @@ root:
         type: web_80
         value: web_80
         value_kind: explicit
-    type: class
+    type: shape
     values:
       listen: 80
   w80:
@@ -163,7 +163,7 @@ root:
         type: web_80
         value: web_80
         value_kind: explicit
-    type: class
+    type: shape
     values:
       listen: 80
   w8080:
@@ -177,7 +177,7 @@ root:
         type: web_8080
         value: web_8080
         value_kind: explicit
-    type: class
+    type: shape
     values:
       listen: 8080
   web_server:

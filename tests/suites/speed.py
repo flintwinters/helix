@@ -80,13 +80,13 @@ def workloads():
     for index in range(fleet_size):
         name = f"node-{index:02}"
         fixed = {"hostname": f"{name}.example", "packages": ["nginx", "curl"]}
-        declarations.append({"!call": ["inherit", name,
+        declarations.append({"!call": ["from_parents", name,
             [{"!ref": "machine.machine"}], fixed]})
         provenance = {field: {"type": "host" if field == "hostname" else field,
             "value": name if field in fixed else f"default of {field}",
             "value_kind": "explicit" if field in fixed else "default"}
             for field in machine_fields}
-        expected_fleet.append({"type": "class", "name": name, "parents": ["machine"],
+        expected_fleet.append({"type": "shape", "name": name, "parents": ["machine"],
             "fields": machine_fields, "values": {**fixed, "files": {}, "services": {}, "users": []},
             "provenance": provenance, "concrete": True})
     source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]},
@@ -114,7 +114,7 @@ def workloads():
             own_values[field] = f"default-{index}"
             origin.update(value=f"default of {declaration_name}", value_kind="default")
         own_provenance[field] = origin
-    own_declaration = {"type": "class", "name": declaration_name, "parents": [],
+    own_declaration = {"type": "shape", "name": declaration_name, "parents": [],
         "fields": own_fields, "values": own_values, "provenance": own_provenance, "concrete": True}
     source = {"!call": ["let", {"types": {"!call": ["import", "std:types"]}},
         {"!call": ["types.redeclare", {"!literal": own_declaration}, []]}]}

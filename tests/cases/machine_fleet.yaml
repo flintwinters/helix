@@ -1,6 +1,6 @@
 # Helix explicit syntax; migrated from legacy source.
 db1: !call
-  - inherit
+  - from_parents
   - db1
   - !call [list, !ref machine]
   - {hostname: db1, role: db, token: !call [secret, vault/db]}
@@ -20,14 +20,14 @@ inhabits: !call
   - !ref web1
 inline_secret: !call
   - try
-  - !call [inherit, leak, !call [list, !ref machine], {hostname: x, role: db, token: hunter2}]
+  - !call [from_parents, leak, !call [list, !ref machine], {hostname: x, role: db, token: hunter2}]
   - !call
       - fn
       - [e]
       - !call [get, !ref e, data]
 lists: !call [import, "std:list"]
 machine: !call
-  - class
+  - shape
   - machine
   - !call
       - record
@@ -58,12 +58,12 @@ ports: !call
   - !ref fleet
 ports_clash: !call [lists.duplicates, !ref ports]
 web1: !call
-  - inherit
+  - from_parents
   - web1
   - !call [list, !ref machine]
   - {hostname: w1, role: web, token: !call [secret, vault/web]}
 web2: !call
-  - inherit
+  - from_parents
   - web2
   - !call [list, !ref machine]
   - {hostname: w2, port: 2200, role: web, token: !call [secret, vault/web]}

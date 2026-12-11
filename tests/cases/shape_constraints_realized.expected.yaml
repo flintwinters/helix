@@ -156,9 +156,9 @@ root:
   accepted_concrete: false
   accepted_pending_converge:
     column: 31
-    kind: abstract
+    kind: unfilled
     line: 32
-    message: "class `service` is abstract; realize it first"
+    message: "shape `service` is unfilled; realize it first"
     reference:
       - "!call"
       - 2
@@ -172,9 +172,9 @@ root:
   original_plan: []
   pending_converge:
     column: 31
-    kind: abstract
+    kind: unfilled
     line: 39
-    message: "class `service` is abstract; realize it first"
+    message: "shape `service` is unfilled; realize it first"
     reference:
       - "!call"
       - 2
@@ -185,9 +185,9 @@ root:
       - 1
   pending_drift:
     column: 28
-    kind: abstract
+    kind: unfilled
     line: 43
-    message: "class `service` is abstract; realize it first"
+    message: "shape `service` is unfilled; realize it first"
     reference:
       - "!call"
       - 2
@@ -208,7 +208,7 @@ root:
             port: 8080
           actual_present: true
           at: /
-          expected: class
+          expected: shape
           message: "constraint 0 of `service` does not hold"
           predicate:
             column: 11

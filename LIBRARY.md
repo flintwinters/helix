@@ -14,13 +14,13 @@ Standard libraries are Helix source embedded in the executable:
 | `std:stack` | `push(xs, value)`, `peek(xs, fallback)`, `pop(xs)`; top at the end |
 | `std:queue` | `enqueue(xs, value)`, `peek(xs, fallback)`, `dequeue(xs)`; front at index zero |
 | `std:map` | `merge(left, right)` (shallow, right wins), `remove(source, key)` (one string key; missing is harmless), `select(source, keys)`, `omit(source, keys)`, `index_by(items, key)` |
-| `std:machine` | Abstract machine classes `host`, `packages`, `files`, `services`, `users`, their combination `machine`, the `port` refinement, and fleet checks `hostnames(fleet)` / `unique_hostnames(fleet)` over realized configs |
+| `std:machine` | Incomplete machine shapes `host`, `packages`, `files`, `services`, `users`, their combination `machine`, the `port` refinement, and fleet checks `hostnames(fleet)` / `unique_hostnames(fleet)` over realized configs |
 | `std:facts` | Explicit typed Ubuntu observations, pure fact projection and reviewed provider configuration ([facts contracts](#ubuntu-facts-and-reviewed-configuration)) |
 | `std:inventory` | `resolve(document, dynamic, selection)` (validated host inventory, explicit connection overrides with provenance, and a reviewable target list) |
 | `std:fuzz` | `plan(source)` (ordered damaged-source slice plans) |
 | `std:text` | `split(source, separator)` (literal, non-overlapping), `join(parts, separator)`, `repeat(text, count)`, `replace(source, from, to)` (literal), `matches(pattern, text)` (regex test) |
 | `std:diff` | `compare(old, new)` (shallow configuration changes) |
-| `std:convergence` | `compare(wanted, observed)`, `plan(wanted, observed)` (pure policy behind the `drift`/`converge` builtins; [classes and drift](LANGUAGE.md#classes-machines-and-drift)) |
+| `std:convergence` | `compare(wanted, observed)`, `plan(wanted, observed)` (pure policy behind the `drift`/`converge` builtins; [shapes and drift](LANGUAGE.md#shapes-machines-and-drift)) |
 | `std:validation` | `batch(values, validate)` (indexed validation and transformation reports) |
 | `std:transform` | `check(contract, before, args, after)`, `propose(contract, before, args, change)`, `apply(contract, before, args, reviewed)`, `strengthen(machine, obligation)` ([checked transitions](#checked-transformations)) |
 | `std:dependency` | `plan(tasks)` (stable dependency batches and blocked-task report) |
@@ -209,7 +209,7 @@ transition and contain named checks, not recursive history. They are not
 cryptographic signatures: a party able to rewrite all review data can construct
 a new review, and a receipt makes no claim of universal program equivalence.
 
-`strengthen` adds a promise through `mixin` admission on the supplied machine.
+`strengthen` adds a promise through `with_promise` admission on the supplied machine.
 Its bundle holds the actual retained `before` and `after` machines and ordinary
 evidence of the added obligation; an admission failure retains the original and
 its error. Existing promises remain in force. Save bundles containing machines
@@ -244,12 +244,12 @@ containing commas, quotes or newlines. Empty rows and non-string cells raise
 
 `std:nginx` composes the existing provider and orchestration modules for one
 Debian container workload. It exports `resolve`, `observe`, `plan`, `check`,
-`apply`, `verify`, `explain`, the composable `configuration` class, and its
-input/observation schemas. Every public operation realizes map or class inputs in
-a pure region before planning or requesting observation. The class reuses the
-input schema, defaults `port` to 8080 and `state` to `present`, and retains class
+`apply`, `verify`, `explain`, the composable `configuration` shape, and its
+input/observation schemas. Every public operation realizes map or shape inputs in
+a pure region before planning or requesting observation. The shape reuses the
+input schema, defaults `port` to 8080 and `state` to `present`, and retains shape
 constraints. `explain` emits versioned ordinary data with resolved `values` and
-field `provenance`; the latter records class labels and explicit/default origins,
+field `provenance`; the latter records shape labels and explicit/default origins,
 not full declaration source spans. Optional `ssh_target` selects
 a caller-granted SSH alias; otherwise it uses local commands. Both paths share
 pure planning, exact fresh-review matching and observed postconditions. This is
@@ -262,7 +262,7 @@ resource semantics and host prerequisites are authoritative in the
 `std:linux` declares Debian `groups`, `users`, `packages`, `directories`, `files` and
 `services` (units with `active` and `enabled`, key a unit name; never removed, declare both false) and
 `symlinks` as one configuration, with `resolve`, `explain`, `observe`, `plan`, `check`,
-`apply`, `verify`, `graph`, the `configuration` class and input/observation schemas. Resources
+`apply`, `verify`, `graph`, the `configuration` shape and input/observation schemas. Resources
 are identified `kind:key`; prerequisites (a user's group, owners, declared ancestors, explicit
 `after`) derive a dependency graph that is validated before effects and is part of the review.
 `packages` is an installer layer keyed by manager (`packages: {apt: {jq: {version: ...}}}`,
@@ -319,7 +319,7 @@ configuration dependency set; there is no automatic dependency tracing.
 `check(target, request, configure)` gathers facts and calls `configure` purely
 with their evidence projection. The callback returns
 `{provider: descriptor, arguments: value, context: provider_context}` using the
-existing [provider lifecycle](HOST.md#resource-provider-contract). Class
+existing [provider lifecycle](HOST.md#resource-provider-contract). Shape
 constraints and resource or inventory-group selection can use these supplied
 values. The result is `{version: 1, evidence, review}`. Configuration receives
 no timestamps or diagnostic timing. `plan(snapshot, configure, before)` provides

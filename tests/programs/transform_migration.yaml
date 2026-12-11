@@ -32,5 +32,5 @@ positive: !call [fn, [before, args], !call [and, !call [gt, !call [get, !ref bef
 changed: !call [fn, [before, args, after], !call [eq, !call [get, !ref after, multiplier], !ref args]]
 change: !call [fn, [before, args], !call [set, !ref before, multiplier, !ref args]]
 contract: !call [dict, id, multiplier, revision, v1, input, !ref state_type, arguments, !ref integer, output, !ref state_type, preconditions, !call [list, !call [dict, name, positive, predicate, !ref positive]], postconditions, !call [list, !call [dict, name, multiplier, predicate, !ref changed]], frame, !ref frame]
-make_machine: !call [fn, [state, execution_promise], !call [mixin, !call [vm, !call [fn, [], !call [process, !ref state]]], !ref execution_promise]]
+make_machine: !call [fn, [state, execution_promise], !call [with_promise, !call [vm, !call [fn, [], !call [process, !ref state]]], !ref execution_promise]]
 yaml: !call [import, "std:yaml"]

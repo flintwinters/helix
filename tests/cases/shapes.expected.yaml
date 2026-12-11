@@ -34,7 +34,7 @@ objects:
               - concrete
           has_ssh:
             "!call":
-              - class
+              - shape
               - has_ssh
               - "!call":
                   - record
@@ -59,7 +59,7 @@ objects:
                       - 65535
           machine:
             "!call":
-              - class
+              - shape
               - machine
               - "!call":
                   - record
@@ -69,7 +69,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - bare
                   - "!call":
                       - list
@@ -118,7 +118,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - typo
                   - "!call":
                       - list
@@ -133,7 +133,7 @@ objects:
                       - message
           web01:
             "!call":
-              - inherit
+              - from_parents
               - web01
               - "!call":
                   - list
@@ -144,7 +144,7 @@ objects:
                   - nginx
           web02:
             "!call":
-              - inherit
+              - from_parents
               - web02
               - "!call":
                   - list
@@ -157,7 +157,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - bad
                   - "!call":
                       - list
@@ -186,7 +186,7 @@ root:
     provenance:
       ssh_port:
         type: has_ssh
-    type: class
+    type: shape
     values: {}
   in_port:
     ref: object0
@@ -199,7 +199,7 @@ root:
     provenance:
       hostname:
         type: machine
-    type: class
+    type: shape
     values: {}
   not_yet:
     column: 11
@@ -207,9 +207,9 @@ root:
       missing:
         - field: packages
           required_by: server
-    kind: abstract
+    kind: unfilled
     line: 11
-    message: "class `bare` is abstract: missing `packages` (required by server)"
+    message: "shape `bare` is unfilled: missing `packages` (required by server)"
     reference:
       - not_yet
       - "!call"
@@ -238,14 +238,14 @@ root:
         type: machine
       packages:
         type: server
-    type: class
+    type: shape
     values: {}
   server_fields:
     hostname: string
     packages:
       of: string
       type: list
-  undeclared: "`inherit` argument 3: `typo` sets `hostnam`, which no parent or field declares"
+  undeclared: "`from_parents` argument 3: `typo` sets `hostnam`, which no parent or field declares"
   web01:
     concrete: true
     fields:
@@ -278,7 +278,7 @@ root:
         type: has_ssh
         value: default of has_ssh
         value_kind: default
-    type: class
+    type: shape
     values:
       hostname: web01
       packages:
@@ -316,7 +316,7 @@ root:
         type: has_ssh
         value: web02
         value_kind: explicit
-    type: class
+    type: shape
     values:
       hostname: web02
       packages: []

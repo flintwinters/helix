@@ -49,8 +49,8 @@ impl ValueKind {
 
 /// Names and display labels cannot distinguish defaults from explicitly fixed values.
 /// Legacy descriptors are ambiguous, so require the semantic discriminator rather than guessing.
-pub(super) fn value_kind(class: &Hash, field: &str) -> Result<ValueKind, String> {
-    let kind = match class.get(&s("provenance")) {
+pub(super) fn value_kind(shape: &Hash, field: &str) -> Result<ValueKind, String> {
+    let kind = match shape.get(&s("provenance")) {
         Some(Value::Hash(provenance)) => match provenance.get(&s(field)) {
             Some(Value::Hash(origin)) => text(origin, "value_kind"),
             _ => None,
@@ -60,7 +60,7 @@ pub(super) fn value_kind(class: &Hash, field: &str) -> Result<ValueKind, String>
     match kind {
         Some("explicit") => Ok(ValueKind::Explicit),
         Some("default") => Ok(ValueKind::Default),
-        _ => Err(format!("class value `{field}` requires provenance `value_kind` of `explicit` or `default`; rebuild the class from its declaration")),
+        _ => Err(format!("shape value `{field}` requires provenance `value_kind` of `explicit` or `default`; rebuild the shape from its declaration")),
     }
 }
 
@@ -98,9 +98,9 @@ pub(crate) enum Ty {
     Map(Box<Ty>, Box<Ty>),
     /// Closed: a value may not carry fields the record does not declare.
     Record(Vec<(String, Field)>),
-    /// A closed record that also pins the fixed values a class set explicitly and must satisfy its
+    /// A closed record that also pins the fixed values a shape set explicitly and must satisfy its
     /// whole-record constraints; defaults filled in by realization are not pinned.
-    Class(Vec<(String, Field)>, Vec<(String, Value)>, Vec<Value>),
+    Shape(Vec<(String, Field)>, Vec<(String, Value)>, Vec<Value>),
     /// Fixed-length list with one type per position.
     Tuple(Vec<Ty>),
     Union(Vec<Ty>),
@@ -134,7 +134,7 @@ impl PartialEq for Ty {
             (Self::List(a), Self::List(b)) => a == b,
             (Self::Map(a, ka), Self::Map(b, kb)) => a == b && ka == kb,
             (Self::Record(a), Self::Record(b)) => a == b,
-            (Self::Class(fa, va, ca), Self::Class(fb, vb, cb)) => {
+            (Self::Shape(fa, va, ca), Self::Shape(fb, vb, cb)) => {
                 fa == fb && va == vb && ca.len() == cb.len()
                     && ca.iter().zip(cb).all(|(a, b)| same_predicate(a, b))
             }
@@ -296,13 +296,13 @@ impl Ty {
                         predicate_shape(predicate).map_err(|why| format!("a `refine` type's `check`: {why}"))?;
                         Ok(Ty::Refine(Box::new(base), predicate.clone()))
                     }
-                    "record" | "class" => {
+                    "record" | "shape" => {
                         let Value::Hash(fields) = member(map, "fields")? else { return Err(format!("a `{kind}` needs a map of `fields`")) };
                         let fields = fields.iter().map(|(name, spec)| Ok((key(name)?, Field::parse(spec)?))).collect::<Result<Vec<_>, String>>()?;
                         if kind == "record" {
                             return Ok(Ty::Record(fields));
                         }
-                        Ok(Ty::Class(fields, fixed_values(map)?, constraints(map)?))
+                        Ok(Ty::Shape(fields, fixed_values(map)?, constraints(map)?))
                     }
                     other => Err(format!("`{other}` is not a type constructor")),
                 }
@@ -319,7 +319,7 @@ impl Ty {
     }
 
     /// Scope and guardedness: a `var` must name an enclosing `rec` and sit under a list, map, tuple,
-    /// record, class or function, never directly under only unions, intersections, refinements or
+    /// record, shape or function, never directly under only unions, intersections, refinements or
     /// other `rec`s (`rec t. t | integer` has no values to find and is rejected). Linear in the type.
     pub(crate) fn close(&self, bound: &mut Vec<String>, unguarded: &mut Vec<String>) -> Result<(), String> {
         match self {
@@ -335,7 +335,7 @@ impl Ty {
             }
             Ty::Union(members) | Ty::Intersection(members) => members.iter().try_for_each(|m| m.close(bound, unguarded)),
             Ty::Refine(base, _) => base.close(bound, unguarded),
-            Ty::List(_) | Ty::Map(..) | Ty::Tuple(_) | Ty::Record(_) | Ty::Class(..) | Ty::Fn(..) => {
+            Ty::List(_) | Ty::Map(..) | Ty::Tuple(_) | Ty::Record(_) | Ty::Shape(..) | Ty::Fn(..) => {
                 let saved = std::mem::take(unguarded);
                 let result = self.children().into_iter().try_for_each(|child| child.close(bound, unguarded));
                 *unguarded = saved;
@@ -351,16 +351,16 @@ impl Ty {
             Ty::List(x) | Ty::Refine(x, _) | Ty::Rec(_, x) => vec![x],
             Ty::Map(x, k) => vec![x, k],
             Ty::Fn(params, result, _) => params.iter().chain([&**result]).collect(),
-            Ty::Record(fields) | Ty::Class(fields, ..) => fields.iter().map(|(_, f)| &f.ty).collect(),
+            Ty::Record(fields) | Ty::Shape(fields, ..) => fields.iter().map(|(_, f)| &f.ty).collect(),
             Ty::Union(m) | Ty::Intersection(m) | Ty::Tuple(m) => m.iter().collect(),
             _ => Vec::new(),
         }
     }
 
-    /// Whether any record or class field inside declares a default: the only source of
+    /// Whether any record or shape field inside declares a default: the only source of
     /// `validate_defaults` violations.
     pub(super) fn declares_default(&self) -> bool {
-        matches!(self, Ty::Record(fields) | Ty::Class(fields, ..) if fields.iter().any(|(_, f)| f.default.is_some()))
+        matches!(self, Ty::Record(fields) | Ty::Shape(fields, ..) if fields.iter().any(|(_, f)| f.default.is_some()))
             || self.children().into_iter().any(Ty::declares_default)
     }
 
@@ -371,7 +371,7 @@ impl Ty {
             Ty::Map(x, k) => Ty::Map(Box::new(f(x)), Box::new(f(k))),
             Ty::Fn(params, result, pure) => Ty::Fn(params.iter().map(&mut *f).collect(), Box::new(f(result)), *pure),
             Ty::Record(fields) => Ty::Record(fields.iter().map(|x| field(f, x)).collect()),
-            Ty::Class(fields, fixed, constraints) => Ty::Class(fields.iter().map(|x| field(f, x)).collect(), fixed.clone(), constraints.clone()),
+            Ty::Shape(fields, fixed, constraints) => Ty::Shape(fields.iter().map(|x| field(f, x)).collect(), fixed.clone(), constraints.clone()),
             Ty::Union(m) => Ty::Union(m.iter().map(&mut *f).collect()),
             Ty::Intersection(m) => Ty::Intersection(m.iter().map(&mut *f).collect()),
             Ty::Tuple(m) => Ty::Tuple(m.iter().map(&mut *f).collect()),
@@ -408,7 +408,7 @@ impl Ty {
         match (self, other) {
             (Ty::Refine(base, _), _) => base.disjoint_field(other),
             (_, Ty::Refine(base, _)) => self.disjoint_field(base),
-            (Ty::Record(a) | Ty::Class(a, ..), Ty::Record(b) | Ty::Class(b, ..)) =>
+            (Ty::Record(a) | Ty::Shape(a, ..), Ty::Record(b) | Ty::Shape(b, ..)) =>
                 record_disjoint_field(a, b).map(str::to_owned),
             _ => None,
         }
@@ -436,12 +436,12 @@ impl Ty {
             (Ty::List(_), Ty::List(_)) | (Ty::Map(..), Ty::Map(..)) => true,
             (Ty::Tuple(a), Ty::Tuple(b)) => a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.overlaps(y)),
             (Ty::Tuple(items), Ty::List(element)) | (Ty::List(element), Ty::Tuple(items)) => items.iter().all(|item| item.overlaps(element)),
-            (Ty::Map(..), Ty::Record(_) | Ty::Class(..)) | (Ty::Record(_) | Ty::Class(..), Ty::Map(..)) => true,
-            (Ty::Record(a) | Ty::Class(a, ..), Ty::Record(b) | Ty::Class(b, ..)) => record_disjoint_field(a, b).is_none(),
+            (Ty::Map(..), Ty::Record(_) | Ty::Shape(..)) | (Ty::Record(_) | Ty::Shape(..), Ty::Map(..)) => true,
+            (Ty::Record(a) | Ty::Shape(a, ..), Ty::Record(b) | Ty::Shape(b, ..)) => record_disjoint_field(a, b).is_none(),
             // Secret handles are ordinary maps. Shape inference must not turn an
             // unproved relation with their specialized schema into definite failure.
-            (Ty::Secret, Ty::Map(..) | Ty::Record(_) | Ty::Class(..))
-                | (Ty::Map(..) | Ty::Record(_) | Ty::Class(..), Ty::Secret) => true,
+            (Ty::Secret, Ty::Map(..) | Ty::Record(_) | Ty::Shape(..))
+                | (Ty::Map(..) | Ty::Record(_) | Ty::Shape(..), Ty::Secret) => true,
             (Ty::Function | Ty::Fn(..), Ty::Function | Ty::Fn(..)) => true,
             (Ty::Int, Ty::Int) | (Ty::Float, Ty::Float) | (Ty::Str, Ty::Str) | (Ty::Bool, Ty::Bool) | (Ty::Null, Ty::Null) | (Ty::Secret, Ty::Secret) | (Ty::Vm, Ty::Vm) => true,
             _ => false,
@@ -478,7 +478,7 @@ impl Ty {
             Ty::Map(of, keys) if **keys == Ty::Any => format!("map of {}", of.name()),
             Ty::Map(of, keys) => format!("map of {} keyed by {}", of.name(), keys.name()),
             Ty::Record(_) => "record".into(),
-            Ty::Class(..) => "class".into(),
+            Ty::Shape(..) => "shape".into(),
             Ty::Union(members) => members.iter().map(Ty::name).collect::<Vec<_>>().join(" | "),
             Ty::Intersection(members) => members.iter().map(|m| format!("({})", m.name())).collect::<Vec<_>>().join(" & "),
             Ty::Rec(name, _) | Ty::Var(name) => name.clone(),
@@ -489,13 +489,13 @@ impl Ty {
     }
 }
 
-/// The values a class pins: those set explicitly rather than filled from a default.
-fn fixed_values(class: &Hash) -> Result<Vec<(String, Value)>, String> {
-    let Some(Value::Hash(values)) = class.get(&s("values")) else { return Ok(Vec::new()) };
+/// The values a shape pins: those set explicitly rather than filled from a default.
+fn fixed_values(shape: &Hash) -> Result<Vec<(String, Value)>, String> {
+    let Some(Value::Hash(values)) = shape.get(&s("values")) else { return Ok(Vec::new()) };
     let mut fixed = Vec::new();
     for (name, value) in values {
         let name = key(name)?;
-        if value_kind(class, &name)? == ValueKind::Explicit {
+        if value_kind(shape, &name)? == ValueKind::Explicit {
             fixed.push((name, value.clone()));
         }
     }
@@ -511,14 +511,14 @@ pub(super) fn predicate_shape(value: &Value) -> Result<(), String> {
 }
 
 /// Validate declaration shape independently of whether a value reaches its predicates.
-pub(super) fn constraints(class: &Hash) -> Result<Vec<Value>, String> {
-    match class.get(&s("constraints")) {
+pub(super) fn constraints(shape: &Hash) -> Result<Vec<Value>, String> {
+    match shape.get(&s("constraints")) {
         None => Ok(Vec::new()),
         Some(Value::Array(items)) => items.iter().enumerate().map(|(index, item)| {
-            predicate_shape(item).map_err(|why| format!("class constraint {index}: {why}"))?;
+            predicate_shape(item).map_err(|why| format!("shape constraint {index}: {why}"))?;
             Ok(item.clone())
         }).collect(),
-        Some(_) => Err("class `constraints` must be a list of functions".into()),
+        Some(_) => Err("shape `constraints` must be a list of functions".into()),
     }
 }
 
@@ -587,7 +587,7 @@ fn check(value: &Value, ty: &Ty, at: &str, pred: &mut Pred, out: &mut Vec<Violat
             check(v, of, &here, pred, out)
         }),
         (Ty::Record(fields), Value::Hash(h)) => check_record(fields, h, at, pred, out),
-        (Ty::Class(fields, fixed, constraints), Value::Hash(h)) => {
+        (Ty::Shape(fields, fixed, constraints), Value::Hash(h)) => {
             let before = out.len();
             check_record(fields, h, at, pred, out);
             for (name, pinned) in fixed {
@@ -678,7 +678,7 @@ pub(super) fn validate_defaults(ty: &Ty, pred: &mut Pred) -> Vec<Violation> {
             }
         };
         match ty {
-            Ty::Record(fields) | Ty::Class(fields, ..) => {
+            Ty::Record(fields) | Ty::Shape(fields, ..) => {
                 for (name, field) in fields.iter().rev() {
                     let path = inside(&at, name);
                     pending.push(Work::Type(path.clone(), &field.ty));
@@ -745,11 +745,11 @@ pub(super) fn subtype(a: &Ty, b: &Ty, pred: &mut Pred) -> bool {
         (Ty::Fn(pa, ra, ea), Ty::Fn(pb, rb, eb)) => (*ea || !*eb) && pa.len() == pb.len() && pa.iter().zip(pb).all(|(x, y)| subtype(y, x, pred)) && subtype(ra, rb, pred),
         (Ty::List(x), Ty::List(y)) => subtype(x, y, pred),
         (Ty::Map(x, kx), Ty::Map(y, ky)) => subtype(x, y, pred) && subtype(kx, ky, pred),
-        (Ty::Record(fa) | Ty::Class(fa, ..), Ty::Record(fb)) => record_subtype(fa, fb, pred),
+        (Ty::Record(fa) | Ty::Shape(fa, ..), Ty::Record(fb)) => record_subtype(fa, fb, pred),
         // A record is a map whose keys are its field names.
-        (Ty::Record(fa) | Ty::Class(fa, ..), Ty::Map(value, keys)) =>
+        (Ty::Record(fa) | Ty::Shape(fa, ..), Ty::Map(value, keys)) =>
             subtype(&Ty::Enum(fa.iter().map(|(name, _)| s(name)).collect()), keys, pred) && fa.iter().all(|(_, f)| subtype(&f.ty, value, pred)),
-        (Ty::Class(fa, xa, ca), Ty::Class(fb, xb, cb)) => {
+        (Ty::Shape(fa, xa, ca), Ty::Shape(fb, xb, cb)) => {
             record_subtype(fa, fb, pred) && xb.iter().all(|(n, v)| xa.iter().any(|(m, w)| m == n && equal(v, w))) && cb.iter().all(|c| ca.iter().any(|a| same_predicate(a, c)))
         }
         _ => false,
@@ -836,12 +836,12 @@ mod overlap_tests {
         let expected = Ty::Record(vec![("known".into(), required(Ty::Str)), ("unknown".into(), required(Ty::Str))]);
         assert_eq!(actual.disjoint_field(&expected).as_deref(), Some("known"));
         assert!(!actual.overlaps(&expected));
-        for map in [actual, Ty::Map(Box::new(Ty::Any), Box::new(Ty::Any)), Ty::Class(vec![], vec![], vec![])] {
+        for map in [actual, Ty::Map(Box::new(Ty::Any), Box::new(Ty::Any)), Ty::Shape(vec![], vec![], vec![])] {
             assert!(map.overlaps(&Ty::Secret));
             assert!(Ty::Secret.overlaps(&map));
         }
         // Fixed values and predicate obligations are deliberately not executed here.
-        let class = Ty::Class(vec![], vec![("x".into(), crate::value::Value::Integer(1))], vec![]);
-        assert!(class.overlaps(&Ty::Record(vec![])));
+        let shape = Ty::Shape(vec![], vec![("x".into(), crate::value::Value::Integer(1))], vec![]);
+        assert!(shape.overlaps(&Ty::Record(vec![])));
     }
 }

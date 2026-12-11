@@ -1,6 +1,6 @@
 # One Debian nginx workload over local commands or a caller-granted SSH target. Host commands supply mechanisms, not plans.
 # Embedded as the standard-library entrypoint for the scoped workload.
-# Public operations share pure class resolution before provider planning or effects.
+# Public operations share pure shape resolution before provider planning or effects.
 !call
   - let
   - activation_token: !call
@@ -58,7 +58,7 @@
               - !call [context, !ref config]
     # Reuse the authoritative input schema; only these workload defaults differ.
     configuration: !call
-      - class
+      - shape
       - nginx
       - !call
           - with_field
@@ -357,9 +357,9 @@
               - realize
               - !call
                   - if
-                  - !call [eq, !call [get, !ref config, type, ~], class]
+                  - !call [eq, !call [get, !ref config, type, ~], shape]
                   - !ref config
-                  - !call [inherit, nginx input, [!ref configuration], !ref config]
+                  - !call [from_parents, nginx input, [!ref configuration], !ref config]
     remove: !call
       - fn
       - [config, id]

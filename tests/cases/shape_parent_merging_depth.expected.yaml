@@ -30,7 +30,7 @@ objects:
                   - "!ref": host
           deep:
             "!call":
-              - inherit
+              - from_parents
               - deep
               - "!call":
                   - list
@@ -44,7 +44,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - no_leaf
                   - "!call":
                       - list
@@ -95,7 +95,7 @@ objects:
                   - "!ref": t
           host:
             "!call":
-              - class
+              - shape
               - host
               - "!call":
                   - record
@@ -103,7 +103,7 @@ objects:
                   - "!ref": string
           host_then_sized:
             "!call":
-              - inherit
+              - from_parents
               - node
               - "!call":
                   - list
@@ -112,7 +112,7 @@ objects:
               - hostname: n1
           level0:
             "!call":
-              - class
+              - shape
               - level0
               - "!call":
                   - record
@@ -209,7 +209,7 @@ objects:
                     - get
                     - "!ref": sized_then_host
                     - values
-          passed_class:
+          passed_shape:
             "!call":
               - fields_of
               - "!ref": sized
@@ -236,7 +236,7 @@ objects:
                   - "!ref": registry
           sized:
             "!call":
-              - class
+              - shape
               - sized
               - "!call":
                   - record
@@ -245,7 +245,7 @@ objects:
               - cpus: 2
           sized_then_host:
             "!call":
-              - inherit
+              - from_parents
               - node
               - "!call":
                   - list
@@ -293,7 +293,7 @@ root:
         type: level4
         value: deep
         value_kind: explicit
-    type: class
+    type: shape
     values:
       a: 1
       b: 2
@@ -335,7 +335,7 @@ root:
     provenance:
       hostname:
         type: host
-    type: class
+    type: shape
     values: {}
   host_then_sized:
     concrete: true
@@ -355,7 +355,7 @@ root:
         type: host
         value: node
         value_kind: explicit
-    type: class
+    type: shape
     values:
       cpus: 2
       hostname: n1
@@ -370,7 +370,7 @@ root:
         type: level0
         value: level0
         value_kind: explicit
-    type: class
+    type: shape
     values:
       a: 1
   level1:
@@ -390,7 +390,7 @@ root:
         type: level1
         value: level1
         value_kind: explicit
-    type: class
+    type: shape
     values:
       a: 1
       b: 2
@@ -416,7 +416,7 @@ root:
         type: level2
         value: level2
         value_kind: explicit
-    type: class
+    type: shape
     values:
       a: 1
       b: 2
@@ -448,7 +448,7 @@ root:
         type: level3
         value: level3
         value_kind: explicit
-    type: class
+    type: shape
     values:
       a: 1
       b: 2
@@ -484,7 +484,7 @@ root:
         value_kind: explicit
       e:
         type: level4
-    type: class
+    type: shape
     values:
       a: 1
       b: 2
@@ -496,7 +496,7 @@ root:
     fields: true
     provenance: true
     values: true
-  passed_class:
+  passed_shape:
     cpus: integer
   registry:
     first:
@@ -508,7 +508,7 @@ root:
       provenance:
         hostname:
           type: host
-      type: class
+      type: shape
       values: {}
     second:
       concrete: false
@@ -521,7 +521,7 @@ root:
           type: sized
           value: sized
           value_kind: explicit
-      type: class
+      type: shape
       values:
         cpus: 2
   registry_names:
@@ -538,7 +538,7 @@ root:
         type: sized
         value: sized
         value_kind: explicit
-    type: class
+    type: shape
     values:
       cpus: 2
   sized_then_host:
@@ -559,7 +559,7 @@ root:
         type: host
         value: node
         value_kind: explicit
-    type: class
+    type: shape
     values:
       cpus: 2
       hostname: n1

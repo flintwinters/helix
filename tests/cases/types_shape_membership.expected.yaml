@@ -32,20 +32,6 @@ objects:
               - violations
               - min: 1
               - "!ref": pinned
-          class_below_record:
-            "!call":
-              - subtype
-              - "!ref": sane
-              - "!call":
-                  - record
-                  - min
-                  - "!ref": integer
-                  - max
-                  - "!ref": integer
-                  - role
-                  - "!call":
-                      - optional
-                      - "!ref": string
           defaults_not_demanded:
             "!call":
               - is
@@ -60,7 +46,7 @@ objects:
               - "!ref": pinned
           machine:
             "!call":
-              - class
+              - shape
               - machine
               - "!call":
                   - record
@@ -109,7 +95,7 @@ objects:
               - "!ref": sane
           realized:
             "!call":
-              - inherit
+              - from_parents
               - realized
               - "!call":
                   - list
@@ -123,7 +109,7 @@ objects:
                   - "!ref": realized
                   - values
               - "!ref": realized
-          record_not_below_class:
+          record_not_below_shape:
             "!call":
               - subtype
               - "!call":
@@ -138,6 +124,20 @@ objects:
               - constrain
               - "!ref": machine
               - "!ref": ordered
+          shape_below_record:
+            "!call":
+              - subtype
+              - "!ref": sane
+              - "!call":
+                  - record
+                  - min
+                  - "!ref": integer
+                  - max
+                  - "!ref": integer
+                  - role
+                  - "!call":
+                      - optional
+                      - "!ref": string
           unconstrained_ok:
             "!call":
               - is
@@ -165,7 +165,6 @@ root:
       expected: integer
       message: "missing field `max`"
       rule: required
-  class_below_record: true
   defaults_not_demanded: true
   fits_fixed: true
   machine:
@@ -186,7 +185,7 @@ root:
         type: machine
       role:
         type: machine
-    type: class
+    type: shape
     values: {}
   ordered:
     ref: object0
@@ -214,7 +213,7 @@ root:
         type: machine
       role:
         type: machine
-    type: class
+    type: shape
     values:
       max: 5
   pinned_below_parent: true
@@ -245,13 +244,13 @@ root:
         type: machine
         value: default of machine
         value_kind: default
-    type: class
+    type: shape
     values:
       max: 5
       min: 1
       role: web
   realized_values_member: true
-  record_not_below_class: false
+  record_not_below_shape: false
   sane:
     concrete: false
     constraints:
@@ -272,8 +271,9 @@ root:
         type: machine
       role:
         type: machine
-    type: class
+    type: shape
     values: {}
+  shape_below_record: true
   unconstrained_ok: true
   violates_constraint:
     - actual:
@@ -281,7 +281,7 @@ root:
         min: 9
       actual_present: true
       at: /
-      expected: class
+      expected: shape
       message: constraint 0 does not hold
       predicate:
         column: 3

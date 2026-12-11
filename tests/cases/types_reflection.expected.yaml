@@ -24,7 +24,7 @@ root:
         type: base
       required:
         type: base
-    type: class
+    type: shape
     values:
       fixed: "yes"
   child:
@@ -56,7 +56,7 @@ root:
         type: base
       required:
         type: base
-    type: class
+    type: shape
     values:
       fixed: "yes"
   closed: {}
@@ -93,7 +93,7 @@ root:
         type: base
         value: filled
         value_kind: explicit
-    type: class
+    type: shape
     values:
       extra: done
       fixed: "yes"
@@ -102,7 +102,7 @@ root:
     column: 31
     kind: type
     line: 21
-    message: "`open_fields` argument 1: expected a class"
+    message: "`open_fields` argument 1: expected a shape"
     reference:
       - invalid
       - "!call"

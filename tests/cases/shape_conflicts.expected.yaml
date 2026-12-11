@@ -23,7 +23,7 @@ objects:
       - code:
           a:
             "!call":
-              - class
+              - shape
               - a
               - "!call":
                   - record
@@ -34,7 +34,7 @@ objects:
               - mode: fast
           b:
             "!call":
-              - class
+              - shape
               - b
               - "!call":
                   - record
@@ -45,7 +45,7 @@ objects:
               - mode: slow
           b2:
             "!call":
-              - class
+              - shape
               - b2
               - "!call":
                   - record
@@ -79,7 +79,7 @@ objects:
                       - list
                       - "!ref": a
                       - "!call":
-                          - class
+                          - shape
                           - c
                           - "!call":
                               - record
@@ -130,7 +130,7 @@ objects:
                   - list
                   - "!ref": a
                   - "!call":
-                      - class
+                      - shape
                       - c
                       - "!call":
                           - record
@@ -208,7 +208,7 @@ root:
         value_kind: explicit
       port:
         type: a
-    type: class
+    type: shape
     values:
       mode: fast
   b:
@@ -225,7 +225,7 @@ root:
         value_kind: explicit
       port:
         type: b
-    type: class
+    type: shape
     values:
       mode: slow
   b2:
@@ -237,7 +237,7 @@ root:
     provenance:
       port:
         type: b2
-    type: class
+    type: shape
     values: {}
   compatible_parents:
     concrete: false
@@ -255,7 +255,7 @@ root:
         value_kind: explicit
       port:
         type: a
-    type: class
+    type: shape
     values:
       mode: fast
   mode_clash:
@@ -284,7 +284,7 @@ root:
         value_kind: explicit
       port:
         type: a
-    type: class
+    type: shape
     values:
       mode: fast
   same_declaration_ok:

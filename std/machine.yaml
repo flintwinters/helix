@@ -1,7 +1,7 @@
-# Abstract machine classes, resolved entirely at type time: no machine or network is contacted.
-# Each class is small so configs mix in only what they manage; `machine` combines them all.
-files: !call [class, files, !call [record, files, !call [default, !call [map_of, !ref string], {}]]]
-host: !call [class, host, !call [record, hostname, !ref string]]
+# Incomplete machine shapes, resolved entirely at type time: no machine or network is contacted.
+# Each shape is small so configs mix in only what they manage; `machine` combines them all.
+files: !call [shape, files, !call [record, files, !call [default, !call [map_of, !ref string], {}]]]
+host: !call [shape, host, !call [record, hostname, !ref string]]
 hostnames: !call
   - fn
   - [[fleet, !ref list]]
@@ -21,7 +21,7 @@ machine: !call
   - !call [record]
   - {}
 packages: !call
-  - class
+  - shape
   - packages
   - !call [record, packages, !call [default, !call [list_of, !ref string], []]]
 port: !call
@@ -32,7 +32,7 @@ port: !call
       - ["n"]
       - !call [and, !call [ge, !ref "n", 1], !call [le, !ref "n", 65535]]
 services: !call
-  - class
+  - shape
   - services
   - !call [record, services, !call [default, !call [map_of, !call [enum, running, stopped]], {}]]
 unique_hostnames: !call
@@ -41,6 +41,6 @@ unique_hostnames: !call
   - !call [eq, !call [lists.duplicates, !call [hostnames, !ref fleet]], []]
   - !ref boolean
 users: !call
-  - class
+  - shape
   - users
   - !call [record, users, !call [default, !call [list_of, !ref string], []]]

@@ -1,32 +1,32 @@
 # Helix explicit syntax; migrated from legacy source.
-abstract: !call [get, !ref m.machine, concrete]
+unfilled: !call [get, !ref m.machine, concrete]
 bad_file: !call
   - try
-  - !call [inherit, bad, !call [list, !ref m.machine], {files: {/etc/motd: 5}, hostname: x}]
+  - !call [from_parents, bad, !call [list, !ref m.machine], {files: {/etc/motd: 5}, hostname: x}]
   - !call
       - fn
       - [e]
       - !call [get, !ref e, kind]
 bad_service: !call
   - try
-  - !call [inherit, bad, !call [list, !ref m.machine], {hostname: x, services: {nginx: flapping}}]
+  - !call [from_parents, bad, !call [list, !ref m.machine], {hostname: x, services: {nginx: flapping}}]
   - !call
       - fn
       - [e]
       - !call [get, !ref e, kind]
 clashing: !call [m.unique_hostnames, !call [list, !ref web1, !ref dup]]
-dup: !call [inherit, dup, !call [list, !ref m.machine], {hostname: w1}]
+dup: !call [from_parents, dup, !call [list, !ref m.machine], {hostname: w1}]
 fleet: !call [list, !ref web1, !ref web2]
 m: !call [import, "std:machine"]
 missing_hostname: !call
   - try
-  - !call [inherit, bare, !call [list, !ref m.machine], {}]
+  - !call [from_parents, bare, !call [list, !ref m.machine], {}]
   - !call
       - fn
       - [e]
       - !call [get, !ref e, kind]
 partial: !call
-  - inherit
+  - from_parents
   - partial
   - !call [list, !ref m.host, !ref m.packages]
   - {hostname: p, packages: []}
@@ -38,8 +38,8 @@ ports: !call
   - !call [is, 65536, !ref m.port]
 unique: !call [m.unique_hostnames, !ref fleet]
 web1: !call
-  - inherit
+  - from_parents
   - web1
   - !call [list, !ref m.machine]
   - {hostname: w1, packages: [nginx], services: {nginx: running}, users: [deploy]}
-web2: !call [inherit, web2, !call [list, !ref m.machine], {hostname: w2}]
+web2: !call [from_parents, web2, !call [list, !ref m.machine], {hostname: w2}]

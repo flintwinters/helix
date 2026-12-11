@@ -11,7 +11,7 @@ advance: !call [fn, [machine], !call [step, !ref machine]]
 finished: !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], finished]]
 finish: !call [fn, [machine], !call [until, !ref finished, !ref advance, !ref machine]]
 permissive: !call [promise, broader, [{effects: [time]}]]
-effect_machine: !call [mixin, !call [vm, !call [fn, [], !call [effect, time, ~]]], !ref execution_promise]
+effect_machine: !call [with_promise, !call [vm, !call [fn, [], !call [effect, time, ~]]], !ref execution_promise]
 widen_attempt: !call [x.strengthen, !ref effect_machine, !ref permissive]
 blocked_effect: !call [until, !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], error]], !ref advance, !call [get, !ref widen_attempt, after]]
 report: !call

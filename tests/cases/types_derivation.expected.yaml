@@ -546,7 +546,7 @@ objects:
                   - "!call":
                       - raise
                       - type
-                      - expected a class declaration
+                      - expected a shape declaration
             - "!call":
                 - let
                 - constraints_present:
@@ -626,7 +626,7 @@ objects:
                         - "!call":
                             - raise
                             - type
-                            - Redeclaration must preserve every inherited requirement
+                            - Redeclaration must preserve every merged requirement
     environment: []
     kind: function
     location:
@@ -1016,7 +1016,7 @@ objects:
                         - "!call":
                             - raise
                             - type
-                            - expected a class declaration
+                            - expected a shape declaration
                   - "!call":
                       - let
                       - constraints_present:
@@ -1096,7 +1096,7 @@ objects:
                               - "!call":
                                   - raise
                                   - type
-                                  - Redeclaration must preserve every inherited requirement
+                                  - Redeclaration must preserve every merged requirement
           without_field:
             "!call":
               - fn

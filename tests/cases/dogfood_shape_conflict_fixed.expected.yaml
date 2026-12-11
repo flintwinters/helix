@@ -21,7 +21,7 @@ root:
         type: interactive
         value: interactive
         value_kind: explicit
-    type: class
+    type: shape
     values:
       enabled: true
       restart: on-failure
@@ -43,7 +43,7 @@ root:
         type: interactive
         value: worker
         value_kind: explicit
-    type: class
+    type: shape
     values:
       enabled: true
       restart: on-failure
@@ -63,7 +63,7 @@ root:
         type: unattended
         value: unattended
         value_kind: explicit
-    type: class
+    type: shape
     values:
       enabled: true
       restart: always

@@ -237,7 +237,7 @@ objects:
                   - "!call":
                       - raise
                       - type
-                      - expected a class declaration
+                      - expected a shape declaration
             - "!call":
                 - let
                 - constraints_present:
@@ -317,7 +317,7 @@ objects:
                         - "!call":
                             - raise
                             - type
-                            - Redeclaration must preserve every inherited requirement
+                            - Redeclaration must preserve every merged requirement
     environment: []
     kind: function
     location:
@@ -383,7 +383,7 @@ objects:
             "!call":
               - constrain
               - "!call":
-                  - class
+                  - shape
                   - base
                   - "!call":
                       - record
@@ -408,7 +408,7 @@ objects:
                   - []
           leaf:
             "!call":
-              - inherit
+              - from_parents
               - leaf
               - "!call":
                   - list
@@ -654,7 +654,7 @@ objects:
                         - "!call":
                             - raise
                             - type
-                            - expected a class declaration
+                            - expected a shape declaration
                   - "!call":
                       - let
                       - constraints_present:
@@ -734,7 +734,7 @@ objects:
                               - "!call":
                                   - raise
                                   - type
-                                  - Redeclaration must preserve every inherited requirement
+                                  - Redeclaration must preserve every merged requirement
           without_field:
             "!call":
               - fn
@@ -798,7 +798,7 @@ root:
         value_kind: explicit
       role:
         type: base
-    type: class
+    type: shape
     values:
       min: 1
   base_again: true
@@ -836,7 +836,7 @@ root:
         type: mid
         value: leaf
         value_kind: explicit
-    type: class
+    type: shape
     values:
       max: 5
       min: 1
@@ -873,7 +873,7 @@ root:
         type: base
       zone:
         type: mid
-    type: class
+    type: shape
     values:
       max: 5
       min: 1

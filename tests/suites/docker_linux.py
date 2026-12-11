@@ -1284,7 +1284,7 @@ def verify_harness(h):
     # The dependency oracle follows transitive requirements and ignores unrelated resources.
     review = {"dependencies": {"resources": {"a": {"requires": []}, "b": {"requires": ["a"]}, "c": {"requires": ["b"]}, "d": {"requires": []}}}}
     assert dependents(review, "a") == {"b", "c"} and dependents(review, "d") == set()
-    # The independent oracle rejects each corruption class even when a report would claim success.
+    # The independent oracle rejects each corruption shape even when a report would claim success.
     d = LinuxDocker(h.root)
     try:
         inputs = desired()

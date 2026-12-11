@@ -582,5 +582,5 @@ regressions:
     status: passed
     diagnostics: 0
 scope: One pinned Debian amd64 nginx workload with typed records and existing provider/orchestration contracts.
-  SSH, general providers, class-realization application, concurrent controllers, rollback and disk continuation
+  SSH, general providers, shape-realization application, concurrent controllers, rollback and disk continuation
   restoration remain unqualified.

@@ -1,6 +1,6 @@
-//! Validate the runtime class boundary; comparison and plans live in std:convergence.
+//! Validate the runtime shape boundary; comparison and plans live in std:convergence.
 use crate::value::Value;
-use super::class::concrete_values;
+use super::shape::concrete_values;
 use crate::builtins::fault::Fault;
 use crate::model::PolicyCall;
 

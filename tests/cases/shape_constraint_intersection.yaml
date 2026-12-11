@@ -1,13 +1,13 @@
 # A child's value set is the intersection of its parents' constraints: it is below each parent,
 # no parent is below it, and parent order does not change the result.
-base: !call [class, base, !call [record, min, !ref integer, max, !ref integer]]
-both: !call [inherit, both, !call [list, !ref left, !ref right], {max: 5, min: 1}]
+base: !call [shape, base, !call [record, min, !ref integer, max, !ref integer]]
+both: !call [from_parents, both, !call [list, !ref left, !ref right], {max: 5, min: 1}]
 child_below_parents: !call
   - list
   - !call [subtype, !ref both, !ref left]
   - !call [subtype, !ref both, !ref right]
 constraint_count: !call [len, !call [get, !ref both, constraints]]
-flipped: !call [inherit, flipped, !call [list, !ref right, !ref left], {max: 5, min: 1}]
+flipped: !call [from_parents, flipped, !call [list, !ref right, !ref left], {max: 5, min: 1}]
 left: !call [constrain, !ref base, !ref ordered]
 ordered: !call
   - fn

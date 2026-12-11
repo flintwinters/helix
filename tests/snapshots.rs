@@ -171,7 +171,7 @@ fn promise_types_compose_and_reject_unregistered_behavior() {
     let mut machine = Vm::load(r#"
 base: !call [promise, durable, [reversible]]
 child: !call [promise, child, [!ref base]]
-machine: !call [mixin, !call [vm, !call [fn, [], 42]], !ref child]
+machine: !call [with_promise, !call [vm, !call [fn, [], 42]], !ref child]
 member: !call [is, !ref machine, !ref base]
 subtype: !call [subtype, !ref child, !ref base]
 plain: !call [is, !call [vm, !call [fn, [], 42]], !ref base]
@@ -235,7 +235,7 @@ fn promise_rolls_back_a_transition_that_exceeds_snapshot_depth() {
 #[test]
 fn promised_nested_child_preserves_parent_continuation() {
     let source = serde_json::json!({"!call": ["step",
-        {"!call": ["mixin", {"!call": ["vm", {"!call": ["fn", [], {"!call": ["add", 20, 22]}]}]},
+        {"!call": ["with_promise", {"!call": ["vm", {"!call": ["fn", [], {"!call": ["add", 20, 22]}]}]},
             {"!call": ["promise", "durable", ["reversible"]]}]}
     ]});
     let mut machine = Vm::load(&source.to_string()).with_promise(reversible_promise()).unwrap();

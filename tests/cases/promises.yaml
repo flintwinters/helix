@@ -3,7 +3,7 @@
   - base: !call [promise, durable, [reversible]]
     composed: !call [promise, reviewed, [!ref base]]
     machine: !call
-      - mixin
+      - with_promise
       - !call
           - vm
           - !call

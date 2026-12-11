@@ -5,7 +5,7 @@
     configured: !call
       - realize
       - !call
-          - class
+          - shape
           - managed
           - !call [record, a, !ref any, nested, !ref map, z, !ref boolean]
           - !ref wanted

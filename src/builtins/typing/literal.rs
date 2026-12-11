@@ -55,7 +55,7 @@ pub(super) fn covered_by(value: &Value, target: &Ty, pred: &mut Pred) -> bool {
         (Value::Array(items), Ty::List(element)) => items.iter().all(|item| covered_by(item, element, pred)),
         (Value::Hash(items), Ty::Map(element, keys)) => items.iter().all(|(key, item)| covered_by(key, keys, pred) && covered_by(item, element, pred)),
         (Value::Hash(items), Ty::Record(fields)) => record_subtype(&record_fields(items), fields, pred),
-        (Value::Hash(items), Ty::Class(fields, fixed, constraints)) if constraints.is_empty() => {
+        (Value::Hash(items), Ty::Shape(fields, fixed, constraints)) if constraints.is_empty() => {
             record_subtype(&record_fields(items), fields, pred)
                 && fixed.iter().all(|(name, pinned)| items.get(&s(name)).is_some_and(|v| equal(v, pinned)))
         }
@@ -82,7 +82,7 @@ pub(super) fn may_overlap(value: &Value, target: &Ty) -> bool {
     match (value, target) {
         (Value::Array(_), Ty::List(_)) => true,
         (Value::Array(items), Ty::Tuple(types)) => items.len() == types.len(),
-        (Value::Hash(_), Ty::Map(..) | Ty::Record(_) | Ty::Class(..)) => true,
+        (Value::Hash(_), Ty::Map(..) | Ty::Record(_) | Ty::Shape(..)) => true,
         (Value::Function(_), Ty::Function | Ty::Fn(..)) | (Value::Machine(_), Ty::Vm) => true,
         _ => holds(value, target, &mut |_| Err("static".into())),
     }
@@ -93,10 +93,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn maps_overlap_records_and_classes_with_a_shared_empty_member() {
+    fn maps_overlap_records_and_shapes_with_a_shared_empty_member() {
         let map = Ty::Map(Box::new(Ty::Int), Box::new(Ty::Any));
         let empty = Value::Hash(Hash::new());
-        for structured in [Ty::Record(Vec::new()), Ty::Class(Vec::new(), Vec::new(), Vec::new())] {
+        for structured in [Ty::Record(Vec::new()), Ty::Shape(Vec::new(), Vec::new(), Vec::new())] {
             assert!(holds(&empty, &map, &mut |_| Err("no predicate expected".into())));
             assert!(holds(&empty, &structured, &mut |_| Err("no predicate expected".into())));
             assert!(map.overlaps(&structured));

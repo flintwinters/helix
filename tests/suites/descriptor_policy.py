@@ -47,7 +47,7 @@ def verify(h):
         (["record", "x", "integer", "x", "string"], 3, "type", "duplicate field `x`"),
         (["record", "x", 3], 2, "type", "expected a type"),
         (["with_field", 1, "x", "integer"], 1, "type", "record type"),
-        (["with_field", {"type": "class"}, "x", "integer"], 1, "type", "classes grow with"),
+        (["with_field", {"type": "shape"}, "x", "integer"], 1, "type", "shapes grow with"),
         (["with_field", {"type": "record", "fields": {}}, 1, "integer"], 2, "type", "string field name"),
         (["with_field", {"type": "record", "fields": {}}, "x", 3], 3, "type", "expected a type"),
         (["with_field", {"type": "record"}, "x", "integer"], 1, "type", "malformed record type"),

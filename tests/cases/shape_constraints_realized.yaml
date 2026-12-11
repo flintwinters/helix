@@ -1,4 +1,4 @@
-# New constraints invalidate realization; values and the original class are retained.
+# New constraints invalidate realization; values and the original shape are retained.
 !call
   - let
   - accepted: !call
@@ -11,7 +11,7 @@
     base: !call
       - realize
       - !call
-          - class
+          - shape
           - service
           - !call [record, port, !call [default, !ref integer, 8080], enabled, !ref boolean]
           - {enabled: true}

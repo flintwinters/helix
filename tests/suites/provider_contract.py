@@ -97,7 +97,7 @@ def verify(h):
     unchanged, _, _ = plan("pure_unchanged", args="old")
     assert unchanged["status"] == "unchanged" and unchanged["steps"] == [], unchanged
     native = descriptor(observation=ref("map"), plan=call("fn", ["args", "before"],
-        call("converge", call("realize", call("class", "managed-content", call("record", "content", ref("string")),
+        call("converge", call("realize", call("shape", "managed-content", call("record", "content", ref("string")),
                               call("dict", "content", ref("args")))), ref("before"))))
     for name, before, steps in (
         ("converge_changed", {"content": "old", "unmanaged": "keep"},
@@ -137,11 +137,11 @@ def verify(h):
         {**observable, "apply": []}, {**observable, "check": "yes"},
         {**observable, "capabilities": [1]}, {**observable, "platforms": [False]},
     ]
-    # A malformed class constraint is a declaration error, even when check mode
+    # A malformed shape constraint is a declaration error, even when check mode
     # never uses the result schema or observation would fail after the callback.
     for field in ("observation", "result"):
         for constraints in (None, {"check": True}, [False]):
-            invalid_type = call("set", call("class", "invalid", call("record")),
+            invalid_type = call("set", call("shape", "invalid", call("record")),
                                 "constraints", literal(constraints))
             invalid_specs.append({**observable, field: invalid_type})
     for index, spec in enumerate(invalid_specs):

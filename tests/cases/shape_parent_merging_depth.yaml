@@ -1,12 +1,12 @@
-# Inheritance composes to any depth into one flattened class, parent order does
-# not change the resolved description, and classes are first-class type values:
+# Parent merging composes to any depth into one flattened shape, parent order does
+# not change the resolved description, and shapes are first-class type values:
 # they are stored in data, passed to functions, reflected on and used as types.
 as_element_type: !call [violations, [{hostname: a}, {hostname: 2}], !call [list_of, !ref host]]
-deep: !call [inherit, deep, !call [list, !ref level4], {e: 5}]
+deep: !call [from_parents, deep, !call [list, !ref level4], {e: 5}]
 deep_fields: !call [fields, !ref deep]
 deep_missing_leaf: !call
   - try
-  - !call [inherit, no_leaf, !call [list, !ref level4], {}]
+  - !call [from_parents, no_leaf, !call [list, !ref level4], {}]
   - !call
       - fn
       - [e]
@@ -24,9 +24,9 @@ fields_of: !call
   - fn
   - [t]
   - !call [fields, !ref t]
-host: !call [class, host, !call [record, hostname, !ref string]]
-host_then_sized: !call [inherit, node, !call [list, !ref host, !ref sized], {hostname: n1}]
-level0: !call [class, level0, !call [record, a, !ref integer], {a: 1}]
+host: !call [shape, host, !call [record, hostname, !ref string]]
+host_then_sized: !call [from_parents, node, !call [list, !ref host, !ref sized], {hostname: n1}]
+level0: !call [shape, level0, !call [record, a, !ref integer], {a: 1}]
 level1: !call [extend, level1, !call [list, !ref level0], !call [record, b, !ref integer], {b: 2}]
 level2: !call [extend, level2, !call [list, !ref level1], !call [record, c, !ref integer], {c: 3}]
 level3: !call [extend, level3, !call [list, !ref level2], !call [record, d, !ref integer], {d: 4}]
@@ -43,7 +43,7 @@ order_independent:
     - eq
     - !call [get, !ref host_then_sized, values]
     - !call [get, !ref sized_then_host, values]
-passed_class: !call [fields_of, !ref sized]
+passed_shape: !call [fields_of, !ref sized]
 registry: {first: !ref host, second: !ref sized}
 registry_names: !call
   - map
@@ -52,5 +52,5 @@ registry_names: !call
       - [k]
       - !call [get, !call [get, !ref registry, !ref k], name]
   - !call [keys, !ref registry]
-sized: !call [class, sized, !call [record, cpus, !ref integer], {cpus: 2}]
-sized_then_host: !call [inherit, node, !call [list, !ref sized, !ref host], {hostname: n1}]
+sized: !call [shape, sized, !call [record, cpus, !ref integer], {cpus: 2}]
+sized_then_host: !call [from_parents, node, !call [list, !ref sized, !ref host], {hostname: n1}]

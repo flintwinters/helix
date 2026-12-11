@@ -56,7 +56,7 @@ Reversibility is a promise type. A machine that mixes it in must expose all
 behavior and complete execution state (stack, heap, bindings, continuations,
 iteration progress, pending effects) so it can always be serialized and restored;
 hidden host state cannot carry part of the continuation. The runtime enforces
-this through named, composable `promise` types and immutable `mixin`
+this through named, composable `promise` types and immutable `with_promise`
 application; `reversible` is the registered obligation. A transition that would
 lose the previous continuation is refused. Promised machines refuse ordinary host
 dispatch and arbitrary effect replies. `PromisedSystem` composes promised
@@ -320,7 +320,7 @@ soundness or mechanization obligations below.
   effects and the unannotated boundary
 - [ ] Type-time evaluation performs no run-time effects and is deterministic under
   its declared inputs; separate resource-bounded failure from termination
-- [ ] Inherited constraints survive composition and parent order cannot change a
+- [ ] Merged constraints survive composition and parent order cannot change a
   successful result; defaults and override conflicts under their own rules
 - [ ] Serialization/reflection preserve meaning, including snapshots of suspended
   execution and captured predicates
@@ -333,29 +333,29 @@ soundness or mechanization obligations below.
 - [ ] Proof checking discoverable through `./manage.py`; a changed semantic rule
   updates proofs and executable cases together
 
-### Type classes and inheritance
+### Shapes and parent merging
 
-An abstract class is an incomplete description: fields fixed, defaulted, or
-demanded and left open. Inheriting composes descriptions; a concrete type has
-nothing open. Classes are small and combined freely rather than arranged in a
+An incomplete shape is an incomplete description: fields fixed, defaulted, or
+demanded and left open. Merging parents composes descriptions; a concrete type has
+nothing open. Shapes are small and combined freely rather than arranged in a
 deep tree. The merge rules are the heart: few, written down, deterministic, and
 they refuse to guess. An unresolved ambiguity is an error, never a quiet winner.
 
 The implemented merge, membership and provenance contracts are in
-[LANGUAGE.md](LANGUAGE.md#classes-machines-and-drift), with `class_*`,
-`types_class_membership`, `classes` and `dogfood_class_conflict*` evidence.
+[LANGUAGE.md](LANGUAGE.md#shapes-machines-and-drift), with `shape_*`,
+`types_shape_membership`, `shapes` and `dogfood_shape_conflict*` evidence.
 
-- [ ] A class is a type value: everything under first-class types applies to it
-- [ ] The inherited result emits as a plain flattened type that reads as hand-written
+- [ ] A shape is a type value: everything under first-class types applies to it
+- [ ] The merged result emits as a plain flattened type that reads as hand-written
 - [ ] Conflict errors give the field and the path and line of each disagreeing
-  declaration (today: class names), with every conflict reported in one pass
+  declaration (today: shape names), with every conflict reported in one pass
 - [ ] An override violating a parent's field type or constraint blames the
   override and names the parent
 - [ ] Provenance records each field's source as a root-relative path with line,
   shows what lost and to what, records parametric instantiation arguments,
   round-trips, and does not make the resolved type harder to read or diff
 
-### Composition over inheritance — deferred
+### Composition over parent merging — deferred
 
 Only pursue immutable objects, explicit message application and capability
 composition when a workload demonstrates that maps and functions fall short.
@@ -365,33 +365,33 @@ snapshot behavior and composition laws without a parallel evaluator.
 ### Machine configs as type-time types
 
 A typed desired machine description, resolved without machine contact before
-observation and application. The implemented operations stay distinct: class
+observation and application. The implemented operations stay distinct: shape
 realization fills defaults and validates; membership checks allowed values;
 convergence compares configured values with observations and preserves unmanaged
-extras. **An empty plan is not membership in a closed class.** Each supported
+extras. **An empty plan is not membership in a closed shape.** Each supported
 workload must establish freshness, idempotence and recovery with independent
 observations.
 
 Complete within bounds: `std:machine` vocabulary (`std_machine`); pure
 `drift`/`converge` over supplied data emitting canonical field-ordered `set`
 steps, with extra observed fields reported in `drift.extra` and never removed
-(`machine_fleet`, `convergence_policy`); the nginx class realizes defaults and
+(`machine_fleet`, `convergence_policy`); the nginx shape realizes defaults and
 constraints purely and rejects incomplete, invalid or effectful declarations
 before observation, with `nginx.resolve` returning complete values and
 `nginx.explain` adding provenance (`nginx_types`); opaque `secret(ref)` handles
 resolved only while dispatching a consuming effect (`secret_effects`,
 `ssh_host`). Section 11 owns application, recovery and secrets in operation.
 
-- [ ] A machine config is a concrete type inheriting from abstract machine
-  classes, fully resolved at type time
-  - [ ] An unfilled or conflicting field fails at type time with the class errors above
+- [ ] A machine config is a concrete type merging parents from unfilled machine
+  shapes, fully resolved at type time
+  - [ ] An unfilled or conflicting field fails at type time with the shape errors above
   - [ ] No machine or network contact during resolution, enforced by the
     type-time contract rather than convention
   - [ ] Machine-only facts are typed inputs to realization, never read during
     resolution (bounded evidence: `host_facts`, section 11)
 - [ ] The resolved config serializes to a complete flattened description that
-  diffs well: stable order and formatting, a one-field class change is a one-line
-  change per inheriting machine, provenance separable or opt-in
+  diffs well: stable order and formatting, a one-field shape change is a one-line
+  change per merging parents machine, provenance separable or opt-in
 - [ ] Reproducible resolution: pinned imports recorded in the resolved config,
   Helix and state-format versions recorded, byte-identical output on two machines
 - [ ] Fleet-level type-time checks: a fleet is a typed collection of configs,
@@ -432,7 +432,7 @@ independent host failure detection.
 
 Existing dogfood responsibilities and their contracts are discoverable in
 `LIBRARY.md` and the test evidence. Host code retains build bootstrap, authority,
-process supervision and independent failure detection. Type checking and class
+process supervision and independent failure detection. Type checking and shape
 realization remain deferred for migration until a measured caller justifies it.
 
 Candidate migrations include formatting, static analysis and pure tooling policy;
@@ -658,6 +658,6 @@ admission.
   [workstation OpenSSH migration](ANSIBLE_MIGRATION.md) require in practice?
 
 Decided in [LANGUAGE.md](LANGUAGE.md): actor declarations, explicit effect
-yield, opt-in annotations, type-time regions, structural class membership and
+yield, opt-in annotations, type-time regions, structural shape membership and
 merge rules. Executable persistence uses versioned snapshots; inspection and
 pure failed-run recovery remain separate formats.

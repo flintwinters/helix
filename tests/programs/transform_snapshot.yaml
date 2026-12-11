@@ -10,7 +10,7 @@
     applied: !call [x.apply, !ref m.contract, !ref checkpoint, 3, !ref review]
     original: !call [m.make_machine, !ref checkpoint, !ref promise]
     migrated: !call [m.make_machine, !call [get, !ref applied, value], !ref promise]
-    bundle: !call [x.strengthen, !call [mixin, !call [vm, !call [fn, [], 42]], !ref promise], !ref durable]
+    bundle: !call [x.strengthen, !call [with_promise, !call [vm, !call [fn, [], 42]], !ref promise], !ref durable]
     advance: !call [fn, [machine], !call [step, !ref machine]]
     finished: !call [fn, [machine], !call [not, !call [has, [ready, running], !call [get, !call [inspect, !ref machine], status]]]]
     finish: !call [fn, [machine], !call [until, !ref finished, !ref advance, !ref machine]]

@@ -27,13 +27,13 @@ def verify(h):
         "constraint": fn(["tag"], fn(["record"], call("eq", call("type", call("get", ref("record"), "x")), call("type", ref("tag"))))),
         "integer_constraint": call("constraint", 1),
         "float_constraint": call("constraint", 1.0),
-        "base": call("class", "base", call("record", "x", "any"), {"x": 1}),
-        "integer_class": call("constrain", ref("base"), ref("integer_constraint")),
-        "float_class": call("constrain", ref("base"), ref("float_constraint")),
-        "both": call("extend", "both", [ref("integer_class"), ref("float_class")], call("record"), {}),
-        "reverse": call("extend", "reverse", [ref("float_class"), ref("integer_class")], call("record"), {}),
-        "child": call("constrain", call("extend", "child", [ref("integer_class")], call("record"), {}), ref("float_constraint")),
-        "rebuilt": call("types.redeclare", ref("child"), [ref("integer_class")]),
+        "base": call("shape", "base", call("record", "x", "any"), {"x": 1}),
+        "integer_shape": call("constrain", ref("base"), ref("integer_constraint")),
+        "float_shape": call("constrain", ref("base"), ref("float_constraint")),
+        "both": call("extend", "both", [ref("integer_shape"), ref("float_shape")], call("record"), {}),
+        "reverse": call("extend", "reverse", [ref("float_shape"), ref("integer_shape")], call("record"), {}),
+        "child": call("constrain", call("extend", "child", [ref("integer_shape")], call("record"), {}), ref("float_constraint")),
+        "rebuilt": call("types.redeclare", ref("child"), [ref("integer_shape")]),
     }
     observations = {
         "language_predicate_equality": call("eq", ref("integer_predicate"), ref("float_predicate")),
@@ -41,8 +41,8 @@ def verify(h):
         "float_member": call("is", 1, ref("float_type")),
         "refinement_subtype": call("subtype", ref("integer_type"), ref("float_type")),
         "reverse_refinement_subtype": call("subtype", ref("float_type"), ref("integer_type")),
-        "class_subtype": call("subtype", ref("integer_class"), ref("float_class")),
-        "reverse_class_subtype": call("subtype", ref("float_class"), ref("integer_class")),
+        "shape_subtype": call("subtype", ref("integer_shape"), ref("float_shape")),
+        "reverse_shape_subtype": call("subtype", ref("float_shape"), ref("integer_shape")),
         "both_constraints": outcome(call("realize", ref("both"))),
         "reverse_constraints": outcome(call("realize", ref("reverse"))),
         "child_rejects": call("not", call("is", {"x": 1}, ref("child"))),
@@ -52,27 +52,27 @@ def verify(h):
     expected = {
         "language_predicate_equality": True, "integer_member": True, "float_member": False,
         "refinement_subtype": False, "reverse_refinement_subtype": False,
-        "class_subtype": False, "reverse_class_subtype": False,
+        "shape_subtype": False, "reverse_shape_subtype": False,
         "both_constraints": "type", "reverse_constraints": "type",
         "child_rejects": True, "rebuilt_rejects": True, "rebuild_preserves_descriptor": True,
     }
     bindings.update({
         "repeated_constraint": call("constraint", 1),
-        "repeated_class": call("constrain", ref("base"), ref("repeated_constraint")),
-        "same_parents": call("extend", "same", [ref("integer_class"), ref("repeated_class")], call("record"), {}),
+        "repeated_shape": call("constrain", ref("base"), ref("repeated_constraint")),
+        "same_parents": call("extend", "same", [ref("integer_shape"), ref("repeated_shape")], call("record"), {}),
         "empty_constraints": call("set", ref("base"), "constraints", []),
-        "realized": call("realize", ref("integer_class")),
+        "realized": call("realize", ref("integer_shape")),
     })
     observations.update({
-        "same_capture_subtype": call("subtype", ref("integer_class"), ref("repeated_class")),
+        "same_capture_subtype": call("subtype", ref("integer_shape"), ref("repeated_shape")),
         "same_capture_deduplicates": call("eq", call("len", ref("same_parents.constraints")), 1),
         "same_capture_realizes": outcome(call("realize", ref("same_parents"))),
         "omitted_constraints_preserved": call("eq", ref("base"), call("types.redeclare", ref("base"), [])),
         "empty_constraints_preserved": call("eq", ref("empty_constraints"), call("types.redeclare", ref("empty_constraints"), [])),
         "realization_preserved": call("eq", ref("realized"), call("types.redeclare", ref("realized"), [])),
-        "omitted_rejects_new_parent": outcome(call("types.redeclare", ref("base"), [ref("float_class")])),
-        "empty_rejects_new_parent": outcome(call("types.redeclare", ref("empty_constraints"), [ref("float_class")])),
-        "present_rejects_new_parent": outcome(call("types.redeclare", ref("integer_class"), [ref("float_class")])),
+        "omitted_rejects_new_parent": outcome(call("types.redeclare", ref("base"), [ref("float_shape")])),
+        "empty_rejects_new_parent": outcome(call("types.redeclare", ref("empty_constraints"), [ref("float_shape")])),
+        "present_rejects_new_parent": outcome(call("types.redeclare", ref("integer_shape"), [ref("float_shape")])),
     })
     expected.update({
         "same_capture_subtype": True, "same_capture_deduplicates": True, "same_capture_realizes": True,
@@ -82,8 +82,8 @@ def verify(h):
     # Field declaration merging must also retain predicates inside structural wrappers.
     for label, wrap in (("direct", lambda ty: ty), ("list", lambda ty: call("list_of", ty)),
                         ("optional", lambda ty: call("optional", ty))):
-        left = call("class", "left", call("record", "item", wrap(ref("integer_type"))))
-        right = call("class", "right", call("record", "item", wrap(ref("float_type"))))
+        left = call("shape", "left", call("record", "item", wrap(ref("integer_type"))))
+        right = call("shape", "right", call("record", "item", wrap(ref("float_type"))))
         observations[f"{label}_field_conflict"] = outcome(call("extend", "joined", [left, right], call("record"), {}))
         expected[f"{label}_field_conflict"] = "conflict"
     bindings.update({

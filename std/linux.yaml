@@ -127,7 +127,7 @@
     common_defaults: {after: [], state: present}
     # Each section defaults to empty, so a configuration declares only the kinds it manages.
     configuration: !call
-      - class
+      - shape
       - linux
       - !call
           - fold
@@ -668,9 +668,9 @@
               - realize
               - !call
                   - if
-                  - !call [eq, !call [get, !ref config, type, ~], class]
+                  - !call [eq, !call [get, !ref config, type, ~], shape]
                   - !ref config
-                  - !call [inherit, linux input, [!ref configuration], !ref config]
+                  - !call [from_parents, linux input, [!ref configuration], !ref config]
     required_fields:
       directory: []
       file: [content]

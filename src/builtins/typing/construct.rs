@@ -77,11 +77,11 @@ fn predicate_fault(found: &[Violation], arg: usize) -> Result<(), Fault> {
     Ok(())
 }
 
-/// `fields` / `parents` of a record or class type, as the data it was declared with.
+/// `fields` / `parents` of a record or shape type, as the data it was declared with.
 fn reflect(ty: &Value, member_name: &str) -> Result<Value, Fault> {
     match ty {
-        Value::Hash(map) if matches!(text(map, "type"), Some("record" | "class")) => map.get(&s(member_name)).cloned().ok_or_else(|| Fault::at(0, "type", format!("this type has no `{member_name}`"))),
-        other => Err(Fault::expected(0, "a record or class type", other)),
+        Value::Hash(map) if matches!(text(map, "type"), Some("record" | "shape")) => map.get(&s(member_name)).cloned().ok_or_else(|| Fault::at(0, "type", format!("this type has no `{member_name}`"))),
+        other => Err(Fault::expected(0, "a record or shape type", other)),
     }
 }
 
@@ -155,7 +155,7 @@ pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Op
         "with_field" => {
             let Value::Hash(record) = &args[0] else { return Err(Fault::expected(0, "a record type", &args[0])) };
             if text(record, "type") != Some("record") {
-                return Err(Fault::at(0, "type", "`with_field` extends a record; classes grow with `extend`".into()));
+                return Err(Fault::at(0, "type", "`with_field` extends a record; shapes grow with `extend`".into()));
             }
             if !matches!(&args[1], Value::String(_)) { return Err(Fault::expected(1, "string field name", &args[1])); }
             spec_arg(args, 2, pred)?;

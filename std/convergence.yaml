@@ -1,5 +1,5 @@
 # Pure comparison of configured values with observations; never removes extra state.
-# Public drift/converge builtins validate realized classes before calling this module.
+# Public drift/converge builtins validate realized shapes before calling this module.
 # Missing and null remain distinct. Collection traversal shares VM resource budgets.
 # Computed comparisons are eager function arguments so callbacks reuse them.
 compare: !call

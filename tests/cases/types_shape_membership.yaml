@@ -1,14 +1,14 @@
-# Class membership (`is`, `violations`) enforces fixed values and whole-record constraints, not only
+# Shape membership (`is`, `violations`) enforces fixed values and whole-record constraints, not only
 # field schemas; defaults realization filled in are not pinned.
 absent_fixed: !call [violations, {min: 1}, !ref pinned]
-class_below_record: !call
+shape_below_record: !call
   - subtype
   - !ref sane
   - !call [record, min, !ref integer, max, !ref integer, role, !call [optional, !ref string]]
 defaults_not_demanded: !call [is, {max: 5, min: 1}, !ref realized]
 fits_fixed: !call [is, {max: 5, min: 1}, !ref pinned]
 machine: !call
-  - class
+  - shape
   - machine
   - !call [record, min, !ref integer, max, !ref integer, role, !call [default, !ref string, web]]
 ordered: !call
@@ -18,9 +18,9 @@ ordered: !call
 parent_not_below_pinned: !call [subtype, !ref sane, !ref pinned]
 pinned: !call [extend, pinned, !call [list, !ref sane], !call [record], {max: 5}]
 pinned_below_parent: !call [subtype, !ref pinned, !ref sane]
-realized: !call [inherit, realized, !call [list, !ref pinned], {min: 1}]
+realized: !call [from_parents, realized, !call [list, !ref pinned], {min: 1}]
 realized_values_member: !call [is, !call [get, !ref realized, values], !ref realized]
-record_not_below_class: !call
+record_not_below_shape: !call
   - subtype
   - !call [record, min, !ref integer, max, !ref integer]
   - !ref sane

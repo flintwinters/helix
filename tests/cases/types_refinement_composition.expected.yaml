@@ -23,32 +23,6 @@ root:
         source: "<root>"
       rule: refinement
   bottom_rejection: false
-  class_realized:
-    count: 2
-  class_rejected:
-    violations:
-      - actual: 10
-        actual_present: true
-        at: /count
-        expected: refined refined integer
-        message: failed its refinement check
-        predicate:
-          column: 11
-          line: 58
-          path:
-            - "!call"
-            - 1
-            - small
-            - "!call"
-            - 2
-          reference:
-            - "!call"
-            - 1
-            - small
-            - "!call"
-            - 2
-          source: "<root>"
-        rule: refinement
   enum_rejection: false
   fields:
     - actual: 0
@@ -225,6 +199,32 @@ root:
     - true
     - true
     - true
+  shape_realized:
+    count: 2
+  shape_rejected:
+    violations:
+      - actual: 10
+        actual_present: true
+        at: /count
+        expected: refined refined integer
+        message: failed its refinement check
+        predicate:
+          column: 11
+          line: 58
+          path:
+            - "!call"
+            - 1
+            - small
+            - "!call"
+            - 2
+          reference:
+            - "!call"
+            - 1
+            - small
+            - "!call"
+            - 2
+          source: "<root>"
+        rule: refinement
   stacked:
     - false
     - true

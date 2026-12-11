@@ -1,4 +1,4 @@
-"""Realization ordering, source blame and immutable class inputs."""
+"""Realization ordering, source blame and immutable shape inputs."""
 import json
 
 import yaml
@@ -19,7 +19,7 @@ def verify(h):
 
     def declaration(fields, values=None, constraints=None):
         values = {} if values is None else values
-        return {'type': 'class', 'name': 'probe', 'parents': [], 'fields': fields,
+        return {'type': 'shape', 'name': 'probe', 'parents': [], 'fields': fields,
                 'values': values, 'concrete': False,
                 'provenance': {key: {'type': 'probe', **({'value': 'probe', 'value_kind': 'explicit'}
                                                        if key in values else {})} for key in fields},
@@ -44,7 +44,7 @@ def verify(h):
                            'defaulted': {'type': 'default', 'of': 'integer', 'default': 7}},
                           {'guarded': 1}, [forbidden])
     error = inspect_realization(missing)
-    assert error['kind'] == 'abstract' and error['data']['missing'] == [
+    assert error['kind'] == 'unfilled' and error['data']['missing'] == [
         {'field': 'missing', 'required_by': 'probe'}], error
 
     invalid = declaration({'x': 'integer'}, {'x': 'wrong'}, [forbidden])
@@ -82,15 +82,15 @@ def verify(h):
     repeated = checked(h, json.dumps(call('realize', {'!literal': realized})))
     assert repeated == realized and repeated['values']['defaulted'].hex() == (-0.0).hex(), repeated
 
-    # Explicit realization blames its class argument; inherit's missing values
+    # Explicit realization blames its shape argument; from_parents's missing values
     # belong to the composition call. Policy migration must preserve these spans.
     incomplete = declaration({'needed': 'integer'})
     for expression, path in ((call('realize', incomplete), '/probe/!call/1'),
-                             (call('inherit', 'child', [incomplete], {}), '/probe')):
+                             (call('from_parents', 'child', [incomplete], {}), '/probe')):
         source = json.dumps({'probe': expression}, indent=2)
         process = h.helix('run', '-', stdin=source)
         assert process.returncode == 1 and h.malformed_state(process.stdout, 1) is None, process
         error = yaml.safe_load(process.stdout)['error']
-        assert error['kind'] == 'abstract' and error['reference'] == reference(path), error
+        assert error['kind'] == 'unfilled' and error['reference'] == reference(path), error
         assert (error['line'], error['column']) == location(source, path), error
         assert error['data']['missing'] == [{'field': 'needed', 'required_by': 'probe'}], error

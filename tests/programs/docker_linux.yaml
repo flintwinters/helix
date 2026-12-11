@@ -1,5 +1,5 @@
 # One declarative baseline for a small application host: accounts, packages, directories,
-# managed files and a symlink. Resolution is pure; the same class feeds linux.plan/check/apply.
+# managed files and a symlink. Resolution is pure; the same shape feeds linux.plan/check/apply.
 # Dependencies are derived (owners, parent directories, a user's group) or declared with `after`.
 # Modes are decimal here: 488 is 0750, 416 is 0640, 420 is 0644, 493 is 0755.
 !call

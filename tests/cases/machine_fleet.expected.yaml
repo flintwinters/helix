@@ -1380,7 +1380,7 @@ objects:
       - code:
           db1:
             "!call":
-              - inherit
+              - from_parents
               - db1
               - "!call":
                   - list
@@ -1438,7 +1438,7 @@ objects:
             "!call":
               - try
               - "!call":
-                  - inherit
+                  - from_parents
                   - leak
                   - "!call":
                       - list
@@ -1459,7 +1459,7 @@ objects:
               - "std:list"
           machine:
             "!call":
-              - class
+              - shape
               - machine
               - "!call":
                   - record
@@ -1529,7 +1529,7 @@ objects:
               - "!ref": ports
           web1:
             "!call":
-              - inherit
+              - from_parents
               - web1
               - "!call":
                   - list
@@ -1542,7 +1542,7 @@ objects:
                     - vault/web
           web2:
             "!call":
-              - inherit
+              - from_parents
               - web2
               - "!call":
                   - list
@@ -2720,7 +2720,7 @@ root:
         type: machine
         value: db1
         value_kind: explicit
-    type: class
+    type: shape
     values:
       hostname: db1
       port: 22
@@ -2773,7 +2773,7 @@ root:
           type: machine
           value: web1
           value_kind: explicit
-      type: class
+      type: shape
       values:
         hostname: w1
         port: 22
@@ -2814,7 +2814,7 @@ root:
           type: machine
           value: web2
           value_kind: explicit
-      type: class
+      type: shape
       values:
         hostname: w2
         port: 2200
@@ -2855,7 +2855,7 @@ root:
           type: machine
           value: db1
           value_kind: explicit
-      type: class
+      type: shape
       values:
         hostname: db1
         port: 22
@@ -2979,9 +2979,9 @@ root:
         type: machine
       token:
         type: machine
-    type: class
+    type: shape
     values: {}
-  no_plan_for_abstract: abstract
+  no_plan_for_abstract: unfilled
   observed:
     hostname: w1
     port: 2222
@@ -3038,7 +3038,7 @@ root:
         type: machine
         value: web1
         value_kind: explicit
-    type: class
+    type: shape
     values:
       hostname: w1
       port: 22
@@ -3080,7 +3080,7 @@ root:
         type: machine
         value: web2
         value_kind: explicit
-    type: class
+    type: shape
     values:
       hostname: w2
       port: 2200

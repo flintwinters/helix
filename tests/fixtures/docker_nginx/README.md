@@ -25,12 +25,12 @@ followed by the entrypoint path. Its single JSON stdin request uses this shape:
 ```
 
 Modes are `resolve`, `explain`, `observe`, `plan`, `check`, `apply` and `verify`.
-`port` and `state` may be omitted: the shared nginx configuration class supplies
+`port` and `state` may be omitted: the shared nginx configuration shape supplies
 8080 and `present`. Other required fields remain explicit. All operations resolve
 and validate purely before observing or changing the target. `explain` returns
-`format: helix.nginx.configuration.v1`, resolved `values`, and per-field class
+`format: helix.nginx.configuration.v1`, resolved `values`, and per-field shape
 `provenance`, distinguishing explicit values from defaults. Helix callers may
-also inherit from `nginx.configuration`, add constraints, and pass that class to
+also inherit from `nginx.configuration`, add constraints, and pass that shape to
 the same library operations; the JSON entrypoint is for ordinary input data. Pure `plan`
 also requires a `before` observation; `check` observes then plans. Save the
 returned plan and supply that complete value as `review` alongside the same

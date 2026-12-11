@@ -144,16 +144,16 @@ def verify(h):
                                 c('raise', 'unexpected_timestamp', 'timestamp leaked'),
                                 {'provider': descriptor(), 'arguments': 'new', 'context': context()}))
     assert run('configuration_projection', c('facts.plan', lit(snapshot), cfg, 'old'))['review']['status'] == 'changed'
-    # Existing class constraints and inventory group policy consume ordinary supplied facts.
-    def class_config(minimum):
-        machine = c('class', 'facts-config', c('record', 'cores', r('integer')),
+    # Existing shape constraints and inventory group policy consume ordinary supplied facts.
+    def shape_config(minimum):
+        machine = c('shape', 'facts-config', c('record', 'cores', r('integer')),
                     {'cores': c('facts.value', r('selected'), 'cpu')})
         realized = c('realize', c('constrain', machine, c('fn', ['candidate'],
                                                       c('gt', c('get', r('candidate'), 'cores'), minimum))))
         return c('fn', ['selected'], {'provider': descriptor(),
             'arguments': c('str', c('get', c('get', realized, 'values'), 'cores')), 'context': context()})
-    assert run('class_configuration', c('facts.plan', lit(snapshot), class_config(2), 'old'))['review']['args'] == '4'
-    run('class_constraint', c('facts.plan', lit(snapshot), class_config(8), 'old'), error='type')
+    assert run('shape_configuration', c('facts.plan', lit(snapshot), shape_config(2), 'old'))['review']['args'] == '4'
+    run('shape_constraint', c('facts.plan', lit(snapshot), shape_config(8), 'old'), error='type')
     inventory_doc = {'version': 1, 'hosts': [{'id': 'fixture', 'connection': {'transport': 'local'}}],
                      'groups': {'capable': c('if', c('gt', c('facts.value', r('selected'), 'cpu'), 2), ['fixture'], [])},
                      'overrides': []}

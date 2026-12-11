@@ -32,15 +32,15 @@ def verify(h):
         "valid": call("is", {"x": 1}, good),
         "shape_only": call("subtype", bad, "any"),
         "record": call("try", call("record", "x", bad["fields"]["x"]), handler),
-        "class": call("try", call("class", "C", bad, {"x": 1}), handler),
+        "shape": call("try", call("shape", "C", bad, {"x": 1}), handler),
         "replacement": call("with_field", bad, "x", "integer"),
     }))
     assert result["unchanged"] == {"x": 1} and result["absent"] == {}, result
     assert result["valid"] is True and result["shape_only"] is True, result
-    assert result["record"]["kind"] == result["class"]["kind"] == "type", result
+    assert result["record"]["kind"] == result["shape"]["kind"] == "type", result
     assert result["replacement"] == {"type": "record", "fields": {"x": "integer"}}, result
     # Declaration faults blame the supplied schema, never the overriding value.
-    for expression, path in ((call("class", "C", bad, {"x": 1}), "/!call/2"),
+    for expression, path in ((call("shape", "C", bad, {"x": 1}), "/!call/2"),
                              (call("extend", "C", [], bad, {"x": 1}), "/!call/3")):
         process = h.helix("run", "-", stdin=json.dumps(expression))
         assert process.returncode == 1, process
@@ -64,9 +64,9 @@ def verify(h):
                            call("is", [], {"type": "list", "of": raw})):
             error = checked(h, json.dumps(call("try", expression, handler)))
             assert error["kind"] == "type" and "exactly 1" in error["message"], error
-        raw_class = {"type": "class", "name": "C", "fields": {}, "values": {},
+        raw_shape = {"type": "shape", "name": "C", "fields": {}, "values": {},
                      "constraints": [predicate]}
-        error = checked(h, json.dumps(call("try", call("subtype", raw_class, "any"), handler)))
+        error = checked(h, json.dumps(call("try", call("subtype", raw_shape, "any"), handler)))
         assert error["kind"] == "type" and "exactly 1" in error["message"], error
 
     # Declaration traversal follows canonical field order, including diagnostics.
