@@ -48,9 +48,10 @@ formal type-system proofs or daily-driver adoption.
 list. First-class errors and recovery are part of the execution model (sections
 4–5).
 
-Everything else open in sections 8–11 is a deferred possibility, not an
-automatic next task. Building a UI is out of scope; execution remains accessible
-through APIs and CLI tooling.
+Open items throughout this charter are acceptance criteria or possibilities,
+not automatic next tasks; the current focus and section 12 govern admission.
+Building a UI is out of scope; execution remains accessible through APIs and
+CLI tooling.
 
 **Admission rule:** section 12 governs every addition and policy migration.
 Complete useful workloads and simplify existing semantics before opening another
@@ -244,12 +245,13 @@ File imports provide isolated namespaces, documented visibility and
 circular-import diagnostics. Dependencies are repository-pinned vendored paths
 (`imports`, `import_vendored`).
 
-### Errors that teach — complete for the recorded failure review
+### Diagnostic guidance — complete for the recorded failure review
 
-Name the rejected syntax, binding, operand or declaration and explain how to fix
-it. Derive corrections from authoritative syntax, registries, lexical scope and
-observed values. Keep diagnostic kind and blame stable across entrypoints, and
-preserve guidance when an error is caught as data.
+Where supported by the available evidence, name the rejected syntax, binding,
+operand or declaration and offer a correction. Derive guidance from authoritative
+syntax, registries, lexical scope and observed values; do not assume every error
+can identify its cause or a fix. Keep diagnostic kind and blame stable across
+entrypoints, and preserve available guidance when an error is caught as data.
 
 The review used recorded usage failures. The errors suite covers
 builtin actors used as values, unsupported tags, module calls, value cycles,
@@ -273,12 +275,16 @@ supervision remain host duties.
 
 ## 7. Trust — complete within current runtime bounds
 
-Performance and bounded memory (`scale`, `speed` counting instructions rather than
-gating on wall time, `memory`, `resources`), differential lowering through YAML
+Performance and bounded memory (`scale`, `speed`, `memory`, `resources`), differential lowering through YAML
 readback (`lowering`), parser
 and evaluator fuzzing (`fuzz`, `robustness`, `mutants`), a capability model for
 current effects (boundaries, not OS isolation), a stability promise, language
 reference, tutorial and broad-strokes changelog.
+
+The `speed` suite uses instruction counts when available and enforces compatible
+pinned limits where applicable; its wall-time history is informational. `scale`
+also enforces execution-time bounds. See the test evidence for counter and
+environment limitations.
 
 Continuing obligations:
 
@@ -727,7 +733,9 @@ Each claim is bounded by its operator contract; none is general machine manageme
   host-key verification against caller-supplied `known_hosts`, non-interactive
   key/agent authentication, jump hosts, connection reuse, caller-granted
   `become`, byte-exact argument/stdin/file transport (UTF-8 text up to the 1,000,000-byte effect ceiling),
-  and prerequisite check/bootstrap by observation.
+  and prerequisite check/bootstrap by observation. Pre-session host-key,
+  authentication and connection classifications parse OpenSSH diagnostics and
+  are heuristic; reliable typed distinctions remain open below.
 - **Long commands, journals, locks** (`long_commands`, `durable_effects`,
   `target_coordination`). Caller-controlled deadlines, capture budgets, progress,
   classified retries and process-group cancellation. Journals distinguish
