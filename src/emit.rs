@@ -75,20 +75,18 @@ impl Encoded {
     fn write_inline(&self, indent: usize, out: &mut String) {
         // Only source plain scalars contain literal newlines here: quoted strings
         // already use escapes. YAML needs one extra break to avoid folding them.
+        let mut lines = self.inline().split('\n');
+        out.push_str(lines.next().unwrap_or_default());
         let mut after_break = false;
-        for ch in self.inline().chars() {
-            if ch == '\n' {
-                if !after_break {
-                    out.push('\n');
-                }
+        for line in lines {
+            if !after_break {
                 out.push('\n');
-                after_break = true;
-            } else {
-                if after_break {
-                    out.push_str(&" ".repeat(indent));
-                }
-                out.push(ch);
-                after_break = false;
+            }
+            out.push('\n');
+            after_break = line.is_empty();
+            if !after_break {
+                out.extend(std::iter::repeat_n(' ', indent));
+                out.push_str(line);
             }
         }
     }
@@ -351,20 +349,29 @@ fn string(text: &str, _head: bool) -> String {
 
 /// Double-quoted text that re-reads as a literal string.
 fn quoted(text: &str) -> String {
-    let mut quoted = String::from("\"");
-    for c in text.chars() {
-        match c {
-            '"' => quoted.push_str("\\\""),
-            '\\' => quoted.push_str("\\\\"),
-            '\n' => quoted.push_str("\\n"),
-            '\t' => quoted.push_str("\\t"),
-            '\r' => quoted.push_str("\\r"),
-            c if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') || !is_printable(c) => {
-                quoted.push_str(&format!("\\u{:04x}", c as u32))
-            }
-            c => quoted.push(c),
+    use std::fmt::Write;
+    let mut quoted = String::with_capacity(text.len() + 2);
+    quoted.push('"');
+    // Characters that need no escape are copied as whole runs.
+    let mut run = 0;
+    for (index, c) in text.char_indices() {
+        let escape = match c {
+            '"' => Some("\\\""),
+            '\\' => Some("\\\\"),
+            '\n' => Some("\\n"),
+            '\t' => Some("\\t"),
+            '\r' => Some("\\r"),
+            c if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') || !is_printable(c) => None,
+            _ => continue,
+        };
+        quoted.push_str(&text[run..index]);
+        run = index + c.len_utf8();
+        match escape {
+            Some(escape) => quoted.push_str(escape),
+            None => write!(quoted, "\\u{:04x}", c as u32).expect("writing to a String cannot fail"),
         }
     }
+    quoted.push_str(&text[run..]);
     quoted.push('"');
     quoted
 }
