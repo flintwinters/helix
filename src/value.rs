@@ -35,19 +35,35 @@ impl Retired {
     }
 }
 fn retire(value: Retired) {
-    static QUEUES: OnceLock<Mutex<HashMap<ThreadId, Vec<Retired>>>> = OnceLock::new();
-    let queues = QUEUES.get_or_init(|| Mutex::new(HashMap::new()));
-    let thread = std::thread::current().id();
-    {
-        let mut pending = queues
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(queue) = pending.get_mut(&thread) {
-            queue.push(value);
-            return;
-        }
-        pending.insert(thread, vec![value]);
+    use std::cell::Cell;
+    // Flags without destructors stay usable during thread teardown. Only a drain that
+    // nested drops actually feed needs the shared queue.
+    thread_local! {
+        static DRAINING: Cell<bool> = const { Cell::new(false) };
+        static QUEUED: Cell<bool> = const { Cell::new(false) };
     }
+    static QUEUES: OnceLock<Mutex<HashMap<ThreadId, Vec<Retired>>>> = OnceLock::new();
+    let queues = || QUEUES.get_or_init(|| Mutex::new(HashMap::new()));
+    let thread = || std::thread::current().id();
+    if DRAINING.get() {
+        QUEUED.set(true);
+        queues()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(thread())
+            .or_default()
+            .push(value);
+        return;
+    }
+    DRAINING.set(true);
+    value.dispose();
+    if QUEUED.get() {
+        drain(queues(), thread());
+        QUEUED.set(false);
+    }
+    DRAINING.set(false);
+}
+fn drain(queues: &Mutex<HashMap<ThreadId, Vec<Retired>>>, thread: ThreadId) {
     loop {
         let value = {
             let mut pending = queues
