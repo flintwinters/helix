@@ -12,6 +12,13 @@ Elsewhere: [LIBRARY.md](LIBRARY.md) owns `std:` modules, testing, data toolkits
 (YAML, JSON, CSV), source search and the streaming `exec`/`search` CLI.
 [HOST.md](HOST.md) owns effects, caller grants, commands, SSH and recovery journals.
 
+Any lowered execution representation must preserve the YAML model: its readback
+`read: L -> YAML` is injective on reachable states, satisfies
+`read(lower(y)) = y` without losing source structure, names, order or spans, and
+commutes with execution (`read(step_L(s)) = step_YAML(read(s))`). YAML export must
+be available wherever the machine is observable. Differential tests through
+readback must establish these properties for the implemented lowering.
+
 ## Quick start
 
 ```yaml

@@ -1,105 +1,56 @@
 # Helix
 
-Think like a mathematician would.
+Think like a mathematician. Helix makes execution as readable as source:
+programs, values and immutable machines are YAML graphs. Errors are first-class
+data; do not assume they can explain their cause or prescribe a fix. Agents are
+the primary users, so prefer designs they get right first try, supported by
+recorded behavior.
 
-## Motivation
+All new builtins require human confirmation. Building Helix must not require
+running Helix; APIs and CLI tooling are in scope, a UI is not. Dogfood real
+development work with ordinary reusable Helix functions. Keep one implementation
+of each responsibility; tests use independent observation and fault injection.
 
-All new builtins require confirmation from a human before adding.
+The [north star](NORTH_STAR.md) and [charter admission rules](CHARTER.md#12-complexity-backpressure-and-consolidation)
+gate development. State how work advances the defining workflow or its
+trustworthy operation. Correctness, security and diagnostic repairs remain in
+scope; the proving ground is a qualified real playbook migration.
 
-Make execution as readable and explicit as source. Helix is an experimental Rust
-runtime in which programs, values and running machines are immutable YAML graphs.
-Stepping one machine never changes a retained copy. Ordinary data round-trips
-through YAML; inspection output is read-only, not restorable. Editing source or
-saved state neither invalidates completed work nor certifies the edited values.
+## Architecture and entrypoints
 
-Errors are first-class data. Do not assume an error can explain its cause or
-prescribe a fix.
-
-**Development gate:** No development proceeds unless it can be justifiably shown
-to further the [north star](NORTH_STAR.md) directionally. State the connection to
-the defining workflow or its trustworthy operation when deciding what to work on;
-apply the north star's decision filter and the admission rules in
-[CHARTER.md](CHARTER.md) section 12. Correctness, security and diagnostic repairs
-remain part of trustworthy operation. The proving ground is a qualified real
-playbook migration.
-
-Building Helix must not require running Helix. Expose APIs and CLI tooling; a UI
-is out of scope.
-
-Dogfood real development work in Helix, both to get it done and to improve Helix
-from the feedback. Dogfood need not be shorter than host code. Compose ordinary
-reusable functions rather than publishing a workload's fixed harness as an API.
-Keep one implementation of each responsibility: tests detect failures through
-independent observation and fault injection, not by re-implementing the same
-decisions in another language.
-
-Agents are the primary users: prefer the design a model gets right first try,
-judged by recorded agent behavior.
-
-## Architecture and authoritative entrypoints
-
-- [LANGUAGE.md](LANGUAGE.md) owns syntax and execution semantics. Write source only with
-  `!call`/`!ref`/`!literal` tags; `{"!call": ...}` maps are only the normalized form
-  (JSON, error paths, inspection; `$call`-style keys are accepted aliases), and the static suite rejects them in written YAML.
-  [src/model.rs](src/model.rs), [src/graph.rs](src/graph.rs) and
-  [src/eval.rs](src/eval.rs) lead into the immutable model and iterative evaluator.
-- Speed work must keep the YAML nature. Any lowered representation `L` needs a readback
-  `read: L -> YAML` that is injective on reachable states, round-trips (`read(lower(y)) = y`,
-  losing no source structure, names, order or spans) and commutes with execution
-  (`read(step_L(s)) = step_YAML(read(s))`). Lowered form may be the real machine state,
-  but YAML export must work wherever the machine is observable. Prove it with
-  differential tests through `read`.
-- [src/vm.rs](src/vm.rs) owns public machine execution;
-  [src/snapshot.rs](src/snapshot.rs) owns versioned machine restoration, while
-  [src/vm/peers.rs](src/vm/peers.rs) owns the coordinated-system envelope (charter section 2).
-- [HOST.md](HOST.md) owns capabilities, effects, command/SSH lifecycle and durable
-  recovery. Authority comes from the caller's grants, never from source or saved state.
-  Journals refuse to replay uncertain effects; process cleanup is not remote fencing,
-  rollback or exactly-once execution.
-- [LIBRARY.md](LIBRARY.md) owns standard library contracts. Declarative application
-  composes types, inventory, orchestration and providers on the ordinary evaluator.
-  A workload is qualified only for the fixture environment
-  [tests/README.md](tests/README.md) describes, not for general fleets or services.
-- [manage.py](manage.py) is the single tooling and testing entrypoint
-  (`./manage.py --help`, `./manage.py test --describe`); [tests/README.md](tests/README.md)
-  owns test operation and evidence. Use its wrappers so runtime invocations reach the
-  usage log. Test comparisons are written in Helix with `std:test`; Python captures
-  observations, supervises replay and writes expectations only on explicit `--bless`.
-  Goldens pin serialized output; semantic tests assert focused values.
-- [src/tooling/](src/tooling/) leads into checking, reflection, search and editor
-  tooling. Reuse the authoritative parser and scoping rules. Static analysis never
-  executes and reports what it cannot decide as unknown. Provenance stays bounded.
-
-- Host effects are served by registered `EffectLibrary` values (`Libraries::default()` is the
-  standard set; `Libraries::none()` refuses everything), not a fixed operation match.
-- Core versus hosted libraries: Cargo features `http`, `sqlite`, `regex` (all default) gate the
-  third-party-backed drivers and, for `http`
-  and `sqlite`, their `std:` modules (absent, so imports fail statically); `./manage.py build --core` must keep passing without them, and an
-  omitted library fails with a rebuild instruction, never silently. Core still depends on
-  `yaml-rust2` (the `Yaml` value is pervasive), `serde_json` and `libc`, and on `std`.
-
-Follow these entrypoints instead of duplicating inventories or procedures here. Keep
-the [README](README.md) concise. Tool output is agent-first: scoped, actionable,
-progressively discoverable, with complete versioned YAML reports.
+- [LANGUAGE.md](LANGUAGE.md) owns syntax and execution semantics, including
+  YAML readback requirements for lowered representations. Write source with
+  `!call`, `!ref` and `!literal` tags. [src/model.rs](src/model.rs),
+  [src/graph.rs](src/graph.rs) and [src/eval.rs](src/eval.rs) implement the model
+  and evaluator.
+- [src/vm.rs](src/vm.rs), [src/snapshot.rs](src/snapshot.rs) and
+  [src/vm/peers.rs](src/vm/peers.rs) own execution, restoration and coordinated
+  peers. [HOST.md](HOST.md) owns effects, caller grants and recovery boundaries;
+  host effects are supplied by registered `EffectLibrary` values.
+- [LIBRARY.md](LIBRARY.md) owns standard library contracts. Qualification is
+  limited to the environments described in [tests/README.md](tests/README.md).
+- [manage.py](manage.py) is the tooling and testing entrypoint. Discover commands
+  with `./manage.py --help` and suites with `./manage.py test --describe`.
+  [tests/README.md](tests/README.md) owns test operation and evidence. Use the
+  wrappers for runtime usage logging; Helix `std:test` owns test comparisons.
+- [src/tooling/](src/tooling/) owns static analysis and discovery; reuse the
+  parser and scoping rules, report undecidable results as unknown and keep
+  provenance bounded. Tool reports are agent-first and versioned.
+- Default Cargo features provide HTTP, SQLite and regex drivers; HTTP and SQLite
+  also gate their standard modules. `./manage.py build --core` must pass without
+  them, and omitted libraries must fail explicitly with rebuild guidance.
 
 ## Current big tasks
 
-1. Advance the selected [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), including its
-   integration, supported scope and independent recovery evidence. Expand providers
-   only for demonstrated needs of that workload.
-2. For a concrete workload, derive, enforce and inspect which dependencies are closed,
-   explicitly bound or open (charter section 2). Shared immutable storage alone does
-   not make an environment closed.
-3. Extend reversible/distributed execution only for concrete workloads. Coordinated
-   peers restore together; independent remote restoration, same-target fencing, fleet
-   recovery and secret-bearing data stay open in the charter's "Beyond the joint
-   restoration boundary" checklist.
-4. Keep the explicit YAML model and bounded source evidence as syntax and tooling
-   evolve; provenance must not grow into unbounded execution history.
-5. Deferred by decision: bare-metal core. It needs `yaml-rust2`'s `Yaml` replaced by a core-owned
-   type (parse events through a frontend trait; keep `yaml-rust2` as an optional hosted
-   frontend, no home-grown parser), `serde_json` out of snapshots, `no_std` shims for
-   `HashMap`/`OnceLock`/`Mutex`/`thread_local`, and a `posix` feature. Resume only when an
-   embedded workload exists; each step must keep `./manage.py build --core` green.
-6. Strengthen bounded type evidence against runtime behavior; formal soundness
-   remains open (charter section 8).
+1. Advance the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), its
+   integration and independent recovery evidence. Expand providers only for
+   demonstrated workload needs.
+2. For a concrete workload, derive, enforce and inspect closed, explicitly bound
+   and open dependencies ([charter section 2](CHARTER.md#2-state-you-can-read-and-resume--complete-within-bounded-runtime-contracts)).
+3. Extend reversible and distributed execution only for concrete workloads;
+   the charter records the boundaries beyond coordinated restoration.
+4. Preserve the explicit YAML model and bounded source evidence; strengthen type
+   evidence against runtime behavior without claiming formal soundness.
+5. Bare-metal core is deferred until an embedded workload exists. It requires a
+   core-owned YAML value with an optional hosted parser frontend, removal of
+   hosted snapshot and runtime dependencies, and continued core-build coverage.
