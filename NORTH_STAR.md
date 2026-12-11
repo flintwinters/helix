@@ -1,8 +1,8 @@
 # North star
 
 **North star:** A person or agent can use Helix to specify, review and safely
-apply a real machine configuration, then understand and resume the work from
-readable saved state when something goes wrong.
+carry out real operational work, then understand and resume it from readable
+saved state when something goes wrong.
 
 The proving ground is a declared real playbook migration: an operator can carry
 out routine changes and recover an interrupted deployment with Helix alone,
@@ -11,14 +11,14 @@ OpenSSH migration](ANSIBLE_MIGRATION.md) is not yet completed. Existing Docker a
 bounded pieces of this outcome, not evidence that the north star has been reached.
 
 This outcome joins the language, types, errors, tooling, providers and runtime:
-configuration is expressed and validated as ordinary Helix data; effects require
+work is expressed and validated as ordinary Helix data; effects require
 caller authority and review; execution and uncertainty remain legible; recovery
 respects the actual external boundary. Agents should be able to discover and use
 these facilities, and learn from failures. Daily scripting and dogfooding expose
 friction in the same language and help make the defining workflow practical.
 
 **Decision filter:** Prefer work that removes a demonstrated obstacle to that
-end-to-end workflow, its trustworthy recovery, or its independent qualification.
+end-to-end work, its trustworthy recovery, or its independent qualification.
 Use the selected migration and its declared scope to guide provider coverage.
 Defer capabilities without a concrete connection to the active workload;
 retain correctness, security and diagnostic repairs. When alternatives compete,
