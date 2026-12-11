@@ -234,7 +234,7 @@ impl Evaluator {
         if let Some(Value::Integer(column)) = location.get(&s("column")) { error.span.col = *column as usize; }
         if let Some(Value::Array(parts)) = location.get(&s("reference")) {
             error.reference = Some(parts.iter().filter_map(|part| match part {
-                Value::String(key) => Some(Segment::Key(key.clone())),
+                Value::String(key) => Some(Segment::Key(key.to_string())),
                 Value::Integer(index) => Some(Segment::Index(*index as usize)),
                 _ => None,
             }).collect());

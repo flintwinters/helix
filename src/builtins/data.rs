@@ -13,10 +13,10 @@ pub(super) fn apply(actor: &str, value: &Value) -> Result<Value, Fault> {
                 .plain_yaml()
                 .ok_or_else(|| Fault::expected(0, "ordinary data", value))?;
             if actor == "yaml_dump" {
-                Ok(Value::String(emit::document(&data)))
+                Ok(Value::String(emit::document(&data).into()))
             } else {
                 emit::json_document(&data)
-                    .map(Value::String)
+                    .map(|text| Value::String(text.into()))
                     .map_err(|message| Fault::at(0, "type", message.into()))
             }
         }

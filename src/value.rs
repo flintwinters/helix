@@ -458,7 +458,7 @@ impl Value {
             Y::Boolean(v) => Self::Boolean(*v),
             Y::Integer(v) => Self::Integer(*v),
             Y::Real(v) => Self::Float(v.parse().expect("source floats are finite")),
-            Y::String(v) => Self::String(v.clone()),
+            Y::String(v) => Self::String(v.as_str().into()),
             Y::Array(v) => Self::Array(v.iter().map(Self::from_yaml).collect()),
             Y::Hash(v) => Self::Hash(
                 v.iter()
@@ -476,7 +476,7 @@ impl Value {
             Self::Boolean(v) => Y::Boolean(*v),
             Self::Integer(v) => Y::Integer(*v),
             Self::Float(v) => Y::Real(format!("{v:?}")),
-            Self::String(v) => Y::String(v.clone()),
+            Self::String(v) => Y::String(v.to_string()),
             Self::Array(v) => Y::Array(v.iter().map(Self::plain_yaml).collect::<Option<_>>()?),
             Self::Hash(v) => Y::Hash(
                 v.iter()

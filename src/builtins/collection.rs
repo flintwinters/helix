@@ -70,7 +70,7 @@ fn text_split(args: &[Value]) -> Result<Value, Fault> {
         if fields.len() == crate::model::MAX_NODES - 1 {
             return Err(Fault::whole("limit", format!("value exceeds {} nodes", crate::model::MAX_NODES)));
         }
-        fields.push(Value::String(field.to_owned()));
+        fields.push(Value::String(field.into()));
     }
     Ok(Value::Array(fields.into()))
 }
@@ -86,7 +86,7 @@ fn concat(args: &[Value]) -> Result<Value, Fault> {
                     other => return Err(Fault::expected(i, "string", other)),
                 }
             }
-            Ok(Value::String(out))
+            Ok(Value::String(out.into()))
         }
         Value::Array(_) => {
             let mut out = Vec::new();
@@ -122,12 +122,12 @@ fn slice(args: &[Value]) -> Result<Value, Fault> {
     };
     match &args[0] {
         Value::String(s)=>{
-            if s.is_ascii() {let (start,end)=bounds(s.len())?;return Ok(Value::String(s[start..end].to_owned()));}
+            if s.is_ascii() {let (start,end)=bounds(s.len())?;return Ok(Value::String(s[start..end].into()));}
             let (start,end)=bounds(s.chars().count())?;
             let mut offsets=s.char_indices().map(|(byte,_)|byte).chain(std::iter::once(s.len()));
             let first=offsets.nth(start).expect("validated character boundary");
             let last=if start==end {first} else {offsets.nth(end-start-1).expect("validated character boundary")};
-            Ok(Value::String(s[first..last].to_owned()))
+            Ok(Value::String(s[first..last].into()))
         }
         Value::Array(v) => {
             let (start, end) = bounds(v.len())?;
@@ -200,7 +200,7 @@ fn has(args: &[Value]) -> Result<Value, Fault> {
         (Value::Hash(h), key @ Value::String(_)) => h.contains_key(key),
         (Value::Hash(_), other) => return Err(Fault::expected(1, "string key", other)),
         (Value::Array(v), needle) => v.iter().any(|element| equal(element, needle)),
-        (Value::String(s), Value::String(needle)) => s.contains(needle.as_str()),
+        (Value::String(s), Value::String(needle)) => s.contains(&**needle),
         (Value::String(_), other) => return Err(Fault::expected(1, "string", other)),
         (other, _) => return Err(Fault::expected(0, "string, list or map", other)),
     };

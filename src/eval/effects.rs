@@ -16,7 +16,7 @@ impl Evaluator {
         let payload = values[1]
             .plain_yaml()
             .ok_or_else(|| self.err(nodes[1], "type", "effect payload must be ordinary data"))?;
-        self.submit_effect(site, operation.clone(), payload)
+        self.submit_effect(site, operation.to_string(), payload)
     }
     /// `http_serve(options, handler)`: the listener is an ordinary effect on the options' `bind`;
     /// serving starts once the host has answered it.

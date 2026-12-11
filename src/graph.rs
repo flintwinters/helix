@@ -124,7 +124,7 @@ impl Graph {
                 Kind::Map(entries) => V::Hash(
                     entries
                         .iter()
-                        .map(|(k, c)| (V::String(k.clone()), code[*c].clone()))
+                        .map(|(k, c)| (V::String(k.as_str().into()), code[*c].clone()))
                         .collect(),
                 ),
             };
@@ -141,7 +141,7 @@ impl Graph {
             Kind::Map(entries) => {
                 let mut result = Hash::new();
                 for (key, value) in entries {
-                    result.insert(Value::String(key.clone()), self.data(*value));
+                    result.insert(Value::String(key.as_str().into()), self.data(*value));
                 }
                 Value::Hash(result)
             }
@@ -744,7 +744,7 @@ pub(crate) fn render_location((source, segments): &crate::model::Location) -> cr
                     segments
                         .iter()
                         .map(|segment| match segment {
-                            Segment::Key(key) => V::String(key.clone()),
+                            Segment::Key(key) => V::String(key.as_str().into()),
                             Segment::Index(index) => V::Integer(*index as i64),
                         })
                         .collect(),

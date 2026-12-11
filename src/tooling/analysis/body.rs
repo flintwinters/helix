@@ -428,7 +428,7 @@ impl<'g> Checker<'g> {
             Ty::Map(value, _) => *value,
             Ty::Record(mut fields) => {
                 let Value::String(key) = self.scalar(operands[1])? else { return None };
-                match fields.iter().position(|(name, _)| name == &key) {
+                match fields.iter().position(|(name, _)| **name == *key) {
                     Some(at) => fields.swap_remove(at).1.ty,
                     // A closed record never carries an undeclared field, so only the default remains.
                     None if operands.len() == 3 => return self.infer(operands[2]),
@@ -465,10 +465,10 @@ impl<'g> Checker<'g> {
         let Value::String(key) = self.scalar(operands[1])? else { return None };
         let Ty::Record(mut fields) = self.infer(operands[0])? else { return None };
         let field = Field { ty: self.infer(operands[2]).unwrap_or(Ty::Any), required: true, default: None };
-        if let Some((_, previous)) = fields.iter_mut().find(|(name, _)| name == &key) {
+        if let Some((_, previous)) = fields.iter_mut().find(|(name, _)| **name == *key) {
             *previous = field;
         } else {
-            fields.push((key, field));
+            fields.push((key.to_string(), field));
         }
         Some(Ty::Record(fields))
     }

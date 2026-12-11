@@ -59,7 +59,7 @@ pub(crate) enum Value {
     Boolean(bool),
     Integer(i64),
     Float(f64),
-    String(String),
+    String(std::sync::Arc<str>),
     Array(List),
     Hash(Hash),
     Function(Arc<Function>),

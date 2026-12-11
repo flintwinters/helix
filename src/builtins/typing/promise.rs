@@ -20,7 +20,7 @@ pub(crate) fn validate(value: &Value) -> Result<(), String> {
         if items.is_empty() { return Err("a promise needs at least one obligation".into()); }
         for item in items {
             match item {
-                Value::String(name) if name == "reversible" => {
+                Value::String(name) if &**name == "reversible" => {
                     *remaining = remaining.checked_sub(1).ok_or("promise composition exceeds 4096 obligations")?;
                 },
                 Value::String(name) => return Err(format!("unsupported promise obligation `{name}`")),
@@ -70,7 +70,7 @@ pub(crate) fn allows(value: &Value, operation: &str) -> bool {
     }
     let Some(Value::Array(items)) = map.get(&s("requires")) else { return false };
     items.iter().all(|item| match item {
-        Value::String(name) if name == "reversible" => true,
+        Value::String(name) if &**name == "reversible" => true,
         other => allows(other, operation),
     })
 }

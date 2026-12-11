@@ -128,7 +128,7 @@ pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Op
             let Value::String(name) = &args[0] else { return Err(Fault::expected(0, "a string type variable name", &args[0])) };
             if name.is_empty() { return Err(Fault::at(0, "type", "a type variable name must not be empty".into())); }
             let body = type_arg(args, 1)?;
-            Ty::Rec(name.clone(), Box::new(body)).close(&mut Vec::new(), &mut Vec::new()).map_err(|why| Fault::at(1, "type", why))?;
+            Ty::Rec(name.to_string(), Box::new(body)).close(&mut Vec::new(), &mut Vec::new()).map_err(|why| Fault::at(1, "type", why))?;
         }
         "var" => match &args[0] {
             Value::String(name) if !name.is_empty() => {}

@@ -30,7 +30,7 @@ pub(super) fn parse(text: &str) -> Result<Value, Fault> {
         match ch {
             '"' if field.is_empty() && !closed => quoted = true,
             ',' | '\n' | '\r' => {
-                row.push(Value::String(std::mem::take(&mut field)));
+                row.push(Value::String(std::mem::take(&mut field).into()));
                 fields += 1;
                 if fields + rows.len() > graph::MAX_NODES {
                     return Err(Fault::at(
@@ -66,7 +66,7 @@ pub(super) fn parse(text: &str) -> Result<Value, Fault> {
         ));
     }
     if started {
-        row.push(Value::String(field));
+        row.push(Value::String(field.into()));
         rows.push(Value::Array(row.into()));
     }
     Ok(Value::Array(rows.into()))

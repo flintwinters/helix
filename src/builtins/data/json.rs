@@ -23,7 +23,7 @@ fn json_data(value: serde_json::Value, depth: usize, nodes: &mut usize) -> Resul
     Ok(match value {
         serde_json::Value::Null => Value::Null,
         serde_json::Value::Bool(b) => Value::Boolean(b),
-        serde_json::Value::String(s) => Value::String(s),
+        serde_json::Value::String(s) => Value::String(s.into()),
         serde_json::Value::Number(n) => {
             let text = n.to_string();
             if text.contains(['.', 'e', 'E']) {
@@ -57,7 +57,7 @@ fn json_data(value: serde_json::Value, depth: usize, nodes: &mut usize) -> Resul
         serde_json::Value::Object(items) => {
             let mut result = Hash::new();
             for (key, value) in items {
-                result.insert(Value::String(key), json_data(value, depth + 1, nodes)?);
+                result.insert(Value::String(key.into()), json_data(value, depth + 1, nodes)?);
             }
             Value::Hash(result)
         }

@@ -134,7 +134,7 @@ impl Shape {
         }
         let source = |field: &str, which: &str| match prov.get(&s(field)) {
             Some(Value::Hash(entry)) => match entry.get(&s(which)) {
-                Some(Value::String(by)) => Ok(by.clone()),
+                Some(Value::String(by)) => Ok(by.to_string()),
                 _ => Err(bad()),
             },
             _ => Err(bad()),
@@ -148,11 +148,11 @@ impl Shape {
                     let kind = value_kind(map, field).map_err(|why| Fault::at(arg, "type", why))?;
                     Ok((v.clone(), source(field, "value")?, kind))
                 }).transpose()?;
-                Ok(Slot { name: field.clone(), spec: spec.clone(), declared_by: source(field, "type")?, value })
+                Ok(Slot { name: field.to_string(), spec: spec.clone(), declared_by: source(field, "type")?, value })
             })
             .collect::<Result<_, _>>()?;
-        let parents = parents.iter().map(|p| if let Value::String(p) = p { Ok(p.clone()) } else { Err(bad()) }).collect::<Result<_, _>>()?;
-        Ok(Shape { name: name.clone(), parents, slots, constraints, concrete: *concrete })
+        let parents = parents.iter().map(|p| if let Value::String(p) = p { Ok(p.to_string()) } else { Err(bad()) }).collect::<Result<_, _>>()?;
+        Ok(Shape { name: name.to_string(), parents, slots, constraints, concrete: *concrete })
     }
 
     fn to_value(&self) -> Value {
@@ -197,7 +197,7 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
             order.push(&slot.name);
         }
     }
-    let own_order: Vec<String> = fields.keys().map(|k| if let Value::String(k) = k { k.clone() } else { String::new() }).collect();
+    let own_order: Vec<String> = fields.keys().map(|k| if let Value::String(k) = k { k.to_string() } else { String::new() }).collect();
     let mut slots = Vec::new();
     for field in order.iter().map(|f| f.to_string()).chain(own_order.into_iter().filter(|f| !parents.iter().any(|p| p.slots.iter().any(|s| s.name == *f)))) {
         let merged: Vec<&Slot> = parents.iter().filter_map(|p| p.slots.iter().find(|s| s.name == field)).collect();

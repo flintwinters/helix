@@ -226,7 +226,7 @@ fn member<'a>(map: &'a Hash, key: &str) -> Result<&'a Value, String> {
 impl Ty {
     pub(crate) fn parse_open(ty: &Value) -> Result<Ty, String> {
         match ty {
-            Value::String(name) => Ok(match name.as_str() {
+            Value::String(name) => Ok(match &**name {
                 "any" => Ty::Any,
                 "never" => Ty::Never,
                 "integer" => Ty::Int,
@@ -269,11 +269,11 @@ impl Ty {
                         _ => Err("a `tuple` needs a list `of` position types".into()),
                     },
                     "rec" => match (member(map, "name")?, member(map, "of")?) {
-                        (Value::String(name), body) if !name.is_empty() => Ok(Ty::Rec(name.clone(), Box::new(Ty::parse_open(body)?))),
+                        (Value::String(name), body) if !name.is_empty() => Ok(Ty::Rec(name.to_string(), Box::new(Ty::parse_open(body)?))),
                         _ => Err("a `rec` type needs a non-empty string `name` and a type `of`".into()),
                     },
                     "var" => match member(map, "name")? {
-                        Value::String(name) if !name.is_empty() => Ok(Ty::Var(name.clone())),
+                        Value::String(name) if !name.is_empty() => Ok(Ty::Var(name.to_string())),
                         _ => Err("a `var` type needs a non-empty string `name`".into()),
                     },
                     "enum" => match member(map, "values")? {
@@ -524,7 +524,7 @@ pub(super) fn constraints(shape: &Hash) -> Result<Vec<Value>, String> {
 
 fn key(name: &Value) -> Result<String, String> {
     match name {
-        Value::String(k) => Ok(k.clone()),
+        Value::String(k) => Ok(k.to_string()),
         _ => Err("field names must be strings".into()),
     }
 }
@@ -546,7 +546,7 @@ impl Field {
 /// A scalar rendered for messages.
 fn show(value: &Value) -> String {
     match value {
-        Value::String(t) => t.clone(),
+        Value::String(t) => t.to_string(),
         Value::Float(t) => format!("{t:?}"),
         Value::Integer(i) => i.to_string(),
         Value::Boolean(b) => b.to_string(),

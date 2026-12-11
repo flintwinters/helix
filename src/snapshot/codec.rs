@@ -30,6 +30,15 @@ impl Wire for String {
             .ok_or("expected string".into())
     }
 }
+impl Wire for std::sync::Arc<str> {
+    fn put(&self, e: &mut Encoder) -> R<J> {
+        e.account(self.len())?;
+        Ok(J::String(self.to_string()))
+    }
+    fn get(j: &J, _: &mut Decoder) -> R<Self> {
+        j.as_str().map(Into::into).ok_or("expected string".into())
+    }
+}
 scalar!(usize);
 scalar!(u64);
 scalar!(i64);

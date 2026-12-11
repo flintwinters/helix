@@ -315,7 +315,7 @@ pub fn apply(name: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault
         Evaluation::Search => search::apply(actor.name, args),
         Evaluation::Data => data::apply(actor.name, &args[0]),
         Evaluation::Text => text(&args[0]),
-        Evaluation::Type => Ok(Value::String(type_name(&args[0]).to_string())),
+        Evaluation::Type => Ok(Value::String(type_name(&args[0]).into())),
         Evaluation::Assert => assert(args),
         Evaluation::Raise => Err(raise(args)),
         Evaluation::Form(_) | Evaluation::Engine | Evaluation::Policy(_) => unreachable!("engine operations are dispatched by the evaluator"),
@@ -341,14 +341,14 @@ pub fn list(value: Value, arg: usize) -> Result<Vec<Value>, Fault> {
 /// `str`: scalar to its text; collections have no canonical text and are rejected.
 fn text(value: &Value) -> Result<Value, Fault> {
     let rendered = match value {
-        Value::String(s) => s.clone(),
+        Value::String(_) => return Ok(value.clone()),
         Value::Integer(i) => i.to_string(),
         Value::Float(r) => format!("{r:?}"),
         Value::Boolean(b) => b.to_string(),
         Value::Null => "null".to_string(),
         other => return Err(Fault::expected(0, "a scalar", other)),
     };
-    Ok(Value::String(rendered))
+    Ok(Value::String(rendered.into()))
 }
 
 /// `assert`: `null` when the condition holds, else an `assertion` fault carrying the message.
@@ -359,7 +359,7 @@ fn assert(args: &[Value]) -> Result<Value, Fault> {
     match args.get(1) {
         None => Err(Fault::whole("assertion", "assertion failed".into())
             .with_hint("for an equality assertion with expected and actual values, use `helix std test.equal`".into())),
-        Some(Value::String(message)) => Err(Fault::whole("assertion", message.clone())),
+        Some(Value::String(message)) => Err(Fault::whole("assertion", message.to_string())),
         Some(other) => Err(Fault::expected(1, "string message", other)),
     }
 }
@@ -368,7 +368,7 @@ fn assert(args: &[Value]) -> Result<Value, Fault> {
 /// own `kind`; `[raise, error_map]` re-raises a caught error (its `kind`, `message`, optional `data`).
 fn raise(args: &[Value]) -> Fault {
     let text = |value: &Value, arg: usize, what: &str| match value {
-        Value::String(s) => Ok(s.clone()),
+        Value::String(s) => Ok(s.to_string()),
         other => Err(Fault::expected(arg, what, other)),
     };
     let built = match args {
