@@ -54,3 +54,7 @@ scope; the proving ground is a qualified real playbook migration.
 5. Bare-metal core is deferred until an embedded workload exists. It requires a
    core-owned YAML value with an optional hosted parser frontend, removal of
    hosted snapshot and runtime dependencies, and continued core-build coverage.
+   The deployment direction is a compiled bare-metal target of programs developed
+   unlowered. It must match unlowered results, error values and budget outcomes
+   exactly, with no stepwise fallback to own failures; trace fidelity is optional.
+   It shares the lowered tier's single IR and is gated by differential tests.
