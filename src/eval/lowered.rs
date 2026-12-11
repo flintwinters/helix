@@ -8,15 +8,24 @@
 use super::fast::disabled;
 use crate::builtins::{self, Evaluation, Form};
 use crate::graph::{Site, Syntax};
-use crate::model::{Evaluator, Function, Graph, NodeId, Value};
+use crate::model::{Evaluator, Function, Graph, NodeHash, NodeId, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-/// An evidence row, and a memo entry for nodes outside every function.
+/// An evidence row, and a memo entry for nodes outside every function. A node that finishes
+/// repeatedly with one-unit scalars keeps its first and last value: once the row exists, each
+/// such write only replaces the row's value (`refresh_flat_row`), so the writes between change
+/// nothing observable.
 struct Write {
     node: NodeId,
     value: Value,
+    last: Option<Value>,
     memo: bool,
+}
+
+/// A value that refreshes an existing row in place.
+fn flat(value: &Value) -> bool {
+    matches!(value, Value::Null | Value::Boolean(_) | Value::Integer(_) | Value::Float(_))
 }
 
 struct Walk<'e> {
@@ -33,6 +42,8 @@ struct Walk<'e> {
     scopes: usize,
     memo: HashMap<NodeId, Value>,
     log: Vec<Write>,
+    /// The entry in `log` that a flat value for a node extends.
+    open_rows: HashMap<NodeId, usize, NodeHash>,
 }
 
 impl Evaluator {
@@ -60,14 +71,22 @@ impl Evaluator {
             scopes: 0,
             memo: HashMap::new(),
             log: Vec::new(),
+            open_rows: HashMap::default(),
         };
         let Some(value) = walk.node(id) else { return false };
         let Walk { work, values, scopes, log, .. } = walk;
         self.remaining_work = work;
         self.remaining_values = values;
         self.scopes += scopes;
-        for Write { node, value, memo } in log {
+        for Write { node, value, last, memo } in log {
             self.note_evaluated(node, &value);
+            let value = match last {
+                Some(last) => {
+                    self.note_evaluated(node, &last);
+                    last
+                }
+                None => value,
+            };
             if memo {
                 self.memo.insert(node, value);
             }
@@ -119,7 +138,15 @@ impl Walk<'_> {
         if !local {
             self.memo.insert(id, value.clone());
         }
-        self.log.push(Write { node: id, value: value.clone(), memo: !local });
+        if !flat(value) {
+            self.open_rows.remove(&id);
+        } else if let Some(&entry) = self.open_rows.get(&id) {
+            self.log[entry].last = Some(value.clone());
+            return Some(());
+        } else {
+            self.open_rows.insert(id, self.log.len());
+        }
+        self.log.push(Write { node: id, value: value.clone(), last: None, memo: !local });
         Some(())
     }
 
