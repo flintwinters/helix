@@ -27,11 +27,12 @@ completed element does *not* establish stays written here.
 **Direction:** follow the north star through first-class types, pure
 resolution and validation, and caller-authorized effects.
 
-**Audited status (2026-12-02):** sections 0–7 are complete within stated bounds:
+**Status:** sections 0–7 are complete within stated bounds:
 core language, bounded reversible machines, host adapters, CLI/editor tooling
 and runtime trust contracts. Versioned snapshots restore execution;
 caller-owned journals refuse uncertain effect replay. Qualified workloads: Docker
-nginx locally and over SSH with controller-death recovery; typed Debian resources
+nginx locally and over SSH with controller-death recovery (historical qualification;
+current-source requalification is open); typed Debian resources
 (`std:linux`) including two mutually configuring container peers; typed Ubuntu
 facts. The type algebra has intersections, tuples, typed map keys, function
 signatures, purity contracts and named recursive types, with a bounded static
@@ -685,7 +686,7 @@ Each claim is bounded by its operator contract; none is general machine manageme
   migration; current-source requalification remains open in section 12. One
   readable configuration installs nginx, manages
   configuration and content, and keeps it serving inside one digest-pinned
-  Debian container. Qualified scenarios: clean preview, first application,
+  Debian container. Scenarios in the historical qualification: clean preview, first application,
   repeated no-op, configuration and content updates, independent and combined
   drift, invalid configuration/input, stale review, missing authority, package/
   file/service failure, false-success commands, timeout/cancellation, controller
