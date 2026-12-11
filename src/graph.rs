@@ -110,7 +110,7 @@ impl Graph {
         (self.source(id).unwrap_or("<root>").to_owned(), self.segments(id))
     }
     pub fn reference(&self, id: NodeId) -> crate::value::Value {
-        render_location(&self.location(id))
+        self.reference_cached(id, || render_location(&self.location(id)))
     }
 
     /// Shared code views are built once, bottom-up, over the immutable linked source arena.

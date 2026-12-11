@@ -9,6 +9,7 @@ use super::syntax::Class;
 use super::{Graph, Kind, NodeId};
 use crate::builtins::{self, Descriptor};
 use crate::model::HelixError;
+use crate::value::Value;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -37,6 +38,8 @@ pub(crate) struct Tables {
     /// Mapping values by key, so name lookup does not scan the mapping.
     entries: Vec<OnceLock<HashMap<String, NodeId>>>,
     lowerable: Vec<OnceLock<bool>>,
+    /// The rendered location value of each node; evidence rows and summaries embed it repeatedly.
+    references: Vec<OnceLock<Value>>,
 }
 
 /// Lazily built per graph; reset by every mutation. Clones start empty; equality and debug
@@ -79,6 +82,7 @@ impl Graph {
             ancestors: cells(self.nodes.len()),
             entries: cells(self.nodes.len()),
             lowerable: cells(self.nodes.len()),
+            references: cells(self.nodes.len()),
         })
     }
 
@@ -130,6 +134,11 @@ impl Graph {
     /// `compute`d once: whether the lowered tier may evaluate the call at `call`.
     pub(super) fn lowerable_cached(&self, call: NodeId, compute: impl FnOnce() -> bool) -> bool {
         *self.tables().lowerable[call].get_or_init(compute)
+    }
+
+    /// `compute`d once: the location value of `node`; a clone shares the cached mapping.
+    pub(super) fn reference_cached(&self, node: NodeId, compute: impl FnOnce() -> Value) -> Value {
+        self.tables().references[node].get_or_init(compute).clone()
     }
 
     /// The `fn` nodes enclosing `node`, innermost first.
