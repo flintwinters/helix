@@ -1,8 +1,8 @@
 # North star
 
-**North star:** A person or agent can use Helix to specify, review and safely
-carry out real operational work, then understand and resume it from readable
-saved state when something goes wrong.
+**North star:** A person or agent can use Helix to specify, review and reliably
+carry out real work, then understand and resume it from readable saved state
+when something goes wrong.
 
 The proving ground is a declared real playbook migration: an operator can carry
 out routine changes and recover an interrupted deployment with Helix alone,
@@ -17,7 +17,7 @@ respects the actual external boundary. Agents should be able to discover and use
 these facilities, and learn from failures. Daily scripting and dogfooding expose
 friction in the same language and help make the defining workflow practical.
 
-**Decision filter:** Prefer work that removes a demonstrated obstacle to that
+**Decision filter:** Prefer work that removes a demonstrated obstacle to such
 end-to-end work, its trustworthy recovery, or its independent qualification.
 Use the selected migration and its declared scope to guide provider coverage.
 Defer capabilities without a concrete connection to the active workload;
