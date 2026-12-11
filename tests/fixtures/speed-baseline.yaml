@@ -10,7 +10,7 @@ comparison_environment:
 measurements:
 - workload: fuzz-plan-unicode-crlf
   source_sha256: 54c368d579a3a0c79eace8470084d6d23ebe024e983b2ccd295c5835867d8c67
-  median_instructions: 369500000
+  median_instructions: 256500000
 - workload: fuzz-plan-dogfood-testing
-  source_sha256: c936bf167ce7d3eaff3d2d900d29641395093f24ae386c246be2135dbfe180c9
-  median_instructions: 825500000
+  source_sha256: 5cf693fe961057ce83b9b602b970e8a7644d8d754dd824c56fa3828255f542c6
+  median_instructions: 543200000
