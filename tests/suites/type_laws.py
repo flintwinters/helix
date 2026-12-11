@@ -60,8 +60,17 @@ def verify(h):
                             (union(a, "any"), "any"), ("any", union(a, "any")), (meet(a, "never"), "never"), ("never", meet(a, "never")),
                             (union(a, a), a), (a, union(a, a)), (meet(a, a), a), (a, meet(a, a))]:
             identities.append((left, right))
+    # Associativity needs nested expressions. Keep the cubic sample bounded while
+    # including bottom, top, recursive, scalar and container types.
+    associative_types = [BASE[i] for i in (0, 1, 2, 3, 5)]
+    associativity = []
+    for a, b, c in itertools.product(associative_types, repeat=3):
+        for combine in (union, meet):
+            left = combine(combine(a, b), c)
+            right = combine(a, combine(b, c))
+            associativity.extend([(left, right), (right, left)])
     pairs = [(x, y) for x in pool for y in pool]
-    answer = ask(h, pairs + identities)
+    answer = ask(h, pairs + identities + associativity)
     below = lambda x, y: answer[key([x, y])]
 
     for x in pool:
@@ -89,6 +98,8 @@ def verify(h):
                 assert below(c, m), ("greatest lower bound", a, b, c)
     for left, right in identities:
         assert answer[key([left, right])], ("identity", left, right)
+    for left, right in associativity:
+        assert answer[key([left, right])], ("associativity", left, right)
     # Independently vary scalar representations and closed/default record shapes.
     # Keep this pool separate from the cubic lattice-law pool above.
     edge_types = [
@@ -113,4 +124,4 @@ def verify(h):
             li, ri = divmod(i, len(edge_types))
             for n, value in enumerate(witnesses):
                 assert not edge_members[li * len(witnesses) + n] or edge_members[ri * len(witnesses) + n], ("edge unsound", left, right, value)
-    print(f"type laws: {len(pool)} types, {len(pairs)} subtype pairs, {len(identities)} identities, {len(VALUES)} membership witnesses; {len(edge_pairs)} edge pairs and {len(witnesses)} edge witnesses")
+    print(f"type laws: {len(pool)} types, {len(pairs)} subtype pairs, {len(identities)} identities, {len(associativity)} associativity directions, {len(VALUES)} membership witnesses; {len(edge_pairs)} edge pairs and {len(witnesses)} edge witnesses")
