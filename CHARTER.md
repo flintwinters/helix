@@ -11,18 +11,13 @@ and the evidence map; [CHANGELOG.md](CHANGELOG.md) and Git history own how
 completed work got there.
 
 **Completion rule:** check an item only when its stated scope works end to end
-and has automated evidence through `./manage.py`. Language features need regression
-coverage of their observable contracts: use goldens in `tests/cases/` for exact
-serialized output and focused assertions for semantic values. Host behavior needs
-independent host observations.
-A demo or a `tests/programs/` fixture alone does not qualify. Parents stay open
-while any stated obligation remains open. Tests do not establish formal proofs
-or real-world adoption; those milestones need their own evidence.
+with automated evidence through `./manage.py`. Use serialized-output goldens,
+focused semantic assertions and independent host observations as appropriate;
+a demo or fixture alone does not qualify. Parents remain open while any stated
+obligation remains open. Tests are neither formal proofs nor adoption evidence.
 
-**Compaction rule:** a completed element shrinks to its contract, its bounds and
-the names of its evidence (suites and golden cases, discoverable with
-`./manage.py test --describe`). Stated limits are never compacted away: what a
-completed element does *not* establish stays written here.
+Completed work retains its contract, limits and discoverable evidence; operational
+detail belongs in the authoritative documents above.
 
 **Direction:** follow the north star through first-class types, pure
 resolution and validation, and caller-authorized effects.
@@ -50,14 +45,8 @@ feature family. Completed audits do not retire these continuing rules.
 
 ## 0–1. Foundation and core language — complete
 
-YAML representation graphs retain parent links, source spans and root-relative
-paths. Explicit `!call`/`!ref` tags use lexical lookup; `!literal` protects arbitrary data. Scalar style and mapping
-order do not affect execution; cycles are detected and diagnostics are
-structured. Finished ordinary-data roots round-trip through YAML.
-
-Values, checked operators, lazy control forms, bounded iteration, YAML function
-declarations, lexical closures and recursion with a clean depth-limit error are
-specified in `LANGUAGE.md`, without silent coercion.
+YAML graphs, explicit source tags, lexical execution, ordinary-data round trips,
+structured errors and the core language are specified in `LANGUAGE.md`.
 
 ## 2. State you can read and resume — complete within bounded runtime contracts
 
@@ -218,16 +207,10 @@ circular-import diagnostics. Dependencies are repository-pinned vendored paths
 
 ### Diagnostic guidance — complete for the recorded failure review
 
-Where supported by the available evidence, name the rejected syntax, binding,
-operand or declaration and offer a correction. Derive guidance from authoritative
-syntax, registries, lexical scope and observed values; do not assume every error
-can identify its cause or a fix. Keep diagnostic kind and blame stable across
-entrypoints, and preserve available guidance when an error is caught as data.
-
-The review used recorded usage failures. The errors suite covers
-builtin actors used as values, unsupported tags, module calls, value cycles,
-unknown types, unbound recursive type variables and the two recorded malformed
-flow sequences. These regressions measure diagnostic behavior.
+Guidance derives from authoritative syntax, scope and observed values where the
+evidence supports it; not every error can identify its cause or a fix. Diagnostic
+kind and blame stay stable across entrypoints and available guidance survives
+catching an error as data. The `errors` suite covers the recorded failures.
 
 ## 6. Daily tooling — complete within current CLI/editor scope
 
@@ -270,30 +253,11 @@ Continuing obligations:
 
 ## 8. Types: declarative, first-class, and the machine-config niche
 
-The long-range target. A type is ordinary readable YAML, a value like any other,
-and a machine config is a type rather than a script: everything about it is
-known and checked at type time, before any effect touches a machine.
-
-Principles that settle most design questions in this section:
-
-- **One language, one graph.** Types live in the same object graph, YAML and
-  evaluator as programs and state. No schema dialect, template layer or generics
-  syntax. If a feature needs a second notation, the design is wrong.
-- **Readable types, explicit persistence boundaries.** Ordinary type data can be
-  read, diffed, edited and re-read. Predicates keep executable captures only
-  through versioned snapshots; inspection graphs are not executable source.
-- **A type describes, it does not act.** It never converts, coerces, fetches or
-  repairs; checking passes or yields error data.
-- **Wrong is loud and early.** Move failures from "halfway through changing a
-  machine" to "before anything ran", all at once, each blamed on a node.
-- **Explain where things came from.** "Who set it and why did it win" is answered
-  from the state, not from a debugger or a precedence table in the reader's head.
-
-```yaml
-has_ssh: !call [class, {ssh_port: {type: port, default: 22}}]
-server: !call [class, {hostname: string, packages: !call [list_of, !ref string]}]
-web01: !call [inherit, !call [server, !ref has_ssh], {hostname: web01, packages: [nginx]}]
-```
+The long-range target is a machine config expressed as a first-class type,
+resolved and checked before effects. Types share the YAML graph and evaluator;
+they describe rather than coerce or act. Failures should be early and attributable,
+and provenance should explain composition. Executable captures require versioned
+snapshots; inspection is not executable restoration.
 
 ### Declarative and first-class types — complete within documented bounds
 
@@ -393,22 +357,10 @@ The implemented merge, membership and provenance contracts are in
 
 ### Composition over inheritance — deferred
 
-Take the Smalltalk intuition with a small pure core: an object is readable data
-with behavior, and message application is a function of receiver and arguments.
-These are workload ideas, not a commitment to object syntax or dispatch. First
-demonstrate where ordinary maps, explicit receiver arguments and functions fall short.
-
-- [ ] Objects from immutable records and existing first-class functions; message
-  application is explicit receiver/name/arguments lookup with one documented
-  `self` binding rule; transitions return new values
-- [ ] Explicit capability composition, delegation and adaptation (select, rename,
-  exclude): disjoint members combine, shared members need agreement or explicit
-  resolution, no hidden superclass chain
-- [ ] Polymorphism through a shared message contract checked by the type algebra;
-  behavior inspectable as data with structured errors for missing or conflicting messages
-- [ ] Composed behavior survives versioned snapshots; composition laws (identity,
-  associativity, conflict behavior) documented with golden cases; one small pure
-  object demonstrated without inheritance or a parallel method evaluator
+Only pursue immutable objects, explicit message application and capability
+composition when a workload demonstrates that maps and functions fall short.
+Any design must specify binding, conflict resolution, polymorphic contracts,
+snapshot behavior and composition laws without a parallel evaluator.
 
 ### Machine configs as type-time types
 
@@ -483,20 +435,13 @@ Existing dogfood responsibilities and their contracts are discoverable in
 process supervision and independent failure detection. Type checking and class
 realization remain deferred for migration until a measured caller justifies it.
 
-Candidate migrations include formatting, static analysis and pure test or tooling
-policy. Each needs a concrete benefit and must preserve independent oracles;
-quadratic immutable copying can limit realistic input sizes. These are leads, not
-commitments.
-
-**Migration bar:** move one complete responsibility at a time. The Helix module
-becomes authoritative, production callers use it, and the replaced host policy
-is removed; a forwarding wrapper does not count. Preserve public syntax,
-structured errors, locations and state round trips, with parity shown through
-focused assertions, serialized-contract goldens, malformed-input coverage and
-realistic sizes. Never leave two
-policy engines. Defer a self-interpreter or YAML parser rewrite until lossless
-graph reflection, explicit continuations and bootstrap recovery make it a
-concrete improvement.
+Candidate migrations include formatting, static analysis and pure tooling policy;
+each needs a concrete benefit and independent oracles. Move one complete
+responsibility at a time: the Helix module becomes authoritative, production
+callers use it, and the replaced host policy is removed. Preserve public contracts
+and demonstrate parity, malformed-input coverage and realistic sizes. Defer a
+self-interpreter or parser rewrite until lossless reflection, continuations and
+bootstrap recovery make it a concrete improvement.
 
 ---
 
@@ -517,61 +462,34 @@ acceptance evidence.
 Each claim is bounded by its operator contract; none is general machine management.
 
 - **Docker nginx** (`docker_nginx`, `ssh_nginx`, `nginx_types`;
-  [contract](tests/fixtures/docker_nginx/README.md), local and SSH qualification
-  records beside it). The committed records predate the `std:helper` framing
-  migration; current-source requalification remains open in section 12. One
-  readable configuration installs nginx, manages
-  configuration and content, and keeps it serving inside one digest-pinned
-  Debian container. Scenarios in the historical qualification: clean preview, first application,
-  repeated no-op, configuration and content updates, independent and combined
-  drift, invalid configuration/input, stale review, missing authority, package/
-  file/service failure, false-success commands, timeout/cancellation, controller
-  death with fresh reconciliation, explicit removal and container lifecycle.
-  Over SSH, a controller killed after a remote mutation is recovered by
-  refusing uncertain replay and reconciling the exact request. Not established:
-  systemd or boot persistence, concurrent controllers, multi-file transactions,
-  rollback, arbitrary-host bootstrap.
+  [contract and qualification records](tests/fixtures/docker_nginx/README.md)).
+  One pinned Debian container is managed locally or over SSH, including drift,
+  failures and reconciliation. Records predate the `std:helper` framing migration;
+  complete current-source requalification remains open in section 12. Not
+  established: systemd or boot persistence, concurrent controllers, multi-file
+  transactions, rollback or arbitrary-host bootstrap.
 - **Typed Debian resources** (`std:linux`, `docker_linux`;
-  [contract](tests/fixtures/docker_linux/README.md)). Groups, users,
-  exact-version packages (an installer layer keyed by manager; only `apt` is
-  defined), directories, files and symlinks. Prerequisites derive
-  into a validated, reviewed dependency graph; explicit `state: absent` removes
-  in reverse order and omission never deletes; a failed resource skips exactly
-  its transitive dependents. Two container-resident controllers configure each
-  other over pinned SSH. Service management is additionally exercised for the
-  OpenSSH chain in the booted systemd fixture below. Not established: general
-  service support, boot persistence, templates,
-  cron, firewall, concurrent-controller or fleet recovery.
+  [contract](tests/fixtures/docker_linux/README.md)). Typed resources and their
+  dependencies are managed on pinned Debian, including explicit removal and SSH.
+  Not established: general service support, boot persistence, templates, cron,
+  firewall, concurrent-controller or fleet recovery.
 - **Typed facts** (`std:facts`, `host_facts`, `docker_facts`, `docker_systemd`).
-  Versioned schema with explicit `unknown`/`inaccessible` states; caller-granted
-  read-only, uncached, bounded and selectable collection; custom facts;
-  consumed facts recorded in the review so a plan goes stale when they change.
-  Qualified on Ubuntu 26.10/x86_64 only; service facts only in the booted-systemd
-  fixture.
+  Bounded, caller-granted collection records unknown and inaccessible states and
+  consumed facts in reviews. Qualified on Ubuntu 26.10/x86_64 only; service facts
+  only in the booted-systemd fixture.
 - **Inventory** (`std:inventory`, `host_inventory`;
-  [contract](HOST.md#host-inventory)). Typed hosts, groups, selections and
-  explicit overrides with provenance; dynamic inventory is a validated explicit
-  input. Connection descriptions confer no authority.
+  [contract](HOST.md#host-inventory)). Typed selections and overrides retain
+  provenance; connection descriptions confer no authority.
 - **Provider contract and composition** (`std:provider`, `std:command`,
   `std:orchestration`; `provider_contract`, `command_provider`,
-  `resource_composition`). Typed observe/plan/apply/verify with exact fresh
-  review matching, unsupported-preview gates, explicit ownership and removal,
-  and re-observed postconditions; guarded commands with no implied idempotence;
-  validated dependencies and coalesced handlers. Callbacks are trusted
-  implementations; revision identity is author-declared.
-- **SSH adapter** (`ssh_host`; [contract](HOST.md#ssh-remote-commands)). Strict
-  host-key verification against caller-supplied `known_hosts`, non-interactive
-  key/agent authentication, jump hosts, connection reuse, caller-granted
-  `become`, byte-exact argument/stdin/file transport (UTF-8 text up to the 1,000,000-byte effect ceiling),
-  and prerequisite check/bootstrap by observation. Pre-session host-key,
-  authentication and connection classifications parse OpenSSH diagnostics and
-  are heuristic; reliable typed distinctions remain open below.
+  `resource_composition`). Reviewed observe/plan/apply/verify, guarded commands,
+  dependencies and handlers; callbacks are trusted and revisions author-declared.
+- **SSH adapter** (`ssh_host`; [contract](HOST.md#ssh-remote-commands)).
+  Caller-authorized, host-key-verified command and file transport; pre-session
+  connection classifications are heuristic, as noted below.
 - **Long commands, journals, locks** (`long_commands`, `durable_effects`,
-  `target_coordination`). Caller-controlled deadlines, capture budgets, progress,
-  classified retries and process-group cancellation. Journals distinguish
-  undispatched, completed and uncertain requests; read-only `checkpoint`
-  reports pending work. A target lock excludes cooperating controllers in one
-  shared lock domain and survives controller death until acknowledged.
+  `target_coordination`). Bounded execution and cancellation, explicit uncertain
+  requests, and target coordination within one cooperating lock domain.
 
 ### Open: one real host
 
@@ -710,12 +628,9 @@ create a parallel approval system or feature ledger.
   competing paths removed, and the relevant acceptance checks. Line and builtin
   counts are supporting observations, never success criteria.
 
-The golden-test migration exposed a boundary mistake: fixed harness workflows
-became public `golden_plan`/`golden_decision` APIs and host vetoes repeated their
-decisions. Moving all checks back to Python removed the dogfood instead of fixing
-its design. Compose ordinary assertions and reports in Helix, retain independent
-host supervision and harness tests, and revise established ownership boundaries
-when they obstruct that simpler design.
+The golden-test migration demonstrated why fixed harness workflows must not
+become public APIs or duplicated host policy. Compose ordinary Helix assertions
+and reports while retaining independent host supervision and harness tests.
 
 ### Decisions from the completed nginx consolidation
 
