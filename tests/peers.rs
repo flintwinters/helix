@@ -69,6 +69,20 @@ fn joint_history_cannot_be_omitted_or_spliced() {
     assert!(PromisedSystem::restore(&mismatch.to_string()).is_err());
 }
 #[test]
+fn malformed_system_envelope_identifies_the_field_and_recovery() {
+    let document: J = serde_json::from_str(&system().snapshot().unwrap()).unwrap();
+    for (field, value, detail) in [
+        ("machines", json!([]), "machines: expected a participant map"),
+        ("machines", json!({}), "machines: expected 1 to 128 participants, found 0"),
+        ("deliveries", json!({}), "deliveries: expected a delivery list"),
+    ] {
+        let mut changed = document.clone();
+        changed[field] = value;
+        let error = PromisedSystem::restore(&changed.to_string()).unwrap_err();
+        assert!(error.contains(detail) && error.contains("restore a complete, unmodified system checkpoint"), "{error}");
+    }
+}
+#[test]
 fn tampered_delivery_receipts_are_refused_on_restore() {
     let document: J = serde_json::from_str(&finish(system()).snapshot().unwrap()).unwrap();
     let receipt = document["deliveries"][0].clone();

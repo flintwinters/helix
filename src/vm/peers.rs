@@ -181,8 +181,10 @@ impl PromisedSystem {
             return Err("unsupported promised system format".into());
         }
         let mut machines = BTreeMap::new();
-        let saved_machines = document["machines"].as_object().ok_or("expected participant map")?;
-        if saved_machines.is_empty() || saved_machines.len() > MAX_PARTICIPANTS { return Err("invalid participant count".into()); }
+        let saved_machines = document["machines"].as_object().ok_or("machines: expected a participant map; restore a complete, unmodified system checkpoint")?;
+        if saved_machines.is_empty() || saved_machines.len() > MAX_PARTICIPANTS {
+            return Err(format!("machines: expected 1 to {MAX_PARTICIPANTS} participants, found {}; restore a complete, unmodified system checkpoint", saved_machines.len()));
+        }
         for (name, saved) in saved_machines {
             machines.insert(name.clone(), Vm::restore_tree(saved.clone()).map_err(|error| format!(
                 "machines[{name:?}]: {error}; restore a complete, unmodified system checkpoint"
@@ -193,10 +195,11 @@ impl PromisedSystem {
         system.cursor = document["cursor"].as_u64().and_then(|n| usize::try_from(n).ok()).filter(|n| *n < system.machines.len()).ok_or_else(|| format!(
             "cursor: expected a participant index from 0 to {}; restore a complete, unmodified system checkpoint", system.machines.len() - 1
         ))?;
-        if document["deliveries"].as_array().is_none_or(|rows| rows.len()>MAX_DELIVERIES) {
-            return Err("invalid delivery list or history limit".into());
+        let deliveries = document["deliveries"].as_array().ok_or("deliveries: expected a delivery list; restore a complete, unmodified system checkpoint")?;
+        if deliveries.len() > MAX_DELIVERIES {
+            return Err(format!("deliveries: expected at most {MAX_DELIVERIES} receipts, found {}; restore a complete, unmodified system checkpoint", deliveries.len()));
         }
-        for (index, receipt) in document["deliveries"].as_array().ok_or("expected delivery list")?.iter().enumerate() {
+        for (index, receipt) in deliveries.iter().enumerate() {
             let invalid = |detail: &str| format!("deliveries[{index}]: {detail}; restore a complete, unmodified system checkpoint");
             if receipt.as_object().is_none_or(|o| o.len()!=4) { return Err(invalid("expected exactly sender, send_id, receiver and receive_id")); }
             let sender = receipt["sender"].as_str().ok_or_else(|| invalid("sender must be a participant name"))?;
