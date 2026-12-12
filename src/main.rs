@@ -43,10 +43,10 @@ fn main() -> ExitCode {
         ["resume", path] => run(path, "resume"),
         ["check", "--evaluate", path] | ["check", path, "--evaluate"] => run(path, "check"),
         ["sandbox", root, path] => execute(path, "run", Some(root), "raw", false),
-        ["std", rest @ ..] => helix::tooling::catalog::command(rest),
-        ["docs", rest @ ..] => helix::tooling::docs::command(rest),
-        ["find", rest @ ..] => helix::tooling::find::command(rest),
-        ["builtins", rest @ ..] => helix::tooling::docs::builtins(rest),
+        ["std", rest @ ..] => helix::tooling::discover::catalog::command(rest),
+        ["docs", rest @ ..] => helix::tooling::discover::docs::command(rest),
+        ["find", rest @ ..] => helix::tooling::discover::find::command(rest),
+        ["builtins", rest @ ..] => helix::tooling::discover::docs::builtins(rest),
         [cmd, ..] => match help::find(cmd) {
             None => help::unknown(cmd),
             Some(command) => {

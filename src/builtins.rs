@@ -7,24 +7,18 @@
 //! Conversions between types are explicit: `str`, `int`, `float`.
 
 use crate::value::Value;
-use crate::model::PolicyCall;
 
 mod collection;
 mod data;
 mod search;
-mod fault;
+pub(crate) mod fault;
 mod number;
-mod notation;
 pub(crate) mod typing;
 mod value;
 
-pub use fault::Fault;
-pub(crate) use notation::{structural, Written};
-pub use typing::{is_primitive, primitives, refine, violations, Ask, Violation};
-pub(crate) use typing::{describe, function_type, Field, Ty};
-pub(crate) use typing::Pred;
+use fault::Fault;
+use typing::{PolicyCall, Pred, Ty};
 use value::equal;
-use crate::model::type_name;
 
 /// Authoritative dependency mapping shared by linking and execution.
 pub(crate) fn policy_module(actor: &str) -> Option<&'static str> {
@@ -238,7 +232,7 @@ impl Descriptor {
     /// The written type of each parameter (a variadic tail keeps its `...`) and of the result.
     /// The written `types` as checker types: each parameter, marked when variadic, then the result.
     pub(crate) fn prototype(&self) -> (Vec<(Ty, bool)>, Ty) {
-        let read = |text: &str| notation::read(text)
+        let read = |text: &str| typing::read(text)
             .unwrap_or_else(|| panic!("`{}` declares type `{text}`, which is not a type", self.name));
         let (params, result) = self.parameter_types();
         let params = params.into_iter().map(|param| match param.strip_suffix("...") {
@@ -332,7 +326,7 @@ pub fn apply(name: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault
         Evaluation::Search => search::apply(actor.name, args),
         Evaluation::Data => data::apply(actor.name, &args[0]),
         Evaluation::Text => text(&args[0]),
-        Evaluation::Type => Ok(Value::String(type_name(&args[0]).to_string())),
+        Evaluation::Type => Ok(Value::String(args[0].type_name().to_string())),
         Evaluation::Assert => assert(args),
         Evaluation::Raise => Err(raise(args)),
         Evaluation::Form(_) | Evaluation::Engine | Evaluation::Policy(_) | Evaluation::Reader => unreachable!("engine operations are dispatched by the evaluator"),

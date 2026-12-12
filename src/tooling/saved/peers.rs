@@ -35,7 +35,7 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
         let count = steps.unwrap_or(MAX_STEPS);
         if count > MAX_STEPS { return Err("system transition count exceeds execution budget".into()); }
         let limit = if restoring { crate::vm::peers::MAX_SYSTEM_BYTES as u64 } else { MAX_MANIFEST_BYTES };
-        let input = super::stream::read_bounded(path, limit)?;
+        let input = crate::tooling::stream::read_bounded(path, limit)?;
         let mut system = if restoring { PromisedSystem::restore(&input)? } else { load(&input, path)? };
         let mut stopped = false;
         for _ in 0..count {

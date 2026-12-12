@@ -218,7 +218,7 @@ impl Evaluator {
                     return Err(self.err(
                         items[0],
                         "type",
-                        format!("{subject} must resolve to a function, got {}", crate::model::type_name(&value)),
+                        format!("{subject} must resolve to a function, got {}", value.type_name()),
                     ).with_hint(crate::value::not_callable(written, &value)));
                 }
             }

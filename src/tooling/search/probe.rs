@@ -35,8 +35,8 @@ pub fn run(args: &[String]) -> Result<bool, (u8, String)> {
         }
     }
     let cases =
-        super::stream::read(cases.ok_or((2, "--cases is required".into()))?).map_err(|e| (2, e))?;
-    let cases = super::stream::data(&cases).map_err(|e| (2, e))?;
+        crate::tooling::stream::read(cases.ok_or((2, "--cases is required".into()))?).map_err(|e| (2, e))?;
+    let cases = crate::tooling::stream::data(&cases).map_err(|e| (2, e))?;
     let cases = cases.as_vec().ok_or((2, "cases must be a list".into()))?;
     for case in cases {
         if case["args"].as_vec().is_none() {
@@ -44,15 +44,15 @@ pub fn run(args: &[String]) -> Result<bool, (u8, String)> {
         }
     }
     let harness = harness
-        .map(|p| super::stream::read(p).map(|s| (p, s)))
+        .map(|p| crate::tooling::stream::read(p).map(|s| (p, s)))
         .transpose()
         .map_err(|e| (2, e.to_string()))?;
     let mut out = io::stdout().lock();
     let mut input = io::stdin().lock();
-    while let Some(value) = super::stream::record(&mut input).map_err(|e| (1, e))? {
+    while let Some(value) = crate::tooling::stream::record(&mut input).map_err(|e| (1, e))? {
         let candidate = crate::emit::to_json(&value);
         if candidate["kind"] != "function" {
-            super::stream::write_record(&mut out, &value).map_err(|error| (1, error.to_string()))?;
+            crate::tooling::stream::write_record(&mut out, &value).map_err(|error| (1, error.to_string()))?;
             continue;
         }
         for (index, case) in cases.iter().enumerate() {
@@ -74,7 +74,7 @@ pub fn run(args: &[String]) -> Result<bool, (u8, String)> {
                     record["detail"] = json!(detail);
                 }
             }
-            super::stream::write_record(&mut out, &crate::emit::from_json(&record)).map_err(|error| (1, error.to_string()))?;
+            crate::tooling::stream::write_record(&mut out, &crate::emit::from_json(&record)).map_err(|error| (1, error.to_string()))?;
         }
     }
     Ok(true)
@@ -139,7 +139,7 @@ fn example(
             .map(str::to_owned)
             .ok_or(("unsupported_target", "unknown module".into()))?
     } else {
-        super::stream::read(source).map_err(|e| ("execution_error", e))?
+        crate::tooling::stream::read(source).map_err(|e| ("execution_error", e))?
     };
     if candidate["revision"].as_str() != Some(text.as_str()) {
         return Err((

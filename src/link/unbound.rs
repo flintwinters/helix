@@ -68,7 +68,7 @@ impl Graph {
         // Builtins are callable but not values; primitive types are values but not callable.
         let fixed: Vec<&str> = match (actor, member) {
             (true, None) => builtins::names().collect(),
-            (false, None) => builtins::primitives().to_vec(),
+            (false, None) => builtins::typing::primitives().to_vec(),
             (_, Some(_)) => Vec::new(),
         };
         let candidates = visible.iter().map(String::as_str).chain(fixed);

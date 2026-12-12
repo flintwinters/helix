@@ -1,7 +1,8 @@
 //! The written type notation of builtin `types` and type annotations: a name, an application
 //! such as `list_of(string)`, other source text, or the query wildcard `_`. `read` turns builtin
 //! notation into checker types through the authoritative descriptor parser.
-use super::typing::{describe, Ty};
+use super::construct::descriptor as describe;
+use super::ty::Ty;
 use crate::model::string as s;
 use crate::value::Value;
 use std::fmt;
@@ -95,7 +96,7 @@ pub(crate) fn structural(head: &str, count: usize, mut arg: impl FnMut(usize) ->
 }
 
 /// The checker type a builtin's written type denotes; `None` when the text is not notation.
-pub(super) fn read(text: &str) -> Option<Ty> {
+pub(crate) fn read(text: &str) -> Option<Ty> {
     Written::parse(text).ok().and_then(|written| Ty::parse(&descriptor(&written)).ok())
 }
 

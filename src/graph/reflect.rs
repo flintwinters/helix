@@ -138,7 +138,7 @@ fn binding(graph: &Graph, id: usize, name: &str, source: &str, modules: &Modules
     match graph.lexical_base(id,name) {
         Some((Site::Parameter(function,index),suffix))=>json!({"kind":"parameter","function":reference(graph,function,source),"index":index,"member":suffix}),
         Some((Site::Entry(_),_))=>graph.named_node(id,name,&|n|modules.root_of(n).unwrap_or(n)).map(|n|json!({"kind":"declaration","target":reference(graph,n,source),"location":location(graph,n)})).unwrap_or(json!({"kind":"unresolved","reason":"dynamic member"})),
-        None if crate::builtins::is_primitive(name)=>json!({"kind":"primitive","name":name}),
+        None if crate::builtins::typing::is_primitive(name)=>json!({"kind":"primitive","name":name}),
         None=>json!({"kind":"unresolved","reason":"no lexical declaration"}),
     }
 }

@@ -1,13 +1,13 @@
 //! Correction hints for absent members and misspelled names, derived only from the values and
 //! candidates at hand. Hints are advisory; they never change an error's kind, message or blame.
 
-use crate::model::{type_name, Hash, Value};
+use crate::model::{Hash, Value};
 
 /// The member names of a map value, or the type name of anything else.
 pub(crate) fn members_of(value: &Value) -> Result<Vec<String>, &'static str> {
     match value {
         Value::Hash(map) => Ok(keys(map)),
-        other => Err(type_name(other)),
+        other => Err(other.type_name()),
     }
 }
 

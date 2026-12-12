@@ -107,7 +107,7 @@ pub(crate) fn function_type(params: Vec<Value>, result: Value, pure: bool) -> Va
 
 /// Validate constructor arguments through the same type parser/checker as annotations.
 /// Descriptor assembly and immutable transformation belong to std:type_descriptor.
-pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Option<crate::model::PolicyCall>, Fault> {
+pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Option<super::policy::PolicyCall>, Fault> {
     match actor {
         "list_of" | "optional" => { type_arg(args, 0)?; }
         "map_of" => { (0..args.len()).try_for_each(|i| type_arg(args, i).map(drop))?; }
@@ -173,7 +173,7 @@ pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Op
         }
         _ => return Ok(None),
     }
-    Ok(Some(crate::model::PolicyCall {
+    Ok(Some(super::policy::PolicyCall {
         function: "build",
         args: vec![s(actor), Value::Array(args.to_vec().into())],
     }))

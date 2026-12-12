@@ -5,7 +5,7 @@ use crate::value::Value;
 use crate::emit;
 use crate::model::{Graph, ROOT};
 
-use crate::builtins::Fault;
+use crate::builtins::fault::Fault;
 
 /// `yaml_parse`: strict YAML text to ordinary data through the program reader.
 pub(crate) fn parse(text: &str) -> Result<Value, Fault> {

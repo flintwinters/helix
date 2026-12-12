@@ -20,7 +20,7 @@ impl Evaluator {
         })
     }
 
-    fn operand(&self, blame: NodeId, subject: &str, f: builtins::Fault) -> HelixError {
+    fn operand(&self, blame: NodeId, subject: &str, f: builtins::fault::Fault) -> HelixError {
         self.err(blame, &f.kind, format!("{subject}: {}", f.message))
     }
 

@@ -80,7 +80,7 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
             }
             crate::graph::syntax::Syntax::Sequence(items) => pending.extend(items.iter().rev()),
             crate::graph::syntax::Syntax::Reference(name)
-                if !crate::builtins::is_primitive(name) && graph.lexical_base(id, name).is_none() =>
+                if !crate::builtins::typing::is_primitive(name) && graph.lexical_base(id, name).is_none() =>
             {
                 errors.push(graph.unbound(id, name, false)
                     .to_value().plain_yaml().unwrap());

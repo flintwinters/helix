@@ -8,6 +8,10 @@ mod construct;
 mod machine;
 pub(crate) mod promise;
 mod ty;
+mod notation;
+mod policy;
+pub(crate) use notation::{read, structural, Written};
+pub(crate) use policy::PolicyCall;
 
 use crate::value::Value;
 
@@ -26,7 +30,7 @@ pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Valu
     }
 }
 
-pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Option<crate::model::PolicyCall>, Fault> {
+pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Option<PolicyCall>, Fault> {
     match actor {
         "drift" | "converge" => machine::prepare(actor, args).map(Some),
         _ => construct::prepare(actor, args, pred),

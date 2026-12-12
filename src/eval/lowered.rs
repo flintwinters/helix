@@ -185,7 +185,7 @@ impl Walk<'_> {
                 for &operand in operands {
                     values.push(self.visit(operand)?);
                 }
-                let mut never = |_: builtins::Ask| Err("pending answer".to_string());
+                let mut never = |_: builtins::typing::Ask| Err("pending answer".to_string());
                 super::atomic::apply_builtin(descriptor.name, &values, &mut never).ok()
             }
         }

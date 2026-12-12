@@ -9,7 +9,8 @@
 //! A finding is an `error` only when the program is certain to fail: the inferred type and the
 //! expected type have no value in common. When they might agree at run time, or an expression
 //! has no static type, the obligation is reported `unchecked` instead of passing silently.
-use crate::builtins::{self, describe, function_type, structural, Descriptor, Evaluation, Field, Ty};
+use crate::builtins::{self, Descriptor, Evaluation};
+use crate::builtins::typing::{describe, function_type, structural, Field, Ty};
 use crate::graph::{effects::Effects, scope::Site};
 use crate::graph::syntax::{Syntax};
 use crate::model::{Graph, NodeId, ROOT};
@@ -792,7 +793,7 @@ impl<'g> Checker<'g> {
                 _ => break self.type_constructor(target, depth),
             };
             match self.graph.lexical_site(target, name) {
-                None if builtins::is_primitive(name) => break Some(s(name)),
+                None if builtins::typing::is_primitive(name) => break Some(s(name)),
                 Some(Site::Entry(next)) => {
                     if let Some(value) = self.type_memo.get(&(next, depth)) {
                         break value.clone();

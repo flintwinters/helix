@@ -1,6 +1,8 @@
 //! Pure host calls and function annotations share predicate-aware checking.
 //! All callback work returns to the same explicit request engine.
-use crate::builtins::{self, Ask, Evaluation, Fault, Pred};
+use crate::builtins::{self, Evaluation};
+use crate::builtins::typing::{Ask, Pred};
+use crate::builtins::fault::{Fault};
 use crate::graph::Effects;
 use crate::model::{
     Atomic, CallOrigin, Evaluator, Function, Hash, HelixError, NodeId, Operation, Request, Scope, Segment, Value,
@@ -94,7 +96,7 @@ impl Evaluator {
                 "a refinement check takes exactly 1 parameter",
             ));
         }
-        self.finish(builtins::refine(base, check).map_err(|f| self.from_fault(site, args, f))?);
+        self.finish(builtins::typing::refine(base, check).map_err(|f| self.from_fault(site, args, f))?);
         Ok(())
     }
     pub(super) fn predicate_end(&mut self, mut operation: Atomic, predicate: bool) {
@@ -139,7 +141,7 @@ impl Evaluator {
         }
         let result = found.pop().expect("a result slot");
         let pure = pure && self.graph().effects(function.node, &|node| self.program.modules.root_of(node)) == Effects::None;
-        self.finish(builtins::function_type(found, result, pure));
+        self.finish(builtins::typing::function_type(found, result, pure));
         Ok(())
     }
     pub(super) fn parameters_next(
@@ -309,11 +311,11 @@ impl Evaluator {
                         && let Some(node) = nodes.get_mut(1) { *node = self.declaration_node(*node); }
                     self.from_fault(operation.site, &nodes, f)
                 }),
-            Operation::Violations(value, ty) => builtins::violations(value, ty, &mut pred)
+            Operation::Violations(value, ty) => builtins::typing::violations(value, ty, &mut pred)
                 .map_err(|why| self.err(operation.site, "type", why))
                 .and_then(|found| {
                     let broken = found.iter().any(|v| v.rule() == "predicate_error" || v.is_declaration());
-                    let values = found.iter().map(builtins::Violation::to_value).collect::<Vec<_>>();
+                    let values = found.iter().map(builtins::typing::Violation::to_value).collect::<Vec<_>>();
                     if broken { Err(self.violation_error(operation.site, "the predicate", values)) }
                     else { Ok(Value::Array(values.into())) }
                 }),

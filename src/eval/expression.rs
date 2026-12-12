@@ -92,7 +92,7 @@ impl Evaluator {
             let Syntax::Reference(name) = program.graph.syntax(site) else { unreachable!() };
             let found = match self.resolve_input(site, name) {
                 Some(found) => found,
-                None if builtins::is_primitive(name) => {
+                None if builtins::typing::is_primitive(name) => {
                     self.finish(s(name));
                     return Ok(());
                 }

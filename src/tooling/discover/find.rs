@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use serde_json::{Value as J, json};
 
 use super::catalog::{self, Shape};
-use crate::builtins::Written as Ty;
+use crate::builtins::typing::Written as Ty;
 use crate::{
     builtins,
     graph::syntax::Syntax,
@@ -302,7 +302,7 @@ pub fn command(args: &[&str]) -> ExitCode {
     if query.json {
         let rows: Vec<_> = hits.iter().map(|(score, entry)| row(*score, entry)).collect();
         let suggestions: Vec<_> = partial.iter().map(|(score, entry)| row(*score, entry)).collect();
-        super::stream::print_report(&json!({"query": args, "total": total, "shown": rows.len(), "unseen_by_types": unseen, "results": rows, "suggestions": suggestions}));
+        crate::tooling::stream::print_report(&json!({"query": args, "total": total, "shown": rows.len(), "unseen_by_types": unseen, "results": rows, "suggestions": suggestions}));
         return ExitCode::SUCCESS;
     }
     if query.compact || query.signatures_only {

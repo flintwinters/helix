@@ -134,7 +134,7 @@ pub fn run(args: &[String]) -> ExitCode {
             Ok(source) => source, Err(error) => return usage(&format!("cannot read {path}: {error}")),
         };
         let vm = Vm::load_sandboxed(&source, Some(Path::new(path)), &host.read_roots);
-        match effects.as_deref().map(|ops| vm.with_promise(super::dependencies::promise(ops))) {
+        match effects.as_deref().map(|ops| vm.with_promise(super::saved::dependencies::promise(ops))) {
             None => vm,
             Some(Ok(vm)) => vm,
             Some(Err(message)) => return usage(&message),

@@ -1,4 +1,5 @@
 //! Streaming filesystem observations. Search policy is ordinary embedded Helix.
+pub mod probe;
 use crate::graph::reflect::reflect;
 use crate::model::{Graph, Modules};
 use serde_json::{Value as J, json};
@@ -214,7 +215,7 @@ pub fn command(args: &[String]) -> ExitCode {
 }
 fn run(args: &[String]) -> Result<bool, (u8, String)> {
     if args.first().is_some_and(|s| s == "probe") {
-        return super::probe::run(&args[1..]);
+        return probe::run(&args[1..]);
     }
     if args.first().is_some_and(|s| s == "parse") {
         if args.len() != 2 {
