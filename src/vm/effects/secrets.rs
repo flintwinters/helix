@@ -5,7 +5,7 @@ use crate::vm::effects::host::{object, EffectHost};
 use std::io::Read;
 use yaml_rust2::Yaml;
 
-pub(super) fn input<'a>(operation: &str, payload: &'a Yaml) -> Option<(&'static str, &'a Yaml)> {
+fn input<'a>(operation: &str, payload: &'a Yaml) -> Option<(&'static str, &'a Yaml)> {
     let key = match operation {
         "command" | "ssh_command" => "stdin",
         "ssh_file_write" => "text",

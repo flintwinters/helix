@@ -350,7 +350,7 @@ fn families(json: bool) -> ExitCode {
 }
 
 /// The call a builtin's signature describes, as source: `!call [get, x, key[, default]]`.
-pub(crate) fn call_form(found: &builtins::Descriptor) -> String {
+fn call_form(found: &builtins::Descriptor) -> String {
     format!("!call [{}, {}]", found.name, found.signature)
 }
 

@@ -654,7 +654,7 @@ fn check_record(fields: &[(String, Field)], h: &Hash, at: &str, pred: &mut Pred,
     }
 }
 
-pub(super) fn holds(value: &Value, ty: &Ty, pred: &mut Pred) -> bool {
+fn holds(value: &Value, ty: &Ty, pred: &mut Pred) -> bool {
     let mut out = Vec::new();
     check(value, ty, "/", pred, &mut out);
     out.is_empty()
@@ -781,7 +781,7 @@ fn subtype_recursive(a: &Ty, b: &Ty, pred: &mut Pred) -> bool {
     answer
 }
 
-pub(super) fn record_subtype(fa: &[(String, Field)], fb: &[(String, Field)], pred: &mut Pred) -> bool {
+fn record_subtype(fa: &[(String, Field)], fb: &[(String, Field)], pred: &mut Pred) -> bool {
     let fits = |(name, f): &(String, Field)| fb.iter().find(|(n, _)| n == name).is_some_and(|(_, g)| subtype(&f.ty, &g.ty, pred) && (f.required || !g.required));
     fa.iter().all(fits) && fb.iter().filter(|(_, g)| g.required).all(|(n, _)| fa.iter().any(|(m, f)| m == n && f.required))
 }
@@ -886,7 +886,7 @@ fn record_fields(values: &Hash) -> Vec<(String, Field)> {
 }
 
 /// Every representation equal to this member is accepted by the target.
-pub(super) fn covered_by(value: &Value, target: &Ty, pred: &mut Pred) -> bool {
+fn covered_by(value: &Value, target: &Ty, pred: &mut Pred) -> bool {
     if let Some(variants) = numbers(value) {
         return variants.iter().all(|variant| holds(variant, target, pred));
     }
@@ -910,7 +910,7 @@ pub(super) fn covered_by(value: &Value, target: &Ty, pred: &mut Pred) -> bool {
 }
 
 /// A failed coverage proof is not disjointness: retain possible structural intersections.
-pub(super) fn may_overlap(value: &Value, target: &Ty) -> bool {
+fn may_overlap(value: &Value, target: &Ty) -> bool {
     match target {
         Ty::Any => return true,
         Ty::Never => return false,

@@ -12,7 +12,7 @@ use serde_json::{Value as J, json};
 pub(crate) fn reference(graph: &Graph, id: usize, source: &str) -> J {
     json!({"source":graph.source(id).unwrap_or(source), "path": graph.segments(id).into_iter().map(|s| match s {Segment::Key(k)=>json!(k),Segment::Index(i)=>json!(i)}).collect::<Vec<_>>()})
 }
-pub(crate) fn location(graph: &Graph, id: usize) -> J {
+fn location(graph: &Graph, id: usize) -> J {
     let span = graph.span(id);
     json!({"line":span.line,"column":span.col})
 }

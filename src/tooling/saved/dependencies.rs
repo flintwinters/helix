@@ -69,7 +69,7 @@ fn map(fields: Vec<(&str, Yaml)>) -> Yaml {
     Yaml::Hash(fields.into_iter().map(|(k, v)| (s(k), v)).collect())
 }
 
-pub(crate) fn report(vm: &Vm, programs: &[Arc<Program>]) -> Yaml {
+fn report(vm: &Vm, programs: &[Arc<Program>]) -> Yaml {
     let permitted = vm.permitted_effects();
     let mut reachable: BTreeMap<Option<String>, Vec<String>> = BTreeMap::new();
     let mut refused: BTreeMap<String, usize> = BTreeMap::new();

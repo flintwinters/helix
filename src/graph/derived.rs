@@ -26,7 +26,7 @@ pub(crate) struct Sites {
     pub(crate) root: Option<Site>,
 }
 
-pub(crate) struct Tables {
+struct Tables {
     /// Filled eagerly: classifying is one cheap pass, and every evaluation step reads it.
     classes: Vec<Class>,
     /// The builtin a call node names, if its head is a builtin identifier.

@@ -7,7 +7,7 @@ use super::failure::{fault, oversized, Failure, LIMIT};
 use super::host::{denied, object, split_jump, urandom, SshTarget};
 
 /// POSIX single-quote one word so the remote login shell sees exactly the bytes supplied.
-pub(super) fn quote(word: &str) -> String { format!("'{}'", word.replace('\'', "'\\''")) }
+fn quote(word: &str) -> String { format!("'{}'", word.replace('\'', "'\\''")) }
 
 /// Caller-owned multiplexing state: sockets live in one private directory and persist briefly.
 #[derive(Clone, Copy, Default)]

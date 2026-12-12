@@ -191,7 +191,7 @@ fn summary(doc: &[&str]) -> String {
 /// formatted, so a root map's keys each begin a column-zero line: a key's text starts at the
 /// comment block directly above it and ends where the next key's text starts. Exports assembled
 /// by a root `let` show the canonical source of their definitions instead.
-pub(crate) fn parse(name: &str, text: &'static str) -> Module {
+fn parse(name: &str, text: &'static str) -> Module {
     let mut lines = Vec::new();
     let mut offset = 0;
     for line in text.split_inclusive('\n') {

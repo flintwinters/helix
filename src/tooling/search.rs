@@ -1,5 +1,5 @@
 //! Streaming filesystem observations. Search policy is ordinary embedded Helix.
-pub mod probe;
+mod probe;
 use crate::graph::reflect::reflect;
 use crate::model::{Graph, Modules};
 use serde_json::{Value as J, json};
