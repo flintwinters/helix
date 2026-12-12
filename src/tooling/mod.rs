@@ -11,6 +11,7 @@ pub mod interactive;
 pub mod perform;
 
 pub mod snapshots;
+pub mod dependencies;
 pub mod peers;
 mod recovery;
 

@@ -7,7 +7,7 @@ use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use yaml_rust2::Yaml;
-const MAX_BYTES: u64 = 40 * 1024 * 1024;
+pub(crate) const MAX_BYTES: u64 = 40 * 1024 * 1024;
 
 pub struct Checkpoint {
     path: PathBuf,
@@ -48,12 +48,24 @@ impl Checkpoint {
     // Atomic journal replacement lets inspection read a coherent version without
     // taking the writer lock or creating files in the journal directory.
     fn read(path: &Path) -> Result<(Vm, String, u8, Option<u64>), String> {
+        let (snapshot, phase, exit_code, random_seed) = Self::document(path)?;
+        let vm = Vm::restore_tree(snapshot)?;
+        if phase == "in_flight" && vm.pending_effect().is_none() {
+            return Err("in-flight checkpoint has no pending request".into());
+        }
+        Ok((vm, phase, exit_code, random_seed))
+    }
+    fn document(path: &Path) -> Result<(J, String, u8, Option<u64>), String> {
         let mut text = String::new();
         File::open(path)
             .map_err(|e| e.to_string())?
             .take(MAX_BYTES + 1)
             .read_to_string(&mut text)
             .map_err(|e| e.to_string())?;
+        Self::parse(&text)
+    }
+    /// The validated journal metadata and its embedded, not yet restored, snapshot tree.
+    pub(crate) fn parse(text: &str) -> Result<(J, String, u8, Option<u64>), String> {
         if text.len() as u64 > MAX_BYTES {
             return Err("effect checkpoint exceeds byte budget".into());
         }
@@ -86,11 +98,7 @@ impl Checkpoint {
                     .ok_or("invalid saved random state")?,
             )
         };
-        let vm = Vm::restore_tree(doc["snapshot"].clone())?;
-        if phase == "in_flight" && vm.pending_effect().is_none() {
-            return Err("in-flight checkpoint has no pending request".into());
-        }
-        Ok((vm, phase, exit_code, random_seed))
+        Ok((doc["snapshot"].clone(), phase, exit_code, random_seed))
     }
     /// Validate and inspect one journal version without executing or taking its lock.
     pub fn inspect(path: &Path) -> Result<Yaml, String> {

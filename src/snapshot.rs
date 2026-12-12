@@ -273,18 +273,15 @@ impl Vm {
     }
     /// Restore a validated snapshot. This never grants permission to perform effects.
     pub fn restore(snapshot: &str) -> Result<Self, String> {
-        if snapshot.len() > MAX_BYTES {
-            return Err("snapshot exceeds byte budget".into());
-        }
-        // JSON is a YAML subset; the strict JSON parser is simply the fast path.
-        let doc: J = match serde_json::from_str(snapshot) {
-            Ok(doc) => doc,
-            Err(_) => yaml::parse(snapshot)?,
-        };
-        Self::restore_tree(doc)
+        Self::restore_tree(parse(snapshot)?)
     }
     /// Restore from a snapshot document already parsed into a value tree.
-    pub(crate) fn restore_tree(mut doc: J) -> Result<Self, String> {
+    pub(crate) fn restore_tree(doc: J) -> Result<Self, String> {
+        Self::restore_with_programs(doc).map(|(vm, _)| vm)
+    }
+    /// Restore and also return every linked program the snapshot embeds: all code the machine,
+    /// its captured functions and nested machines can ever evaluate.
+    pub(crate) fn restore_with_programs(mut doc: J) -> Result<(Self, Vec<Arc<Program>>), String> {
         keys(
             &doc,
             &["format", "version", "runtime", "machine", "objects"],
@@ -345,7 +342,21 @@ impl Vm {
         };
         let machine: Arc<Vm> = d.v(field(&doc, "machine")?)?;
         machine.verify_promises()?;
-        Ok((*machine).clone())
+        let programs = d.completed.into_values()
+            .filter_map(|object| match object { Object::Program(p) => Some(p), _ => None }).collect();
+        Ok(((*machine).clone(), programs))
+    }
+}
+
+/// Parse snapshot text into its value tree within the byte budget, without validating it.
+pub(crate) fn parse(snapshot: &str) -> R<J> {
+    if snapshot.len() > MAX_BYTES {
+        return Err("snapshot exceeds byte budget".into());
+    }
+    // JSON is a YAML subset; the strict JSON parser is simply the fast path.
+    match serde_json::from_str(snapshot) {
+        Ok(doc) => Ok(doc),
+        Err(_) => yaml::parse(snapshot),
     }
 }
 

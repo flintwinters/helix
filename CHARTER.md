@@ -89,15 +89,14 @@ Not established: external rollback, secret-safe serialization, distributed
 rollback, remote fencing, independently restored remote participants (see
 [beyond the joint restoration boundary](#beyond-the-joint-restoration-boundary--open)).
 
-### Machine dependency closure and portability — open
+### Machine dependency closure and portability — complete within derived bounds
 
 Distinguish captured execution state from the external environment future
 effects need. Immutable storage may be shared between retained versions;
 exporting a machine must materialize all reachable code, values, captures and
 continuations without the original process. Snapshot validation checks encoded
 structure; completeness also needs implementation review and restoration
-evidence. The boundaries below are design direction, not implemented
-classifications:
+evidence. `dependencies` implements these boundaries for saved machines:
 
 - **Closed:** execution depends only on captured code and input data.
 - **Explicitly bound:** execution additionally requires declared external
@@ -116,12 +115,16 @@ environment is a separate contract.
 
 - [x] Pure portability workload: a suspended machine finishes in another
   directory and fresh process from its checkpoint alone (`snapshots`).
-- [ ] Derive and enforce dependency classifications for a concrete workload before
-  claiming closed or explicitly bound portability.
-- [ ] Expose an inspection report of captured inputs, pending external requirements
-  and open boundaries, reusing snapshot and capability representations instead of
-  an independent dependency inventory. Incomplete knowledge stays explicit,
-  including dependencies discovered only by future commands.
+- [x] Derive and enforce dependency classifications for a concrete workload before
+  claiming closed or explicitly bound portability (`dependency_closure`). The
+  closed import workload and a bound journaled workload (stdin, file, environment,
+  file write) move and finish elsewhere; the bound one gets fresh grants there.
+  The derivation is an upper bound over all embedded code, and `--effects` promises
+  enforce it. Commands, SSH commands and computed operations stay open.
+- [x] Expose an inspection report of captured inputs, pending external requirements
+  and open boundaries (`dependencies`, `helix.dependencies.v1`). It reuses
+  snapshot decoding and promise permissions. Open operations are reported, not
+  enumerated, and resource contents are not captured.
 
 ### Beyond the joint restoration boundary — open
 

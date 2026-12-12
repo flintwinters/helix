@@ -61,6 +61,7 @@ impl Libraries {
     /// Add a library; a later registration of the same operation shadows an earlier one.
     pub fn register(&mut self, library: EffectLibrary) { self.0.push(library); }
     pub fn names(&self) -> impl Iterator<Item = &'static str> + '_ { self.0.iter().map(|library| library.name) }
+    pub fn operations(&self) -> impl Iterator<Item = &'static str> + '_ { self.0.iter().flat_map(|library| library.operations.iter().copied()) }
     pub(super) fn serving(&self, operation: &str) -> Option<Arc<dyn Fn(&mut EffectHost, u64, &str, &Yaml) -> Reply + Send + Sync>> {
         self.0.iter().rev().find(|library| library.operations.contains(&operation)).map(|library| library.handle.clone())
     }

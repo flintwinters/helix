@@ -698,6 +698,24 @@ source edits do not invalidate completed work. Retained provenance records prior
 execution, not proof that an externally edited value arose from it. Secret-safe
 serialization of arbitrary ordinary data remains outside this contract.
 
+`./manage.py runtime dependencies FILE` reads a snapshot or effect journal without
+running it and reports `helix.dependencies.v1`. An effect can only come from a written
+`effect` or `http_serve` call, so the report scans every embedded program. This
+includes code that already ran, so the result is an upper bound, not an exact
+set. Each operation is classified, and the strongest class applies. `closed` means
+no effect can be requested. `bound` means every operation reads or writes a
+declared resource that the destination grants afresh: files, environment,
+standard streams, clock, randomness, HTTP origins, SQLite, SSH files, listeners
+and peers. `open` covers `command`, `ssh_command`, computed operation names and
+operations without a standard contract. A grant for these cannot enumerate what
+they use. `snapshot --effects OPS` or `perform --effects OPS` (comma-separated,
+`''` for none) attaches the promise `{effects: [...]}`. It narrows the report and is
+enforced by admission, restoration and every transition. The report says
+`enforced: true` when the attached promises alone guarantee its class, and lists
+operations that are written but forbidden under `refused`. A bound requirement
+copies neither a resource's contents nor future observations of it. Evidence:
+`dependency_closure`.
+
 A snapshot is executable input. Its data carries no host grants. Restoring and
 running yields pending effects without applying them; a caller must supply a
 fresh authorized host. Completed outcomes stay completed. An externally started

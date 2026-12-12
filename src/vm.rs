@@ -133,6 +133,12 @@ impl Vm {
     pub(crate) fn allows_effect(&self, operation: &str) -> bool {
         self.promises.iter().all(|promise| crate::builtins::typing::promise::allows(promise, operation))
     }
+    /// Operations every attached promise permits (`None`: no promise restricts effects).
+    /// Admission, restoration and transitions enforce this set.
+    pub(crate) fn permitted_effects(&self) -> Option<std::collections::BTreeSet<String>> {
+        let restrictions = self.promises.iter().filter_map(crate::builtins::typing::promise::permitted);
+        restrictions.reduce(|all, next| all.intersection(&next).cloned().collect())
+    }
     pub(crate) fn can_dispatch_effect(&self, operation: &str) -> bool {
         self.allows_effect(operation) && !self.promises.iter().any(crate::builtins::typing::promise::reversible)
     }

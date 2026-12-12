@@ -45,13 +45,11 @@ scope; the proving ground is a qualified real playbook migration.
 1. Advance the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), its
    integration and independent recovery evidence. Expand providers only for
    demonstrated workload needs.
-2. For a concrete workload, derive, enforce and inspect closed, explicitly bound
-   and open dependencies ([charter section 2](CHARTER.md#2-state-you-can-read-and-resume--complete-within-bounded-runtime-contracts)).
-3. Extend reversible and distributed execution only for concrete workloads;
+2. Extend reversible and distributed execution only for concrete workloads;
    the charter records the boundaries beyond coordinated restoration.
-4. Preserve the explicit YAML model and bounded source evidence; strengthen type
+3. Preserve the explicit YAML model and bounded source evidence; strengthen type
    evidence against runtime behavior without claiming formal soundness.
-5. Bare-metal core is deferred until an embedded workload exists. It requires a
+4. Bare-metal core is deferred until an embedded workload exists. It requires a
    core-owned YAML value with an optional hosted parser frontend, removal of
    hosted snapshot and runtime dependencies, and continued core-build coverage.
    The deployment direction is a compiled bare-metal target of programs developed

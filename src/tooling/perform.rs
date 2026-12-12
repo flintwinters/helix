@@ -10,9 +10,10 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut checkpoint_path = None;
     let mut target_lock_path = None;
     let mut resume_checkpoint = None;
+    let mut effects = None;
     let mut index = 0;
     while let Some(option) = args.get(index).filter(|arg| arg.starts_with("--")) {
-        let takes_value = matches!(option.as_str(), "--allow-listen" | "--server-progress" | "--server-actors" | "--server-mailbox" | "--server-header-limit" | "--server-body-limit" | "--server-static-limit" | "--server-handlers" | "--server-connections" | "--server-deadline-ms" | "--allow-secret" | "--allow-read" | "--allow-write" | "--allow-env" | "--allow-command" | "--allow-http" | "--allow-ssh" | "--ssh-control-dir" | "--fixed-time" | "--seed" | "--command-timeout-ms" | "--command-output-limit" | "--command-attempts" | "--command-retry-delay-ms" | "--command-retry-exit-code" | "--command-progress" | "--target-lock" | "--checkpoint" | "--resume-checkpoint");
+        let takes_value = matches!(option.as_str(), "--allow-listen" | "--server-progress" | "--server-actors" | "--server-mailbox" | "--server-header-limit" | "--server-body-limit" | "--server-static-limit" | "--server-handlers" | "--server-connections" | "--server-deadline-ms" | "--allow-secret" | "--allow-read" | "--allow-write" | "--allow-env" | "--allow-command" | "--allow-http" | "--allow-ssh" | "--ssh-control-dir" | "--fixed-time" | "--seed" | "--command-timeout-ms" | "--command-output-limit" | "--command-attempts" | "--command-retry-delay-ms" | "--command-retry-exit-code" | "--command-progress" | "--target-lock" | "--checkpoint" | "--resume-checkpoint" | "--effects");
         let value = if takes_value {
             index += 1;
             let Some(value) = args.get(index) else { eprintln!("missing value for {option}"); return ExitCode::from(2); };
@@ -42,6 +43,7 @@ pub fn run(args: &[String]) -> ExitCode {
             "--target-lock" => target_lock_path = Some(std::path::PathBuf::from(value)),
             "--checkpoint" => checkpoint_path = Some(std::path::PathBuf::from(value)),
             "--resume-checkpoint" => resume_checkpoint = Some(std::path::PathBuf::from(value)),
+            "--effects" => effects = Some(value.to_owned()),
             "--command-progress" => progress_path = Some(std::path::PathBuf::from(value)),
             "--allow-secret" => match value.split_once('=') {
                 Some((name, path)) if !name.is_empty() && !path.is_empty() => {
@@ -103,7 +105,7 @@ pub fn run(args: &[String]) -> ExitCode {
                 Err(_) => { eprintln!("seed must be an unsigned integer"); return ExitCode::from(2); }
             },
             "--help" => {
-                println!("helix perform [grants] <file> [-- args...]\nGrants: --allow-listen ADDRESS (exact numeric loopback; port 0 explicit), --allow-secret NAME=FILE (private UTF-8 input; command output suppressed), --allow-read ROOT, --allow-write ROOT, --allow-env NAME, --allow-command EXECUTABLE, --allow-http ORIGIN, --allow-ssh ALIAS,host=H,known_hosts=FILE[,user=U][,port=N][,identity=FILE][,jump=J][,become=U], --ssh-control-dir PRIVATE_DIR (reuse connections), --allow-stdin, --allow-stdout, --allow-time, --allow-random\nHTTP policy: --server-connections N, --server-handlers N, --server-actors N, --server-mailbox N, --server-header-limit BYTES, --server-body-limit BYTES, --server-static-limit BYTES, --server-deadline-ms N. --server-progress NEW_FILE writes readiness/address and shutdown metadata. See HOST.md#native-http-listeners for defaults and scope.\nDeterminism: --fixed-time MILLISECONDS, --seed INTEGER (still require grants)\nCommand policy (caller grants, not source): --command-timeout-ms N (1..86400000, default 10000; total across retries), --command-output-limit N (1..1000000 bytes per stream across retries, default 1000000), --command-attempts N (1..32, default 1), --command-retry-delay-ms N (0..60000), repeatable --command-retry-exit-code N (1..255; only explicitly classified exit codes retry)\n--command-progress NEW_FILE writes versioned YAML metadata, never command output; existing files are refused. SIGINT/SIGTERM cancel commands and clean up their Unix process group.\n--target-lock FILE coordinates cooperating controllers across journals; crashes/errors retain a marker until explicit helix target-release FILE after independent quiescence/reconciliation. All controllers must use the same path; this is not a remote fencing service.\n--checkpoint NEW_FILE journals before and after each effect; --resume-checkpoint FILE restores with fresh grants and refuses uncertain outcomes. helix reconcile FILE OUTCOME records an independently observed outcome for the exact uncertain request.\nProgram stdout is stdout; full state is stderr. exit effect chooses successful process exit code.");
+                println!("helix perform [grants] <file> [-- args...]\nGrants: --allow-listen ADDRESS (exact numeric loopback; port 0 explicit), --allow-secret NAME=FILE (private UTF-8 input; command output suppressed), --allow-read ROOT, --allow-write ROOT, --allow-env NAME, --allow-command EXECUTABLE, --allow-http ORIGIN, --allow-ssh ALIAS,host=H,known_hosts=FILE[,user=U][,port=N][,identity=FILE][,jump=J][,become=U], --ssh-control-dir PRIVATE_DIR (reuse connections), --allow-stdin, --allow-stdout, --allow-time, --allow-random\nHTTP policy: --server-connections N, --server-handlers N, --server-actors N, --server-mailbox N, --server-header-limit BYTES, --server-body-limit BYTES, --server-static-limit BYTES, --server-deadline-ms N. --server-progress NEW_FILE writes readiness/address and shutdown metadata. See HOST.md#native-http-listeners for defaults and scope.\nDeterminism: --fixed-time MILLISECONDS, --seed INTEGER (still require grants)\nCommand policy (caller grants, not source): --command-timeout-ms N (1..86400000, default 10000; total across retries), --command-output-limit N (1..1000000 bytes per stream across retries, default 1000000), --command-attempts N (1..32, default 1), --command-retry-delay-ms N (0..60000), repeatable --command-retry-exit-code N (1..255; only explicitly classified exit codes retry)\n--command-progress NEW_FILE writes versioned YAML metadata, never command output; existing files are refused. SIGINT/SIGTERM cancel commands and clean up their Unix process group.\n--target-lock FILE coordinates cooperating controllers across journals; crashes/errors retain a marker until explicit helix target-release FILE after independent quiescence/reconciliation. All controllers must use the same path; this is not a remote fencing service.\n--effects OPS attaches a promise permitting only these comma-separated operations ('' forbids all); it persists in snapshots and journals (see helix dependencies).\n--checkpoint NEW_FILE journals before and after each effect; --resume-checkpoint FILE restores with fresh grants and refuses uncertain outcomes. helix reconcile FILE OUTCOME records an independently observed outcome for the exact uncertain request.\nProgram stdout is stdout; full state is stderr. exit effect chooses successful process exit code.");
                 return ExitCode::SUCCESS;
             }
             _ => { eprintln!("unknown perform option {option}"); return ExitCode::from(2); }
@@ -113,6 +115,7 @@ pub fn run(args: &[String]) -> ExitCode {
     if let Err((_, message)) = host.command_policy.validate() { return usage(&message); }
     if let Err(message) = host.server_policy.validate() { return usage(&message); }
     if checkpoint_path.is_some() && resume_checkpoint.is_some() { return usage("choose --checkpoint or --resume-checkpoint"); }
+    if effects.is_some() && resume_checkpoint.is_some() { return usage("a resumed journal keeps the promises it was created with; omit --effects"); }
     let mut restored = None;
     let checkpoint = if let Some(path) = resume_checkpoint {
         match crate::vm::effects::durable::Checkpoint::resume(&path) {
@@ -130,7 +133,12 @@ pub fn run(args: &[String]) -> ExitCode {
         let source = match std::fs::read_to_string(path) {
             Ok(source) => source, Err(error) => return usage(&format!("cannot read {path}: {error}")),
         };
-        Vm::load_sandboxed(&source, Some(Path::new(path)), &host.read_roots)
+        let vm = Vm::load_sandboxed(&source, Some(Path::new(path)), &host.read_roots);
+        match effects.as_deref().map(|ops| vm.with_promise(super::dependencies::promise(ops))) {
+            None => vm,
+            Some(Ok(vm)) => vm,
+            Some(Err(message)) => return usage(&message),
+        }
     };
     let target_guard = if let Some(path) = target_lock_path {
         match crate::vm::effects::locks::TargetGuard::acquire(&path) {

@@ -40,6 +40,7 @@ SUITES = {
     "nginx_types": "Pure shape realization, defaults and provenance feeding the existing nginx lifecycle",
     "target_coordination": "Cross-journal target exclusion and persistent crash uncertainty for cooperating controllers",
     "secret_effects": "Opaque host secret inputs, suppressed captures, fresh grants and safe durable reconciliation",
+    "dependency_closure": "Derived and promise-enforced closed, bound and open dependencies of moved snapshots and journals",
     "durable_effects": "Disk effect recovery, controller death, uncertain-outcome reconciliation and fresh grants",
     "snapshots": "Fresh-process executable restoration, editable locals, imported sources and malformed snapshots",
     "long_commands": "Bounded command deadlines, capture, progress, retry classification and process-group cancellation",
@@ -155,6 +156,7 @@ def parser():
         "snapshot": "Save executable state after a bounded number of transitions",
         "restore": "Restore executable state; optionally save after more transitions",
         "checkpoint": "Inspect durable effects and recovery action without execution",
+        "dependencies": "Classify what a saved snapshot needs (closed, bound, open) and whether promises enforce it",
         "target-release": "Acknowledge independently established target quiescence after recovery",
         "profile": "Rank evaluator hotspots by time and transition count (YAML)",
         "trace": "Stream evaluation transitions as YAML documents",
@@ -166,6 +168,8 @@ def parser():
         leaf.add_argument("file", metavar="FILE", help=file_help)
         if name in ("snapshot", "restore", "system-snapshot", "system-restore"):
             leaf.add_argument("--steps", type=int, default=0 if name in ("snapshot", "system-snapshot") else None, help="transitions before saving; restore runs to completion when omitted")
+        if name == "snapshot":
+            leaf.add_argument("--effects", metavar="OPS", help="enforce a promise permitting only these comma-separated operations ('' forbids all)")
         if name == "step":
             leaf.add_argument("--steps", type=int, default=1, help="number of transitions (default: 1)")
         if name in ("trace", "profile"):

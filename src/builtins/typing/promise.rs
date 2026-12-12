@@ -64,15 +64,22 @@ pub(crate) fn includes(composed: &Value, required: &Value) -> bool {
 
 /// Every composed restriction applies; names do not confer host authority.
 pub(crate) fn allows(value: &Value, operation: &str) -> bool {
-    let Value::Hash(map) = value else { return false };
+    permitted(value).is_none_or(|operations| operations.contains(operation))
+}
+
+/// The operations a promise permits: the intersection of every composed `effects` list, or
+/// `None` when no list restricts them. A malformed descriptor permits nothing.
+pub(crate) fn permitted(value: &Value) -> Option<std::collections::BTreeSet<String>> {
+    let Value::Hash(map) = value else { return Some(Default::default()) };
     if let Some(Value::Array(operations)) = map.get(&s("effects")) {
-        return operations.iter().any(|op| op == &s(operation));
+        return Some(operations.iter().filter_map(|op| match op { Value::String(op) => Some(op.clone()), _ => None }).collect());
     }
-    let Some(Value::Array(items)) = map.get(&s("requires")) else { return false };
-    items.iter().all(|item| match item {
-        Value::String(name) if name == "reversible" => true,
-        other => allows(other, operation),
-    })
+    let Some(Value::Array(items)) = map.get(&s("requires")) else { return Some(Default::default()) };
+    items.iter().filter(|item| *item != &s("reversible")).map(permitted)
+        .fold(None, |all, next| match (all, next) {
+            (Some(all), Some(next)) => Some(all.intersection(&next).cloned().collect()),
+            (all, next) => all.or(next),
+        })
 }
 
 pub(crate) fn reversible(value: &Value) -> bool {

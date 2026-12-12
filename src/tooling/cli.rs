@@ -42,12 +42,23 @@ pub fn dispatch(args: &[String]) -> Option<ExitCode> {
             Ok(count) => super::peers::command(path, *mode == "system-restore", Some(count)),
             Err(_) => usage("--steps requires a nonnegative integer"),
         },
-        ["snapshot", path] => super::snapshots::command(path, false, Some(0)),
-        ["restore", path] => super::snapshots::command(path, true, None),
-        [mode @ ("snapshot" | "restore"), path, "--steps", count] => match count.parse() {
-            Ok(count) => super::snapshots::command(path, *mode == "restore", Some(count)),
+        ["snapshot", path, options @ ..] => match options {
+            [] => super::snapshots::command(path, false, Some(0), None),
+            ["--effects", effects] => super::snapshots::command(path, false, Some(0), Some(effects)),
+            ["--steps", count, rest @ ..] => match (count.parse(), rest) {
+                (Ok(count), []) => super::snapshots::command(path, false, Some(count), None),
+                (Ok(count), ["--effects", effects]) => super::snapshots::command(path, false, Some(count), Some(effects)),
+                (Err(_), _) => usage("--steps requires a nonnegative integer"),
+                _ => usage("snapshot FILE [--steps N] [--effects OPS]"),
+            },
+            _ => usage("snapshot FILE [--steps N] [--effects OPS]"),
+        },
+        ["restore", path] => super::snapshots::command(path, true, None, None),
+        ["restore", path, "--steps", count] => match count.parse() {
+            Ok(count) => super::snapshots::command(path, true, Some(count), None),
             Err(_) => usage("--steps requires a nonnegative integer"),
         },
+        ["dependencies", path] => super::dependencies::command(path),
         ["inspect", path] => inspection::inspect(path),
         ["step", path] => inspection::step(path, 1),
         ["step", path, "--steps", count] => match count.parse() {

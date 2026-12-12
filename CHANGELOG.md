@@ -6,6 +6,13 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
+- `dependencies FILE` reports a snapshot's or journal's dependency class
+  (`helix.dependencies.v1`: `closed`, `bound` or `open`), the operations it can
+  still request with example sites, the pending request and captured effects.
+  `snapshot --effects OPS` and `perform --effects OPS` attach a promise that
+  permits only those operations, so the class is `enforced` rather than only
+  derived.
+
 - Renamed the object-oriented type vocabulary to functional terms (breaking):
   builtin `class` is `shape`, `inherit` is `from_parents`, `mixin` is
   `with_promise`, the descriptor `type: class` is `type: shape`, and the

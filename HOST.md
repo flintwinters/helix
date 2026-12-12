@@ -502,6 +502,11 @@ outcome. Completed effects are retained in the machine. Exit status and seeded
 random-generator progress are host bookkeeping stored alongside the snapshot;
 command, file, SSH and other grants are never stored or restored.
 
+`perform --effects OPS` (not allowed with `--resume-checkpoint`) attaches a promise that
+permits only those operations, and the journal keeps it. `./manage.py runtime dependencies
+run.json` classifies what a resume will need; see
+[executable disk snapshots](LANGUAGE.md#executable-disk-snapshots).
+
 Inspect a journal with `./manage.py runtime checkpoint run.json`. The versioned
 `helix.recovery.v1` report includes completed effect outcomes, source locations,
 the exact pending request, and the next action. It validates the embedded snapshot

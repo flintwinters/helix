@@ -6,7 +6,9 @@ use std::{path::Path, process::ExitCode};
 const MAX_SOURCE_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_OUTCOME_BYTES: u64 = 32 * 1024 * 1024;
 
-pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
+/// `effects`, when saving, attaches a promise permitting only those operations (comma-separated;
+/// empty forbids all), which admission, restoration and every transition then enforce.
+pub fn command(path: &str, restoring: bool, steps: Option<usize>, effects: Option<&str>) -> ExitCode {
     let result = (|| -> Result<Vm, String> {
         let limit = if restoring { crate::snapshot::MAX_BYTES as u64 } else { MAX_SOURCE_BYTES };
         let input = super::stream::read_bounded(path, limit)?;
@@ -17,6 +19,9 @@ pub fn command(path: &str, restoring: bool, steps: Option<usize>) -> ExitCode {
         } else {
             Vm::load_file(&input, Path::new(path))
         };
+        if let Some(effects) = effects {
+            vm = vm.with_promise(super::dependencies::promise(effects))?;
+        }
         if let Some(steps) = steps {
             if steps > super::recovery::MAX_STEPS {
                 return Err("snapshot transition count exceeds execution budget".into());
