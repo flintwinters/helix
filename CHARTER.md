@@ -15,6 +15,9 @@ with automated evidence through `./manage.py`. Use serialized-output goldens,
 focused semantic assertions and independent host observations as appropriate;
 a demo or fixture alone does not qualify. Parents remain open while any stated
 obligation remains open. Tests are neither formal proofs nor adoption evidence.
+A heading is marked complete only when nothing beneath it is open. Stated bounds
+limit what completed work claims; work beyond a bound is an open item, and every
+heading containing it stays open. "Complete within bounds" is not a status.
 
 Completed work retains its contract, limits and discoverable evidence; operational
 detail belongs in the authoritative documents above.
@@ -22,10 +25,11 @@ detail belongs in the authoritative documents above.
 **Direction:** follow the north star through first-class types, pure
 resolution and validation, and caller-authorized effects.
 
-**Status:** sections 0–7 are complete within their stated runtime bounds.
-Qualified workloads and their limits are in section 11. Type evidence remains
-bounded (section 8). This does not establish general machine application, a real
-playbook migration, secret-safe arbitrary data, remote fencing, fleet recovery,
+**Status:** sections 0–1 and 3–7 are complete. Section 2 is open: restoration
+beyond the joint `PromisedSystem` checkpoint is unestablished. Section 11's
+qualified workloads are open until Docker nginx is requalified (section 12).
+Type evidence remains bounded (section 8). This does not establish general
+machine application, a real playbook migration, secret-safe arbitrary data, remote fencing, fleet recovery,
 independently distributed reversibility, formal type-system proofs or adoption.
 
 **Current focus:** the "Current big tasks" in [AGENTS.md](AGENTS.md) are the live
@@ -48,7 +52,7 @@ feature family. Completed audits do not retire these continuing rules.
 YAML graphs, explicit source tags, lexical execution, ordinary-data round trips,
 structured errors and the core language are specified in `LANGUAGE.md`.
 
-## 2. State you can read and resume — complete within bounded runtime contracts
+## 2. State you can read and resume — open
 
 If this is not great, there is no reason to use Helix over anything else.
 
@@ -89,7 +93,7 @@ Not established: external rollback, secret-safe serialization, distributed
 rollback, remote fencing, independently restored remote participants (see
 [beyond the joint restoration boundary](#beyond-the-joint-restoration-boundary--open)).
 
-### Machine dependency closure and portability — complete within derived bounds
+### Machine dependency closure and portability — complete
 
 Distinguish captured execution state from the external environment future
 effects need. Immutable storage may be shared between retained versions;
@@ -172,7 +176,7 @@ workload that needs it (section 12); the others stay deferred.
   Not established: secret-safe arbitrary data, provenance/plan/drift canaries,
   secret-manager adapters.
 
-## 3. Talking to the world — complete within supported adapter bounds
+## 3. Talking to the world — complete
 
 Caller-authorized file I/O, bounded directory listing, SQLite queries and
 transactions, arguments/exit codes, environment, standard streams,
@@ -186,8 +190,7 @@ Bounds: files and streams are UTF-8 text; HTTP is bounded requests through insta
 Retained branches need explicit host handling and share no global effect
 deduplication. Caller-owned journals preserve completed effects and require
 explicit reconciliation of uncertain requests; this is not exactly-once external
-execution. Distributed recovery and effectful reversibility beyond section 2's
-bounded promise remain open.
+execution. Distributed recovery and effectful reversibility are open in section 2.
 
 ## 4–5. Errors and reuse
 
@@ -208,14 +211,14 @@ File imports provide isolated namespaces, documented visibility and
 circular-import diagnostics. Dependencies are repository-pinned vendored paths
 (`imports`, `import_vendored`).
 
-### Diagnostic guidance — complete for the recorded failure review
+### Diagnostic guidance — complete
 
 Guidance derives from authoritative syntax, scope and observed values where the
 evidence supports it; not every error can identify its cause or a fix. Diagnostic
 kind and blame stay stable across entrypoints and available guidance survives
 catching an error as data. The `errors` suite covers the recorded failures.
 
-## 6. Daily tooling — complete within current CLI/LSP scope
+## 6. Daily tooling — complete
 
 `run`, REPL, canonical formatter, non-executing `check`, step/trace, saved-state
 inspection, content-based watch, JSON Schema/LSP and
@@ -230,7 +233,7 @@ failures belong to `check --evaluate`. Inspection reads saved states and
 inspection snapshots, not restorable continuations. File discovery and process
 supervision remain host duties.
 
-## 7. Trust — complete within current runtime bounds
+## 7. Trust — complete
 
 Performance and bounded memory (`scale`, `speed`, `memory`, `resources`), differential lowering through YAML
 readback (`lowering`), parser
@@ -262,7 +265,7 @@ they describe rather than coerce or act. Failures should be early and attributab
 and provenance should explain composition. Executable captures require versioned
 snapshots; inspection is not executable restoration.
 
-### Declarative and first-class types — complete within documented bounds
+### Declarative and first-class types — complete
 
 `LANGUAGE.md` owns the type and type-time contracts; `type_algebra`, `type_time`,
 `static`, `execution`, `errors` and the `types_*` goldens supply evidence.
@@ -375,7 +378,7 @@ extras. **An empty plan is not membership in a closed shape.** Each supported
 workload must establish freshness, idempotence and recovery with independent
 observations.
 
-Complete within bounds: `std:machine` vocabulary (`std_machine`); pure
+Implemented: `std:machine` vocabulary (`std_machine`); pure
 `drift`/`converge` over supplied data emitting canonical field-ordered `set`
 steps, with extra observed fields reported in `drift.extra` and never removed
 (`machine_fleet`, `convergence_policy`); the nginx shape realizes defaults and
@@ -460,9 +463,10 @@ Section 8 owns configuration resolution and pure planning; sections 2–3 own
 snapshots and host effects. This section owns operational capability and
 acceptance evidence.
 
-### Qualified workloads — complete within their operator contracts
+### Qualified workloads — open
 
 Each claim is bounded by its operator contract; none is general machine management.
+All are complete except Docker nginx, whose requalification is open (section 12).
 
 - **Docker nginx** (`docker_nginx`, `ssh_nginx`, `nginx_types`;
   [contract and qualification records](tests/fixtures/docker_nginx/README.md)).
@@ -637,8 +641,8 @@ and reports while retaining independent host supervision and harness tests.
 
 ### Decisions from the completed nginx consolidation
 
-The Docker nginx workload and consolidation audit are complete within the
-qualification bounds in section 11. Contracts belong in `LANGUAGE.md`,
+The consolidation audit is complete. The Docker nginx workload stays open until
+the requalification below passes. Contracts belong in `LANGUAGE.md`,
 `LIBRARY.md` and `HOST.md`; the audit's history belongs in Git. Membership,
 realization, subtyping and convergence remain distinct, as do provider lifecycle
 and orchestration. Independent observations establish application outcomes.
