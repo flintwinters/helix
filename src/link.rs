@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use yaml_rust2::Yaml;
 
 use crate::model::{Graph, Kind, NodeId, ROOT};
-use crate::library;
+pub(crate) mod library;
+mod unbound;
 use crate::model::HelixError;
 
 /// Maximum number of modules in an import chain, independent of syntax nesting.

@@ -7,22 +7,18 @@
 //! Conversions between types are explicit: `str`, `int`, `float`.
 
 use crate::value::Value;
-use crate::model::PolicyCall;
 
 mod collection;
 mod data;
 mod search;
-mod fault;
+pub(crate) mod fault;
 mod number;
 pub(crate) mod typing;
 mod value;
 
-pub use fault::Fault;
-pub use typing::{is_primitive, primitives, refine, violations, Ask, Violation};
-pub(crate) use typing::{describe, function_type, Field, Ty};
-use typing::Pred;
+use fault::Fault;
+use typing::{PolicyCall, Pred, Ty};
 use value::equal;
-use crate::model::type_name;
 
 /// Authoritative dependency mapping shared by linking and execution.
 pub(crate) fn policy_module(actor: &str) -> Option<&'static str> {
@@ -47,6 +43,9 @@ pub(crate) enum Form {
 #[derive(Clone, Copy)]
 pub(crate) enum Evaluation {
     Search, Number, Collection, Typing, Data, Equal, NotEqual, Not, Text, Type, Assert, Raise,
+    /// Text parsed by Helix's own YAML reader. The reader sits above the builtin layer, so the
+    /// evaluator dispatches this family.
+    Reader,
     Form(Form),
     /// Eager arguments followed by a machine operation handled by the request dispatcher.
     Engine,
@@ -133,7 +132,7 @@ const ACTORS: &[Descriptor] = &[
     actor("source_subtype", "left, right", "any, any -> boolean", "whether the bounded checker proves one source type below another", Evaluation::Search),
     actor("regex_find", "pattern, text", "string, string -> list", "regex matches with UTF-8 byte spans; whole match text is in captures[0].text", Evaluation::Search),
     actor("regex_replace", "pattern, text, replacement", "string, string, string -> string", "replace every regex match; the replacement expands `$1`, `${name}` and `$$`; prefer `std:text.replace`", Evaluation::Search),
-    actor("source_parse", "source", "string -> any", "parse Helix source text into its normalized representation", Evaluation::Data),
+    actor("source_parse", "source", "string -> any", "parse Helix source text into its normalized representation", Evaluation::Reader),
     actor("json_parse", "text", "string -> any", "strict JSON text to a value", Evaluation::Data),
     actor("json_dump", "value", "any -> string", "a value to JSON text", Evaluation::Data),
     actor("csv_parse", "text", "string -> list", "strict CSV text to a list of rows", Evaluation::Data),
@@ -170,7 +169,7 @@ const ACTORS: &[Descriptor] = &[
     actor("keys", "map", "map -> list", "list of a map's keys", Evaluation::Collection),
     actor("has", "x, item", "union(string, list, map), any -> boolean", "map key present, list element present, or substring present", Evaluation::Collection),
     actor("values", "map", "map -> list", "list of a map's values", Evaluation::Collection),
-    actor("yaml_parse", "text", "string -> any", "strict YAML text to a value", Evaluation::Data),
+    actor("yaml_parse", "text", "string -> any", "strict YAML text to a value", Evaluation::Reader),
     actor("yaml_dump", "value", "any -> string", "a value to YAML text", Evaluation::Data),
     actor("text_split", "source, separator", "string, string -> list_of(string)", "split text into fields or lines by a literal separator, preserving empty fields; also std:text.split", Evaluation::Collection),
     actor("str", "scalar", "union(string, number, boolean, null) -> string", "text of a string, number, boolean or null", Evaluation::Text),
@@ -231,6 +230,18 @@ impl Descriptor {
     }
 
     /// The written type of each parameter (a variadic tail keeps its `...`) and of the result.
+    /// The written `types` as checker types: each parameter, marked when variadic, then the result.
+    pub(crate) fn prototype(&self) -> (Vec<(Ty, bool)>, Ty) {
+        let read = |text: &str| typing::read(text)
+            .unwrap_or_else(|| panic!("`{}` declares type `{text}`, which is not a type", self.name));
+        let (params, result) = self.parameter_types();
+        let params = params.into_iter().map(|param| match param.strip_suffix("...") {
+            Some(param) => (read(param), true),
+            None => (read(param), false),
+        }).collect();
+        (params, read(result))
+    }
+
     pub(crate) fn parameter_types(&self) -> (Vec<&'static str>, &'static str) {
         let (params, result) = self.types.rsplit_once(" -> ").unwrap_or((self.types, "any"));
         (split_top(params).into_iter().map(str::trim).collect(), result.trim())
@@ -263,7 +274,7 @@ impl Descriptor {
             Evaluation::Form(_) => "forms",
             Evaluation::Number | Evaluation::Equal | Evaluation::NotEqual | Evaluation::Not => "arithmetic and comparison",
             Evaluation::Collection => "collections",
-            Evaluation::Text | Evaluation::Data | Evaluation::Search => "text and data",
+            Evaluation::Text | Evaluation::Data | Evaluation::Reader | Evaluation::Search => "text and data",
             Evaluation::Type | Evaluation::Typing | Evaluation::Policy("type_descriptor") => "types",
             Evaluation::Engine | Evaluation::Policy(_) => "machines and effects",
         }
@@ -315,10 +326,10 @@ pub fn apply(name: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault
         Evaluation::Search => search::apply(actor.name, args),
         Evaluation::Data => data::apply(actor.name, &args[0]),
         Evaluation::Text => text(&args[0]),
-        Evaluation::Type => Ok(Value::String(type_name(&args[0]).to_string())),
+        Evaluation::Type => Ok(Value::String(args[0].type_name().to_string())),
         Evaluation::Assert => assert(args),
         Evaluation::Raise => Err(raise(args)),
-        Evaluation::Form(_) | Evaluation::Engine | Evaluation::Policy(_) => unreachable!("engine operations are dispatched by the evaluator"),
+        Evaluation::Form(_) | Evaluation::Engine | Evaluation::Policy(_) | Evaluation::Reader => unreachable!("engine operations are dispatched by the evaluator"),
     }
 }
 
@@ -392,6 +403,13 @@ fn raise(args: &[Value]) -> Fault {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_builtin_prototype_is_a_type() {
+        for name in super::names() {
+            super::descriptor(name).unwrap().prototype();
+        }
+    }
+
     use super::signature_arity;
 
     #[test]

@@ -2,7 +2,9 @@
 //! they bypass `Graph` and are bounded by the byte, nesting and object budgets instead.
 //! Anchors, aliases and tags never occur in written snapshots and are refused, which also
 //! rules out alias expansion.
-use super::*;
+use serde_json::Value as J;
+
+use super::codec::{MAX_DEPTH, R};
 use yaml_rust2::{
     Yaml,
     parser::{Event, MarkedEventReceiver, Parser},

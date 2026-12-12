@@ -1,7 +1,6 @@
 //! Value inspection shared by every builtin family: type names, numeric views and equality.
 
 use crate::value::{Value};
-use crate::model::{type_name};
 
 /// Structural equality; numbers compare by value across `int` and `float`.
 pub(super) fn equal(a: &Value, b: &Value) -> bool {
@@ -19,8 +18,8 @@ pub(super) fn as_f64(value: &Value) -> Option<f64> {
 /// The type of `v` with a bounded excerpt of it, for expected-versus-actual messages.
 pub(crate) fn described(v: &Value) -> String {
     match v {
-        Value::Null | Value::Function(_) | Value::Machine(_) => type_name(v).into(),
-        other => format!("{} {}", type_name(other), crate::emit::excerpt(other, 60)),
+        Value::Null | Value::Function(_) | Value::Machine(_) => v.type_name().into(),
+        other => format!("{} {}", other.type_name(), crate::emit::excerpt(other, 60)),
     }
 }
 

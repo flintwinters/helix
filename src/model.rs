@@ -1,15 +1,16 @@
 //! Shared immutable syntax and execution state. Algorithms live in sibling modules.
 mod hasher;
 mod measure;
+mod derived;
 mod span;
 pub(crate) use hasher::NodeHash;
 pub(crate) use measure::Measure;
 use measure::Measured;
+use derived::Derived;
 pub(crate) use span::Span;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::any::{Any, TypeId};
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 use yaml_rust2::Yaml;
 pub(crate) type NodeId = usize;
 pub(crate) type Memo = HashMap<NodeId, Value, NodeHash>;
@@ -332,44 +333,6 @@ pub(crate) struct Node {
     pub(crate) span: Span,
 }
 
-/// A graph's memo of pure functions of its nodes. Its contents are typed by `graph/derived.rs`,
-/// which alone fills and reads it, so the model need not depend on the graph algorithms.
-/// Lazily built; reset by every mutation. Clones start empty; equality and debug output
-/// ignore it.
-#[derive(Default)]
-pub(crate) struct Derived(OnceLock<(TypeId, Box<dyn Any + Send + Sync>)>);
-
-impl Derived {
-    pub(crate) fn reset(&mut self) {
-        self.0.take();
-    }
-
-    /// The memo, built by `init` on first use. Every reader asks for the same type `T`.
-    pub(crate) fn get_or_init<T: Any + Send + Sync>(&self, init: impl FnOnce() -> T) -> &T {
-        let (stored, memo) = self.0.get_or_init(|| (TypeId::of::<T>(), Box::new(init())));
-        assert!(*stored == TypeId::of::<T>(), "one memo type per graph");
-        // SAFETY: `stored` is the `TypeId` of the boxed value, recorded when it was created and
-        // checked just above, so the box holds a `T`. This is `downcast_ref` without its
-        // dynamic `type_id` call, which measured about 3% of instructions on call-heavy
-        // speed workloads because every graph query reads the memo.
-        unsafe { &*(memo.as_ref() as *const (dyn Any + Send + Sync) as *const T) }
-    }
-}
-impl Clone for Derived {
-    fn clone(&self) -> Self {
-        Self::default()
-    }
-}
-impl PartialEq for Derived {
-    fn eq(&self, _: &Self) -> bool {
-        true
-    }
-}
-impl std::fmt::Debug for Derived {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Derived")
-    }
-}
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Graph {
@@ -431,18 +394,20 @@ pub struct Vm {
     pub(crate) errors: Vec<HelixError>,
 }
 
-/// The language name of `v`'s type.
-pub(crate) fn type_name(v: &Value) -> &'static str {
-    match v {
-        Value::Integer(_) => "integer",
-        Value::Float(_) => "float",
-        Value::String(_) => "string",
-        Value::Boolean(_) => "boolean",
-        Value::Array(_) => "list",
-        Value::Hash(_) => "map",
-        Value::Null => "null",
-        Value::Machine(_) => "vm",
-        Value::Function(_) => "function",
+impl Value {
+    /// The language name of this value's type.
+    pub(crate) fn type_name(&self) -> &'static str {
+        match self {
+            Value::Integer(_) => "integer",
+            Value::Float(_) => "float",
+            Value::String(_) => "string",
+            Value::Boolean(_) => "boolean",
+            Value::Array(_) => "list",
+            Value::Hash(_) => "map",
+            Value::Null => "null",
+            Value::Machine(_) => "vm",
+            Value::Function(_) => "function",
+        }
     }
 }
 
@@ -471,8 +436,3 @@ impl Default for Limits {
     }
 }
 
-/// An ordinary embedded Helix function implementing a builtin's pure policy.
-pub(crate) struct PolicyCall {
-    pub function: &'static str,
-    pub args: Vec<Value>,
-}

@@ -1,28 +1,18 @@
-//! Bounded source reflection. Public identities are typed source paths.
-use crate::{
-    graph::{syntax::Syntax, Effects, Site},
-    model::{Graph, Modules, Segment},
-    value::Value,
-};
-use serde_json::{Value as J, json};
-use yaml_rust2::Yaml;
+//! Bounded source reflection, the record behind `source_parse` and the source tools. Public
+//! identities are typed source paths; `check` supplies the type evidence of functions.
+use crate::emit::{from_json as yaml, to_json as json, MAX_RECORD_BYTES};
+use crate::graph::{effects::Effects, scope::Site, syntax::Syntax};
+use crate::model::{Graph, Modules, Segment};
+use crate::value::Value;
 
-pub(crate) fn json(yaml: &Yaml) -> J {
-    serde_json::from_str(&crate::json_document(yaml).unwrap()).unwrap()
-}
-pub(crate) fn yaml(value: &J) -> Yaml {
-    yaml_rust2::YamlLoader::load_from_str(&value.to_string())
-        .unwrap()
-        .remove(0)
-}
-pub(super) fn print_report(value: &J) {
-    print!("{}", crate::yaml_document(&yaml(value)));
-}
+pub(crate) mod check;
+use serde_json::{Value as J, json};
+
 
 pub(crate) fn reference(graph: &Graph, id: usize, source: &str) -> J {
     json!({"source":graph.source(id).unwrap_or(source), "path": graph.segments(id).into_iter().map(|s| match s {Segment::Key(k)=>json!(k),Segment::Index(i)=>json!(i)}).collect::<Vec<_>>()})
 }
-pub(crate) fn location(graph: &Graph, id: usize) -> J {
+fn location(graph: &Graph, id: usize) -> J {
     let span = graph.span(id);
     json!({"line":span.line,"column":span.col})
 }
@@ -89,7 +79,7 @@ pub(crate) fn reflect(graph: &Graph, source: &str, modules: &Modules) -> Result<
                     .unwrap_or(J::Null);
                 if graph.form(id) == Some("fn") {
                     node["parameters"]=json!(graph.parameters(id).ok().map(|p|p.into_iter().map(|(n,a)|json!({"name":n,"annotation":a.map(|n|reference(graph,n,source))})).collect::<Vec<_>>()));
-                    node["types"] = json(&super::analysis::evidence(graph, modules, id));
+                    node["types"] = json(&check::evidence(graph, modules, id));
                     node["body"] = items
                         .get(2)
                         .map(|&n| reference(graph, n, source))
@@ -126,7 +116,7 @@ pub(crate) fn reflect(graph: &Graph, source: &str, modules: &Modules) -> Result<
                 .collect::<Vec<_>>()
         );
         evidence_bytes = evidence_bytes.saturating_add(node.to_string().len());
-        if evidence_bytes > super::stream::MAX_INPUT_BYTES as usize / 2 {
+        if evidence_bytes > MAX_RECORD_BYTES as usize / 2 {
             return Err("source reflection exceeds evidence byte limit".into());
         }
         nodes.push(node);
@@ -148,7 +138,7 @@ fn binding(graph: &Graph, id: usize, name: &str, source: &str, modules: &Modules
     match graph.lexical_base(id,name) {
         Some((Site::Parameter(function,index),suffix))=>json!({"kind":"parameter","function":reference(graph,function,source),"index":index,"member":suffix}),
         Some((Site::Entry(_),_))=>graph.named_node(id,name,&|n|modules.root_of(n).unwrap_or(n)).map(|n|json!({"kind":"declaration","target":reference(graph,n,source),"location":location(graph,n)})).unwrap_or(json!({"kind":"unresolved","reason":"dynamic member"})),
-        None if crate::builtins::is_primitive(name)=>json!({"kind":"primitive","name":name}),
+        None if crate::builtins::typing::is_primitive(name)=>json!({"kind":"primitive","name":name}),
         None=>json!({"kind":"unresolved","reason":"no lexical declaration"}),
     }
 }

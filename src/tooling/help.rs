@@ -21,7 +21,7 @@ const fn entry(name: &'static str, group: &'static str, forms: &'static [(&'stat
 
 /// Every command, grouped in the order a newcomer needs them: learn, write and run, observe,
 /// recover. `--help` output follows this order.
-pub const COMMANDS: &[Command] = &[
+const COMMANDS: &[Command] = &[
     entry("help", "learn", &[("[COMMAND] [--yaml]", "this overview, or one command's forms; also `helix COMMAND --help`")]),
     entry("docs", "learn", &[
         ("[DOC [SECTION]] [--yaml]", "list references or read a section; start with `helix docs language quick-start`"),
@@ -85,7 +85,7 @@ const START: &[&str] = &[
     "helix check FILE       static errors with corrections, before `helix run FILE`",
 ];
 
-pub fn names() -> impl Iterator<Item = &'static str> {
+fn names() -> impl Iterator<Item = &'static str> {
     COMMANDS.iter().map(|command| command.name)
 }
 
@@ -123,14 +123,14 @@ pub fn command(args: &[&str]) -> ExitCode {
         rest.push("help");
     }
     match rest.as_slice() {
-        [] if json => super::source::print_report(&json!({
+        [] if json => super::stream::print_report(&json!({
             "usage": "helix COMMAND [ARGS]",
             "start": START,
             "commands": COMMANDS.iter().map(Command::json).collect::<Vec<_>>(),
         })),
         [] => println!("{}", overview()),
         [name] => match find(name) {
-            Some(found) if json => super::source::print_report(&found.json()),
+            Some(found) if json => super::stream::print_report(&found.json()),
             Some(found) => println!("{}", found.usage()),
             None => return unknown(name),
         },

@@ -11,7 +11,7 @@ const MAX_OUTCOME_BYTES: u64 = 32 * 1024 * 1024;
 pub fn command(path: &str, restoring: bool, steps: Option<usize>, effects: Option<&str>) -> ExitCode {
     let result = (|| -> Result<Vm, String> {
         let limit = if restoring { crate::snapshot::MAX_BYTES as u64 } else { MAX_SOURCE_BYTES };
-        let input = super::stream::read_bounded(path, limit)?;
+        let input = crate::tooling::stream::read_bounded(path, limit)?;
         let mut vm = if restoring {
             Vm::restore(&input)?
         } else if path == "-" {
@@ -65,7 +65,7 @@ fn error(message: &str) -> ExitCode {
 /// Record an independently observed outcome; no effect is performed here.
 pub fn reconcile(path: &str, outcome_path: &str) -> ExitCode {
     let result = (|| -> Result<(), String> {
-        let text = super::stream::read_bounded(outcome_path, MAX_OUTCOME_BYTES)?;
+        let text = crate::tooling::stream::read_bounded(outcome_path, MAX_OUTCOME_BYTES)?;
         let graph = crate::model::Graph::parse_data(&text).map_err(|e| e.message)?;
         let data = graph
             .data(0)
@@ -108,7 +108,7 @@ pub fn reconcile(path: &str, outcome_path: &str) -> ExitCode {
     })();
     match result {
         Ok(()) => {
-            super::source::print_report(&serde_json::json!({"status":"reconciled"}));
+            crate::tooling::stream::print_report(&serde_json::json!({"status":"reconciled"}));
             ExitCode::SUCCESS
         }
         Err(e) => error(&e),

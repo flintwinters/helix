@@ -7,7 +7,8 @@ use crate::model::{Graph, ROOT};
 
 use crate::builtins::fault::Fault;
 
-pub(super) fn parse(text: &str) -> Result<Value, Fault> {
+/// `yaml_parse`: strict YAML text to ordinary data through the program reader.
+pub(crate) fn parse(text: &str) -> Result<Value, Fault> {
     let graph = Graph::parse_data(source(text)?).map_err(|error| {
         Fault::at(
             0,

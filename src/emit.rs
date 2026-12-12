@@ -484,3 +484,18 @@ fn excerpt_into(value: &crate::value::Value, limit: usize, out: &mut String) {
         leaf => out.push_str(&leaf.plain_yaml().map_or_else(String::new, |yaml| scalar(&yaml, false))),
     }
 }
+
+/// The largest record document tooling reads from a stream. Producers of records, such as
+/// source reflection, bound their own output beneath it.
+pub(crate) const MAX_RECORD_BYTES: u64 = 16_000_000;
+
+/// A YAML document as a JSON value, for building and inspecting records.
+pub(crate) fn to_json(yaml: &Yaml) -> serde_json::Value {
+    serde_json::from_str(&json_document(yaml).unwrap()).unwrap()
+}
+/// A JSON value as YAML, the inverse of `to_json` for ordinary data.
+pub(crate) fn from_json(value: &serde_json::Value) -> Yaml {
+    yaml_rust2::YamlLoader::load_from_str(&value.to_string())
+        .unwrap()
+        .remove(0)
+}

@@ -10,8 +10,8 @@ use crate::graph::syntax::{Syntax};
 use crate::model::{Graph, ROOT};
 use crate::value::nearest;
 use crate::model::NodeId;
-use crate::library;
-use super::find::Ty;
+use crate::link::library;
+use crate::builtins::typing::Written as Ty;
 
 /// Values longer than this are cut in an index line; signatures are never cut.
 const SHOWN: usize = 90;
@@ -100,7 +100,7 @@ fn list(json: bool) -> ExitCode {
     let modules = modules();
     if json {
         let rows: Vec<_> = modules.iter().map(|m| json!({"module": format!("std:{}", m.name), "summary": summary(&m.doc)})).collect();
-        super::source::print_report(&J::Array(rows));
+        crate::tooling::stream::print_report(&J::Array(rows));
         return ExitCode::SUCCESS;
     }
     let width = modules.iter().map(|m| m.name.len()).max().unwrap_or(0) + 4;
@@ -114,7 +114,7 @@ fn list(json: bool) -> ExitCode {
 fn index(module: &Module, json: bool) -> ExitCode {
     if json {
         let exports: Vec<_> = module.exports.iter().map(|e| json!({"name": e.name, "signature": e.signature, "summary": summary(&e.doc)})).collect();
-        super::source::print_report(&json!({"module": format!("std:{}", module.name), "doc": module.doc, "exports": exports}));
+        crate::tooling::stream::print_report(&json!({"module": format!("std:{}", module.name), "doc": module.doc, "exports": exports}));
         return ExitCode::SUCCESS;
     }
     println!("std:{}", module.name);
@@ -142,7 +142,7 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
     if json {
         let mut report = json!({"module": format!("std:{}", module.name), "name": export.name, "signature": export.signature, "doc": export.doc, "import": import, "call_template": call, "source": &*export.source});
         if let Some(example) = example { report["example"] = json!(example); }
-        super::source::print_report(&report);
+        crate::tooling::stream::print_report(&report);
         return ExitCode::SUCCESS;
     }
     println!("{}    # std:{}", export.signature, module.name);
@@ -191,7 +191,7 @@ fn summary(doc: &[&str]) -> String {
 /// formatted, so a root map's keys each begin a column-zero line: a key's text starts at the
 /// comment block directly above it and ends where the next key's text starts. Exports assembled
 /// by a root `let` show the canonical source of their definitions instead.
-pub(crate) fn parse(name: &str, text: &'static str) -> Module {
+fn parse(name: &str, text: &'static str) -> Module {
     let mut lines = Vec::new();
     let mut offset = 0;
     for line in text.split_inclusive('\n') {

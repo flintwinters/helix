@@ -1,6 +1,8 @@
 //! Pure host calls and function annotations share predicate-aware checking.
 //! All callback work returns to the same explicit request engine.
-use crate::builtins::{self, Ask, Fault};
+use crate::builtins::{self, Evaluation};
+use crate::builtins::typing::{Ask, Pred};
+use crate::builtins::fault::{Fault};
 use crate::graph::Effects;
 use crate::model::{
     Atomic, CallOrigin, Evaluator, Function, Hash, HelixError, NodeId, Operation, Request, Scope, Segment, Value,
@@ -94,7 +96,7 @@ impl Evaluator {
                 "a refinement check takes exactly 1 parameter",
             ));
         }
-        self.finish(builtins::refine(base, check).map_err(|f| self.from_fault(site, args, f))?);
+        self.finish(builtins::typing::refine(base, check).map_err(|f| self.from_fault(site, args, f))?);
         Ok(())
     }
     pub(super) fn predicate_end(&mut self, mut operation: Atomic, predicate: bool) {
@@ -139,7 +141,7 @@ impl Evaluator {
         }
         let result = found.pop().expect("a result slot");
         let pure = pure && self.graph().effects(function.node, &|node| self.program.modules.root_of(node)) == Effects::None;
-        self.finish(builtins::function_type(found, result, pure));
+        self.finish(builtins::typing::function_type(found, result, pure));
         Ok(())
     }
     pub(super) fn parameters_next(
@@ -295,7 +297,7 @@ impl Evaluator {
                         policy = Some((builtins::policy_module(name).expect("registered policy"), call));
                         Ok(Value::Null)
                     } else {
-                        builtins::apply(name, args, &mut pred)
+                        apply_builtin(name, args, &mut pred)
                     }
                 })
                 .map_err(|mut f| {
@@ -309,11 +311,11 @@ impl Evaluator {
                         && let Some(node) = nodes.get_mut(1) { *node = self.declaration_node(*node); }
                     self.from_fault(operation.site, &nodes, f)
                 }),
-            Operation::Violations(value, ty) => builtins::violations(value, ty, &mut pred)
+            Operation::Violations(value, ty) => builtins::typing::violations(value, ty, &mut pred)
                 .map_err(|why| self.err(operation.site, "type", why))
                 .and_then(|found| {
                     let broken = found.iter().any(|v| v.rule() == "predicate_error" || v.is_declaration());
-                    let values = found.iter().map(builtins::Violation::to_value).collect::<Vec<_>>();
+                    let values = found.iter().map(builtins::typing::Violation::to_value).collect::<Vec<_>>();
                     if broken { Err(self.violation_error(operation.site, "the predicate", values)) }
                     else { Ok(Value::Array(values.into())) }
                 }),
@@ -377,4 +379,19 @@ fn argument_violation(name: &str, origin: &CallOrigin, index: usize, violation: 
         h.extend(fields)
     }
     Value::Hash(h)
+}
+
+/// Apply a strict builtin. The reader family parses with the program reader of the graph layer,
+/// which builtins cannot reach; every other family is `builtins::apply`.
+pub(super) fn apply_builtin(name: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault> {
+    if !matches!(builtins::descriptor(name).expect("registered builtin").evaluation, Evaluation::Reader) {
+        return builtins::apply(name, args, pred);
+    }
+    let Value::String(text) = &args[0] else { return Err(Fault::expected(0, "string", &args[0])) };
+    match name {
+        "yaml_parse" => crate::graph::data::parse(text),
+        "source_parse" => crate::graph::reflect::parse(text)
+            .map_err(|e| Fault { hint: None, kind: e.kind, message: e.message, arg: Some(0), data: None, cause: None }),
+        _ => unreachable!("reader actor"),
+    }
 }

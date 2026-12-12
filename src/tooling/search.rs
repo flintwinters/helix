@@ -1,5 +1,6 @@
 //! Streaming filesystem observations. Search policy is ordinary embedded Helix.
-use super::source::reflect;
+mod probe;
+use crate::graph::reflect::reflect;
 use crate::model::{Graph, Modules};
 use serde_json::{Value as J, json};
 use std::{
@@ -37,11 +38,11 @@ struct Index<W: Write> {
 }
 impl<W: Write> Index<W> {
     fn emit(&mut self, mut record: J) -> io::Result<()> {
-        if let Err(crate::value::HostDataError { message, .. }) = crate::value::from_host_yaml(&super::source::yaml(&record)) {
+        if let Err(crate::value::HostDataError { message, .. }) = crate::value::from_host_yaml(&crate::emit::from_json(&record)) {
             self.complete = false;
             record = json!({"version":1,"kind":"diagnostic","source":record["source"],"reference":record["reference"],"location":record["location"],"error":{"kind":"limit","message":message},"message":"index evidence exceeds ordinary-data bounds"});
         }
-        super::stream::write_record(&mut self.out, &super::source::yaml(&record))
+        super::stream::write_record(&mut self.out, &crate::emit::from_json(&record))
     }
     fn diagnostic(&mut self, source: &str, message: String) -> io::Result<()> {
         self.complete = false;
@@ -50,7 +51,7 @@ impl<W: Write> Index<W> {
     fn parse_error(&mut self, source: &str, error: crate::model::HelixError) -> io::Result<()> {
         self.complete = false;
         let source = error.file.as_deref().unwrap_or(source);
-        self.emit(json!({"version":1,"kind":"diagnostic","source":source,"reference":{"source":source,"path":[]},"location":{"line":error.span.line,"column":error.span.col},"message":error.message,"error":super::source::json(&error.to_value().plain_yaml().unwrap())}))
+        self.emit(json!({"version":1,"kind":"diagnostic","source":source,"reference":{"source":source,"path":[]},"location":{"line":error.span.line,"column":error.span.col},"message":error.message,"error":crate::emit::to_json(&error.to_value().plain_yaml().unwrap())}))
     }
     fn source(&mut self, source: &str, text: &str, file: Option<&Path>) -> io::Result<()> {
         let mut graph = match Graph::parse(text) {
@@ -214,7 +215,7 @@ pub fn command(args: &[String]) -> ExitCode {
 }
 fn run(args: &[String]) -> Result<bool, (u8, String)> {
     if args.first().is_some_and(|s| s == "probe") {
-        return super::probe::run(&args[1..]);
+        return probe::run(&args[1..]);
     }
     if args.first().is_some_and(|s| s == "parse") {
         if args.len() != 2 {

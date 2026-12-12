@@ -1,5 +1,9 @@
 //! Retained closures, machine versions and evaluator continuations.
-use super::*;
+use crate::model::*;
+use serde_json::Value as J;
+
+use std::sync::Arc;
+use super::codec::{array, field, keys, Decoder, Encoder, Object, Wire, R};
 
 impl Wire for Arc<Function> {
     fn put(&self, e: &mut Encoder) -> R<J> {

@@ -1,26 +1,18 @@
 //! `helix find`: ranked lookup over builtins and the standard library, with structural filters on
 //! written parameter and result types. Types are compared as written (`list_of(string)`), never
 //! evaluated; what the source leaves unannotated stays explicitly unseen by type filters.
-use std::{fmt, process::ExitCode};
+use std::process::ExitCode;
 
 use serde_json::{Value as J, json};
 
 use super::catalog::{self, Shape};
+use crate::builtins::typing::Written as Ty;
 use crate::{
     builtins,
     graph::syntax::Syntax,
     model::{Graph, NodeId},
 };
 
-/// A type annotation as written: a name, an application such as `list_of(string)`, other source
-/// text, or the query wildcard `_`.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) enum Ty {
-    Any,
-    Name(String),
-    App(String, Vec<Ty>),
-    Source(String),
-}
 
 impl Ty {
     pub(crate) fn from_graph(graph: &Graph, id: NodeId) -> Ty {
@@ -31,48 +23,6 @@ impl Ty {
                 _ => Ty::Source(crate::emit::flow(graph, id)),
             },
             _ => Ty::Source(crate::emit::flow(graph, id)),
-        }
-    }
-
-    /// `list_of(string)`, `string` or `_`; arguments are separated by commas.
-    pub(crate) fn parse(text: &str) -> Result<Ty, String> {
-        let chars: Vec<char> = text.chars().collect();
-        let mut at = 0;
-        let ty = Self::parse_at(&chars, &mut at)?;
-        match chars.get(at..).filter(|rest| !rest.is_empty()) {
-            None => Ok(ty),
-            Some(rest) => Err(format!("unexpected `{}` after the type", rest.iter().collect::<String>())),
-        }
-    }
-
-    fn parse_at(chars: &[char], at: &mut usize) -> Result<Ty, String> {
-        let skip = |at: &mut usize| while chars.get(*at).is_some_and(|c| c.is_whitespace()) { *at += 1 };
-        skip(at);
-        let start = *at;
-        while chars.get(*at).is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '.' | ':')) {
-            *at += 1;
-        }
-        let name: String = chars[start..*at].iter().collect();
-        if name.is_empty() {
-            return Err("expected a type name".into());
-        }
-        skip(at);
-        if chars.get(*at) != Some(&'(') {
-            return Ok(if name == "_" { Ty::Any } else { Ty::Name(name) });
-        }
-        *at += 1;
-        let mut args = Vec::new();
-        loop {
-            args.push(Self::parse_at(chars, at)?);
-            skip(at);
-            match chars.get(*at) {
-                Some(',') => *at += 1,
-                Some(')') => {
-                    *at += 1;
-                    return Ok(Ty::App(name, args));
-                }
-                _ => return Err(format!("`{name}(` is not closed; separate arguments with `,` and end with `)`")),
-            }
         }
     }
 
@@ -106,21 +56,6 @@ impl Ty {
     }
 }
 
-impl fmt::Display for Ty {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            Ty::Any => f.write_str("_"),
-            Ty::Name(name) | Ty::Source(name) => f.write_str(name),
-            Ty::App(head, args) => {
-                write!(f, "{head}(")?;
-                for (i, arg) in args.iter().enumerate() {
-                    write!(f, "{}{arg}", if i == 0 { "" } else { ", " })?;
-                }
-                f.write_str(")")
-            }
-        }
-    }
-}
 
 impl Shape {
     /// `name(param: type, ...) -> result` with types in their short written form.
@@ -367,7 +302,7 @@ pub fn command(args: &[&str]) -> ExitCode {
     if query.json {
         let rows: Vec<_> = hits.iter().map(|(score, entry)| row(*score, entry)).collect();
         let suggestions: Vec<_> = partial.iter().map(|(score, entry)| row(*score, entry)).collect();
-        super::source::print_report(&json!({"query": args, "total": total, "shown": rows.len(), "unseen_by_types": unseen, "results": rows, "suggestions": suggestions}));
+        crate::tooling::stream::print_report(&json!({"query": args, "total": total, "shown": rows.len(), "unseen_by_types": unseen, "results": rows, "suggestions": suggestions}));
         return ExitCode::SUCCESS;
     }
     if query.compact || query.signatures_only {

@@ -1,7 +1,7 @@
 //! Outbound `http` requests: validated method, headers and body rendered as a curl config on stdin.
 //! Header and body bytes never reach argv, where other local users could read them.
 use yaml_rust2::Yaml;
-use super::{Failure, fault, text, LIMIT};
+use crate::vm::effects::failure::{fault, oversized, text, Failure, LIMIT};
 
 const METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 /// Headers that would change framing, routing or the granted origin rather than describe the request.
@@ -53,7 +53,7 @@ pub(super) fn parse(payload: &Yaml) -> Result<Request<'_>, Failure> {
     match &payload["body"] {
         Yaml::BadValue | Yaml::Null => {}
         Yaml::String(_) if method == "GET" => return Err(fault("type", "http GET cannot carry a body; set method to POST, PUT, PATCH or DELETE")),
-        Yaml::String(body) if body.len() > LIMIT => return Err(super::oversized("http request body")),
+        Yaml::String(body) if body.len() > LIMIT => return Err(oversized("http request body")),
         Yaml::String(body) if body.contains('\0') => return Err(fault("type", "http body cannot contain NUL")),
         // data-raw never treats a leading '@' as a file to upload.
         Yaml::String(body) => config.push_str(&format!("data-raw = \"{}\"\n", escape(body))),
@@ -76,4 +76,11 @@ fn escape(value: &str) -> String {
         }
     }
     out
+}
+
+pub(super) fn origin(url: &str) -> Result<&str, Failure> {
+    let rest = url.strip_prefix("http://").or_else(|| url.strip_prefix("https://")).ok_or_else(|| fault("type", "HTTP URL must use http or https"))?;
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if authority.is_empty() || authority.contains(['@', '\\']) || url.chars().any(char::is_whitespace) { return Err(fault("type", "invalid HTTP authority")); }
+    Ok(&url[..url.len() - rest.len() + authority.len()])
 }

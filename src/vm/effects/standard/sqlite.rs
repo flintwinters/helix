@@ -2,7 +2,7 @@
 use std::{path::Path, sync::{Arc, atomic::{AtomicBool, Ordering}}};
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, hooks::{AuthAction, Authorization}, types::{Value as Sql, ValueRef}};
 use yaml_rust2::Yaml;
-use super::failure::{Failure, fault, io_fault};
+use crate::vm::effects::failure::{fault, io_fault, oversized, Failure, LIMIT};
 
 pub(super) struct Statement<'a> { pub sql: &'a str, pub params: Vec<Sql> }
 
@@ -97,7 +97,7 @@ impl Statement<'_> {
                 *size += match &cell { Yaml::String(text) => text.len(), _ => 8 };
                 cells.push(cell);
             }
-            if *size > super::LIMIT { return Err(super::oversized("sqlite result")); }
+            if *size > LIMIT { return Err(oversized("sqlite result")); }
             rows.push(Yaml::Array(cells));
         }
         drop(cursor);

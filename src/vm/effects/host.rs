@@ -1,7 +1,7 @@
 //! Caller-owned grants, ceilings and shared file authorization, separate from dispatch.
 use std::{collections::{BTreeMap,BTreeSet}, path::{Path,PathBuf}, sync::{Arc,atomic::AtomicBool}};
 use yaml_rust2::Yaml;
-use super::{command::{self,CommandPolicy,ProgressCallback}, ssh::SshTarget, failure::{Reply,Failure,fault,io_fault}};
+use super::{command::{self,CommandPolicy,ProgressCallback}, failure::{Reply,Failure,fault,io_fault}};
 
 #[derive(Clone, Debug)]
 pub struct ServerPolicy {
@@ -53,8 +53,8 @@ impl EffectLibrary {
 /// that refuses every operation until libraries are registered.
 #[derive(Clone)]
 pub struct Libraries(Vec<EffectLibrary>);
-impl Default for Libraries {
-    fn default() -> Self { Self(super::standard::all()) }
+impl From<Vec<EffectLibrary>> for Libraries {
+    fn from(libraries: Vec<EffectLibrary>) -> Self { Self(libraries) }
 }
 impl Libraries {
     pub fn none() -> Self { Self(Vec::new()) }
@@ -160,4 +160,80 @@ pub(super) fn authorized(path: &str, roots: &[PathBuf], write: bool) -> Result<P
     require(roots.iter().any(|root| root.canonicalize().is_ok_and(|root| resolved.starts_with(root))),
         &format!("file path `{}`", resolved.display()), &format!("`{flag} ROOT` for a directory containing it"))?;
     Ok(resolved)
+}
+
+/// One caller-authorized remote target, addressed from source only by its alias.
+#[derive(Clone, Debug, Default, Hash)]
+pub struct SshTarget {
+    pub host: String,
+    pub user: Option<String>,
+    pub port: Option<u16>,
+    /// Mandatory: host keys are never accepted on first use.
+    pub known_hosts: PathBuf,
+    pub identity: Option<PathBuf>,
+    pub jump: Option<String>,
+    /// Execution identities a request may escalate to with non-interactive sudo.
+    pub become_users: BTreeSet<String>,
+}
+
+fn plain_name(name: &str) -> bool {
+    !name.is_empty() && !name.starts_with('-') && name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+}
+
+impl SshTarget {
+    /// Parse `ALIAS,host=H,known_hosts=FILE[,user=U][,port=N][,identity=FILE][,jump=[U@]H[:P]][,become=U]...`.
+    pub fn parse(grant: &str) -> Result<(String, SshTarget), String> {
+        let mut parts = grant.split(',');
+        let alias = parts.next().unwrap_or("");
+        if !plain_name(alias) { return Err("SSH alias must be nonempty letters, digits, `-`, `_` or `.`".into()); }
+        let mut target = SshTarget::default();
+        let mut known_hosts = None;
+        for part in parts {
+            let (key, value) = part.split_once('=').ok_or_else(|| format!("SSH grant field `{part}` must be key=value"))?;
+            if value.is_empty() { return Err(format!("SSH grant field `{key}` is empty")); }
+            match key {
+                "host" => target.host = value.into(),
+                "user" => target.user = Some(value.into()),
+                "port" => target.port = Some(value.parse().ok().filter(|port| *port > 0).ok_or("SSH port must be 1..65535")?),
+                "known_hosts" => known_hosts = Some(PathBuf::from(value)),
+                "identity" => target.identity = Some(value.into()),
+                "jump" => target.jump = Some(value.into()),
+                "become" => { target.become_users.insert(value.into()); }
+                _ => return Err(format!("unknown SSH grant field `{key}`")),
+            }
+        }
+        target.known_hosts = known_hosts.ok_or("SSH grant requires known_hosts=FILE; host keys are never trusted on first use")?;
+        if target.host.is_empty() { return Err("SSH grant requires host=HOST".into()); }
+        for (name, value) in [("host", Some(&target.host)), ("user", target.user.as_ref()), ("jump", target.jump.as_ref())] {
+            let Some(value) = value else { continue };
+            if value.starts_with('-') || value.chars().any(|c| c.is_whitespace() || c.is_control()) {
+                return Err(format!("SSH {name} contains option-like or whitespace characters"));
+            }
+        }
+        // OpenSSH expands `%` tokens in both paths (and in the jump ProxyCommand) and splits
+        // UserKnownHostsFile on whitespace, so such paths would name other files than granted.
+        for (name, path) in [("known_hosts", Some(&target.known_hosts)), ("identity", target.identity.as_ref())] {
+            let Some(path) = path else { continue };
+            let path = path.to_str().ok_or_else(|| format!("SSH {name} path must be UTF-8"))?;
+            if path.chars().any(|c| c == '%' || c == '"' || c.is_whitespace() || c.is_control()) {
+                return Err(format!("SSH {name} path `{path}` contains `%`, a quote or whitespace, which OpenSSH would reinterpret; use a path without them"));
+            }
+        }
+        if let Some(jump) = &target.jump {
+            let (user, host, port) = split_jump(jump);
+            if host.is_empty() || user.is_some_and(str::is_empty) || port.is_some_and(|port| port.parse::<u16>().map_or(true, |port| port == 0)) {
+                return Err("SSH jump must be [USER@]HOST[:PORT]".into());
+            }
+        }
+        if !target.become_users.iter().all(|user| plain_name(user)) {
+            return Err("SSH become user must be a plain account name".into());
+        }
+        Ok((alias.into(), target))
+    }
+}
+
+/// `[USER@]HOST[:PORT]`, validated when the grant is parsed.
+pub(super) fn split_jump(spec: &str) -> (Option<&str>, &str, Option<&str>) {
+    let (user, rest) = match spec.rsplit_once('@') { Some((user, rest)) => (Some(user), rest), None => (None, spec) };
+    match rest.rsplit_once(':') { Some((host, port)) => (user, host, Some(port)), None => (user, rest, None) }
 }

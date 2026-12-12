@@ -88,7 +88,7 @@ impl Evaluator {
                     height = height.max(self.pure(item, done, units)?);
                     operands.push(done.last()?.value.clone());
                 }
-                let mut never = |_: builtins::Ask| Err("pending answer".to_string());
+                let mut never = |_: builtins::typing::Ask| Err("pending answer".to_string());
                 (builtins::apply(descriptor.name, &operands, &mut never).ok()?, 1, height + 1, true)
             }
             _ => return None,

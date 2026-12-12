@@ -7,7 +7,13 @@ use std::{
 };
 use yaml_rust2::Yaml;
 
-pub(crate) const MAX_INPUT_BYTES: u64 = 16_000_000;
+use crate::emit::MAX_RECORD_BYTES as MAX_INPUT_BYTES;
+
+/// Print a JSON report as a YAML document.
+pub(super) fn print_report(value: &serde_json::Value) {
+    print!("{}", crate::yaml_document(&crate::emit::from_json(value)));
+}
+
 pub(crate) fn data(text: &str) -> Result<Yaml, String> {
     let graph = crate::model::Graph::parse_data(text).map_err(|e| e.message)?;
     Ok(graph.data(0).plain_yaml().unwrap())

@@ -69,7 +69,7 @@ fn map(fields: Vec<(&str, Yaml)>) -> Yaml {
     Yaml::Hash(fields.into_iter().map(|(k, v)| (s(k), v)).collect())
 }
 
-pub(crate) fn report(vm: &Vm, programs: &[Arc<Program>]) -> Yaml {
+fn report(vm: &Vm, programs: &[Arc<Program>]) -> Yaml {
     let permitted = vm.permitted_effects();
     let mut reachable: BTreeMap<Option<String>, Vec<String>> = BTreeMap::new();
     let mut refused: BTreeMap<String, usize> = BTreeMap::new();
@@ -136,7 +136,7 @@ pub(crate) fn promise(operations: &str) -> Yaml {
 pub fn command(path: &str) -> ExitCode {
     use crate::vm::effects::durable::{Checkpoint, MAX_BYTES};
     // Journals are JSON naming their format; anything else is read as a snapshot.
-    let result = super::stream::read_bounded(path, MAX_BYTES.max(crate::snapshot::MAX_BYTES as u64))
+    let result = crate::tooling::stream::read_bounded(path, MAX_BYTES.max(crate::snapshot::MAX_BYTES as u64))
         .and_then(|text| match serde_json::from_str::<serde_json::Value>(&text) {
             Ok(doc) if doc["format"] == "helix-effects" => Checkpoint::parse(&text).map(|(tree, ..)| tree),
             _ => crate::snapshot::parse(&text),

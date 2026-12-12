@@ -4,7 +4,6 @@ mod builtins;
 mod emit;
 mod eval;
 mod graph;
-mod library;
 mod link;
 mod vm;
 mod value;
@@ -12,8 +11,7 @@ mod model;
 mod inspect;
 mod snapshot;
 
-pub use library::names as std_modules;
-pub use library::source as std_source;
+pub use link::library::{names as std_modules, source as std_source};
 pub use vm::{EffectRequest, Status, Vm};
 pub use emit::{document as yaml_document, json_document};
 

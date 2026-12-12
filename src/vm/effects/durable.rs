@@ -169,7 +169,7 @@ impl Checkpoint {
             }
             if expected.operation == "random"
                 && let Some(seed) = checkpoint.random_seed.as_mut() {
-                    let next = super::next_random(seed);
+                    let next = super::standard::next_random(seed);
                     if observed != &Yaml::Integer(next as i64) {
                         return Err(
                             "observed random outcome disagrees with saved deterministic state"

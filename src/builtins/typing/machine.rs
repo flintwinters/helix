@@ -2,7 +2,7 @@
 use crate::value::Value;
 use super::shape::concrete_values;
 use crate::builtins::fault::Fault;
-use crate::model::PolicyCall;
+use super::policy::PolicyCall;
 
 pub(super) fn prepare(actor: &str, args: &[Value]) -> Result<PolicyCall, Fault> {
     let wanted = concrete_values(&args[0], 0)?;

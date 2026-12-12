@@ -240,3 +240,20 @@ fn caller_server_policy_is_validated_before_transport_or_progress() {
     assert_eq!(vm.state()["error"]["kind"].as_str(), Some("resource"));
     assert!(!called.load(Ordering::Relaxed));
 }
+
+/// HOST.md: host effects are supplied by registered `EffectLibrary` values,
+/// so an embedder's library answers its operations like a standard one.
+#[test]
+fn embedder_registered_library_answers_its_operations() {
+    let mut host = helix::EffectHost { libraries: helix::Libraries::none(), ..Default::default() };
+    host.libraries.register(helix::EffectLibrary::new("greeting", &["greet"], |_, _, _, payload| {
+        Ok(yaml_rust2::Yaml::String(format!("hello {}", payload.as_str().unwrap_or("?"))))
+    }));
+    let mut vm = Vm::load(r#"{"!call": ["effect", "greet", "world"]}"#);
+    host.run(&mut vm);
+    assert_eq!(vm.status(), Status::Finished);
+    assert_eq!(vm.state()["root"].as_str(), Some("hello world"));
+    let mut refused = Vm::load(r#"{"!call": ["effect", "time", null]}"#);
+    host.run(&mut refused);
+    assert_eq!(refused.status(), Status::Error);
+}

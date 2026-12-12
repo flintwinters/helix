@@ -18,7 +18,7 @@ pub struct Fault {
 }
 
 impl Fault {
-    pub(super) fn at(arg: usize, kind: &'static str, message: String) -> Fault {
+    pub(crate) fn at(arg: usize, kind: &'static str, message: String) -> Fault {
         Fault { kind: kind.into(), message, arg: Some(arg), data: None, cause: None, hint: None }
     }
 
@@ -30,7 +30,7 @@ impl Fault {
         Fault { hint: Some(hint), ..self }
     }
 
-    pub(super) fn expected(arg: usize, wanted: &str, got: &Value) -> Fault {
+    pub(crate) fn expected(arg: usize, wanted: &str, got: &Value) -> Fault {
         Fault::at(arg, "type", format!("expected {wanted}, got {}", described(got)))
     }
 }

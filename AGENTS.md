@@ -33,9 +33,12 @@ scope; the proving ground is a qualified real playbook migration.
   with `./manage.py --help` and suites with `./manage.py test --describe`.
   [tests/README.md](tests/README.md) owns test operation and evidence. Use the
   wrappers for runtime usage logging; Helix `std:test` owns test comparisons.
-- [src/tooling/](src/tooling/) owns static analysis and discovery; reuse the
-  parser and scoping rules, report undecidable results as unknown and keep
-  provenance bounded. Tool reports are agent-first and versioned.
+- [src/graph/reflect.rs](src/graph/reflect.rs) owns source reflection and the
+  static checker beneath the evaluator; [src/tooling/](src/tooling/) owns the
+  source tools and discovery built on them. Reuse the parser and scoping rules,
+  report undecidable results as unknown and keep provenance bounded. Tool
+  reports are agent-first and versioned. The module graph is acyclic
+  (`./manage.py quality lint`): import items from their owning module.
 - Default Cargo features provide HTTP, SQLite and regex drivers; HTTP and SQLite
   also gate their standard modules. `./manage.py build --core` must pass without
   them, and omitted libraries must fail explicitly with rebuild guidance.

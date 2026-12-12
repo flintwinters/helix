@@ -1,9 +1,7 @@
 //! Named, composable machine promises. Names label obligations, never grant authority.
 use crate::{model::string as s, value::Value};
-use super::construct::descriptor;
-use crate::builtins::fault::Fault;
 
-fn validate_name(value: Option<&Value>) -> Result<(), String> {
+pub(super) fn validate_name(value: Option<&Value>) -> Result<(), String> {
     if matches!(value, Some(Value::String(name)) if !name.is_empty()) { Ok(()) }
     else { Err("a promise needs a nonempty name".into()) }
 }
@@ -40,19 +38,6 @@ pub(crate) fn validate(value: &Value) -> Result<(), String> {
         Ok(())
     }
     visit(value, 0, &mut 4096)
-}
-
-pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
-    if actor == "promise" {
-        validate_name(Some(&args[0])).map_err(|why| Fault::at(0, "type", why))?;
-        let result = descriptor("promise", [("name", args[0].clone()), ("requires", args[1].clone())]);
-        validate(&result).map_err(|why| Fault::at(1, "type", why))?;
-        return Ok(result);
-    }
-    let Value::Machine(machine) = &args[0] else { return Err(Fault::expected(0, "a vm", &args[0])); };
-    validate(&args[1]).map_err(|why| Fault::at(1, "type", why))?;
-    machine.with_promise_value(args[1].clone()).map(|machine| Value::Machine(std::sync::Arc::new(machine)))
-        .map_err(|why| Fault::at(0, "promise", why))
 }
 
 /// Composing a promise retains each named parent obligation.
