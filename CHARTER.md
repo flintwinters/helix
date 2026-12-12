@@ -25,8 +25,8 @@ detail belongs in the authoritative documents above.
 **Direction:** follow the north star through first-class types, pure
 resolution and validation, and caller-authorized effects.
 
-**Status:** sections 0–1 and 3–7 are complete. Section 2 is open: restoration
-beyond the joint `PromisedSystem` checkpoint is unestablished. Section 11's
+**Status:** sections 0–1 and 3–7 are complete. Section 2 is open: independent
+restoration beyond the joint `PromisedSystem` checkpoint is unestablished. Section 11's
 qualified workloads are open until Docker nginx is requalified (section 12).
 Type evidence remains bounded (section 8). This does not establish general
 machine application, a real playbook migration, secret-safe arbitrary data, remote fencing, fleet recovery,
@@ -91,9 +91,10 @@ Standing decisions:
   protocol need a workload and evidence. It does not by itself establish
   agreement about already-delivered messages; the joint boundary stays in force.
 
-Not established: external rollback, secret-safe serialization, distributed
-rollback, remote fencing, independently restored remote participants (see
+Not established: external rollback, distributed rollback, independently restored
+remote participants (see
 [beyond the joint restoration boundary](#beyond-the-joint-restoration-boundary--open)).
+Remote fencing, fleet recovery and secret-safe serialization belong to section 11.
 
 ### Machine dependency closure and portability — complete
 
@@ -135,13 +136,14 @@ environment is a separate contract.
 ### Beyond the joint restoration boundary — open
 
 The joint `PromisedSystem` checkpoint is the only established multi-participant
-restoration boundary. Four obligations lie beyond it. They are independent:
-evidence for one establishes none of the others, and none implies external
-rollback or exactly-once execution. Open an obligation only for a concrete
-workload that needs it (section 12); the others stay deferred.
+restoration boundary. Independent remote restoration lies beyond it; it implies
+neither external rollback nor exactly-once execution. Open it only for a concrete
+workload that needs it (section 12). Remote fencing, fleet recovery and
+secret-bearing data are section 11 obligations; evidence here establishes none
+of them.
 
-- [ ] Admission, required before work on any obligation below
-  - [ ] Name the workload, the obligations it needs and those it leaves deferred
+- [ ] Admission, required before work on the obligation below
+  - [ ] Name the workload and the guarantees it needs
   - [ ] State the failure model: crash points, partitions, duplicated, delayed or
     reordered messages, stale controllers and nonparticipating writers.
     Unmodeled failures are outside the contract and documented as such.
@@ -158,25 +160,6 @@ workload that needs it (section 12); the others stay deferred.
     is detected before it communicates
   - [ ] For the workload, independent restoration reaches the state joint
     restoration would, or is refused
-- [ ] Remote fencing beyond one cooperating lock domain (bound today:
-  [target lock](HOST.md#coordinating-one-target-across-journals))
-  - [ ] A caller-authorized coordinator issues leases with monotonic fencing
-    tokens; source, inventory and restored state confer none
-  - [ ] The target, not only the controller, refuses mutations carrying an
-    expired or superseded token
-  - [ ] A partitioned controller stops before its next mutation; in-flight
-    requests stay uncertain and are reconciled explicitly
-  - [ ] Nonparticipating writers are detected by fresh observation and review
-    matching, never assumed absent
-- [ ] Fleet recovery: section 11's fleet orchestration and recovery list. It
-  composes per-host journals and target coordination; a fleet record never
-  replaces them.
-- [ ] Secret-bearing ordinary data — **deferred, low priority; do not work on it
-  without a workload that needs it.** Bound today: opaque caller-granted handles
-  never enter execution (rule in `LANGUAGE.md`); restoration needs fresh grants and
-  canary checks cover the command/SSH channels (`secret_effects`, `ssh_host`).
-  Not established: secret-safe arbitrary data, provenance/plan/drift canaries,
-  secret-manager adapters.
 
 ## 3. Talking to the world — complete
 
@@ -192,7 +175,8 @@ Bounds: files and streams are UTF-8 text; HTTP is bounded requests through insta
 Retained branches need explicit host handling and share no global effect
 deduplication. Caller-owned journals preserve completed effects and require
 explicit reconciliation of uncertain requests; this is not exactly-once external
-execution. Distributed recovery and effectful reversibility are open in section 2.
+execution. Independent restoration is open in section 2; remote fencing and fleet
+recovery are open in section 11.
 
 ## 4–5. Errors and reuse
 
@@ -539,7 +523,18 @@ All are complete except Docker nginx, whose requalification is open (section 12)
   unambiguous targets and authority; health-gated rolling changes; reboot,
   disconnect and reconnect with bounded readiness waits
 - [ ] Stale plans and conflicting controllers beyond one cooperating lock domain
-  (remote fencing, partitions and nonparticipating writers: section 2)
+  (bound today: [target lock](HOST.md#coordinating-one-target-across-journals))
+  - [ ] State the failure model (partitions, delayed or duplicated requests, stale
+    controllers, nonparticipating writers) and qualify on a disposable
+    multi-controller fixture injecting each failure at every dispatch boundary
+  - [ ] A caller-authorized coordinator issues leases with monotonic fencing
+    tokens; source, inventory and restored state confer none
+  - [ ] The target, not only the controller, refuses mutations carrying an
+    expired or superseded token
+  - [ ] A partitioned controller stops before its next mutation; in-flight
+    requests stay uncertain and are reconciled explicitly
+  - [ ] Nonparticipating writers are detected by fresh observation and review
+    matching, never assumed absent
 - [ ] Declare compensations and irreversible operations explicitly; external
   rollback is never implied by immutable VM state
 - [ ] Resume an interrupted multi-host run from one fleet-level record
@@ -562,11 +557,15 @@ All are complete except Docker nginx, whose requalification is open (section 12)
 
 Opaque caller-granted secret files already feed local/SSH command stdin and SSH
 file contents, with captures suppressed before outcomes, snapshots and journals
-persist (`secret_effects`). Ordinary plaintext inputs and later secret-bearing
-observations are outside that boundary.
+persist (`secret_effects`, `ssh_host`). Ordinary plaintext inputs and later
+secret-bearing observations are outside that boundary; opaque handles never enter
+execution (`LANGUAGE.md`) and restoration needs fresh grants.
 
 - [ ] Inventory data stays separate from authority: credentials, escalation and
   provider capabilities remain caller grants
+- [ ] Secret-bearing ordinary data — **deferred, low priority; do not work on it
+  without a workload that needs it.** Not established: secret-safe arbitrary data,
+  provenance/plan/drift canaries, secret-manager adapters.
 - [ ] Discoverable resolve/observe/plan/apply/verify commands with target
   selection, per-host/per-resource reports as text and versioned data, documented
   exit statuses for CI, and a supported install/upgrade path with
