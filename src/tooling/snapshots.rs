@@ -66,7 +66,7 @@ fn error(message: &str) -> ExitCode {
 pub fn reconcile(path: &str, outcome_path: &str) -> ExitCode {
     let result = (|| -> Result<(), String> {
         let text = super::stream::read_bounded(outcome_path, MAX_OUTCOME_BYTES)?;
-        let graph = crate::graph::Graph::parse_data(&text).map_err(|e| e.message)?;
+        let graph = crate::model::Graph::parse_data(&text).map_err(|e| e.message)?;
         let data = graph
             .data(0)
             .plain_yaml()

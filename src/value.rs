@@ -2,6 +2,8 @@
 
 use crate::model::{Evaluator, Function, HelixError, Scope, Vm};
 pub(crate) use crate::model::{Hash, Value};
+mod suggest;
+pub(crate) use suggest::{members_of, missing_key, missing_member, nearest, not_callable};
 use crate::model::{List, MapKey};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -127,12 +129,12 @@ impl Value {
     fn measured(&self, depth: usize) -> crate::model::Measure {
         use crate::model::Measure;
         let one = Measure { units: 1, nodes: 1, height: 0, opaque: false };
-        if depth > crate::graph::MAX_NESTING {
+        if depth > crate::model::MAX_NESTING {
             return Measure { height: usize::MAX / 2, ..one };
         }
         match self {
             Self::String(text) => Measure { units: 1 + text.len(), ..one },
-            Self::Array(list) => *list.1.0.get_or_init(|| {
+            Self::Array(list) => list.1.get_or_init(|| {
                 let mut total = one;
                 for item in list.0.iter() {
                     let m = item.measured(depth + 1);
@@ -143,7 +145,7 @@ impl Value {
                 }
                 total
             }),
-            Self::Hash(hash) => *hash.1.0.get_or_init(|| {
+            Self::Hash(hash) => hash.1.get_or_init(|| {
                 let mut total = one;
                 for (key, item) in hash.0.iter() {
                     let m = item.measured(depth + 1);

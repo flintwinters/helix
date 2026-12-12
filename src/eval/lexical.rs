@@ -1,9 +1,10 @@
 //! Parameter declarations and lexical environments, including free-binding discovery.
-use crate::graph::ROOT;
+use crate::model::ROOT;
 use crate::model::{
     Binding, Evaluator, Function, HelixError, NodeId, Request, Scope, Value, string as s,
 };
-use crate::graph::{Site, Syntax};
+use crate::graph::{Site};
+use crate::graph::syntax::{Syntax};
 use std::collections::HashSet;
 
 /// A lexical binding plus members that require its computed value.
@@ -187,7 +188,7 @@ impl Evaluator {
         let mut end = head.len();
         for (index, part) in parts.iter().enumerate() {
             let missing = |found: &dyn Fn() -> Result<Vec<String>, &'static str>| {
-                Err(explain.then(|| crate::graph::missing_member(&name[..end], found(), part)))
+                Err(explain.then(|| crate::value::missing_member(&name[..end], found(), part)))
             };
             binding = match binding {
                 Binding::Node(node) => {
@@ -206,9 +207,9 @@ impl Evaluator {
                 Binding::Value(value) => match &value {
                     Value::Hash(map) => match map.get(&s(part)) {
                         Some(member) => Binding::Value(member.clone()),
-                        None => return missing(&|| crate::graph::members_of(&value)),
+                        None => return missing(&|| crate::value::members_of(&value)),
                     },
-                    other => return missing(&|| crate::graph::members_of(other)),
+                    other => return missing(&|| crate::value::members_of(other)),
                 },
             };
             end += 1 + part.len();

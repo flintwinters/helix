@@ -1,5 +1,5 @@
 //! Explicit execution requests and continuations. No transition invokes another interpreter.
-use crate::graph::{Graph, NodeId, ROOT};
+use crate::model::{Graph, NodeId, ROOT};
 use crate::link;
 use crate::model::{CallOrigin, HelixError, Segment, string as s};
 use crate::value::{Hash, Value};
@@ -218,8 +218,8 @@ impl Evaluator {
                     return Err(self.err(
                         items[0],
                         "type",
-                        format!("{subject} must resolve to a function, got {}", crate::builtins::type_name(&value)),
-                    ).with_hint(crate::graph::not_callable(written, &value)));
+                        format!("{subject} must resolve to a function, got {}", crate::model::type_name(&value)),
+                    ).with_hint(crate::value::not_callable(written, &value)));
                 }
             }
             Request::Project { site, name, members, actor } => {
@@ -233,7 +233,7 @@ impl Evaluator {
                         // Members are the trailing parts of `name`; the written prefix precedes them.
                         let written = &name[..name.len() - members[index..].iter().map(|m| m.len() + 1).sum::<usize>()];
                         self.err(site, "unbound", format!("unbound {} `{name}`", if actor { "actor" } else { "symbol" }))
-                            .with_hint(Some(crate::graph::missing_member(written, crate::graph::members_of(&value), member)))
+                            .with_hint(Some(crate::value::missing_member(written, crate::value::members_of(&value), member)))
                     })?;
                 }
                 self.charge_value(site, &value)?;
@@ -492,18 +492,18 @@ impl Evaluator {
     }
     fn charge_value(&mut self, id: NodeId, value: &Value) -> Result<(), HelixError> {
         let crate::model::Measure { units, nodes, height, .. } = value.measure();
-        if height > crate::graph::MAX_NESTING {
+        if height > crate::model::MAX_NESTING {
             return Err(self.err(
                 id,
                 "depth",
-                format!("value nested deeper than {} containers", crate::graph::MAX_NESTING),
+                format!("value nested deeper than {} containers", crate::model::MAX_NESTING),
             ));
         }
-        if nodes > crate::graph::MAX_NODES {
+        if nodes > crate::model::MAX_NODES {
             return Err(self.err(
                 id,
                 "limit",
-                format!("value exceeds {} nodes", crate::graph::MAX_NODES),
+                format!("value exceeds {} nodes", crate::model::MAX_NODES),
             ));
         }
         if units > self.limits.max_value_size {

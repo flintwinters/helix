@@ -1,7 +1,7 @@
 //! Non-executing source tools. These passes never construct an evaluator. Plain checking links
 //! imports through the same linker execution uses, which reads module files but runs nothing.
 use super::body;
-use crate::graph::{Graph, Kind, ROOT};
+use crate::model::{Graph, Kind, ROOT};
 use crate::model::Modules;
 use std::path::Path;
 use yaml_rust2::Yaml;
@@ -46,7 +46,7 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
     let mut pending = vec![ROOT];
     while let Some(id) = pending.pop() {
         match graph.syntax(id) {
-            crate::graph::Syntax::Call(items) => {
+            crate::graph::syntax::Syntax::Call(items) => {
                 let actor = graph.form(id);
                 if let Some(name) = actor
                     && crate::builtins::arity(name).is_none() && graph.lexical_base(id, name).is_none() {
@@ -75,17 +75,17 @@ fn analyze(source: &str, link: Option<Option<&Path>>) -> (Vec<Yaml>, Vec<Yaml>) 
                     pending.extend(items.iter().rev().copied());
                 }
             }
-            crate::graph::Syntax::Mapping(entries) => {
+            crate::graph::syntax::Syntax::Mapping(entries) => {
                 pending.extend(entries.iter().rev().map(|(_, id)| *id))
             }
-            crate::graph::Syntax::Sequence(items) => pending.extend(items.iter().rev()),
-            crate::graph::Syntax::Reference(name)
+            crate::graph::syntax::Syntax::Sequence(items) => pending.extend(items.iter().rev()),
+            crate::graph::syntax::Syntax::Reference(name)
                 if !crate::builtins::is_primitive(name) && graph.lexical_base(id, name).is_none() =>
             {
                 errors.push(graph.unbound(id, name, false)
                     .to_value().plain_yaml().unwrap());
             }
-            crate::graph::Syntax::Invalid(message) => errors.push(
+            crate::graph::syntax::Syntax::Invalid(message) => errors.push(
                 graph
                     .error(id, "syntax", message.into())
                     .to_value()
@@ -131,7 +131,9 @@ pub fn check(source: &str, file: Option<&Path>, complete: bool) -> (String, bool
 /// it does not establish termination, absence of arithmetic faults, or a theorem
 /// about the implementation of the evaluator.
 pub fn strict(source: &str, selected: Option<&str>) -> (String, bool) {
-    use crate::graph::{NodeId, Site, Syntax};
+    use crate::graph::{Site};
+    use crate::graph::syntax::{Syntax};
+    use crate::model::{NodeId};
     use std::collections::HashSet;
     let mut errors = Vec::new();
     let mut unchecked = Vec::new();
@@ -269,8 +271,8 @@ fn literal_warnings(source: &str) -> Vec<Yaml> {
     let mut warnings = Vec::new();
     while let Some((id, literal)) = pending.pop() {
         match graph.syntax(id) {
-            crate::graph::Syntax::Literal(value) if !literal => pending.push((value, true)),
-            crate::graph::Syntax::Call(_) | crate::graph::Syntax::Reference(_) if literal => {
+            crate::graph::syntax::Syntax::Literal(value) if !literal => pending.push((value, true)),
+            crate::graph::syntax::Syntax::Call(_) | crate::graph::syntax::Syntax::Reference(_) if literal => {
                 warnings.push(graph.error(id, "literal-data", "Executable-looking form inside !literal is data and will not execute".into()).to_value().plain_yaml().unwrap());
             }
             _ => match graph.kind(id) {

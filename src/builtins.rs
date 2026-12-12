@@ -22,7 +22,7 @@ pub use typing::{is_primitive, primitives, refine, violations, Ask, Violation};
 pub(crate) use typing::{describe, function_type, Field, Ty};
 use typing::Pred;
 use value::equal;
-pub(crate) use value::type_name;
+use crate::model::type_name;
 
 /// Authoritative dependency mapping shared by linking and execution.
 pub(crate) fn policy_module(actor: &str) -> Option<&'static str> {

@@ -3,7 +3,7 @@
 //! must stay quoted, or a serialized state would not round-trip.
 
 use yaml_rust2::Yaml;
-use crate::graph::Form;
+use crate::graph::syntax::Form;
 
 /// The reserved form a rendered mapping key names. Keys are rendered through `string`, so the
 /// canonical `!call` arrives quoted and the `$call` alias bare.
@@ -306,7 +306,7 @@ pub(crate) fn recovery(
             .unwrap_or_else(|| Encoded::source(graph, id))
     };
     match graph.syntax(crate::model::ROOT) {
-        crate::graph::Syntax::Mapping(entries) => Encoded::Map(
+        crate::graph::syntax::Syntax::Mapping(entries) => Encoded::Map(
             entries
                 .iter()
                 .map(|(name, id)| (string(name, false), encode(*id)))

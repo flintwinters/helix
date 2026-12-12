@@ -8,8 +8,8 @@ use serde_json::{Value as J, json};
 use super::catalog::{self, Shape};
 use crate::{
     builtins,
-    graph::{Graph, Syntax},
-    model::NodeId,
+    graph::syntax::Syntax,
+    model::{Graph, NodeId},
 };
 
 /// A type annotation as written: a name, an application such as `list_of(string)`, other source

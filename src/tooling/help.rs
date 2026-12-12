@@ -4,7 +4,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value as J, json};
 
-use crate::graph::nearest;
+use crate::value::nearest;
 
 pub struct Command {
     pub name: &'static str,

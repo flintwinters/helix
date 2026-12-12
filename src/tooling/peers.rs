@@ -1,5 +1,5 @@
 //! CLI formation and restoration of one coordinated promised system.
-use crate::{PromisedSystem, Vm, graph::Graph};
+use crate::{PromisedSystem, Vm, model::Graph};
 use std::{collections::BTreeMap, path::Path, process::ExitCode};
 use yaml_rust2::Yaml;
 

@@ -1,6 +1,7 @@
 //! CSV rows and fields remain strings, without implicit headers or coercion.
 use crate::builtins::fault::Fault;
-use crate::{graph, value::Value};
+use crate::model::MAX_NODES;
+use crate::value::Value;
 
 /// CSV is rows of strings, without a header or implicit type conversion. Quoting follows
 /// RFC 4180; LF line endings and ragged rows are accepted for everyday interchange.
@@ -32,7 +33,7 @@ pub(super) fn parse(text: &str) -> Result<Value, Fault> {
             ',' | '\n' | '\r' => {
                 row.push(Value::String(std::mem::take(&mut field)));
                 fields += 1;
-                if fields + rows.len() > graph::MAX_NODES {
+                if fields + rows.len() > MAX_NODES {
                     return Err(Fault::at(
                         0,
                         "limit",

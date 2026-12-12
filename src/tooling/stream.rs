@@ -9,7 +9,7 @@ use yaml_rust2::Yaml;
 
 pub(crate) const MAX_INPUT_BYTES: u64 = 16_000_000;
 pub(crate) fn data(text: &str) -> Result<Yaml, String> {
-    let graph = crate::graph::Graph::parse_data(text).map_err(|e| e.message)?;
+    let graph = crate::model::Graph::parse_data(text).map_err(|e| e.message)?;
     Ok(graph.data(0).plain_yaml().unwrap())
 }
 /// Read one bounded, explicitly framed YAML document or a legacy JSON line.

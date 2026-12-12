@@ -31,7 +31,7 @@ impl Evaluator {
     fn declaration_node(&self, mut site: NodeId) -> NodeId {
         let mut seen = std::collections::HashSet::new();
         while seen.insert(site) {
-            let crate::graph::Syntax::Reference(name) = self.graph().syntax(site) else { break };
+            let crate::graph::syntax::Syntax::Reference(name) = self.graph().syntax(site) else { break };
             let Some(target) = self.named_node(site, name) else { break };
             site = target;
         }
@@ -344,7 +344,7 @@ impl Evaluator {
             }
         } else if let Some((module, call)) = policy {
             let root = self.program.modules.policies[module];
-            let crate::graph::Syntax::Mapping(fields) = self.graph().syntax(root) else { unreachable!() };
+            let crate::graph::syntax::Syntax::Mapping(fields) = self.graph().syntax(root) else { unreachable!() };
             let node = fields.iter().find(|(name, _)| name == call.function).expect("registered policy function").1;
             let function = Arc::new(Function { program: self.program.clone(), node, environment: Vec::new() });
             self.push(Request::Call(operation.site, function, call.args, Vec::new()));

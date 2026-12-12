@@ -1,6 +1,7 @@
 //! Named, composable machine promises. Names label obligations, never grant authority.
 use crate::{model::string as s, value::Value};
-use super::{construct::descriptor, super::Fault};
+use super::construct::descriptor;
+use crate::builtins::fault::Fault;
 
 fn validate_name(value: Option<&Value>) -> Result<(), String> {
     if matches!(value, Some(Value::String(name)) if !name.is_empty()) { Ok(()) }

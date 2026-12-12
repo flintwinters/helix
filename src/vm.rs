@@ -1,7 +1,7 @@
 //! Immutable machine values and the iterative nested-machine scheduler.
 use crate::model::HelixError;
 use crate::eval::{Evaluator, Function};
-use crate::graph::{Graph, Kind, ROOT};
+use crate::model::{Graph, Kind, ROOT};
 use crate::{emit, value::Value};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

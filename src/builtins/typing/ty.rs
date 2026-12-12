@@ -5,7 +5,8 @@
 use crate::value::Hash;
 use crate::value::Value;
 
-use crate::builtins::value::{equal, described, is_function, type_name};
+use crate::builtins::value::{equal, described, is_function};
+use crate::model::type_name;
 use crate::model::string as s;
 
 /// Work only the engine can do for a pure check; its answer is retained and replayed.
@@ -240,7 +241,7 @@ impl Ty {
                 "function" => Ty::Function,
                 "vm" => Ty::Vm,
                 other => {
-                    let correction = match crate::graph::nearest(other, primitives().iter().copied()) {
+                    let correction = match crate::value::nearest(other, primitives().iter().copied()) {
                         Some(name) => format!("use `{name}` if you meant that primitive type"),
                         None => format!("use a primitive ({}) or pass a type descriptor", primitives().join(", ")),
                     };

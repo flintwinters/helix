@@ -2,10 +2,8 @@
 
 use crate::value::Value;
 
-use crate::{
-    emit,
-    graph::{Graph, ROOT},
-};
+use crate::emit;
+use crate::model::{Graph, ROOT};
 
 use crate::builtins::fault::Fault;
 
