@@ -108,7 +108,7 @@ pub fn reconcile(path: &str, outcome_path: &str) -> ExitCode {
     })();
     match result {
         Ok(()) => {
-            super::source::print_report(&serde_json::json!({"status":"reconciled"}));
+            super::stream::print_report(&serde_json::json!({"status":"reconciled"}));
             ExitCode::SUCCESS
         }
         Err(e) => error(&e),

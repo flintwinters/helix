@@ -68,7 +68,7 @@ fn row(node: NodeId, phase: &str, site: &Site, root: &str) -> Value {
     let graph = &site.program.graph;
     let span = graph.span(node);
     json!({
-        "location": super::source::reference(graph, node, root),
+        "location": crate::graph::reflect::reference(graph, node, root),
         "line": span.line,
         "column": span.col,
         "phase": phase,
@@ -144,10 +144,10 @@ pub(super) fn run(path: &str, options: &[&str]) -> ExitCode {
         "other": {"transitions": other.transitions, "elapsed_ns": other.elapsed_ns},
         "by_time": by_time,
         "by_count": by_count,
-        "error": if vm.status() == Status::Error { crate::tooling::source::json(&vm.state()["error"]) } else { Value::Null },
+        "error": if vm.status() == Status::Error { crate::emit::to_json(&vm.state()["error"]) } else { Value::Null },
     });
     let mut stdout = io::stdout().lock();
-    let written = stdout.write_all(crate::yaml_document(&super::source::yaml(&report)).as_bytes());
+    let written = stdout.write_all(crate::yaml_document(&crate::emit::from_json(&report)).as_bytes());
     match written {
         Ok(()) if limited || vm.status() == Status::Error => ExitCode::FAILURE,
         Ok(()) => ExitCode::SUCCESS,

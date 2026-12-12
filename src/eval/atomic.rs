@@ -1,6 +1,6 @@
 //! Pure host calls and function annotations share predicate-aware checking.
 //! All callback work returns to the same explicit request engine.
-use crate::builtins::{self, Ask, Fault};
+use crate::builtins::{self, Ask, Evaluation, Fault, Pred};
 use crate::graph::Effects;
 use crate::model::{
     Atomic, CallOrigin, Evaluator, Function, Hash, HelixError, NodeId, Operation, Request, Scope, Segment, Value,
@@ -295,7 +295,7 @@ impl Evaluator {
                         policy = Some((builtins::policy_module(name).expect("registered policy"), call));
                         Ok(Value::Null)
                     } else {
-                        builtins::apply(name, args, &mut pred)
+                        apply_builtin(name, args, &mut pred)
                     }
                 })
                 .map_err(|mut f| {
@@ -377,4 +377,19 @@ fn argument_violation(name: &str, origin: &CallOrigin, index: usize, violation: 
         h.extend(fields)
     }
     Value::Hash(h)
+}
+
+/// Apply a strict builtin. The reader family parses with the program reader of the graph layer,
+/// which builtins cannot reach; every other family is `builtins::apply`.
+pub(super) fn apply_builtin(name: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault> {
+    if !matches!(builtins::descriptor(name).expect("registered builtin").evaluation, Evaluation::Reader) {
+        return builtins::apply(name, args, pred);
+    }
+    let Value::String(text) = &args[0] else { return Err(Fault::expected(0, "string", &args[0])) };
+    match name {
+        "yaml_parse" => crate::graph::data::parse(text),
+        "source_parse" => crate::graph::reflect::parse(text)
+            .map_err(|e| Fault { hint: None, kind: e.kind, message: e.message, arg: Some(0), data: None, cause: None }),
+        _ => unreachable!("reader actor"),
+    }
 }

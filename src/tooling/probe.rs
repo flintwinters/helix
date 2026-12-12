@@ -1,5 +1,5 @@
 //! Explicit probes are the sole search stage that executes selected candidates.
-use super::source::json;
+use crate::emit::to_json as json;
 use crate::{Status, Vm, value::Value};
 use serde_json::{Value as J, json};
 use std::{
@@ -50,7 +50,7 @@ pub fn run(args: &[String]) -> Result<bool, (u8, String)> {
     let mut out = io::stdout().lock();
     let mut input = io::stdin().lock();
     while let Some(value) = super::stream::record(&mut input).map_err(|e| (1, e))? {
-        let candidate = super::source::json(&value);
+        let candidate = crate::emit::to_json(&value);
         if candidate["kind"] != "function" {
             super::stream::write_record(&mut out, &value).map_err(|error| (1, error.to_string()))?;
             continue;
@@ -74,7 +74,7 @@ pub fn run(args: &[String]) -> Result<bool, (u8, String)> {
                     record["detail"] = json!(detail);
                 }
             }
-            super::stream::write_record(&mut out, &super::source::yaml(&record)).map_err(|error| (1, error.to_string()))?;
+            super::stream::write_record(&mut out, &crate::emit::from_json(&record)).map_err(|error| (1, error.to_string()))?;
         }
     }
     Ok(true)
@@ -184,7 +184,7 @@ fn example(
         }
         match value {
             Value::Function(function)
-                if super::source::reference(&function.program.graph, function.node, source)
+                if crate::graph::reflect::reference(&function.program.graph, function.node, source)
                     == candidate["reference"] =>
             {
                 if selected.is_some() {

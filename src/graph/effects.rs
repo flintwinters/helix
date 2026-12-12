@@ -9,7 +9,7 @@
 //! call whose callee the scan cannot see is unproven, never assumed pure: a parameter not annotated
 //! with a `pure_function_of` type, or a computed callee. Predicates a value carries into
 //! `is`/`expect` run when the check does and are not tracked.
-use super::{Site};
+use super::scope::Site;
 use super::syntax::{Syntax};
 use crate::model::{Graph, NodeId};
 use crate::builtins;

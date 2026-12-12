@@ -9,9 +9,8 @@
 //! A finding is an `error` only when the program is certain to fail: the inferred type and the
 //! expected type have no value in common. When they might agree at run time, or an expression
 //! has no static type, the obligation is reported `unchecked` instead of passing silently.
-use crate::builtins::{self, describe, function_type, Descriptor, Evaluation, Field, Ty};
-use crate::tooling::find;
-use crate::graph::{Effects, Site};
+use crate::builtins::{self, describe, function_type, structural, Descriptor, Evaluation, Field, Ty};
+use crate::graph::{effects::Effects, scope::Site};
 use crate::graph::syntax::{Syntax};
 use crate::model::{Graph, NodeId, ROOT};
 use crate::model::{string as s, HelixError, Modules};
@@ -102,19 +101,19 @@ fn join(types: impl IntoIterator<Item = Ty>) -> Ty {
 
 /// What the checks found: definite failures, and obligations they could not settle.
 #[derive(Default)]
-pub(super) struct Findings {
+pub(crate) struct Findings {
     pub errors: Vec<HelixError>,
     pub unchecked: Vec<HelixError>,
 }
 
 /// Check the program from its root. `modules` maps each import to the module it links, so calls
 /// into imported modules check against their declared signatures; [`Modules::default`] links nothing.
-pub(super) fn check(graph: &Graph, modules: &Modules) -> Findings {
+pub(crate) fn check(graph: &Graph, modules: &Modules) -> Findings {
     check_roots(graph, modules, &[ROOT])
 }
 
 /// Analyze selected source roots using the same checker and inference cache.
-pub(super) fn check_roots(graph: &Graph, modules: &Modules, roots: &[NodeId]) -> Findings {
+pub(crate) fn check_roots(graph: &Graph, modules: &Modules, roots: &[NodeId]) -> Findings {
     let mut checker = Checker::new(graph, modules);
     let mut pending = roots.to_vec();
     while let Some(id) = pending.pop() {
@@ -479,7 +478,7 @@ impl<'g> Checker<'g> {
     /// parameter types like the arguments of a declared function, and the call has its declared
     /// result. Forms decide how their operands are evaluated, so only their result is used.
     fn prototype(&mut self, actor: &Descriptor, operands: &[NodeId]) -> Option<Ty> {
-        let (params, result) = prototype(actor);
+        let (params, result) = actor.prototype();
         if !matches!(actor.evaluation, Evaluation::Form(_)) {
             for (position, &operand) in operands.iter().enumerate() {
                 // Outside forms a variadic parameter is always last and covers the remaining operands.
@@ -919,47 +918,7 @@ impl<'g> Checker<'g> {
     }
 }
 
-/// The descriptor of a constructor whose arguments are all types, as std/type_descriptor.yaml
-/// builds it; annotations and builtin prototypes share it and supply argument `i` their own way.
-/// `None` when `head` is no such constructor at this arity, or an argument has no descriptor.
-fn structural(head: &str, count: usize, mut arg: impl FnMut(usize) -> Option<Value>) -> Option<Value> {
-    let mut all = || (0..count).map(&mut arg).collect::<Option<Vec<_>>>().map(|args| Value::Array(args.into()));
-    Some(match (head, count) {
-        ("list_of", 1) => describe("list", [("of", arg(0)?)]),
-        ("map_of", 1) => describe("map", [("of", arg(0)?)]),
-        ("map_of", 2) => describe("map", [("of", arg(0)?), ("keys", arg(1)?)]),
-        ("optional", 1) => describe("optional", [("of", arg(0)?)]),
-        ("union", 1..) => describe("union", [("of", all()?)]),
-        ("intersection", 1..) => describe("intersection", [("of", all()?)]),
-        ("tuple_of", _) => describe("tuple", [("of", all()?)]),
-        _ => return None,
-    })
-}
 
-/// A builtin's written `types` as checker types: each parameter, marked when variadic, then the
-/// result. The notation becomes a type descriptor for the authoritative descriptor parser.
-fn prototype(actor: &Descriptor) -> (Vec<(Ty, bool)>, Ty) {
-    fn descriptor(written: &find::Ty) -> Value {
-        match written {
-            find::Ty::Name(name) if name == "number" => describe("union", [("of", Value::Array(vec![s("integer"), s("float")].into()))]),
-            // Type descriptors are ordinary values of several shapes.
-            find::Ty::Name(name) if name == "type" => s("any"),
-            find::Ty::Name(name) => s(name),
-            find::Ty::Any => s("any"),
-            find::Ty::App(head, args) => structural(head, args.len(), |i| Some(descriptor(&args[i])))
-                .unwrap_or_else(|| panic!("builtin type `{written}` has no type descriptor")),
-            other => panic!("builtin type `{other}` has no type descriptor"),
-        }
-    }
-    let read = |text: &str| find::Ty::parse(text).ok().and_then(|written| Ty::parse(&descriptor(&written)).ok())
-        .unwrap_or_else(|| panic!("`{}` declares type `{text}`, which is not a type", actor.name));
-    let (params, result) = actor.parameter_types();
-    let params = params.into_iter().map(|param| match param.strip_suffix("...") {
-        Some(param) => (read(param), true),
-        None => (read(param), false),
-    }).collect();
-    (params, read(result))
-}
 
 /// Search evidence uses the checker's bounded annotation and inference rules.
 pub(crate) fn evidence(graph: &Graph, modules: &Modules, function: NodeId) -> Yaml {
@@ -973,7 +932,7 @@ pub(crate) fn evidence(graph: &Graph, modules: &Modules, function: NodeId) -> Ya
 }
 
 /// Evidence for a checked expression uses the same bounded inference rules.
-pub(super) fn expression_evidence(graph: &Graph, modules: &Modules, expression: NodeId) -> Yaml {
+pub(crate) fn expression_evidence(graph: &Graph, modules: &Modules, expression: NodeId) -> Yaml {
     let mut checker = Checker::new(graph, modules);
     let inferred = checker.infer(expression).and_then(|ty| search_type(&ty)).unwrap_or(Value::Null);
     Value::Hash([(s("inferred_result"), inferred),
@@ -998,12 +957,3 @@ fn search_type(ty: &Ty) -> Option<Value> {
     })
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn every_builtin_prototype_is_a_type() {
-        for name in crate::builtins::names() {
-            super::prototype(crate::builtins::descriptor(name).unwrap());
-        }
-    }
-}

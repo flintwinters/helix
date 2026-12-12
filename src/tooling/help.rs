@@ -123,14 +123,14 @@ pub fn command(args: &[&str]) -> ExitCode {
         rest.push("help");
     }
     match rest.as_slice() {
-        [] if json => super::source::print_report(&json!({
+        [] if json => super::stream::print_report(&json!({
             "usage": "helix COMMAND [ARGS]",
             "start": START,
             "commands": COMMANDS.iter().map(Command::json).collect::<Vec<_>>(),
         })),
         [] => println!("{}", overview()),
         [name] => match find(name) {
-            Some(found) if json => super::source::print_report(&found.json()),
+            Some(found) if json => super::stream::print_report(&found.json()),
             Some(found) => println!("{}", found.usage()),
             None => return unknown(name),
         },

@@ -16,6 +16,5 @@ pub mod peers;
 mod recovery;
 
 pub mod stream;
-pub mod source;
 pub mod search;
 pub mod probe;

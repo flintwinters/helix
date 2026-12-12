@@ -1,11 +1,13 @@
 //! The object graph: YAML parsed into an arena of nodes with parent links and source spans.
 //! Parent links define lexical/object resolution; paths are always root-relative.
 
+pub(crate) mod data;
 mod derived;
 mod effects;
 mod hint;
 mod lowerable;
 pub(crate) mod http;
+pub(crate) mod reflect;
 mod scope;
 pub(crate) mod syntax;
 pub(crate) use effects::Effects;

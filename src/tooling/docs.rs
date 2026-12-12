@@ -7,7 +7,8 @@ use std::process::ExitCode;
 use serde_json::{Value as J, json};
 
 use super::catalog::unknown;
-use crate::{builtins, library};
+use crate::builtins;
+use crate::link::library;
 
 /// `(name, file, text)` of the references embedded in the executable.
 const DOCUMENTS: &[(&str, &str, &str)] = &[
@@ -213,7 +214,7 @@ fn search(word: &str, yaml: bool) -> ExitCode {
     let total = matches.len();
     matches.truncate(20);
     if yaml {
-        super::source::print_report(&json!({"query": word, "total": total, "matches": matches}));
+        super::stream::print_report(&json!({"query": word, "total": total, "matches": matches}));
     } else {
         for item in &matches {
             println!("{}:{} [{}] {}", item["file"].as_str().unwrap(), item["line"],
@@ -234,7 +235,7 @@ fn list(json: bool) -> ExitCode {
             .iter()
             .map(|d| json!({"document": d.name, "file": d.file, "title": d.title, "summary": d.summary(), "lines": d.lines.len(), "sections": d.sections.len()}))
             .collect();
-        super::source::print_report(&J::Array(rows));
+        super::stream::print_report(&J::Array(rows));
         return ExitCode::SUCCESS;
     }
     for document in &documents {
@@ -247,7 +248,7 @@ fn list(json: bool) -> ExitCode {
 fn tree(document: &Document, json: bool) -> ExitCode {
     if json {
         let sections: Vec<_> = document.sections.iter().map(|s| outline(document, s)).collect();
-        super::source::print_report(&json!({"document": document.name, "file": document.file, "title": document.title, "intro": document.text(document.intro), "sections": sections}));
+        super::stream::print_report(&json!({"document": document.name, "file": document.file, "title": document.title, "intro": document.text(document.intro), "sections": sections}));
         return ExitCode::SUCCESS;
     }
     println!("{}: {} ({} lines)\n\n{}\n", document.file, document.title, document.lines.len(), document.text(document.intro));
@@ -288,7 +289,7 @@ fn section(document: &Document, index: usize, json: bool) -> ExitCode {
         value["document"] = json!(document.name);
         value["text"] = json!(text);
         value["subsections"] = J::Array(children.iter().map(|child| outline(document, child)).collect());
-        super::source::print_report(&value);
+        super::stream::print_report(&value);
         return ExitCode::SUCCESS;
     }
     println!("{text}");
@@ -334,7 +335,7 @@ fn families(json: bool) -> ExitCode {
             .flat_map(|family| builtins::members(family))
             .map(|d| json!({"name": d.name, "family": d.family(), "signature": d.signature, "types": d.types, "summary": d.summary, "min": d.arity.0, "max": d.arity.1}))
             .collect();
-        super::source::print_report(&J::Array(rows));
+        super::stream::print_report(&J::Array(rows));
         return ExitCode::SUCCESS;
     }
     println!("builtin actors by family, as `!call [NAME, parameters]`; `[, x]` is optional and `x...` repeats");
@@ -362,7 +363,7 @@ fn builtin(found: &builtins::Descriptor, json: bool) -> ExitCode {
         let rows: Vec<_> = mentions.iter().map(|(doc, section, text)| json!({"document": doc, "section": section, "text": text})).collect();
         let mut report = json!({"name": name, "family": found.family(), "signature": found.signature, "types": found.types, "summary": found.summary, "min": found.arity.0, "max": found.arity.1, "call": call, "mentions": rows});
         if let Some(example) = example { report["example"] = json!(example); }
-        super::source::print_report(&report);
+        super::stream::print_report(&report);
         return ExitCode::SUCCESS;
     }
     println!("{name}: {}\n{} builtin, {} arguments\ncall: `{call}`\ntypes: {}", found.summary, found.family(), arity(found.arity), found.types);

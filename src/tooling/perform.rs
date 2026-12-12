@@ -75,7 +75,7 @@ pub fn run(args: &[String]) -> ExitCode {
                     Ok(file) => file, Err(error) => return usage(&error.to_string()),
                 };
                 host.server_progress = Some(Box::new(move |event| {
-                    super::stream::write_record(&mut file, &super::source::yaml(event)).map_err(|error| ("io".into(), error.to_string()))?;
+                    super::stream::write_record(&mut file, &crate::emit::from_json(event)).map_err(|error| ("io".into(), error.to_string()))?;
                     Ok(yaml_rust2::Yaml::Null)
                 }));
             },
@@ -229,7 +229,7 @@ fn progress_sink(path: std::path::PathBuf) -> crate::ProgressCallback {
                 "stdout_bytes": event.stdout_bytes, "stderr_bytes": event.stderr_bytes,
                 "code": event.code,
             });
-            super::stream::write_record(file.as_mut().unwrap(), &super::source::yaml(&record))
+            super::stream::write_record(file.as_mut().unwrap(), &crate::emit::from_json(&record))
         };
         write().map_err(|error| ("io".into(), format!("command progress: {error}")))
     })
@@ -283,7 +283,7 @@ mod signals {
 }
 
 fn checkpoint_error(message: &str) -> ExitCode {
-    eprint!("{}", crate::yaml_document(&super::source::yaml(&serde_json::json!({
+    eprint!("{}", crate::yaml_document(&crate::emit::from_json(&serde_json::json!({
         "status": "error", "errors": [{"kind": "checkpoint", "message": message}],
     }))));
     ExitCode::FAILURE

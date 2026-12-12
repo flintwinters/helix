@@ -1,10 +1,10 @@
 # Technical debt
 
-## Static checker disagrees with or duplicates the runtime (`src/tooling/analysis/`)
+## Static checker disagrees with or duplicates the runtime (`src/graph/reflect/check.rs`, `src/tooling/analysis/`)
 
-- `type_constructor` (`body.rs`) re-encodes the descriptor constructors that
+- `type_constructor` (`check.rs`) re-encodes the descriptor constructors that
   `std/type_descriptor.yaml` owns (`structural` shares the type-only ones with builtin
-  prototypes), so a new constructor must be added there by hand or it becomes unchecked.
+  prototypes, now in `builtins/notation.rs`), so a new constructor must be added there by hand or it becomes unchecked.
   A third encoder, `search_type`, mirrors `src/builtins/typing`.
 - Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` shapes:
   `strict` (`source.rs`, scalar builtins and `integer|float|boolean`), `infer_call` (~25 arms),
@@ -16,8 +16,6 @@
 
 ## Ownership boundaries (`src/`)
 
-- The runtime depends on tooling: the `source_parse` builtin (`builtins/data.rs`) calls
-  `tooling::source::parse`. The parser view belongs below both.
 - Value equality depends on the evaluator: `value.rs` calls `Function::free_bindings`
   (`eval/lexical.rs`), which builds a throwaway `Evaluator` to resolve names and keeps its own
   parameter-shadowing walk beside `graph/scope.rs`.
@@ -34,11 +32,6 @@
   identify reversible machines; snapshot restoration and HTTP validation also call it. The
   builtin should construct and apply promises through a shared machine-promise contract, so
   changing a language adapter cannot independently change enforcement or restoration.
-- The static checker parses builtin prototypes through `tooling/find.rs`'s `Ty::parse`
-  (`tooling/analysis/body.rs::prototype`). That type belongs to the search query language,
-  including its wildcard and source-matching conventions; a search syntax change can therefore
-  break checker initialization or change its interpretation of builtin signatures. Put the
-  shared written-type grammar below both consumers, keeping search matching policy in find.
 - Type-time input recording (`eval/effects.rs::input_view`) converts machine values with
   `inspect::machine`, then stores that view in `type_inputs` and uses it for deduplication.
   Inspection presentation changes consequently alter retained dependency evidence and its
