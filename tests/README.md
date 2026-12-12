@@ -534,7 +534,8 @@ Executable snapshots: `./manage.py test --suite snapshots --suite library
 --suite execution` covers fresh-process restoration, edits to live parameters,
 embedded imports after source removal, version/schema rejection, retained
 branches and restoration at every transition of bounded nested-call, annotation,
-predicate and iteration examples. The committed version-1 compatibility fixture
+predicate and iteration examples. Nested pure-call checkpoints are taken with the
+stepwise transition function (`HELIX_NO_FAST`) and resumed by the default engine. The committed version-1 compatibility fixture
 is independent of freshly generated snapshots. Existing inspection tests retain
 their separate non-restorable format contract.
 

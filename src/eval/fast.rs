@@ -9,7 +9,8 @@ use crate::graph::Syntax;
 use crate::model::{Binding, Evaluator, Measure, NodeId, Value};
 
 /// `HELIX_NO_FAST` turns regions off so the differential suite can compare exported states
-/// against pure stepwise evaluation; it changes no semantics.
+/// against pure stepwise evaluation. It changes which states are transition boundaries, never
+/// the YAML at a shared boundary, results, errors or budgets (LANGUAGE.md).
 pub(super) fn disabled() -> bool {
     static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *OFF.get_or_init(|| std::env::var_os("HELIX_NO_FAST").is_some())

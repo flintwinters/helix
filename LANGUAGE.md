@@ -19,6 +19,13 @@ commutes with execution (`read(step_L(s)) = step_YAML(read(s))`). YAML export mu
 be available wherever the machine is observable. Differential tests through
 readback must establish these properties for the implemented lowering.
 
+Transition boundaries: a transition may complete a pure builtin region or a
+call of the lowerable pure subset in one step. States inside such a region are
+not transition boundaries and cannot be checkpointed; every boundary that both
+tiers reach exports identical YAML, and results, errors and budgets are equal.
+`HELIX_NO_FAST` selects the stepwise transition function, where every node visit
+is a boundary. A checkpoint taken by either function resumes under the other.
+
 ## Quick start
 
 ```yaml

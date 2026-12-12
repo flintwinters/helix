@@ -8,12 +8,15 @@ from pathlib import Path
 
 import yaml
 
+# Pure regions and lowered calls off: every node visit is a transition boundary.
+STEPWISE = {'HELIX_NO_FAST': '1'}
+
 
 def verify(h):
-    def invoke(command, source, *args):
+    def invoke(command, source, *args, env=None):
         # Restoration reproduces annotations, so the run oracle must retain them too.
         flags = ['--annotations'] if command == 'run' else []
-        result = h.helix(command, *flags, '-', *args, stdin=source)
+        result = h.helix(command, *flags, '-', *args, stdin=source, env=env)
         assert result.returncode in (0, 1), (command, result)
         assert not result.stderr, (command, result.stderr)
         return result, yaml.load(result.stdout, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
@@ -110,7 +113,10 @@ result: !call [run]
 
     # A substantial nested-call workload exposes progress and locals directly in
     # the checkpoint. Independent arithmetic checks guard against two executions
-    # agreeing on the same wrong answer.
+    # agreeing on the same wrong answer. The default engine completes these pure
+    # calls in one transition (LANGUAGE.md, transition boundaries), so the
+    # checkpoints come from the stepwise transition function; the default engine
+    # must resume them and reach the uninterrupted result.
     workload = {'!call': ['let', {
         'inner': {'!call': ['fn', ['x'], {'!call': ['mul', {'!ref': 'x'}, 2]}]},
         'outer': {'!call': ['fn', ['n'], {'!call': ['inner', {'!ref': 'n'}]}]},
@@ -121,7 +127,7 @@ result: !call [run]
     nested_boundary = False
     observed = []
     for steps in range(400, 440):
-        checkpoint, saved = invoke('snapshot', workload_text, '--steps', str(steps))
+        checkpoint, saved = invoke('snapshot', workload_text, '--steps', str(steps), env=STEPWISE)
         evaluators = [row['value'] for row in saved['objects'].values() if row['kind'] == 'evaluator']
         iterations = [request['iteration'] for evaluator in evaluators
                       for request in evaluator['requests'] if request['kind'] == 'Iterated']
@@ -133,7 +139,7 @@ result: !call [run]
         progress = iterations[0]
         assert 0 < len(progress['output']) < 120, progress
         assert progress['output'] == [{'integer': 2 * n} for n in range(len(progress['output']))], progress
-        advanced, advanced_state = invoke('restore', checkpoint.stdout, '--steps', '1')
+        advanced, advanced_state = invoke('restore', checkpoint.stdout, '--steps', '1', env=STEPWISE)
         programs = {name: row for name, row in saved['objects'].items() if row['kind'] == 'program'}
         assert all(advanced_state['objects'].get(name) == row for name, row in programs.items()), 'source-object churn'
         delta = list(difflib.unified_diff(checkpoint.stdout.splitlines(), advanced.stdout.splitlines()))
@@ -144,6 +150,12 @@ result: !call [run]
         nested_boundary = True
         break
     assert nested_boundary, ('no nested-call iteration checkpoint exercised', observed)
+    # The converse: a default-engine boundary is a stepwise state the stepwise engine resumes.
+    for steps in (5, 40, 200):
+        checkpoint, saved = invoke('snapshot', workload_text, '--steps', str(steps))
+        assert saved['objects'][saved['machine']]['value']['status'] != 'finished', steps
+        _, resumed = invoke('restore', checkpoint.stdout, env=STEPWISE)
+        assert resumed == uninterrupted, (steps, resumed)
 
     # Linking happens at initial load. Restore must work after the original module
     # disappears; it must neither open imports nor re-run an import resolver.

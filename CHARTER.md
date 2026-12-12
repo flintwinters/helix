@@ -72,7 +72,9 @@ Evidence: `snapshots`, `library`, `execution`, `memory` and the
 fresh processes without source or imports, including all machine statuses and
 shared bindings. Historical versions have migration fixtures; incompatible
 changes require migration or documented rejection and updated fixtures.
-Save/resume at every transition is compared with uninterrupted execution.
+Save/resume at every transition is compared with uninterrupted execution; a
+pure region or lowered call is one transition, and stepwise checkpoints inside
+one resume under the default engine.
 Joint systems retain delivery receipts and participants on failed delivery;
 transformation receipts bind one transition, not history. Provenance is bounded,
 not a per-invocation trace. YAML boundaries and serialization contracts are
