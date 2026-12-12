@@ -6,6 +6,7 @@ use crate::value::Value;
 
 use super::ty::{check_ty, validate_defaults, mapping, subtype, text, violations, Field, Pred, Ty, Violation};
 use crate::builtins::fault::Fault;
+use super::promise;
 use crate::model::string as s;
 
 /// `{type: kind, ..entries}`.
@@ -176,4 +177,18 @@ pub(super) fn prepare(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Op
         function: "build",
         args: vec![s(actor), Value::Array(args.to_vec().into())],
     }))
+}
+
+/// `promise` builds a validated descriptor; `with_promise` attaches one to a machine.
+pub(super) fn promise(actor: &str, args: &[Value]) -> Result<Value, Fault> {
+    if actor == "promise" {
+        promise::validate_name(Some(&args[0])).map_err(|why| Fault::at(0, "type", why))?;
+        let result = descriptor("promise", [("name", args[0].clone()), ("requires", args[1].clone())]);
+        promise::validate(&result).map_err(|why| Fault::at(1, "type", why))?;
+        return Ok(result);
+    }
+    let Value::Machine(machine) = &args[0] else { return Err(Fault::expected(0, "a vm", &args[0])); };
+    promise::validate(&args[1]).map_err(|why| Fault::at(1, "type", why))?;
+    machine.with_promise_value(args[1].clone()).map(|machine| Value::Machine(std::sync::Arc::new(machine)))
+        .map_err(|why| Fault::at(0, "promise", why))
 }

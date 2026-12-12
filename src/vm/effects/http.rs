@@ -1,7 +1,7 @@
 //! Live HTTP transport. Authority and ceilings belong to the caller, never source.
 use super::host::{EffectHost, ServerPolicy, object};
 use super::failure::{Reply, Failure, fault, io_fault};
-use crate::model::{Value, Function, Request, Vm, Status, string as s};
+use crate::model::{Value, Request, Vm, string as s};
 use std::{sync::{Arc, atomic::{AtomicU64, Ordering}}, time::Duration, net::SocketAddr, convert::Infallible};
 use bytes::Bytes;
 use hyper::{Request as HttpRequest, Response, body::Incoming, server::conn::http1, service::service_fn};
@@ -9,77 +9,13 @@ use http_body_util::{BodyExt, Full};
 use hyper_util::rt::{TokioIo, TokioTimer};
 use tokio::{sync::Semaphore, task::JoinSet, time::Instant};
 use yaml_rust2::Yaml;
-use crate::graph::http::{validate_function, validate_options};
+use crate::graph::http::validate_options;
 #[path = "http/actors.rs"]
 mod actors;
+use actors::{execute, invoke, worker_host};
 #[path = "http/static_files.rs"]
 mod static_files;
 
-/// A request worker inherits the server's grants but neither serves, reads stdin, reports
-/// progress nor sets the exit code. The exhaustive destructuring makes every new grant a
-/// compile error here until it is decided.
-fn worker_host(parent: &EffectHost) -> EffectHost {
-    let EffectHost {
-        read_roots, write_roots, env_names, commands, secret_files, command_policy, cancellation,
-        cancellation_signal, http_origins, ssh_targets, ssh_control_dir, allow_stdout, allow_time,
-        allow_random, args, fixed_time, random_seed, libraries,
-        command_progress: _, listen_addresses: _, server_policy: _, server_progress: _,
-        allow_stdin: _, exit_code: _,
-    } = parent;
-    EffectHost {
-        read_roots: read_roots.clone(), write_roots: write_roots.clone(), env_names: env_names.clone(),
-        commands: commands.clone(), secret_files: secret_files.clone(), command_policy: command_policy.clone(),
-        cancellation: cancellation.clone(), cancellation_signal: *cancellation_signal,
-        http_origins: http_origins.clone(), ssh_targets: ssh_targets.clone(),
-        ssh_control_dir: ssh_control_dir.clone(), allow_stdout: *allow_stdout, allow_time: *allow_time,
-        allow_random: *allow_random, args: args.clone(), fixed_time: *fixed_time, random_seed: *random_seed, libraries: libraries.clone(),
-        ..EffectHost::default()
-    }
-}
-fn invoke(function: Arc<Function>, args: Vec<Value>, promises: &[Value]) -> Result<Vm, String> {
-    validate_function(&function,args.len())?;
-    let mut vm = Vm::invoke(function, args);
-    for promise in promises { vm = vm.with_promise_value(promise.clone())?; }
-    Ok(vm)
-}
-async fn execute(mut vm: Vm, mut host: EffectHost, deadline: Instant, actors: Option<Arc<actors::Actors>>, owner: Option<String>) -> Result<Value, String> {
-    loop {
-        if host.cancelled() || Instant::now() >= deadline { return Err("worker cancelled or deadline exceeded".into()); }
-        // Bounded quanta let transport and other workers progress even on one core.
-        for _ in 0..128 {
-            if !matches!(vm.status(), Status::Ready | Status::Running) { break; }
-            vm = vm.step();
-        }
-        match vm.status() {
-            Status::Finished => return vm.result.clone().ok_or("missing worker result".into()),
-            Status::Error => return Err(vm.state_string()),
-            Status::Signaled => {
-                let Some(request) = vm.pending_effect() else { return Err("worker interrupted".into()) };
-                if request.operation == "actor_call" {
-                    let result = if !vm.can_dispatch_effect("actor_call") {
-                        Err(fault("promise", "actor calls violate worker promise"))
-                    } else if let Some(actors) = &actors {
-                        match request.payload["name"].as_str() {
-                            Some(name) => actors.call(owner.as_deref(),name,Value::from_yaml(&request.payload["message"]),deadline).await
-                                .and_then(|value| value.plain_yaml().ok_or_else(|| fault("type", "actor reply must be ordinary data"))),
-                            None => Err(fault("type", "actor call requires a name")),
-                        }
-                    } else { Err(fault("actor", "actors unavailable outside server workers")) };
-                    vm = vm.resolve_effect(result);
-                } else if matches!(request.operation.as_str(), "stdin" | "exit" | "http_serve") {
-                    vm = vm.resolve_effect(Err(fault("effect", "operation forbidden in supervised worker")));
-                } else {
-                    // Keep the worker's capacity until any started blocking action settles.
-                    (vm, host) = tokio::task::spawn_blocking(move || {
-                        host.resolve_pending(&mut vm);
-                        (vm, host)
-                    }).await.map_err(|why| why.to_string())?;
-                }
-            }
-            _ => tokio::task::yield_now().await,
-        }
-    }
-}
 fn response(status: u16, body: impl Into<Bytes>) -> Response<Full<Bytes>> {
     Response::builder().status(status).header("connection", "close").body(Full::new(body.into())).unwrap()
 }
@@ -246,6 +182,7 @@ pub(super) fn serve(host: &mut EffectHost, vm: &Vm) -> Reply {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::Status;
     #[test]
     fn reversible_request_invocation_preserves_synthesized_arguments() {
         let mut source = Vm::load(r#"

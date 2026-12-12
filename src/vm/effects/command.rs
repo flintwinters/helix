@@ -2,7 +2,8 @@
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
-use super::failure::{Failure, fault, io_fault};
+use super::failure::{fault, io_fault, oversized, Failure, LIMIT};
+use yaml_rust2::Yaml;
 
 /// Caller-owned bounds, shared by every attempt of one command request.
 #[derive(Clone, Debug)]
@@ -16,7 +17,7 @@ pub struct CommandPolicy {
 }
 impl Default for CommandPolicy {
     fn default() -> Self {
-        Self { timeout_ms: 10_000, output_limit: super::LIMIT, max_attempts: 1,
+        Self { timeout_ms: 10_000, output_limit: LIMIT, max_attempts: 1,
             retry_delay_ms: 0, retry_exit_codes: BTreeSet::new() }
     }
 }
@@ -25,8 +26,8 @@ impl CommandPolicy {
         if !(1..=86_400_000).contains(&self.timeout_ms) {
             return Err(fault("policy", "command timeout must be 1..86400000 milliseconds"));
         }
-        if !(1..=super::LIMIT).contains(&self.output_limit) {
-            return Err(fault("policy", &format!("command output limit must be 1..{} bytes per stream", super::LIMIT)));
+        if !(1..=LIMIT).contains(&self.output_limit) {
+            return Err(fault("policy", &format!("command output limit must be 1..{} bytes per stream", LIMIT)));
         }
         if !(1..=32).contains(&self.max_attempts) || self.retry_delay_ms > 60_000 {
             return Err(fault("policy", "command attempts must be 1..32 and retry delay at most 60000 milliseconds"));
@@ -259,4 +260,14 @@ impl Drop for ProcessGroup {
 #[cfg(not(unix))]
 fn attempt(_program: &str, _args: &[&str], _run: &mut Run<'_>) -> Result<(i64, String, String), Failure> {
     Err(fault("unsupported", "bounded command process groups require a Unix host"))
+}
+
+/// Local and SSH commands share the same bounded optional UTF-8 stdin contract.
+pub(super) fn command_input(value: &Yaml) -> Result<Option<&[u8]>, Failure> {
+    match value {
+        Yaml::BadValue | Yaml::Null => Ok(None),
+        Yaml::String(text) if text.len() <= LIMIT => Ok(Some(text.as_bytes())),
+        Yaml::String(_) => Err(oversized("command stdin")),
+        _ => Err(fault("type", "command stdin must be a string or granted secret handle")),
+    }
 }

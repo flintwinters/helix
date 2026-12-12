@@ -1,7 +1,8 @@
 //! `dir_list`: bounded, sorted directory listings that never follow symlinks.
 use std::path::Path;
 use yaml_rust2::Yaml;
-use super::{Failure, Reply, fault, io_fault, object, text};
+use crate::vm::effects::failure::{fault, io_fault, text, Failure, Reply};
+use crate::vm::effects::host::object;
 
 const ENTRIES: usize = 10_000;
 

@@ -1,6 +1,7 @@
 //! Resolve opaque handles only inside a caller-owned host operation. Neither
 //! credential bytes nor captured output from that operation enter machine state.
-use super::{fault, object, EffectHost, Reply, LIMIT};
+use crate::vm::effects::failure::{fault, oversized, Reply, LIMIT};
+use crate::vm::effects::host::{object, EffectHost};
 use std::io::Read;
 use yaml_rust2::Yaml;
 
@@ -56,7 +57,7 @@ impl EffectHost {
             }
             let mut text = String::new();
             file.take(LIMIT as u64 + 1).read_to_string(&mut text).map_err(super::io_fault)?;
-            if text.len() > LIMIT { return Err(super::oversized("secret source")); }
+            if text.len() > LIMIT { return Err(oversized("secret source")); }
             let mut resolved = payload.clone();
             let Yaml::Hash(fields) = &mut resolved else { unreachable!() };
             fields.insert(Yaml::String(key.into()), Yaml::String(text));

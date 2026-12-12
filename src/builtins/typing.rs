@@ -1,11 +1,11 @@
 //! Types, shapes and realization: the builtins that treat types as values. `ty` is the algebra
-//! (parse, check, subtype), `construct` the constructors and reflection, `shape` parent merging, and
+//! (parse, check, subtype, literal coverage), `promise` the descriptor queries, `construct` the
+//! constructors and reflection, `shape` parent merging, and
 //! `machine` comparison of a realized shape with observed state.
 
 mod shape;
 mod construct;
 mod machine;
-mod literal;
 pub(crate) mod promise;
 mod ty;
 
@@ -19,7 +19,7 @@ pub use ty::{is_primitive, primitives, violations, Ask, Pred, Violation};
 
 pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Value, Fault> {
     match actor {
-        "promise" | "with_promise" => promise::apply(actor, args),
+        "promise" | "with_promise" => construct::promise(actor, args),
         "shape" | "extend" | "from_parents" | "realize" | "open_fields" | "constrain" => shape::apply(actor, args, pred),
         "drift" | "converge" => unreachable!("machine policy is scheduled by the evaluator"),
         _ => construct::apply(actor, args, pred),

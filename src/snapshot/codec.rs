@@ -1,6 +1,267 @@
 //! Explicit, versioned wire codecs. Node references are source paths, never arena indices.
-use super::*;
+use crate::model::*;
+use crate::value::Hash;
+use serde_json::Value as J;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 use std::path::PathBuf;
+
+pub(super) type R<T> = Result<T, String>;
+pub(crate) const MAX_BYTES: usize = 32 * 1024 * 1024;
+pub(super) const MAX_OBJECTS: usize = 100_000;
+pub(super) const MAX_DEPTH: usize = 128;
+
+pub(super) fn field<'a>(j: &'a J, name: &str) -> R<&'a J> {
+    j.get(name)
+        .ok_or_else(|| format!("missing snapshot field {name}"))
+}
+pub(super) fn array(j: &J) -> R<&Vec<J>> {
+    j.as_array().ok_or("expected snapshot list".into())
+}
+pub(super) fn keys(j: &J, names: &[&str]) -> R<()> {
+    let map = j.as_object().ok_or("expected snapshot record")?;
+    if map.len() != names.len() || names.iter().any(|name| !map.contains_key(*name)) {
+        return Err(format!(
+            "snapshot record requires fields {}",
+            names.join(", ")
+        ));
+    }
+    Ok(())
+}
+
+pub(super) struct Encoder {
+    pub(super) program: Option<Arc<Program>>,
+    pub(super) caller: Option<Arc<Program>>,
+    pub(super) objects: BTreeMap<String, J>,
+    pub(super) identities: HashMap<(&'static str, usize), String>,
+    pub(super) depth: usize,
+    pub(super) units: usize,
+}
+impl Encoder {
+    pub(super) fn v<T: Wire>(&mut self, v: &T) -> R<J> {
+        if self.depth >= MAX_DEPTH || self.units >= MAX_BYTES {
+            return Err("snapshot encoding budget exhausted".into());
+        }
+        self.depth += 1;
+        self.units += 32;
+        let result = v.put(self);
+        self.depth -= 1;
+        result
+    }
+    pub(super) fn object<T>(
+        &mut self,
+        kind: &'static str,
+        v: &Arc<T>,
+        encode: impl FnOnce(&T, &mut Self) -> R<J>,
+    ) -> R<J> {
+        let identity = (kind, Arc::as_ptr(v) as usize);
+        if let Some(name) = self.identities.get(&identity) {
+            return Ok(J::String(name.clone()));
+        }
+        if self.identities.len() >= MAX_OBJECTS {
+            return Err("too many snapshot objects".into());
+        }
+        let name = format!("{kind}-{}", self.identities.len());
+        self.identities.insert(identity, name.clone());
+        let value = encode(v, self)?;
+        self.objects.insert(
+            name.clone(),
+            serde_json::json!({"kind":kind, "value":value}),
+        );
+        Ok(J::String(name))
+    }
+    pub(super) fn account(&mut self, size: usize) -> R<()> {
+        self.units = self.units.saturating_add(size);
+        if self.units > MAX_BYTES {
+            return Err("snapshot encoding budget exhausted".into());
+        }
+        Ok(())
+    }
+    pub(super) fn location(&mut self, graph: &Graph, node: NodeId) -> R<J> {
+        let reference = reference(graph, node)?;
+        self.account(reference.to_string().len())?;
+        Ok(reference)
+    }
+    pub(super) fn n(&mut self, n: &NodeId) -> R<J> {
+        let p = self.program.clone().ok_or("node without source program")?;
+        self.location(&p.graph, *n)
+    }
+    pub(super) fn caller(&mut self, n: &NodeId) -> R<J> {
+        let p = self
+            .caller
+            .clone()
+            .or(self.program.clone())
+            .ok_or("call without source program")?;
+        self.location(&p.graph, *n)
+    }
+    pub(super) fn ns(&mut self, ns: &[NodeId]) -> R<J> {
+        Ok(J::Array(ns.iter().map(|n| self.n(n)).collect::<R<_>>()?))
+    }
+    pub(super) fn on(&mut self, n: &Option<NodeId>) -> R<J> {
+        n.as_ref().map(|n| self.n(n)).unwrap_or(Ok(J::Null))
+    }
+    pub(super) fn memo(&mut self, memo: &crate::model::Memo) -> R<J> {
+        let mut entries = memo.iter().collect::<Vec<_>>();
+        entries.sort_by_key(|(n, _)| **n);
+        Ok(J::Array(
+            entries
+                .into_iter()
+                .map(|(n, v)| Ok(serde_json::json!({"node":self.n(n)?,"value":self.v(v)?})))
+                .collect::<R<_>>()?,
+        ))
+    }
+    pub(super) fn omemo(&mut self, memo: &Option<crate::model::Memo>) -> R<J> {
+        memo.as_ref().map(|m| self.memo(m)).unwrap_or(Ok(J::Null))
+    }
+    pub(super) fn phase(&mut self, phase: &Option<&'static str>) -> R<J> {
+        Ok(phase.map(|s| J::String(s.into())).unwrap_or(J::Null))
+    }
+}
+
+#[derive(Clone)]
+pub(super) enum Object {
+    Program(Arc<Program>),
+    Function(Arc<Function>),
+    Machine(Arc<Vm>),
+    Evaluator(Arc<Evaluator>),
+}
+pub(super) struct Decoder {
+    pub(super) program: Option<Arc<Program>>,
+    pub(super) caller: Option<Arc<Program>>,
+    pub(super) objects: BTreeMap<String, J>,
+    pub(super) completed: HashMap<String, Object>,
+    pub(super) loading: std::collections::HashSet<String>,
+    pub(super) references: HashMap<usize, HashMap<String, NodeId>>,
+    pub(super) depth: usize,
+    pub(super) units: usize,
+}
+impl Decoder {
+    pub(super) fn v<T: Wire>(&mut self, j: &J) -> R<T> {
+        if self.depth >= MAX_DEPTH || self.units >= MAX_BYTES {
+            return Err("snapshot decoding budget exhausted".into());
+        }
+        self.depth += 1;
+        self.units += 1;
+        let result = T::get(j, self);
+        self.depth -= 1;
+        result
+    }
+    pub(super) fn object(
+        &mut self,
+        j: &J,
+        kind: &str,
+        decode: impl FnOnce(&J, &mut Self) -> R<Object>,
+    ) -> R<Object> {
+        let name = j.as_str().ok_or("expected object reference")?;
+        if let Some(object) = self.completed.get(name) {
+            return Ok(object.clone());
+        }
+        if !self.loading.insert(name.into()) {
+            return Err("cyclic executable object references".into());
+        }
+        let row = self
+            .objects
+            .get(name)
+            .ok_or_else(|| format!("missing object {name}"))?
+            .clone();
+        keys(&row, &["kind", "value"])?;
+        if field(&row, "kind")?.as_str() != Some(kind) {
+            return Err(format!("expected {kind} object"));
+        }
+        let result = decode(field(&row, "value")?, self)?;
+        self.loading.remove(name);
+        self.completed.insert(name.into(), result.clone());
+        Ok(result)
+    }
+    pub(super) fn node_in(&mut self, j: &J, p: Arc<Program>) -> R<NodeId> {
+        let identity = Arc::as_ptr(&p) as usize;
+        if !self.references.contains_key(&identity) {
+            let refs = (0..p.graph.nodes.len())
+                .map(|n| Ok((reference_key(&reference(&p.graph, n)?)?, n)))
+                .collect::<R<_>>()?;
+            self.references.insert(identity, refs);
+        }
+        self.references[&identity]
+            .get(&reference_key(j)?)
+            .copied()
+            .ok_or("unknown source reference".into())
+    }
+    pub(super) fn n(&mut self, j: &J) -> R<NodeId> {
+        self.node_in(
+            j,
+            self.program.clone().ok_or("node without source program")?,
+        )
+    }
+    pub(super) fn caller(&mut self, j: &J) -> R<NodeId> {
+        self.node_in(
+            j,
+            self.caller
+                .clone()
+                .or(self.program.clone())
+                .ok_or("call without source program")?,
+        )
+    }
+    pub(super) fn ns(&mut self, j: &J) -> R<Vec<NodeId>> {
+        array(j)?.iter().map(|n| self.n(n)).collect()
+    }
+    pub(super) fn on(&mut self, j: &J) -> R<Option<NodeId>> {
+        if j.is_null() {
+            Ok(None)
+        } else {
+            Ok(Some(self.n(j)?))
+        }
+    }
+    pub(super) fn memo(&mut self, j: &J) -> R<crate::model::Memo> {
+        let mut memo = crate::model::Memo::default();
+        for row in array(j)? {
+            keys(row, &["node", "value"])?;
+            let node = self.n(field(row, "node")?)?;
+            let value = self.v(field(row, "value")?)?;
+            if memo.insert(node, value).is_some() {
+                return Err("duplicate memoized source node".into());
+            }
+        }
+        Ok(memo)
+    }
+    pub(super) fn omemo(&mut self, j: &J) -> R<Option<crate::model::Memo>> {
+        if j.is_null() {
+            Ok(None)
+        } else {
+            Ok(Some(self.memo(j)?))
+        }
+    }
+    pub(super) fn phase(&mut self, j: &J) -> R<Option<&'static str>> {
+        match j.as_str() {
+            Some("type") => Ok(Some("type")),
+            None if j.is_null() => Ok(None),
+            _ => Err("unknown execution phase".into()),
+        }
+    }
+}
+
+// Object presentation order never changes the identity of a source reference.
+pub(super) fn reference_key(j: &J) -> R<String> {
+    keys(j, &["source", "path"])?;
+    let source = field(j, "source")?
+        .as_str()
+        .ok_or("invalid reference source")?;
+    let path = array(field(j, "path")?)?;
+    if path.len() > MAX_NESTING || path.iter().any(|p| !p.is_string() && p.as_u64().is_none()) {
+        return Err("invalid reference path".into());
+    }
+    Ok(serde_json::json!([source, path]).to_string())
+}
+
+pub(super) fn reference(g: &Graph, n: NodeId) -> R<J> {
+    if n >= g.nodes.len() {
+        return Err("source node outside graph".into());
+    }
+    Ok(
+        serde_json::json!({"source":g.source(n).unwrap_or("<root>"), "path":g.segments(n).iter().map(|s| match s {
+        Segment::Key(k) => J::String(k.clone()), Segment::Index(i) => serde_json::json!(i),
+    }).collect::<Vec<_>>()}),
+    )
+}
 
 pub(super) trait Wire: Sized {
     fn put(&self, e: &mut Encoder) -> R<J>;
