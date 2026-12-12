@@ -215,7 +215,7 @@ evidence supports it; not every error can identify its cause or a fix. Diagnosti
 kind and blame stay stable across entrypoints and available guidance survives
 catching an error as data. The `errors` suite covers the recorded failures.
 
-## 6. Daily tooling — complete within current CLI/editor scope
+## 6. Daily tooling — complete within current CLI/LSP scope
 
 `run`, REPL, canonical formatter, non-executing `check`, step/trace, saved-state
 inspection, content-based watch, JSON Schema/LSP and
@@ -223,7 +223,7 @@ inspection, content-based watch, JSON Schema/LSP and
 (shell completion was removed); `std:test` supplies composable in-language
 assertions, comparisons and reports used by golden checks. Evidence: `interactive`,
 `inspection`, `static`, `cli`, `find`, `search`, `source_reflection`,
-`pipeline`, `workbook`, `editor`.
+`pipeline`.
 
 Bounds: plain `check` neither evaluates nor opens imports; value-dependent
 failures belong to `check --evaluate`. Inspection reads saved states and
