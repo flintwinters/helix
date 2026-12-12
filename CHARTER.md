@@ -16,17 +16,12 @@ evidence. A heading is complete only when nothing beneath it is open. Stated
 bounds limit what completed work claims; work beyond a bound is an open item.
 "Complete within bounds" is not a status.
 
-**Admission:** open items are acceptance criteria, not automatic next tasks.
-Section 12 governs every addition and policy migration, including items listed
-here: complete useful workloads and simplify before opening another feature
-family. A UI is out of scope.
+**Admission:** open items are acceptance criteria, not automatic next tasks;
+[section 12](#12-complexity-backpressure-and-consolidation) governs adding and
+pursuing them. A UI is out of scope.
 
-**Status:** sections 0–1 and 3–7 are complete. Section 2 is open beyond the joint
-`PromisedSystem` checkpoint; section 11's qualified workloads are open until
-Docker nginx is requalified; type evidence is bounded (section 8). Not
-established: general machine application, a real playbook migration, secret-safe
-arbitrary data, remote fencing, fleet recovery, independently distributed
-reversibility, formal type-system proofs or adoption.
+**Status:** sections 0–1 and 3–7 are complete; sections 2, 8 and 11 have open
+items; sections 9, 10 and 12 are continuing practice.
 
 ---
 
@@ -69,12 +64,6 @@ Standing decisions:
   from it without invalidating or recomputing completed work. Retained provenance
   describes recorded execution and does not certify edited values. Structural
   snapshot validation still applies.
-- **Monadic composition** is the direction for independently hosted reversible
-  computations. It does not by itself establish agreement about
-  already-delivered messages; the joint boundary stays in force.
-
-Not established: external or distributed rollback and independently restored
-participants ([below](#beyond-the-joint-restoration-boundary--open)).
 
 ### Machine dependency closure and portability — complete
 
@@ -116,18 +105,13 @@ environment is a separate contract.
 ### Beyond the joint restoration boundary — open
 
 The joint `PromisedSystem` checkpoint is the only established multi-participant
-restoration boundary. Independent remote restoration lies beyond it; it implies
-neither external rollback nor exactly-once execution, and establishes none of
-section 11's remote fencing, fleet recovery or secret-bearing data obligations.
+restoration boundary. Independent remote restoration lies beyond it and, like
+any restoration, implies neither external rollback nor exactly-once execution;
+it establishes none of section 11's obligations. **Monadic composition** is the
+direction for independently hosted reversible computations; it does not by
+itself establish agreement about already-delivered messages.
 
-- [ ] Admission, required before work on the obligation below
-  - [ ] Name the workload and the guarantees it needs
-  - [ ] State the failure model: crash points, partitions, duplicated, delayed or
-    reordered messages, stale controllers and nonparticipating writers.
-    Unmodeled failures are outside the contract and documented as such.
-  - [ ] Qualify on a disposable multi-participant fixture behind `./manage.py`,
-    injecting each modeled failure at every commit and dispatch boundary and
-    observing outcomes independently of Helix's own reports
+- [ ] Admission under section 12's multi-party rule, before any work below
 - [ ] Independent remote restoration: one participant restores without the rest
   - [ ] Representation and sequencing laws for monadic composition of
     independently hosted promised computations, checked by law tests
@@ -157,8 +141,7 @@ execution.
 
 ## 4–5. Errors and reuse
 
-Errors are first-class data that programs can inspect and handle. A new
-diagnostic field or command justifies itself with an observed failure.
+Errors are first-class data that programs can inspect and handle.
 
 ### Structured errors and recovery — complete
 
@@ -166,7 +149,7 @@ Structured errors are readable data with paths, spans, call chains and retained
 causes. `try`, kind-matched recovery, `raise`, assertions and `finally` support
 independent validation and cleanup; caught errors stay visible in saved roots.
 Pure recovery checkpoints preserve completed root fields and restart unfinished
-calls after correction; executable restoration is section 2's separate format.
+calls after correction.
 
 File imports provide isolated namespaces, documented visibility and
 circular-import diagnostics. Dependencies are repository-pinned vendored paths
@@ -190,9 +173,8 @@ assertions, comparisons and reports used by golden checks. Evidence: `interactiv
 `pipeline`.
 
 Bounds: plain `check` neither evaluates nor opens imports; value-dependent
-failures belong to `check --evaluate`. Inspection reads saved states and
-inspection snapshots, not restorable continuations. File discovery and process
-supervision remain host duties.
+failures belong to `check --evaluate`. File discovery and process supervision
+remain host duties.
 
 ## 7. Trust — complete
 
@@ -202,19 +184,13 @@ and evaluator fuzzing (`fuzz`, `robustness`, `mutants`), a capability model for
 current effects (boundaries, not OS isolation), a stability promise, language
 reference, tutorial and broad-strokes changelog.
 
-The `speed` suite uses instruction counts when available and enforces compatible
-pinned limits where applicable; its wall-time history is informational. `scale`
-also enforces execution-time bounds. See the test evidence for counter and
-environment limitations.
+Performance limits and their counter and environment caveats are owned by
+[tests/README.md](tests/README.md).
 
-Continuing obligations:
-
-- Testing is a substantial engineering responsibility. New formats, adapters and
-  platforms extend the evidence before claiming support. Every suite is
-  reproducible through `./manage.py`. Scenario counts are not branch coverage or
-  proofs; the Rust/Python size ratio is a prompt to inspect gaps, not a target.
-- Persistence: a snapshot format change extends the committed compatibility
-  fixtures and the save/resume-at-every-transition comparison.
+Continuing obligation: testing is a substantial engineering responsibility. New
+formats, adapters and platforms extend the evidence before claiming support.
+Scenario counts are not branch coverage or proofs; the Rust/Python size ratio is
+a prompt to inspect gaps, not a target.
 
 ---
 
@@ -268,8 +244,7 @@ disproved and unknown, never treating exhausted resources as an answer.
 Current evidence includes strict scalar function checks, exhaustive enumeration
 of a restricted finite type fragment and replayable structural subtype derivations.
 These are conditional on the implemented runtime and checked rules; correspondence
-and mutation tests search for defects. They do not discharge the formal core,
-soundness or mechanization obligations below.
+and mutation tests search for defects.
 
 - [ ] A small formal core (syntax, value/type domains, evaluation, typing and
   effect judgments), stating which implemented features it covers
@@ -334,9 +309,7 @@ A typed desired machine description, resolved without machine contact before
 observation and application. The implemented operations stay distinct: shape
 realization fills defaults and validates; membership checks allowed values;
 convergence compares configured values with observations and preserves unmanaged
-extras. **An empty plan is not membership in a closed shape.** Each supported
-workload must establish freshness, idempotence and recovery with independent
-observations.
+extras. **An empty plan is not membership in a closed shape.**
 
 Implemented: `std:machine` vocabulary (`std_machine`); pure
 `drift`/`converge` over supplied data emitting canonical field-ordered `set`
@@ -344,9 +317,7 @@ steps, with extra observed fields reported in `drift.extra` and never removed
 (`machine_fleet`, `convergence_policy`); the nginx shape realizes defaults and
 constraints purely and rejects incomplete, invalid or effectful declarations
 before observation, with `nginx.resolve` returning complete values and
-`nginx.explain` adding provenance (`nginx_types`); opaque `secret(ref)` handles
-resolved only while dispatching a consuming effect (`secret_effects`,
-`ssh_host`). Section 11 owns application, recovery and secrets in operation.
+`nginx.explain` adding provenance (`nginx_types`).
 
 - [ ] A machine config is a concrete type merging parents from unfilled machine
   shapes, fully resolved at type time
@@ -366,17 +337,15 @@ resolved only while dispatching a consuming effect (`secret_effects`,
 - [ ] Realization as an explicit step producing a plan as data from a typed
   observed state; any machine-satisfaction relation beyond convergence needs its
   own contract
-- [ ] Applying a plan: each step is an explicit effect recorded before it runs,
-  resumes from the pending step, is idempotent, and leaves a fresh plan empty
 - [ ] Drift in both directions as data, per field, with the type's provenance
 
 ---
 
 ## 9. Dogfooding milestones
 
-Executable examples and goldens do not establish adoption. Record actual use,
-friction and fallbacks; admit improvements through section 12. The defining
-workload is the selected real playbook migration, not an accumulation of examples.
+Record actual use, friction and fallbacks; admit improvements through section
+12. Adoption is measured by the selected migration (section 11), not by an
+accumulation of examples.
 
 Open adoption evidence includes real use of data transformations and diagnostics;
 inspecting, editing and resuming retained state; using restricted permissions and
@@ -392,18 +361,16 @@ the language through real use. Awkward composition, missing library capabilities
 and runtime limits are useful feedback even when the first implementation is longer
 than host code. Develop ordinary reusable functions and compose them for the tool;
 do not turn its fixed workflow into a public language capability or duplicated
-host policy (the golden-test migration's lesson). Migration ideas
-are candidates, not architectural obligations. Success is useful responsibility and
-language feedback, not code volume. Preserve an independent build bootstrap and
-independent host failure detection.
+host policy (the golden-test migration's lesson). Success is useful responsibility
+and language feedback, not code volume.
 
 Existing dogfood responsibilities and their contracts are discoverable in
 `LIBRARY.md` and the test evidence. Host code retains build bootstrap, authority,
 process supervision and independent failure detection. Type checking and shape
-realization remain deferred for migration until a measured caller justifies it.
+realization stay in host code until a measured caller justifies migrating them.
 
-Candidate migrations include formatting, static analysis and pure tooling policy;
-each needs a concrete benefit and independent oracles. Move one complete
+Candidate migrations (formatting, static analysis, pure tooling policy) are not
+obligations; each needs a concrete benefit and independent oracles. Move one complete
 responsibility at a time: the Helix module becomes authoritative, production
 callers use it, and the replaced host policy is removed. Preserve public contracts
 and demonstrate parity, malformed-input coverage and realistic sizes. Defer a
@@ -473,6 +440,8 @@ target-coordination guarantees it needs in practice is an open question.
   file and service; observe, plan, review, apply and independently verify; a
   second run mutates nothing and introduced drift gets only the necessary repair.
   Declare the supported scope first.
+- [ ] Applying a plan: each step is an explicit effect recorded before it runs,
+  resumes from the pending step, is idempotent, and leaves a fresh plan empty
 - [ ] Detect supported operating systems, package managers and service managers
   before selecting adapters
 - [ ] Observations carry host identity and freshness; unknown or inaccessible
@@ -498,9 +467,8 @@ target-coordination guarantees it needs in practice is an open question.
   disconnect and reconnect with bounded readiness waits
 - [ ] Stale plans and conflicting controllers beyond one cooperating lock domain
   (bound today: [target lock](HOST.md#coordinating-one-target-across-journals))
-  - [ ] State the failure model (partitions, delayed or duplicated requests, stale
-    controllers, nonparticipating writers) and qualify on a disposable
-    multi-controller fixture injecting each failure at every dispatch boundary
+  - [ ] Admission under section 12's multi-party rule, on a disposable
+    multi-controller fixture
   - [ ] A caller-authorized coordinator issues leases with monotonic fencing
     tokens; source, inventory and restored state confer none
   - [ ] The target, not only the controller, refuses mutations carrying an
@@ -509,8 +477,7 @@ target-coordination guarantees it needs in practice is an open question.
     requests stay uncertain and are reconciled explicitly
   - [ ] Nonparticipating writers are detected by fresh observation and review
     matching, never assumed absent
-- [ ] Declare compensations and irreversible operations explicitly; external
-  rollback is never implied by immutable VM state
+- [ ] Declare compensations and irreversible operations explicitly
 - [ ] Resume an interrupted multi-host run from one fleet-level record
   - [ ] Persist run identity, reviewed per-host plans, batch/canary position and
     journal locations; restoring supplies fresh grants and never replays uncertain effects
@@ -539,8 +506,8 @@ execution (`LANGUAGE.md`) and restoration needs fresh grants.
   provider capabilities remain caller grants
 - [ ] Secret-bearing ordinary data and observations, extending the opaque-input
   boundary without persisting plaintext — **deferred, low priority; do not work on
-  it without a workload that needs it.** Not established: secret-safe arbitrary
-  data, provenance/plan/drift canaries, secret-manager adapters.
+  it without a workload that needs it.** Provenance/plan/drift canaries and
+  secret-manager adapters are deferred with it.
 - [ ] Discoverable resolve/observe/plan/apply/verify commands with target
   selection, per-host/per-resource reports as text and versioned data, documented
   exit statuses for CI, and a supported install/upgrade path with
@@ -574,7 +541,7 @@ operator must meet. Library APIs and data protocols carry these costs too.
 
 ### Admission and stopping rules
 
-These apply continuously, including to features already listed above. Record the
+These apply continuously, including to items already listed above. Record the
 reasoning in the change description and existing reference documentation; do not
 create a parallel approval system or feature ledger.
 
@@ -610,12 +577,14 @@ create a parallel approval system or feature ledger.
 - Each consolidation shows the same workload before and after, the rules or
   competing paths removed, and the relevant acceptance checks. Line and builtin
   counts are supporting observations, never success criteria.
-
-### Decisions from the completed nginx consolidation
-
-Membership, realization, subtyping and convergence remain distinct, as do
-provider lifecycle and orchestration. Independent observations establish
-application outcomes. Requalification is open in section 11.
+- **Multi-party rule.** Guarantees spanning participants, controllers or hosts
+  (independent restoration, fencing, fleet recovery) are admitted only after
+  naming the workload and the guarantees it needs and stating the failure model:
+  crash points; partitions; duplicated, delayed or reordered messages; stale
+  controllers; nonparticipating writers. Unmodeled failures are outside the
+  contract and documented as such. Qualify on a disposable fixture behind
+  `./manage.py` that injects each modeled failure at every commit and dispatch
+  boundary and observes outcomes independently of Helix's own reports.
 
 ---
 
@@ -624,4 +593,6 @@ application outcomes. Requalification is open in section 11.
 Decided in [LANGUAGE.md](LANGUAGE.md): actor declarations, explicit effect
 yield, opt-in annotations, type-time regions, structural shape membership and
 merge rules. Executable persistence uses versioned snapshots; inspection and
-pure failed-run recovery remain separate formats.
+pure failed-run recovery are separate, non-restorable formats. Membership,
+realization, subtyping and convergence stay distinct (section 8), as do provider
+lifecycle and orchestration (from the nginx consolidation).
