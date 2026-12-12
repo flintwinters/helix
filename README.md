@@ -1,6 +1,6 @@
 # Helix
 
-**An experimental Rust runtime where programs, running state and errors are all
+**An Rust runtime where programs, running state and errors are all
 plain YAML you can read, diff and edit.**
 
 ## Why Helix
