@@ -8,7 +8,7 @@ use yaml_rust2::Yaml;
 
 /// The schema covers YAML's data shape; expression semantics belong to the checker.
 pub fn schema() -> &'static str {
-    include_str!("../../../editor/helix.schema.json")
+    include_str!("helix.schema.json")
 }
 
 fn object(entries: impl IntoIterator<Item = (&'static str, Yaml)>) -> Yaml {

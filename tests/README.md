@@ -321,9 +321,17 @@ bypass the log. The log is written by `tooling/usage_log.yaml`, a Helix program 
 ## Installing the CLI
 
 `cargo install --path . --locked` installs `helix`. `helix --help` lists commands
-(`repl`, `fmt`, `check`, `step`, `trace`, `inspect`, `watch`, `schema`, `lsp`; see
-[editor setup](../editor/README.md)); `./manage.py --help-yaml` describes project tooling.
+(`repl`, `fmt`, `check`, `step`, `trace`, `inspect`, `watch`, `schema`, `lsp`);
+`./manage.py --help-yaml` describes project tooling.
 Exit codes: 0 success, 1 evaluation/validation failure, 2 invalid arguments or unreadable input.
+
+Editor integration: `helix lsp` is a stdio LSP 3.17 server (full text sync, UTF-16
+positions) publishing parse and static arity diagnostics and whole-document canonical
+formatting. It never evaluates or opens imports; unsupported requests get MethodNotFound.
+`helix schema` prints the JSON Schema for a YAML extension; it describes program shape
+only, not dynamic Helix types. `helix fmt file.yaml` writes canonical source to stdout,
+re-attaching comments by structural path and verifying source-graph equivalence of its
+output. Protocol: https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/
 
 ## Failure artifacts
 

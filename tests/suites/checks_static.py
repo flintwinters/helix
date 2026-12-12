@@ -90,7 +90,7 @@ def verify_checks(ctx):
     result = ctx.helix('check', '--evaluate', '-', stdin='{"!call": ["div", 1, 0]}')
     assert result.returncode == 1 and yaml.safe_load(result.stdout)['status'] == 'error', result
     schema = ctx.helix('schema')
-    assert schema.returncode == 0 and json.loads(schema.stdout) == json.loads((ctx.root / 'editor/helix.schema.json').read_text()), schema
+    assert schema.returncode == 0 and json.loads(schema.stdout) == json.loads((ctx.root / 'src/tooling/analysis/helix.schema.json').read_text()), schema
 
 
 def verify_strict(ctx):
