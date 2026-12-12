@@ -1,49 +1,32 @@
 # Helix Charter Cockpit
 
-The [north star](NORTH_STAR.md) governs development direction and the choice of
-work; this charter supplies its acceptance criteria and continuing rules.
-
-This charter records direction, open acceptance criteria and the bounds of completed work.
-[AGENTS.md](AGENTS.md) owns project architecture and current priorities;
-[LANGUAGE.md](LANGUAGE.md), [LIBRARY.md](LIBRARY.md) and [HOST.md](HOST.md)
-own implemented contracts. [tests/README.md](tests/README.md) owns test operation
-and the evidence map; [CHANGELOG.md](CHANGELOG.md) and Git history own how
-completed work got there.
+The [north star](NORTH_STAR.md) governs direction and the choice of work; this
+charter records its acceptance criteria, the bounds of completed work and the
+continuing rules. [AGENTS.md](AGENTS.md) owns architecture and the live list of
+current big tasks; [LANGUAGE.md](LANGUAGE.md), [LIBRARY.md](LIBRARY.md) and
+[HOST.md](HOST.md) own implemented contracts; [tests/README.md](tests/README.md)
+owns test operation and the evidence map; [CHANGELOG.md](CHANGELOG.md) and Git
+own history.
 
 **Completion rule:** check an item only when its stated scope works end to end
-with automated evidence through `./manage.py`. Use serialized-output goldens,
-focused semantic assertions and independent host observations as appropriate;
-a demo or fixture alone does not qualify. Parents remain open while any stated
-obligation remains open. Tests are neither formal proofs nor adoption evidence.
-A heading is marked complete only when nothing beneath it is open. Stated bounds
-limit what completed work claims; work beyond a bound is an open item, and every
-heading containing it stays open. "Complete within bounds" is not a status.
+with automated evidence through `./manage.py`: serialized-output goldens, focused
+semantic assertions and independent host observations as appropriate. A demo or
+fixture alone does not qualify; tests are neither formal proofs nor adoption
+evidence. A heading is complete only when nothing beneath it is open. Stated
+bounds limit what completed work claims; work beyond a bound is an open item.
+"Complete within bounds" is not a status.
 
-Completed work retains its contract, limits and discoverable evidence; operational
-detail belongs in the authoritative documents above.
+**Admission:** open items are acceptance criteria, not automatic next tasks.
+Section 12 governs every addition and policy migration, including items listed
+here: complete useful workloads and simplify before opening another feature
+family. A UI is out of scope.
 
-**Direction:** follow the north star through first-class types, pure
-resolution and validation, and caller-authorized effects.
-
-**Status:** sections 0–1 and 3–7 are complete. Section 2 is open: independent
-restoration beyond the joint `PromisedSystem` checkpoint is unestablished. Section 11's
-qualified workloads are open until Docker nginx is requalified (section 12).
-Type evidence remains bounded (section 8). This does not establish general
-machine application, a real playbook migration, secret-safe arbitrary data, remote fencing, fleet recovery,
-independently distributed reversibility, formal type-system proofs or adoption.
-
-**Current focus:** the "Current big tasks" in [AGENTS.md](AGENTS.md) are the live
-list. First-class errors and recovery are part of the execution model (sections
-4–5).
-
-Open items throughout this charter are acceptance criteria or possibilities,
-not automatic next tasks; the current focus and section 12 govern admission.
-Building a UI is out of scope; execution remains accessible through APIs and
-CLI tooling.
-
-**Admission rule:** section 12 governs every addition and policy migration.
-Complete useful workloads and simplify existing semantics before opening another
-feature family. Completed audits do not retire these continuing rules.
+**Status:** sections 0–1 and 3–7 are complete. Section 2 is open beyond the joint
+`PromisedSystem` checkpoint; section 11's qualified workloads are open until
+Docker nginx is requalified; type evidence is bounded (section 8). Not
+established: general machine application, a real playbook migration, secret-safe
+arbitrary data, remote fencing, fleet recovery, independently distributed
+reversibility, formal type-system proofs or adoption.
 
 ---
 
@@ -87,14 +70,11 @@ Standing decisions:
   describes recorded execution and does not certify edited values. Structural
   snapshot validation still applies.
 - **Monadic composition** is the direction for independently hosted reversible
-  computations. Representation, sequencing laws and transport/restoration
-  protocol need a workload and evidence. It does not by itself establish
-  agreement about already-delivered messages; the joint boundary stays in force.
+  computations. It does not by itself establish agreement about
+  already-delivered messages; the joint boundary stays in force.
 
-Not established: external rollback, distributed rollback, independently restored
-remote participants (see
-[beyond the joint restoration boundary](#beyond-the-joint-restoration-boundary--open)).
-Remote fencing, fleet recovery and secret-safe serialization belong to section 11.
+Not established: external or distributed rollback and independently restored
+participants ([below](#beyond-the-joint-restoration-boundary--open)).
 
 ### Machine dependency closure and portability — complete
 
@@ -137,10 +117,8 @@ environment is a separate contract.
 
 The joint `PromisedSystem` checkpoint is the only established multi-participant
 restoration boundary. Independent remote restoration lies beyond it; it implies
-neither external rollback nor exactly-once execution. Open it only for a concrete
-workload that needs it (section 12). Remote fencing, fleet recovery and
-secret-bearing data are section 11 obligations; evidence here establishes none
-of them.
+neither external rollback nor exactly-once execution, and establishes none of
+section 11's remote fencing, fleet recovery or secret-bearing data obligations.
 
 - [ ] Admission, required before work on the obligation below
   - [ ] Name the workload and the guarantees it needs
@@ -175,15 +153,12 @@ Bounds: files and streams are UTF-8 text; HTTP is bounded requests through insta
 Retained branches need explicit host handling and share no global effect
 deduplication. Caller-owned journals preserve completed effects and require
 explicit reconciliation of uncertain requests; this is not exactly-once external
-execution. Independent restoration is open in section 2; remote fencing and fleet
-recovery are open in section 11.
+execution.
 
 ## 4–5. Errors and reuse
 
-Errors are first-class data that programs can inspect and handle. An error cannot
-be expected to explain its cause or prescribe a correction. Diagnostic repairs
-are always admissible (section 12); a new diagnostic field or command still
-justifies itself with an observed failure.
+Errors are first-class data that programs can inspect and handle. A new
+diagnostic field or command justifies itself with an observed failure.
 
 ### Structured errors and recovery — complete
 
@@ -200,7 +175,7 @@ circular-import diagnostics. Dependencies are repository-pinned vendored paths
 ### Diagnostic guidance — complete
 
 Guidance derives from authoritative syntax, scope and observed values where the
-evidence supports it; not every error can identify its cause or a fix. Diagnostic
+evidence supports it; an error cannot be expected to identify its cause or a fix. Diagnostic
 kind and blame stay stable across entrypoints and available guidance survives
 catching an error as data. The `errors` suite covers the recorded failures.
 
@@ -248,15 +223,14 @@ Continuing obligations:
 The long-range target is a machine config expressed as a first-class type,
 resolved and checked before effects. Types share the YAML graph and evaluator;
 they describe rather than coerce or act. Failures should be early and attributable,
-and provenance should explain composition. Executable captures require versioned
-snapshots; inspection is not executable restoration.
+and provenance should explain composition.
 
 ### Declarative and first-class types — complete
 
 `LANGUAGE.md` owns the type and type-time contracts; `type_algebra`, `type_time`,
 `static`, `execution`, `errors` and the `types_*` goldens supply evidence.
 Types are ordinary values, and type-time evaluation is pure and bounded.
-Inspection is not executable restoration, and saved evidence may be truncated.
+Saved type evidence may be truncated.
 
 `helix check` analyzes a documented fragment without executing. Unresolved
 obligations and exhausted budgets are explicit; a clean ordinary report does not
@@ -270,8 +244,8 @@ subtyping and equivalence are different questions. Every new former must compose
 with existing types, reflection, diagnostics and the YAML round trip.
 
 The implemented algebra and its bounds are specified in `LANGUAGE.md`, with
-`type_algebra` and `types_*` golden evidence. Membership, subtyping, equivalence
-and structural equality remain distinct.
+`type_algebra` and `types_*` golden evidence. Structural equality is a fourth,
+separate question.
 
 - [ ] Difference, complement and negation, only within a defined universe and a
   documented decidable fragment
@@ -417,7 +391,8 @@ Use Helix for substantive development work both to accomplish it and to strength
 the language through real use. Awkward composition, missing library capabilities
 and runtime limits are useful feedback even when the first implementation is longer
 than host code. Develop ordinary reusable functions and compose them for the tool;
-do not turn its fixed workflow into a public language capability. Migration ideas
+do not turn its fixed workflow into a public language capability or duplicated
+host policy (the golden-test migration's lesson). Migration ideas
 are candidates, not architectural obligations. Success is useful responsibility and
 language feedback, not code volume. Preserve an independent build bootstrap and
 independent host failure detection.
@@ -452,15 +427,18 @@ acceptance evidence.
 ### Qualified workloads — open
 
 Each claim is bounded by its operator contract; none is general machine management.
-All are complete except Docker nginx, whose requalification is open (section 12).
+All are complete except Docker nginx.
 
 - **Docker nginx** (`docker_nginx`, `ssh_nginx`, `nginx_types`;
   [contract and qualification records](tests/fixtures/docker_nginx/README.md)).
   One pinned Debian container is managed locally or over SSH, including drift,
-  failures and reconciliation. Records predate the `std:helper` framing migration;
-  complete current-source requalification remains open in section 12. Not
-  established: systemd or boot persistence, concurrent controllers, multi-file
-  transactions, rollback or arbitrary-host bootstrap.
+  failures and reconciliation. Not established: systemd or boot persistence,
+  concurrent controllers, multi-file transactions, rollback or arbitrary-host
+  bootstrap.
+  - [ ] Requalify the migrated `std:nginx` helper framing with complete
+    current-source Docker and SSH runs and update the committed qualification
+    records; the existing records predate the migration, and the passing SSH
+    suite and local `invalid_config` scenario are not complete requalification.
 - **Typed Debian resources** (`std:linux`, `docker_linux`;
   [contract](tests/fixtures/docker_linux/README.md)). Typed resources and their
   dependencies are managed on pinned Debian, including explicit removal and SSH.
@@ -486,15 +464,11 @@ All are complete except Docker nginx, whose requalification is open (section 12)
 
 ### Open: one real host
 
-- Selected: the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), a real generated-play
-  responsibility with a declared initial scope and outstanding qualification.
-- `docker_systemd` exercises its package, file and service chain on a normally
-  booted Ubuntu 26.10 fixture, with independent package, file, effective SSH,
-  service and connectivity observations. Preview, first apply, no-op, file and
-  service drift, stale review and missing authority are covered; invalid
-  configuration, partial failure, controller-death recovery and integration into
-  the workstation workflow remain open. See the migration contract and
-  [fixture evidence](tests/README.md#booted-systemd-target) for bounds.
+Selected: the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), which owns
+its scope, qualification status and remaining gaps; `docker_systemd` is its
+[booted fixture](tests/README.md#booted-systemd-target). Which recovery and
+target-coordination guarantees it needs in practice is an open question.
+
 - [ ] Replace one real configuration playbook end to end: declare package, managed
   file and service; observe, plan, review, apply and independently verify; a
   second run mutates nothing and introduced drift gets only the necessary repair.
@@ -563,9 +537,10 @@ execution (`LANGUAGE.md`) and restoration needs fresh grants.
 
 - [ ] Inventory data stays separate from authority: credentials, escalation and
   provider capabilities remain caller grants
-- [ ] Secret-bearing ordinary data — **deferred, low priority; do not work on it
-  without a workload that needs it.** Not established: secret-safe arbitrary data,
-  provenance/plan/drift canaries, secret-manager adapters.
+- [ ] Secret-bearing ordinary data and observations, extending the opaque-input
+  boundary without persisting plaintext — **deferred, low priority; do not work on
+  it without a workload that needs it.** Not established: secret-safe arbitrary
+  data, provenance/plan/drift canaries, secret-manager adapters.
 - [ ] Discoverable resolve/observe/plan/apply/verify commands with target
   selection, per-host/per-resource reports as text and versioned data, documented
   exit statuses for CI, and a supported install/upgrade path with
@@ -636,34 +611,15 @@ create a parallel approval system or feature ledger.
   competing paths removed, and the relevant acceptance checks. Line and builtin
   counts are supporting observations, never success criteria.
 
-The golden-test migration demonstrated why fixed harness workflows must not
-become public APIs or duplicated host policy. Compose ordinary Helix assertions
-and reports while retaining independent host supervision and harness tests.
-
 ### Decisions from the completed nginx consolidation
 
-The consolidation audit is complete. The Docker nginx workload stays open until
-the requalification below passes. Contracts belong in `LANGUAGE.md`,
-`LIBRARY.md` and `HOST.md`; the audit's history belongs in Git. Membership,
-realization, subtyping and convergence remain distinct, as do provider lifecycle
-and orchestration. Independent observations establish application outcomes.
-
-- [ ] Requalify the migrated `std:nginx` helper framing with complete
-  current-source Docker and SSH runs and update the committed qualification
-  records. The SSH suite and local `invalid_config` scenario passed, but do not
-  constitute complete current-source qualification.
+Membership, realization, subtyping and convergence remain distinct, as do
+provider lifecycle and orchestration. Independent observations establish
+application outcomes. Requalification is open in section 11.
 
 ---
 
-## Open questions
-
-Resolve these only when a concrete workload depends on them; section 12 controls
-admission.
-
-- [ ] How should secret-bearing observations and external secret managers extend
-  the opaque-input boundary without persisting plaintext (section 11)?
-- [ ] Which recovery and target-coordination guarantees does the selected
-  [workstation OpenSSH migration](ANSIBLE_MIGRATION.md) require in practice?
+## Settled decisions
 
 Decided in [LANGUAGE.md](LANGUAGE.md): actor declarations, explicit effect
 yield, opt-in annotations, type-time regions, structural shape membership and
