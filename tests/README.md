@@ -622,7 +622,8 @@ in `runtime/host-facts/` and `runtime/docker-facts/`.
 HELIX_DOCKER_SUDO=1 ./manage.py test --suite docker_systemd
 ```
 
-`docker_systemd` is explicit opt-in. It builds
+`docker_systemd` is explicit opt-in. Runs selecting a Docker suite unmask and start a
+masked `docker.service` and mask it again afterwards ([tooling/docker_daemon.py](../tooling/docker_daemon.py)). It builds
 [its image](fixtures/docker_systemd/Dockerfile) from the Ubuntu 26.10 digest that
 `docker_facts` pins (one `versions.json`) and boots `/sbin/init` as PID 1 until
 `systemctl is-system-running` reports `running`; `degraded` fails. The container
@@ -640,8 +641,11 @@ independent of Helix judge it: `dpkg-query`, `stat`/file bytes, `sshd -T`, `syst
 (re-pinning the regenerated host key). Covered: preview changes nothing, first apply,
 no-op rerun (no helper mutation), file drift repaired touching only the file, service
 stopped and disabled repaired, a review for other desired state refused, and missing
-command grant refused. Not covered: partial failure and controller-death recovery, other
-versions or policies, and invalid sshd configuration. The harness's `docker exec` path does not depend on sshd, so
+command grant refused. Invalid sshd configuration is asserted and currently **fails**:
+`std:linux` installs policy content `sshd -t` rejects and reports `changed`, so the next
+restart would remove access; the suite stays red until application validates before
+activation. Not covered: partial failure and controller-death recovery, and other
+versions or policies. The harness's `docker exec` path does not depend on sshd, so
 purging it is safe.
 `docker cp` cannot write into tmpfs mounts, so programs are copied under `/root`.
 

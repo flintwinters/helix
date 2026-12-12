@@ -143,6 +143,24 @@ def workload(fixture):
     denied = w.run('check', config, grant=False)
     assert denied['status'] == 'failed' and denied.get('error'), denied
     w.converged()
+    invalid_configuration(w)
+
+
+def invalid_configuration(w):
+    """Policy content sshd rejects must never become installed configuration (ANSIBLE_MIGRATION.md).
+
+    The source workflow validates candidate and full configuration before activation. Without that,
+    the broken file sits dormant: the running sshd keeps its old config, and the next restart or
+    reboot removes access. So the decisive observers are `sshd -t` on the installed tree and a
+    real login after a restart, judged before the Helix report."""
+    broken = workstation(w.version, 'PasswordAuthentication maybe\n')
+    result = w.converge(broken)
+    validity = w.sh('sshd -t')
+    assert validity.returncode == 0, ('Helix installed configuration sshd rejects', validity.stderr.strip(), w.policy(), result)
+    w.sh('systemctl restart ssh.service')
+    assert w.ssh_login(), 'sshd must still accept logins after a restart following a refused invalid policy'
+    assert result['status'] == 'failed' and result['applied'] is False, result
+    w.converged()
 
 
 def verify(h):

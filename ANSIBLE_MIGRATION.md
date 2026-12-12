@@ -44,7 +44,7 @@ qualifications do not qualify this systemd workload. The
 [booted systemd target](tests/README.md#booted-systemd-target) is the environment
 for the evidence below; it qualifies service facts and the clean preview, first
 apply, no-op rerun, file and service drift, stale review and missing authority of
-the package, file and service chain. Partial failure, recovery and invalid configuration remain open. No production machine is
+the package, file and service chain. Partial failure and recovery remain open; invalid configuration is asserted there and currently fails, because application installs content `sshd -t` rejects. No production machine is
 selected or authorized for mutation by this document.
 
 ## Required evidence and unresolved boundaries

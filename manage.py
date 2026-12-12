@@ -237,6 +237,8 @@ def test(bless: bool, suites: list[str] | None = None, jobs: int = DEFAULT_TEST_
     if suites and set(suites) == {"startup"}:
         return context.regression(bless, suites, jobs, output_format=output_format)
 
+    from tooling import docker_daemon
+
     with frozen_test_context(context, output_format) as (frozen, code):
         if code:
             return code
@@ -248,8 +250,10 @@ def test(bless: bool, suites: list[str] | None = None, jobs: int = DEFAULT_TEST_
             except test_policy.PolicyError as error:
                 return test_report([{"suite": "orchestration", "status": "failed", "failures": [str(error)]}],
                                    output_format=output_format)
-            return frozen.regression(False, suites, jobs, None, output_format, case_selections=case_selections)
-        return frozen.regression(bless, suites, jobs, cases, output_format)
+            with docker_daemon.available(ROOT, docker_daemon.needed(suites)):
+                return frozen.regression(False, suites, jobs, None, output_format, case_selections=case_selections)
+        with docker_daemon.available(ROOT, docker_daemon.needed(suites)):
+            return frozen.regression(bless, suites, jobs, cases, output_format)
 
 
 def main() -> int:
