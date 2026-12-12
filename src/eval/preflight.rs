@@ -18,7 +18,9 @@
 //! result for the run; a body region is recomputed by each call.
 use super::Evaluator;
 use crate::builtins::{self, Evaluation, Form};
-use crate::graph::{NodeId, Site, Syntax, ROOT};
+use crate::graph::{Site};
+use crate::graph::syntax::{Syntax};
+use crate::model::{NodeId, ROOT};
 use std::collections::HashSet;
 
 impl Evaluator {

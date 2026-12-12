@@ -98,7 +98,7 @@ impl Evaluator {
             });
         let Some(row) = row else {
             self.evaluated_truncated = true;
-            if index.is_none() && self.evaluated_index.absent.len() < crate::graph::MAX_NODES {
+            if index.is_none() && self.evaluated_index.absent.len() < crate::model::MAX_NODES {
                 let mut overhead = usize::MAX;
                 projection(&self.evaluated_row(node, location, Value::Null), &mut overhead, 0, &mut false);
                 let overhead = usize::MAX - overhead - 1;
@@ -199,7 +199,7 @@ impl Evaluator {
 /// Ordinary data is copied within both existing shape and size limits. Live
 /// objects become shallow summaries: never traverse or retain their environments.
 fn projection(value: &Value, remaining: &mut usize, depth: usize, omitted: &mut bool) -> Option<Value> {
-    if depth > crate::graph::MAX_NESTING { return None; }
+    if depth > crate::model::MAX_NESTING { return None; }
     let summary = match value {
         Value::Function(function) => Some(Value::Hash([
             (s("kind"), s("function")),
@@ -212,7 +212,7 @@ fn projection(value: &Value, remaining: &mut usize, depth: usize, omitted: &mut 
     };
     // Plain data is shared, not rebuilt: its memoized measure uses the same units.
     let measure = value.measure();
-    if !measure.opaque && depth + measure.height <= crate::graph::MAX_NESTING {
+    if !measure.opaque && depth + measure.height <= crate::model::MAX_NESTING {
         *remaining = remaining.checked_sub(measure.units)?;
         return Some(value.clone());
     }

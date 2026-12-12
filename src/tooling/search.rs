@@ -1,6 +1,6 @@
 //! Streaming filesystem observations. Search policy is ordinary embedded Helix.
 use super::source::reflect;
-use crate::{graph::Graph, model::Modules};
+use crate::model::{Graph, Modules};
 use serde_json::{Value as J, json};
 use std::{
     collections::HashSet,

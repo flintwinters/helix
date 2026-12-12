@@ -1,6 +1,7 @@
 //! The standard library: modules written in Helix, embedded in the binary and imported as `std:NAME`.
 
-use crate::graph::{Graph, Syntax, ROOT};
+use crate::graph::syntax::{Syntax};
+use crate::model::{Graph, ROOT};
 use crate::model::NodeId;
 
 /// `(name, source)` of every standard module.

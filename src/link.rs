@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 use yaml_rust2::Yaml;
 
-use crate::graph::{Graph, Kind, NodeId, ROOT};
+use crate::model::{Graph, Kind, NodeId, ROOT};
 use crate::library;
 use crate::model::HelixError;
 
@@ -164,7 +164,7 @@ impl Linker<'_> {
         let mut pending = vec![tree];
         while let Some(id) = pending.pop() {
             match self.graph.syntax(id) {
-                crate::graph::Syntax::Call(items) => {
+                crate::graph::syntax::Syntax::Call(items) => {
                     let actor = self.graph.identifier(items[0]);
                     if let Some(module) = actor.and_then(crate::builtins::policy_module)
                         && !policies.contains(&module) { policies.push(module); }
@@ -173,8 +173,8 @@ impl Linker<'_> {
                     }
                     pending.extend(items.iter().rev());
                 }
-                crate::graph::Syntax::Sequence(items) => pending.extend(items.iter().rev()),
-                crate::graph::Syntax::Mapping(entries) => {
+                crate::graph::syntax::Syntax::Sequence(items) => pending.extend(items.iter().rev()),
+                crate::graph::syntax::Syntax::Mapping(entries) => {
                     pending.extend(entries.iter().rev().map(|(_, child)| *child));
                 }
                 _ => {}

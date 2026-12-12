@@ -6,7 +6,9 @@ use std::process::ExitCode;
 
 use serde_json::{Value as J, json};
 
-use crate::graph::{Graph, Syntax, ROOT, nearest};
+use crate::graph::syntax::{Syntax};
+use crate::model::{Graph, ROOT};
+use crate::value::nearest;
 use crate::model::NodeId;
 use crate::library;
 use super::find::Ty;

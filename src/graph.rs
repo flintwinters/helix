@@ -7,12 +7,9 @@ mod hint;
 mod lowerable;
 pub(crate) mod http;
 mod scope;
-mod syntax;
-pub(crate) use derived::Derived;
+pub(crate) mod syntax;
 pub(crate) use effects::Effects;
-pub(crate) use hint::{members_of, missing_key, missing_member, nearest, not_callable};
 pub(crate) use scope::Site;
-pub(crate) use syntax::{Form, Syntax};
 
 use yaml_rust2::Yaml;
 use yaml_rust2::parser::{Event, MarkedEventReceiver, Parser};
@@ -21,9 +18,8 @@ use yaml_rust2::scanner::{Marker, TScalarStyle};
 use crate::model::HelixError;
 use crate::model::{Node, Span};
 
-pub type NodeId = usize;
-
-pub(crate) use crate::model::{Graph, Kind, MAX_NESTING, MAX_NODES, ROOT};
+use crate::model::{Graph, Kind, NodeId, MAX_NESTING, MAX_NODES, ROOT};
+use syntax::Form;
 
 impl Graph {
     pub fn parse(src: &str) -> Result<Graph, HelixError> {

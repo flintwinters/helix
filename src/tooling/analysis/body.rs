@@ -11,7 +11,9 @@
 //! has no static type, the obligation is reported `unchecked` instead of passing silently.
 use crate::builtins::{self, describe, function_type, Descriptor, Evaluation, Field, Ty};
 use crate::tooling::find;
-use crate::graph::{Effects, Graph, NodeId, Site, Syntax, ROOT};
+use crate::graph::{Effects, Site};
+use crate::graph::syntax::{Syntax};
+use crate::model::{Graph, NodeId, ROOT};
 use crate::model::{string as s, HelixError, Modules};
 use crate::value::{Hash, Value};
 use std::collections::{HashMap, HashSet};

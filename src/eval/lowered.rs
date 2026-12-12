@@ -7,7 +7,8 @@
 //! engine evaluates the node and owns every error and trace.
 use super::fast::disabled;
 use crate::builtins::{self, Evaluation, Form};
-use crate::graph::{Site, Syntax};
+use crate::graph::{Site};
+use crate::graph::syntax::{Syntax};
 use crate::model::{Evaluator, Function, Graph, NodeHash, NodeId, Value};
 use std::collections::HashMap;
 use std::sync::Arc;

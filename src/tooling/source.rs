@@ -1,7 +1,7 @@
 //! Bounded source reflection. Public identities are typed source paths.
 use crate::{
-    graph::{Effects, Graph, Site, Syntax},
-    model::{Modules, Segment},
+    graph::{syntax::Syntax, Effects, Site},
+    model::{Graph, Modules, Segment},
     value::Value,
 };
 use serde_json::{Value as J, json};
