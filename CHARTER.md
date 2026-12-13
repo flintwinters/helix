@@ -243,36 +243,54 @@ disproved and unknown, never treating exhausted resources as an answer.
 
 Current evidence includes strict scalar function checks, exhaustive enumeration
 of a restricted finite type fragment and replayable structural subtype derivations.
-These are conditional on the implemented runtime and checked rules; correspondence
-and mutation tests search for defects.
+The [type core](LANGUAGE.md#type-core) is a paper specification restated as an
+independent test oracle (`type_core`), not a proof. All of this is conditional on the
+implemented runtime and checked rules; correspondence and mutation tests search for
+defects.
 
-- [ ] A small formal core (syntax, value/type domains, evaluation, typing and
-  effect judgments), stating which implemented features it covers
-- [ ] Algebraic laws for the supported fragment: subtype reflexivity/transitivity,
+- [x] A small formal core (syntax, value/type domains, evaluation, typing and effect
+  judgments), stating which implemented features it covers. Bound: a paper core of
+  membership and subtyping over the structural fragment; refinements, shape
+  constraints, function, secret, vm and promise types are excluded.
+- [x] Algebraic laws for the supported fragment: subtype reflexivity/transitivity,
   equivalence, union/intersection bounds, commutativity, associativity,
-  idempotence, absorption, top/bottom identities
-- [ ] Membership and subtyping algorithms sound against the core; completeness
-  only for identified fragments
-- [ ] Decidability and resource bounds per operation; unknown or exhausted checks
+  idempotence, absorption, top/bottom identities (`type_laws` within
+  `type_algebra`; equivalence is defined as mutual subtyping)
+- [x] Membership and subtyping algorithms sound against the core; completeness
+  only for identified fragments (`type_core`: membership agrees with the core,
+  `subtype` is sound for it and complete when the left side is an explicit finite type)
+- [x] Decidability and resource bounds per operation; unknown or exhausted checks
   are structured results distinct from rejection and malformed declarations
+  (LANGUAGE.md bounds table; `std:proof.derive` returns `proved`, `disproved`,
+  `exhausted` or `unknown` and raises `type` for malformed declarations; `subtype`
+  itself still answers `false` for anything not proved)
 - [ ] Normalization preserves denotation and terminates; confluence or uniqueness
-  if canonical forms are promised
+  if canonical forms are promised. Blocked: no normalization exists; see the
+  normalization item under the type algebra.
 - [ ] Preservation and progress for the typed core, including structured errors,
   effects and the unannotated boundary
-- [ ] Type-time evaluation performs no run-time effects and is deterministic under
+- [x] Type-time evaluation performs no run-time effects and is deterministic under
   its declared inputs; separate resource-bounded failure from termination
-- [ ] Merged constraints survive composition and parent order cannot change a
+  (`type_time`, `finite_domains`, recorded `type_time_inputs`, VM proof-budget tests)
+- [x] Merged constraints survive composition and parent order cannot change a
   successful result; defaults and override conflicts under their own rules
-- [ ] Serialization/reflection preserve meaning, including snapshots of suspended
-  execution and captured predicates
+  (`shape_merge_identity` including generated parent permutations,
+  `shape_constraint_intersection`, `shape_conflicts`). `parents` and provenance
+  record declaration order.
+- [x] Serialization/reflection preserve meaning, including snapshots of suspended
+  execution and captured predicates (`snapshots` restores refinement and constraint
+  programs mid-run; `type_core` round-trips descriptors; `type_algebra` replays
+  emitted shape origins)
 - [ ] Mechanize the core in a chosen proof assistant, recording assumptions,
   trusted components and the correspondence with the Rust implementation
-- [ ] Reproducible algebra-law, generated-counterexample and differential checks
+- [x] Reproducible algebra-law, generated-counterexample and differential checks
   through `./manage.py`, with minimized failures kept as regressions
+  (`type_core`: fixed seed, greedy minimization, replayed
+  `tests/fixtures/type_core/regressions.yaml`)
   - [x] Subtype laws over a generated type pool (`type_algebra`, including
     `tests/suites/type_laws.py`)
 - [ ] Proof checking discoverable through `./manage.py`; a changed semantic rule
-  updates proofs and executable cases together
+  updates proofs and executable cases together. Needs the mechanized core.
 
 ### Shapes and parent merging
 

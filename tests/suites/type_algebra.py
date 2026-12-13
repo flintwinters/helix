@@ -1,35 +1,10 @@
-"""Independent finite membership oracle for the implemented structural fragment."""
+"""Nested-type membership against the type-core oracle, ordered violations and invalid declarations."""
 import json
 
 import yaml
 
 from tests.suites.contracts import checked
-
-
-def accepts(value, spec):
-    if isinstance(spec, str):
-        scalar = {"null": type(None), "boolean": bool, "integer": int, "float": float, "string": str,
-                  "list": list, "map": dict}
-        return spec == "any" or (spec in scalar and type(value) is scalar[spec])
-    kind = spec["type"]
-    if kind == "union":
-        return any(accepts(value, part) for part in spec["of"])
-    if kind == "list":
-        return isinstance(value, list) and all(accepts(item, spec["of"]) for item in value)
-    if kind == "map":
-        return isinstance(value, dict) and all(accepts(item, spec["of"]) for item in value.values())
-    if kind == "record":
-        if not isinstance(value, dict) or value.keys() - spec["fields"].keys():
-            return False
-        for key, field in spec["fields"].items():
-            optional = isinstance(field, dict) and field.get("type") in ("optional", "default")
-            if key not in value:
-                if not optional:
-                    return False
-            elif not accepts(value[key], field["of"] if optional else field):
-                return False
-        return True
-    raise AssertionError(f"oracle does not cover {kind}")
+from tests.suites.type_core import member as accepts
 
 
 def verify_fixed_origins(h):

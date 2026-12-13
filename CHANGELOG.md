@@ -6,6 +6,13 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
+- `std:proof.derive` distinguishes `proved`, `disproved` (with a checked
+  witness), `exhausted` (finite domain over 1024 values) and `unknown`, and
+  proves predicate-free finite types by enumeration. Malformed declarations
+  now raise `type` instead of returning `unknown`. LANGUAGE.md states the type
+  core and per-operation bounds; the `type_core` suite checks the
+  implementation against it.
+
 - `dependencies FILE` reports a snapshot's or journal's dependency class
   (`helix.dependencies.v1`: `closed`, `bound` or `open`), the operations it can
   still request with example sites, the pending request and captured effects.
