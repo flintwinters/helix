@@ -34,11 +34,18 @@ PACKAGE = 'package:apt:openssh-server'
 FILE = 'file:' + POLICY
 
 
+# The candidate fragment must pass sshd's own check before it replaces the live file. `sshd -t`
+# refuses to run without /run/sshd, which systemd creates only while ssh.service runs
+# (RuntimeDirectory=sshd), so the check creates it as the unit would.
+SSHD_CHECK = ['/bin/sh', '-c', 'install -d -m 0755 /run/sshd && exec /usr/sbin/sshd -t -f "$1"', 'sshd-check', '%s']
+
+
 def workstation(version, content='PasswordAuthentication yes\n'):
     """The ANSIBLE_MIGRATION.md workload: package, then policy, then service."""
     return {'packages': {'apt': {'openssh-server': {'version': version}}},
             'directories': {'/etc/ssh/sshd_config.d': {'after': [PACKAGE]}},
-            'files': {POLICY: {'content': content, 'after': [PACKAGE, 'directory:/etc/ssh/sshd_config.d']}},
+            'files': {POLICY: {'content': content, 'validate': SSHD_CHECK,
+                               'after': [PACKAGE, 'directory:/etc/ssh/sshd_config.d']}},
             'services': {'ssh.service': {'active': True, 'enabled': True, 'after': [FILE]}}}
 
 

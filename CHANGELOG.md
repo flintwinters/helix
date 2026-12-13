@@ -6,6 +6,12 @@ milestones, not stable releases; compatibility boundaries live in
 
 ## Current development
 
+- `std:linux` files accept a `validate` argv run on the staged candidate (an
+  argument exactly `%s` is replaced by its path) before it replaces the live
+  file; a nonzero exit fails the resource and leaves the live file unchanged,
+  and resolution refuses a validator without `%s`. The OpenSSH workload checks
+  its fragment with `sshd -t` on the booted-systemd fixture.
+
 - `std:proof.derive` distinguishes `proved`, `disproved` (with a checked
   witness), `exhausted` (finite domain over 1024 values) and `unknown`, and
   proves predicate-free finite types by enumeration. Malformed declarations

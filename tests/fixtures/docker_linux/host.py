@@ -311,7 +311,7 @@ def fsync_directory(path):
         os.close(descriptor)
 
 
-def apply_file(name, value):
+def apply_file(name, value, validate=()):
     path = managed(name)
     observe_file(name)
     if value is None:
@@ -329,6 +329,11 @@ def apply_file(name, value):
             os.fchmod(stream.fileno(), value['mode'])
             stream.flush()
             os.fsync(stream.fileno())
+        if validate:
+            # The staged bytes, owner and mode are exactly what os.replace would install.
+            if '%s' not in validate:
+                raise ValueError('validate must pass the candidate as an argument exactly "%s"')
+            command([staging if argument == '%s' else argument for argument in validate], timeout=60)
         if fault(f'file:{name}') == 'replace-failure':
             raise OSError('injected file replacement failure')
         os.replace(staging, path)
@@ -383,7 +388,10 @@ def apply(payload):
         return {'completed': True, 'fixture_false_success': True}
     if mode == 'delay':
         pause(resource, 'before')
-    APPLIERS[kind](key, value)
+    validate = payload.get('validate') or []
+    if not (isinstance(validate, list) and all(isinstance(argument, str) for argument in validate)) or (validate and kind != 'file'):
+        raise ValueError('invalid validate command')
+    APPLIERS[kind](key, value, validate) if validate else APPLIERS[kind](key, value)
     event(operation='apply', resource=resource, action='remove' if value is None else 'set')
     if mode == 'after-mutation':
         pause(resource, 'after')

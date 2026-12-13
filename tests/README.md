@@ -642,11 +642,12 @@ independent of Helix judge it: `dpkg-query`, `stat`/file bytes, `sshd -T`, `syst
 (re-pinning the regenerated host key). Covered: preview changes nothing, first apply,
 no-op rerun (no helper mutation), file drift repaired touching only the file, service
 stopped and disabled repaired, a review for other desired state refused, and missing
-command grant refused. Invalid sshd configuration is asserted and currently **fails**:
-`std:linux` installs policy content `sshd -t` rejects and reports `changed`, so the next
-restart would remove access; the suite stays red until application validates before
-activation. Not covered: partial failure and controller-death recovery, and other
-versions or policies. The harness's `docker exec` path does not depend on sshd, so
+command grant refused. Invalid policy content is refused by the file's `validate` command
+(`sshd -t -f` on the staged fragment) before replacement: the report fails, installed
+configuration still passes `sshd -t`, and a login succeeds after a restart. Not covered:
+validation of the fragment combined with the rest of the installed configuration, reload
+on change (the drift step still reloads by hand), partial failure and controller-death
+recovery, and other versions or policies. The harness's `docker exec` path does not depend on sshd, so
 purging it is safe.
 `docker cp` cannot write into tmpfs mounts, so programs are copied under `/root`.
 

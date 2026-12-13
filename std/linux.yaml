@@ -161,6 +161,10 @@
             capabilities: [!call [helper.capability, !call [get, !ref config, ssh_target, ~]]]
             managed: true
             platform: debian-container
+    # Declared but never observed: they constrain application, not the desired value.
+    # `validate` is an argv run on the staged file (its path replaces "%s"); a nonzero
+    # exit refuses installation, so the live file stays as it was.
+    control_types: {file: {validate: !call [list_of, !ref string]}}
     descriptor:
       apply: !ref execute
       arguments: !ref input
@@ -250,7 +254,7 @@
                   - !call [get, !ref kind_defaults, !ref family]
               - !ref spec
           - !call
-              - if
+              - cond
               - !call
                   - and
                   - !call [eq, !ref normalized.state, present]
@@ -261,6 +265,17 @@
                   - A present resource omits required fields
                   - missing: !ref lacking
                     resource: !call [concat, !ref family, ":", !ref identity]
+              # A validator that never sees the candidate would vouch for nothing.
+              - !call
+                  - and
+                  - !call [ne, !call [get, !ref normalized, validate, []], []]
+                  - !call [not, !call [has, !call [get, !ref normalized, validate, []], "%s"]]
+              - !call
+                  - raise
+                  - linux_invalid_spec
+                  - "A file validate command must pass the candidate as an argument exactly \"%s\""
+                  - resource: !call [concat, !ref family, ":", !ref identity]
+                    validate: !ref normalized.validate
               - {key: !ref identity, kind: !ref family, spec: !ref normalized}
     execute: !call
       - fn
@@ -434,7 +449,7 @@
       user: !ref account_name
     kind_defaults:
       directory: {group: root, mode: 493, owner: root}
-      file: {group: root, mode: 420, owner: root}
+      file: {group: root, mode: 420, owner: root, validate: []}
       group: {}
       package: {}
       service: {}
@@ -487,7 +502,10 @@
           - helper_call
           - !ref config
           - apply
-          - {key: !ref entry.key, kind: !ref entry.kind, value: !ref step.to}
+          - key: !ref entry.key
+            kind: !ref entry.kind
+            validate: !call [get, !ref entry.spec, validate, []]
+            value: !ref step.to
     # Creation follows prerequisites; explicit removal runs in reverse. A present resource cannot need an absent one.
     node_requires: !call
       - fn
@@ -819,7 +837,12 @@
           - !ref packages_type
           - !call
               - map_of
-              - !call [spec_of, !call [get, !ref field_types, !ref kind]]
+              - !call
+                  - spec_of
+                  - !call
+                      - maps.merge
+                      - !call [get, !ref field_types, !ref kind]
+                      - !call [get, !ref control_types, !ref kind, {}]
               - !call [get, !ref key_types, !ref kind]
     sections:
       directory: directories
