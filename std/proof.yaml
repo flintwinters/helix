@@ -3,7 +3,20 @@
 # `verify` checks proofs and witnesses independently of the subtype builtin.
 !call
   - let
-  - derive: !call
+  # Predicate-free: no function value anywhere, so membership runs no caller code.
+  - closed: !call
+      - fn
+      - [t]
+      - !call
+          - cond
+          - !call [eq, !call [type, !ref t], function]
+          - false
+          - !call [eq, !call [type, !ref t], list]
+          - !call [lists.all, !ref t, !ref closed]
+          - !call [eq, !call [type, !ref t], map]
+          - !call [lists.all, !call [values, !ref t], !ref closed]
+          - true
+    derive: !call
       - fn
       - [left, right]
       # `subtype(t, any)` parses a declaration without running predicates, so a
@@ -24,99 +37,6 @@
                   - !call [search, !ref left, !ref right]
                   - !call [dict, version, 1, status, proved, proof, !ref proof]
           - ~
-    # Predicate-free: no function value anywhere, so membership runs no caller code.
-    closed: !call
-      - fn
-      - [t]
-      - !call
-          - cond
-          - !call [eq, !call [type, !ref t], function]
-          - false
-          - !call [eq, !call [type, !ref t], list]
-          - !call [lists.all, !ref t, !ref closed]
-          - !call [eq, !call [type, !ref t], map]
-          - !call [lists.all, !call [values, !ref t], !ref closed]
-          - true
-    # Size of the `std:test.finite_values` domain, capped at limit + 1 so tuple
-    # products cannot overflow; null outside the finite-domain fragment.
-    domain_size: !call
-      - fn
-      - [t]
-      - !call
-          - try
-          - !call
-              - if
-              - !call [eq, !call [kind, !ref t], tuple]
-              - !call
-                  - fold
-                  - !call
-                      - fn
-                      - [n, part]
-                      - !call
-                          - let
-                          - {size: !call [domain_size, !ref part]}
-                          - !call
-                              - if
-                              - !call [or, !call [eq, !ref n, ~], !call [eq, !ref size, ~]]
-                              - ~
-                              - !call [math.min, !call [mul, !ref n, !ref size], !call [add, !ref limit, 1]]
-                  - 1
-                  - !call [get, !ref t, of]
-              - !call [len, !call [tests.finite_values, !ref t]]
-          - !call
-              - fn
-              - [error]
-              - !call
-                  - if
-                  - !call [eq, !call [get, !ref error, kind], unsupported]
-                  - ~
-                  - !call [raise, !ref error]
-    limit: 1024
-    math: !call [import, "std:math"]
-    # Fixed disproof candidates for types outside the finite-domain fragment.
-    samples: [~, false, 0, 1.5, "", [], [~], {}]
-    search: !call
-      - fn
-      - [left, right]
-      - !call
-          - if
-          - !call [and, !call [closed, !ref left], !call [closed, !ref right]]
-          - !call
-              - let
-              - {size: !call [domain_size, !ref left]}
-              - !call
-                  - cond
-                  - !call [eq, !ref size, ~]
-                  - !call [witness, !ref samples, !ref left, !ref right]
-                  - !call [gt, !ref size, !ref limit]
-                  - !call [dict, version, 1, status, exhausted, bound, finite_domain, limit, !ref limit]
-                  - !call
-                      - let
-                      - {domain: !call [tests.finite_values, !ref left]}
-                      - !call
-                          - if
-                          - !call [lists.all, !ref domain, !call [fn, [v], !call [is, !ref v, !ref right]]]
-                          - !call [dict, version, 1, status, proved, proof, !call [node, enumeration, !ref left, !ref right, !ref domain, -1]]
-                          - !call [witness, !ref domain, !ref left, !ref right]
-          - {status: unknown, version: 1}
-    tests: !call [import, "std:test"]
-    witness: !call
-      - fn
-      - [candidates, left, right]
-      - !call
-          - let
-          - index: !call
-              - lists.find_index
-              - !ref candidates
-              - !call
-                  - fn
-                  - [v]
-                  - !call [and, !call [is, !ref v, !ref left], !call [not, !call [is, !ref v, !ref right]]]
-          - !call
-              - if
-              - !call [lt, !ref index, 0]
-              - {status: unknown, version: 1}
-              - !call [dict, version, 1, status, disproved, witness, !call [get, !ref candidates, !ref index]]
     derive_all: !call
       - fn
       - [rule, left, right, premises]
@@ -202,6 +122,43 @@
                   - list
                   - !call [derive_node, !call [get, !ref left, of], !call [get, !ref right, of]]
           - ~
+    # Size of the `std:test.finite_values` domain, capped at limit + 1 so tuple
+    # products cannot overflow; null outside the finite-domain fragment.
+    domain_size: !call
+      - fn
+      - [t]
+      - !call
+          - try
+          - !call
+              - if
+              - !call [eq, !call [kind, !ref t], tuple]
+              - !call
+                  - fold
+                  - !call
+                      - fn
+                      - ["n", part]
+                      - !call
+                          - let
+                          - {size: !call [domain_size, !ref part]}
+                          - !call
+                              - if
+                              - !call [or, !call [eq, !ref "n", ~], !call [eq, !ref size, ~]]
+                              - ~
+                              - !call
+                                  - math.min
+                                  - !call [mul, !ref "n", !ref size]
+                                  - !call [add, !ref limit, 1]
+                  - 1
+                  - !call [get, !ref t, of]
+              - !call [len, !call [tests.finite_values, !ref t]]
+          - !call
+              - fn
+              - [error]
+              - !call
+                  - if
+                  - !call [eq, !call [get, !ref error, kind], unsupported]
+                  - ~
+                  - !call [raise, !ref error]
     kind: !call
       - fn
       - [t]
@@ -210,7 +167,9 @@
           - !call [eq, !call [type, !ref t], map]
           - !call [get, !ref t, type, ""]
           - ""
+    limit: 1024
     lists: !call [import, "std:list"]
+    math: !call [import, "std:math"]
     node: !call
       - fn
       - [rule, left, right, premises, choice]
@@ -226,6 +185,55 @@
           - !ref premises
           - choice
           - !ref choice
+    # Fixed disproof candidates for types outside the finite-domain fragment.
+    samples: [~, false, 0, 1.5, "", [], [~], {}]
+    search: !call
+      - fn
+      - [left, right]
+      - !call
+          - if
+          - !call [and, !call [closed, !ref left], !call [closed, !ref right]]
+          - !call
+              - let
+              - {size: !call [domain_size, !ref left]}
+              - !call
+                  - cond
+                  - !call [eq, !ref size, ~]
+                  - !call [witness, !ref samples, !ref left, !ref right]
+                  - !call [gt, !ref size, !ref limit]
+                  - !call
+                      - dict
+                      - version
+                      - 1
+                      - status
+                      - exhausted
+                      - bound
+                      - finite_domain
+                      - limit
+                      - !ref limit
+                  - !call
+                      - let
+                      - {domain: !call [tests.finite_values, !ref left]}
+                      - !call
+                          - if
+                          - !call
+                              - lists.all
+                              - !ref domain
+                              - !call
+                                  - fn
+                                  - [v]
+                                  - !call [is, !ref v, !ref right]
+                          - !call
+                              - dict
+                              - version
+                              - 1
+                              - status
+                              - proved
+                              - proof
+                              - !call [node, enumeration, !ref left, !ref right, !ref domain, -1]
+                          - !call [witness, !ref domain, !ref left, !ref right]
+          - {status: unknown, version: 1}
+    tests: !call [import, "std:test"]
     valid_type: !call
       - fn
       - [t]
@@ -270,13 +278,24 @@
                       - !call [eq, !call [get, !ref certificate, status], proved]
                       - !call
                           - if
-                          - !call [eq, !call [get, !call [get, !ref certificate, proof], rule, ""], enumeration]
-                          - !call [verify_enumeration, !call [get, !ref certificate, proof], !ref left, !ref right]
+                          - !call
+                              - eq
+                              - !call [get, !call [get, !ref certificate, proof], rule, ""]
+                              - enumeration
+                          - !call
+                              - verify_enumeration
+                              - !call [get, !ref certificate, proof]
+                              - !ref left
+                              - !ref right
                           - !call
                               - and
                               - !call [valid_type, !ref left]
                               - !call [valid_type, !ref right]
-                              - !call [verify_node, !call [get, !ref certificate, proof], !ref left, !ref right]
+                              - !call
+                                  - verify_node
+                                  - !call [get, !ref certificate, proof]
+                                  - !ref left
+                                  - !ref right
                   - !call [eq, !call [keys, !ref certificate], [status, version, witness]]
                   - !call
                       - and
@@ -304,7 +323,13 @@
           - !call [closed, !ref right]
           - !call [le, !call [domain_size, !ref left], !ref limit]
           - !call [eq, !call [get, !ref proof, premises], !call [tests.finite_values, !ref left]]
-          - !call [lists.all, !call [get, !ref proof, premises], !call [fn, [v], !call [is, !ref v, !ref right]]]
+          - !call
+              - lists.all
+              - !call [get, !ref proof, premises]
+              - !call
+                  - fn
+                  - [v]
+                  - !call [is, !ref v, !ref right]
     verify_node: !call
       - fn
       - [proof, left, right]
@@ -428,4 +453,31 @@
                                       - !call [get, !call [get, !ref right, of], !ref choice]
                   - false
               - false
+    witness: !call
+      - fn
+      - [candidates, left, right]
+      - !call
+          - let
+          - index: !call
+              - lists.find_index
+              - !ref candidates
+              - !call
+                  - fn
+                  - [v]
+                  - !call
+                      - and
+                      - !call [is, !ref v, !ref left]
+                      - !call [not, !call [is, !ref v, !ref right]]
+          - !call
+              - if
+              - !call [lt, !ref index, 0]
+              - {status: unknown, version: 1}
+              - !call
+                  - dict
+                  - version
+                  - 1
+                  - status
+                  - disproved
+                  - witness
+                  - !call [get, !ref candidates, !ref index]
   - !call [dict, derive, !ref derive, verify, !ref verify]
