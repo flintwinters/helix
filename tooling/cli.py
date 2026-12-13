@@ -271,7 +271,7 @@ def parser():
     bench.add_argument("--max-turns", type=int, default=16, help="maximum model requests per CLI-enabled attempt")
     bench.add_argument("--max-tool-calls", type=int, default=32, help="maximum workspace/CLI/submission calls per CLI-enabled attempt")
     bench.add_argument("--jobs", type=int, default=4, help="independent generation workers; evaluation and timings remain isolated")
-    bench.add_argument("--model", default="openai/gpt-6.1-luna", help="exact OpenRouter model ID")
+    bench.add_argument("--model", default="meta/muse-ember-1.1:free", help="exact OpenRouter model ID")
     bench.add_argument("--trials", type=int, default=10, help="independent completions per task")
     bench.add_argument("--task", action="append", help="task ID; repeat to select several")
     bench.add_argument("--retry", metavar="DIRECTORY", help="run: regenerate only the attempts of a recorded run that failed before submitting a program (keeps trial numbers; --task narrows)")

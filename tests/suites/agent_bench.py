@@ -22,7 +22,7 @@ def verify(h):
     assert {e['report'] for e in catalog['experiments']} == {
         p.name for p in (h.root / 'benchmarks/agent').glob('*.yaml')
         if isinstance(yaml.safe_load(p.read_text()), dict) and 'summary' in yaml.safe_load(p.read_text())}
-    assert parse(['agent-bench', 'run']).model == 'openai/gpt-6.1-luna'
+    assert parse(['agent-bench', 'run']).model == 'meta/muse-ember-1.1:free'
     assert parse(['agent-bench', 'run']).trials == 10
     assert parse(['agent-bench', 'run']).jobs == 4
     assert parse(['agent-bench', 'run']).full_cli is None
