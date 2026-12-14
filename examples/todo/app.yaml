@@ -13,7 +13,10 @@
 #
 # HOW TO RUN IT
 # -------------
-#   ./manage.py perform --allow-listen 127.0.0.1:8080 examples/todo/app.yaml
+#   helix perform --allow-listen 127.0.0.1:8080 examples/todo/app.yaml
+#
+# (`cargo install --path . --locked` installs `helix`; from the repository,
+# `./manage.py perform ...` with the same arguments also works and logs usage.)
 #
 #   curl localhost:8080/todos
 #   curl -d 'buy milk' localhost:8080/todos
