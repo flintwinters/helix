@@ -31,12 +31,12 @@ def verify(h):
         serial = 0
 
         @contextlib.contextmanager
-        def server(handler, requests=1, flags=(), options=None, expected_exit=0, modules=('actor', 'json', 'sqlite')):
+        def server(handler, requests=1, flags=(), options=None, expected_exit=0, modules=('actor', 'json', 'sqlite'), imports=None):
             nonlocal serial
             serial += 1
             program = base / f'program-{serial}.yaml'
             progress = base / f'progress-{serial}.yaml'
-            program.write_text(json.dumps(call('let', {'http': call('import', 'std:http'), **{name: call('import', 'std:' + name) for name in modules}},
+            program.write_text(json.dumps(call('let', {'http': call('import', 'std:http'), **{name: call('import', 'std:' + name) for name in modules}, **{name: call('import', path) for name, path in (imports or {}).items()}},
                 call('http.serve', {'bind': '127.0.0.1:0', 'requests': requests, **(options or {})}, handler))))
             process = subprocess.Popen([str(h.binary), 'perform', '--allow-listen', '127.0.0.1:0',
                 '--server-progress', str(progress), *flags, str(program)], cwd=h.root,
@@ -103,6 +103,21 @@ def verify(h):
 
         with server(echo) as (host, port, _):
             assert request((host, port), 'POST', '/', 'x' * (256 * 1024 + 1))[0] == 413
+
+        # The todo demo app: one actor owns the list across request machines.
+        todo = h.root / 'examples/todo'
+        with server(ref('app.handler'), 8, ('--allow-read', str(todo)), {'actors': {'todos': ref('app.todos')}}, imports={'app': str(todo / 'app.yaml')}) as (host, port, _):
+            def ask(method, target, body=None):
+                status, headers, data = request((host, port), method, target, body)
+                return status, json.loads(data) if ('content-type', 'application/json') in headers else data
+            milk = {'id': 1, 'title': 'milk', 'done': False}
+            assert ask('GET', '/todos') == (200, [])
+            assert ask('POST', '/todos', 'milk') == (201, milk)
+            assert ask('POST', '/todos', '')[0] == 400
+            assert ask('POST', '/done', '1') == (200, {**milk, 'done': True})
+            assert ask('POST', '/done', '9')[0] == 404 and ask('POST', '/done', 'x')[0] == 400
+            assert ask('GET', '/todos') == (200, [{**milk, 'done': True}])
+            assert ask('GET', '/missing')[0] == 404
 
         program = base / 'denied.yaml'
         program.write_text(json.dumps(call('http_serve', {'bind': '127.0.0.1:0', 'requests': 1}, fn(['r'], None))))

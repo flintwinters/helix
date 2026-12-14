@@ -1,0 +1,141 @@
+# Helix explicit syntax.
+#
+# WHAT THIS PROGRAM DOES
+# ----------------------
+# A tiny todo-list web service written entirely in Helix. One actor, `todos`,
+# owns the list; every HTTP request is a separate handler machine that sends
+# the actor a message and turns its reply into a response.
+#
+#   GET  /        usage text
+#   GET  /todos   the list as JSON
+#   POST /todos   add a todo; the request body is its title
+#   POST /done    mark a todo done; the request body is its id
+#
+# HOW TO RUN IT
+# -------------
+#   ./manage.py perform --allow-listen 127.0.0.1:8080 examples/todo/app.yaml
+#
+#   curl localhost:8080/todos
+#   curl -d 'buy milk' localhost:8080/todos
+#   curl -d 1 localhost:8080/done
+#
+# The server stops after `requests` requests (see `main`) and prints a summary.
+# State lives only in memory; `actor.persist` would add a storage layer.
+
+http: !call [import, "std:http"]
+actor: !call [import, "std:actor"]
+
+# ---- State ----------------------------------------------------------------
+
+todo: !call [record, id, !ref integer, title, !ref string, done, !ref boolean]
+state: !call [record, next, !ref integer, items, !call [list_of, !ref todo]]
+
+# Pure transitions on the state. Each returns {state, reply}, the actor contract.
+add_todo: !call
+  - fn
+  - [[state, !ref state], [title, !ref string]]
+  - !call
+      - let
+      - item: {id: !call [get, !ref state, next], title: !ref title, done: false}
+      - !call
+          - dict
+          - state
+          - !call
+              - dict
+              - next
+              - !call [add, !call [get, !ref state, next], 1]
+              - items
+              - !call [append, !call [get, !ref state, items], !ref item]
+          - reply
+          - !ref item
+
+# Marking an unknown id done is not an error: the reply is null and the
+# handler answers 404.
+mark_done: !call
+  - fn
+  - [[state, !ref state], [id, !ref integer]]
+  - !call
+      - let
+      - found: !call [filter, !call [fn, [i], !call [eq, !call [get, !ref i, id], !ref id]], !call [get, !ref state, items]]
+      - !call
+          - dict
+          - state
+          - !call
+              - set
+              - !ref state
+              - items
+              - !call
+                  - map
+                  - !call
+                      - fn
+                      - [i]
+                      - !call [if, !call [eq, !call [get, !ref i, id], !ref id], !call [set, !ref i, done, true], !ref i]
+                  - !call [get, !ref state, items]
+          - reply
+          - !call [if, !call [eq, !call [len, !ref found], 0], null, !call [set, !call [get, !ref found, 0], done, true]]
+
+receive: !call
+  - fn
+  - [state, message]
+  - !call
+      - cond
+      - !call [eq, !call [get, !ref message, op], add]
+      - !call [add_todo, !ref state, !call [get, !ref message, title]]
+      - !call [eq, !call [get, !ref message, op], done]
+      - !call [mark_done, !ref state, !call [get, !ref message, id]]
+      - !call [dict, state, !ref state, reply, !call [get, !ref state, items]]
+
+todos: !call [actor.make, {next: 1, items: []}, !ref receive]
+
+# ---- HTTP handlers ---------------------------------------------------------
+
+usage: |
+  Helix todo demo
+    GET  /todos   list todos
+    POST /todos   add a todo (body: title)
+    POST /done    mark done  (body: id)
+
+routes:
+  - method: GET
+    path: /
+    handler: !call [fn, [r], !call [http.text, 200, !ref usage]]
+  - method: GET
+    path: /todos
+    handler: !call [fn, [r], !call [http.json_response, 200, !call [actor.call, todos, {op: list}]]]
+  - method: POST
+    path: /todos
+    handler: !call
+      - fn
+      - [r]
+      - !call
+          - if
+          - !call [eq, !call [get, !ref r, body], ""]
+          - !call [http.text, 400, "title required\n"]
+          - !call [http.json_response, 201, !call [actor.call, todos, {op: add, title: !call [get, !ref r, body]}]]
+  - method: POST
+    path: /done
+    handler: !call
+      - fn
+      - [r]
+      - !call
+          - let
+          - id: !call [try, !call [int, !call [get, !ref r, body]], !call [fn, [e], null]]
+            item: !call [actor.call, todos, {op: done, id: !ref id}]
+          - !call
+              - cond
+              - !call [eq, !ref id, null]
+              - !call [http.text, 400, "id must be an integer\n"]
+              - !call [eq, !ref item, null]
+              - !call [http.text, 404, "no such todo\n"]
+              - !call [http.json_response, 200, !ref item]
+
+not_found: !call [fn, [r], !call [http.text, 404, "not found\n"]]
+
+handler: !call [http.route, !ref routes, !ref not_found]
+
+# Importers (tests/suites/http_server.py) reuse `handler` and `todos` with
+# their own listener options; member lookup never evaluates `main`.
+main: !call
+  - http.serve
+  - {bind: "127.0.0.1:8080", requests: 100, actors: {todos: !ref todos}}
+  - !ref handler
