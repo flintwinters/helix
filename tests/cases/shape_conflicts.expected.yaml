@@ -259,10 +259,12 @@ root:
     values:
       mode: fast
   mode_clash:
-    field: mode
-    sources:
-      - a
-      - c
+    conflicts:
+      - field: mode
+        message: "field `mode` has different values from both `a` and `c`; resolve it in `m`"
+        sources:
+          - a
+          - c
   narrowing:
     mode: fast
     port: 5
@@ -293,13 +295,20 @@ root:
   type_clash:
     column: 30
     data:
-      field: mode
-      sources:
-        - a
-        - b
+      conflicts:
+        - field: mode
+          message: "field `mode` has different values from both `a` and `b`; resolve it in `ab`"
+          sources:
+            - a
+            - b
+        - field: port
+          message: "field `port` has different declarations from both `a` and `b`; resolve it in `ab`"
+          sources:
+            - a
+            - b
     kind: conflict
     line: 49
-    message: "field `mode` has different values from both `a` and `b`; resolve it in `ab`"
+    message: "field `mode` has different values from both `a` and `b`; resolve it in `ab` (and 1 more conflict)"
     reference:
       - type_clash
       - "!call"

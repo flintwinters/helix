@@ -306,8 +306,10 @@ The implemented merge, membership and provenance contracts are in
 
 - [ ] A shape is a type value: everything under first-class types applies to it
 - [ ] The merged result emits as a plain flattened type that reads as hand-written
-- [ ] Conflict errors give the field and the path and line of each disagreeing
-  declaration (today: shape names), with every conflict reported in one pass
+- [x] Every conflict of one merge is reported in one pass (`data.conflicts`;
+  `shape_conflicts`, `shape_collection_overrides`)
+- [ ] Conflict errors give the path and line of each disagreeing declaration
+  (today: field and shape names)
 - [ ] An override violating a parent's field type or constraint blames the
   override and names the parent
 - [ ] Provenance records each field's source as a root-relative path with line,
