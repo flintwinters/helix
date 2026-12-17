@@ -234,7 +234,7 @@ separate question.
   reflection, serialization and failure behavior, with positive, negative and
   boundary golden cases
 
-### Strengthening and proving the type system
+### Strengthening the type system
 
 Justified guarantees with visible assumptions. Examples and randomized checks
 find counterexamples; they are not proofs. Arbitrary refinement predicates make
@@ -246,7 +246,9 @@ of a restricted finite type fragment and replayable structural subtype derivatio
 The [type core](LANGUAGE.md#type-core) is a paper specification restated as an
 independent test oracle (`type_core`), not a proof. All of this is conditional on the
 implemented runtime and checked rules; correspondence and mutation tests search for
-defects.
+defects. Formal soundness is not a goal: no workload needs a mechanized proof, and
+its toolchain and proof-to-implementation correspondence would burden every semantic
+change. Type evidence is strengthened against runtime behavior instead.
 
 - [x] A small formal core (syntax, value/type domains, evaluation, typing and effect
   judgments), stating which implemented features it covers. Bound: a paper core of
@@ -267,8 +269,6 @@ defects.
 - [ ] Normalization preserves denotation and terminates; confluence or uniqueness
   if canonical forms are promised. Blocked: no normalization exists; see the
   normalization item under the type algebra.
-- [ ] Preservation and progress for the typed core, including structured errors,
-  effects and the unannotated boundary
 - [x] Type-time evaluation performs no run-time effects and is deterministic under
   its declared inputs; separate resource-bounded failure from termination
   (`type_time`, `finite_domains`, recorded `type_time_inputs`, VM proof-budget tests)
@@ -281,16 +281,12 @@ defects.
   execution and captured predicates (`snapshots` restores refinement and constraint
   programs mid-run; `type_core` round-trips descriptors; `type_algebra` replays
   emitted shape origins)
-- [ ] Mechanize the core in a chosen proof assistant, recording assumptions,
-  trusted components and the correspondence with the Rust implementation
 - [x] Reproducible algebra-law, generated-counterexample and differential checks
   through `./manage.py`, with minimized failures kept as regressions
   (`type_core`: fixed seed, greedy minimization, replayed
   `tests/fixtures/type_core/regressions.yaml`)
   - [x] Subtype laws over a generated type pool (`type_algebra`, including
     `tests/suites/type_laws.py`)
-- [ ] Proof checking discoverable through `./manage.py`; a changed semantic rule
-  updates proofs and executable cases together. Needs the mechanized core.
 
 ### Shapes and parent merging
 

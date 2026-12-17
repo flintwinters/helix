@@ -297,8 +297,8 @@ Evidence: the `type_core` suite restates this core as an independent oracle. It 
 fixed-seed types and values, and checks that `is` agrees with core membership, that every
 proved `subtype` holds for core witnesses, and that `subtype` is complete on the finite fragment.
 Minimized counterexamples are kept in `tests/fixtures/type_core/regressions.yaml` and replayed
-first. `type_algebra` checks algebraic laws. This is tested correspondence, not a proof; preservation,
-progress and a mechanized core remain open (CHARTER section 8).
+first. `type_algebra` checks algebraic laws. This is tested correspondence, not a proof, and formal soundness is not
+claimed or pursued.
 
 ### Type-time evaluation
 
