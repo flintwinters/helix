@@ -183,10 +183,31 @@ impl Shape {
     }
 }
 
-fn conflict(field: &str, first: &str, second: &str, what: &str, resolver: &str) -> Fault {
+/// One disagreement found while merging; `extend` reports all of them in one `conflict` error.
+struct Conflict {
+    field: String,
+    sources: [String; 2],
+    message: String,
+    arg: usize,
+}
+
+fn conflict(field: &str, first: &str, second: &str, what: &str, resolver: &str) -> Conflict {
     let message = format!("field `{field}` has {what} from both `{first}` and `{second}`; resolve it in `{resolver}`");
-    let data = mapping([("field", s(field)), ("sources", Value::Array(vec![s(first), s(second)].into()))]);
-    Fault { hint: None, cause: None, kind: "conflict".into(), message, arg: Some(1), data: Some(data) }
+    Conflict { field: field.into(), sources: [first.into(), second.into()], message, arg: 1 }
+}
+
+/// Blame the first conflict's argument; `data.conflicts` lists every conflict in field order.
+fn conflicts_fault(found: Vec<Conflict>) -> Fault {
+    let more = match found.len() {
+        1 => String::new(),
+        n => format!(" (and {} more conflict{})", n - 1, if n == 2 { "" } else { "s" }),
+    };
+    let message = format!("{}{more}", found[0].message);
+    let entries: Vec<_> = found
+        .iter()
+        .map(|c| mapping([("field", s(&c.field)), ("sources", Value::Array(c.sources.iter().map(|x| s(x)).collect())), ("message", s(&c.message))]))
+        .collect();
+    Fault { hint: None, cause: None, kind: "conflict".into(), message, arg: Some(found[0].arg), data: Some(mapping([("conflicts", Value::Array(entries.into()))])) }
 }
 
 /// Merge `parents` with this shape's own `fields` and `values` (arguments 2 and 3 of `extend`).
@@ -198,14 +219,14 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
         }
     }
     let own_order: Vec<String> = fields.keys().map(|k| if let Value::String(k) = k { k.to_string() } else { String::new() }).collect();
-    let mut slots = Vec::new();
+    let (mut slots, mut conflicts) = (Vec::new(), Vec::new());
     for field in order.iter().map(|f| f.to_string()).chain(own_order.into_iter().filter(|f| !parents.iter().any(|p| p.slots.iter().any(|s| s.name == *f)))) {
         let merged: Vec<&Slot> = parents.iter().filter_map(|p| p.slots.iter().find(|s| s.name == field)).collect();
         let own_spec = fields.get(&s(&field));
         let own_value = values.get(&s(&field));
         let (spec, declared_by) = match own_spec {
             Some(spec) => {
-                narrow(&field, spec, &merged, name, at.fields, pred)?;
+                conflicts.extend(narrow(&field, spec, &merged, name, at.fields, pred)?);
                 (spec.clone(), name.to_string())
             }
             None => {
@@ -213,7 +234,8 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
                 // choosing an merged declaration must not change behavior with parent order.
                 for other in merged.iter().skip(1) {
                     if !other.spec.same_view(&merged[0].spec) {
-                        return Err(conflict(&field, &merged[0].declared_by, &other.declared_by, "different declarations", name));
+                        conflicts.push(conflict(&field, &merged[0].declared_by, &other.declared_by, "different declarations", name));
+                        continue;
                     }
                     // Preserve validation of duplicate declarations even when no value is set.
                     Field::parse(&merged[0].spec).map_err(|why| Fault::at(1, "type", why))?;
@@ -226,7 +248,10 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
             None => {
                 let supplied: Vec<&(Value, String, ValueKind)> = merged.iter().filter_map(|s| s.value.as_ref()).collect();
                 match supplied.iter().find(|other| !equal(&other.0, &supplied[0].0)) {
-                    Some(other) => return Err(conflict(&field, &supplied[0].1, &other.1, "different values", name)),
+                    Some(other) => {
+                        conflicts.push(conflict(&field, &supplied[0].1, &other.1, "different values", name));
+                        None
+                    }
                     None => {
                         // An equal default cannot erase another parent's fixed-value obligation.
                         let selected = supplied.iter().copied().find(|v| v.2 == ValueKind::Explicit)
@@ -235,7 +260,7 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
                             // Only winning contributions must agree on a representative:
                             // membership equality alone does not preserve predicate behavior.
                             if let Some(other) = supplied.iter().find(|v| v.2 == first.2 && !v.0.same_view(&first.0)) {
-                                return Err(conflict(&field, &first.1, &other.1, "different value representations", name));
+                                conflicts.push(conflict(&field, &first.1, &other.1, "different value representations", name));
                             }
                         }
                         selected.cloned()
@@ -244,6 +269,9 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
             }
         };
         slots.push(Slot { name: field, spec, declared_by, value });
+    }
+    if !conflicts.is_empty() {
+        return Err(conflicts_fault(conflicts));
     }
     if let Some(stray) = values.keys().find(|k| !slots.iter().any(|slot| s(&slot.name) == **k)) {
         let Value::String(stray) = stray else { unreachable!("value names are strings") };
@@ -260,18 +288,19 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
     Ok(shape)
 }
 
-/// A redeclared field must fit every merged declaration (be a subtype, and no less required).
-fn narrow(field: &str, spec: &Value, merged: &[&Slot], name: &str, arg: usize, pred: &mut Pred) -> Result<(), Fault> {
+/// A redeclared field must fit every merged declaration (be a subtype, and no less required);
+/// each parent declaration it does not fit is one conflict.
+fn narrow(field: &str, spec: &Value, merged: &[&Slot], name: &str, arg: usize, pred: &mut Pred) -> Result<Vec<Conflict>, Fault> {
     let own = Field::parse(spec).map_err(|why| Fault::at(arg, "type", why))?;
+    let mut found = Vec::new();
     for slot in merged {
         let theirs = Field::parse(&slot.spec).map_err(|why| Fault::at(1, "type", why))?;
         if !subtype(&own.ty, &theirs.ty, pred) || (!own.required && theirs.required) {
             let message = format!("`{name}` redeclares field `{field}` in a way that does not fit the declaration from `{}`", slot.declared_by);
-            let data = mapping([("field", s(field)), ("sources", Value::Array(vec![s(&slot.declared_by), s(name)].into()))]);
-            return Err(Fault { hint: None, cause: None, kind: "conflict".into(), message, arg: Some(arg), data: Some(data) });
+            found.push(Conflict { field: field.into(), sources: [slot.declared_by.clone(), name.into()], message, arg });
         }
     }
-    Ok(())
+    Ok(found)
 }
 
 /// Every set value must fit its field's type; all misfits are reported together.

@@ -1,10 +1,12 @@
 error:
   column: 34
   data:
-    field: restart
-    sources:
-      - interactive
-      - unattended
+    conflicts:
+      - field: restart
+        message: "field `restart` has different values from both `interactive` and `unattended`; resolve it in `worker`"
+        sources:
+          - interactive
+          - unattended
   kind: conflict
   line: 8
   message: "field `restart` has different values from both `interactive` and `unattended`; resolve it in `worker`"

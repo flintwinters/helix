@@ -133,10 +133,12 @@ objects:
         source: "<root>"
 root:
   both:
-    field: listen
-    sources:
-      - web_80
-      - web_8080
+    conflicts:
+      - field: listen
+        message: "field `listen` has different values from both `web_80` and `web_8080`; resolve it in `both`"
+        sources:
+          - web_80
+          - web_8080
   front:
     concrete: true
     fields:

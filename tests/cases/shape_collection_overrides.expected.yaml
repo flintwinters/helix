@@ -91,15 +91,24 @@ root:
       new: 2
       shared: 2
   list_conflict:
-    field: packages
-    sources:
-      - base
-      - other
+    conflicts:
+      - field: packages
+        message: "field `packages` has different values from both `base` and `other`; resolve it in `child`"
+        sources:
+          - base
+          - other
+      - field: settings
+        message: "field `settings` has different values from both `base` and `other`; resolve it in `child`"
+        sources:
+          - base
+          - other
   map_conflict:
-    field: settings
-    sources:
-      - base
-      - other
+    conflicts:
+      - field: settings
+        message: "field `settings` has different values from both `base` and `other`; resolve it in `child`"
+        sources:
+          - base
+          - other
   replaced:
     packages:
       - extra

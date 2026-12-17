@@ -2,10 +2,12 @@ root:
   conflict:
     column: 43
     data:
-      field: port
-      sources:
-        - first
-        - second
+      conflicts:
+        - field: port
+          message: "field `port` has different declarations from both `first` and `second`; resolve it in `child`"
+          sources:
+            - first
+            - second
     kind: conflict
     line: 9
     message: "field `port` has different declarations from both `first` and `second`; resolve it in `child`"
