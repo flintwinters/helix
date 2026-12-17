@@ -153,14 +153,7 @@ impl Vm {
         self.advance_with(Evaluator::transition);
     }
 
-    pub(crate) fn advance_with(&mut self, transition: impl FnMut(&mut Evaluator)) {
-        self.drive(transition, false);
-    }
-
-    /// Advance one transition, or with `repeat` keep transitioning while each next one would
-    /// take the same path: no rollback version, no enclosing parent and no child to descend
-    /// into. Every transition is validated and observed exactly as when advanced alone.
-    fn drive(&mut self, mut transition: impl FnMut(&mut Evaluator), repeat: bool) {
+    pub(crate) fn advance_with(&mut self, transition: impl FnOnce(&mut Evaluator)) {
         if self.terminal() {
             return;
         }
@@ -192,29 +185,18 @@ impl Vm {
                 }
             } else {
                 self.status = Status::Running;
-                let failure = loop {
-                    transition(evaluator);
-                    if evaluator.pending_effect.is_some() {
-                        self.status = Status::Signaled;
-                    }
-                    match evaluator.outcome() {
-                        Some(Ok(value)) => {
-                            self.result = Some(value.clone());
+                transition(evaluator);
+                if evaluator.pending_effect.is_some() {
+                    self.status = Status::Signaled;
+                }
+                if let Some(outcome) = evaluator.outcome().cloned() {
+                    match outcome {
+                        Ok(value) => {
+                            self.result = Some(value);
                             self.status = Status::Finished
                         }
-                        Some(Err(error)) => break Some(error.clone()),
-                        None => {}
+                        Err(error) => self.fail(error),
                     }
-                    if !repeat || self.status != Status::Running || rollback.is_some() || !parents.is_empty()
-                        || evaluator.awaits_child() {
-                        break None;
-                    }
-                    if let Err(message) = crate::snapshot::validate::next(evaluator) {
-                        break Some(evaluator.program.graph.error(ROOT, "snapshot", message));
-                    }
-                };
-                if let Some(error) = failure {
-                    self.fail(error);
                 }
                 self.enforce_promises(rollback.map(|vm| *vm));
                 break;
@@ -291,7 +273,7 @@ impl Vm {
     }
     pub fn run(&mut self) {
         while !self.terminal() {
-            self.drive(Evaluator::transition, true);
+            self.advance();
         }
     }
     /// Evaluate the program collecting independent errors instead of stopping at the first.
