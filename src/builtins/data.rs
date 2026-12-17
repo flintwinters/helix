@@ -4,7 +4,6 @@ use crate::{emit, value::Value};
 
 mod csv;
 mod json;
-mod yaml;
 
 pub(super) fn apply(actor: &str, value: &Value) -> Result<Value, Fault> {
     match actor {
@@ -25,8 +24,6 @@ pub(super) fn apply(actor: &str, value: &Value) -> Result<Value, Fault> {
                 return Err(Fault::expected(0, "string", value));
             };
             match actor {
-                "source_parse" => crate::tooling::source::parse(text).map_err(|e| Fault { hint: None,kind:e.kind,message:e.message,arg:Some(0),data:None,cause:None}),
-                "yaml_parse" => yaml::parse(text),
                 "json_parse" => json::parse(text),
                 "csv_parse" => csv::parse(text),
                 _ => unreachable!("data conversion actor"),

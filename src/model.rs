@@ -1,33 +1,18 @@
 //! Shared immutable syntax and execution state. Algorithms live in sibling modules.
+mod hasher;
+mod measure;
+mod derived;
 mod span;
+pub(crate) use hasher::NodeHash;
+pub(crate) use measure::Measure;
+use measure::Measured;
+use derived::Derived;
 pub(crate) use span::Span;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 use yaml_rust2::Yaml;
 pub(crate) type NodeId = usize;
-/// Multiplicative hasher for small integer keys (node ids, depths). Lookups on these keys
-/// run once per evaluated node; SipHash dominated them. Iteration order is never
-/// observable: every consumer sorts (see snapshot and inspection).
-#[derive(Default, Clone, Copy)]
-pub(crate) struct NodeHasher(u64);
-impl std::hash::Hasher for NodeHasher {
-    fn finish(&self) -> u64 {
-        self.0
-    }
-    fn write(&mut self, bytes: &[u8]) {
-        for &byte in bytes {
-            self.write_u64(byte as u64);
-        }
-    }
-    fn write_u64(&mut self, n: u64) {
-        self.0 = (self.0.rotate_left(5) ^ n).wrapping_mul(0x517c_c1b7_2722_0a95);
-    }
-    fn write_usize(&mut self, n: usize) {
-        self.write_u64(n as u64);
-    }
-}
-pub(crate) type NodeHash = std::hash::BuildHasherDefault<NodeHasher>;
 pub(crate) type Memo = HashMap<NodeId, Value, NodeHash>;
 pub(crate) type Active = HashSet<(NodeId, usize), NodeHash>;
 pub(crate) const ROOT: NodeId = 0;
@@ -76,21 +61,6 @@ pub(crate) struct MapKey(pub(crate) Value);
 #[derive(Clone, Debug, Default)]
 pub(crate) struct List(pub(crate) Arc<Vec<Value>>, pub(crate) Measured);
 
-/// Resource size of a value tree: produced units, graph-node count and container height.
-/// Containers memoize it so charging a finished value does not re-walk shared contents;
-/// every mutation path clears the memo.
-#[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct Measure {
-    pub(crate) units: usize,
-    pub(crate) nodes: usize,
-    pub(crate) height: usize,
-    /// Contains a function or machine, which annotations summarize instead of copying.
-    pub(crate) opaque: bool,
-}
-/// Shared by clones of one container (they have identical contents, so one computation
-/// serves all references); a mutating handle replaces it with a fresh cell.
-#[derive(Clone, Debug, Default)]
-pub(crate) struct Measured(pub(crate) Arc<std::sync::OnceLock<Measure>>);
 
 #[derive(Clone, Debug)]
 pub(crate) struct Program {
@@ -293,6 +263,7 @@ pub(crate) struct Limits {
     pub max_eval_depth: usize,
 }
 
+
 /// Derived acceleration only: allocation identities never enter observable state.
 /// It covers every evaluated row, so lookups never scan the evidence.
 #[derive(Clone, Debug, Default)]
@@ -362,13 +333,14 @@ pub(crate) struct Node {
     pub(crate) span: Span,
 }
 
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Graph {
     pub(crate) nodes: Vec<Node>,
     /// Imported files by the root of the subtree they were grafted as.
     pub(crate) sources: HashMap<NodeId, String>,
     /// Memoized pure functions of the nodes above; see `graph/derived.rs`.
-    pub(crate) derived: crate::graph::Derived,
+    pub(crate) derived: Derived,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -422,6 +394,23 @@ pub struct Vm {
     pub(crate) errors: Vec<HelixError>,
 }
 
+impl Value {
+    /// The language name of this value's type.
+    pub(crate) fn type_name(&self) -> &'static str {
+        match self {
+            Value::Integer(_) => "integer",
+            Value::Float(_) => "float",
+            Value::String(_) => "string",
+            Value::Boolean(_) => "boolean",
+            Value::Array(_) => "list",
+            Value::Hash(_) => "map",
+            Value::Null => "null",
+            Value::Machine(_) => "vm",
+            Value::Function(_) => "function",
+        }
+    }
+}
+
 pub(crate) fn string(text: &str) -> Value {
     Value::String(text.into())
 }
@@ -447,8 +436,3 @@ impl Default for Limits {
     }
 }
 
-/// An ordinary embedded Helix function implementing a builtin's pure policy.
-pub(crate) struct PolicyCall {
-    pub function: &'static str,
-    pub args: Vec<Value>,
-}

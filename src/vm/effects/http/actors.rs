@@ -1,8 +1,81 @@
-//! Serialized actor turns; persistence remains an ordinary captured Helix function.
-use super::*;
+//! Supervised worker execution and serialized actor turns, kept together because actor
+//! handlers run as workers and workers may call actors. Persistence remains an ordinary
+//! captured Helix function.
+use crate::vm::effects::host::{EffectHost, ServerPolicy};
+use crate::vm::effects::failure::{fault, Failure};
+use crate::model::{Value, Function, Vm, Status, string as s};
+use std::{sync::{Arc, atomic::Ordering}, time::Duration};
+use tokio::{task::JoinSet, time::Instant};
+use crate::graph::http::validate_function;
 use crate::graph::http::{definition, Definition};
 use std::collections::{BTreeMap, BTreeSet};
 use tokio::sync::{mpsc, oneshot};
+
+/// A request worker inherits the server's grants but neither serves, reads stdin, reports
+/// progress nor sets the exit code. The exhaustive destructuring makes every new grant a
+/// compile error here until it is decided.
+pub(super) fn worker_host(parent: &EffectHost) -> EffectHost {
+    let EffectHost {
+        read_roots, write_roots, env_names, commands, secret_files, command_policy, cancellation,
+        cancellation_signal, http_origins, ssh_targets, ssh_control_dir, allow_stdout, allow_time,
+        allow_random, args, fixed_time, random_seed, libraries,
+        command_progress: _, listen_addresses: _, server_policy: _, server_progress: _,
+        allow_stdin: _, exit_code: _,
+    } = parent;
+    EffectHost {
+        read_roots: read_roots.clone(), write_roots: write_roots.clone(), env_names: env_names.clone(),
+        commands: commands.clone(), secret_files: secret_files.clone(), command_policy: command_policy.clone(),
+        cancellation: cancellation.clone(), cancellation_signal: *cancellation_signal,
+        http_origins: http_origins.clone(), ssh_targets: ssh_targets.clone(),
+        ssh_control_dir: ssh_control_dir.clone(), allow_stdout: *allow_stdout, allow_time: *allow_time,
+        allow_random: *allow_random, args: args.clone(), fixed_time: *fixed_time, random_seed: *random_seed, libraries: libraries.clone(),
+        ..EffectHost::default()
+    }
+}
+pub(super) fn invoke(function: Arc<Function>, args: Vec<Value>, promises: &[Value]) -> Result<Vm, String> {
+    validate_function(&function,args.len())?;
+    let mut vm = Vm::invoke(function, args);
+    for promise in promises { vm = vm.with_promise_value(promise.clone())?; }
+    Ok(vm)
+}
+pub(super) async fn execute(mut vm: Vm, mut host: EffectHost, deadline: Instant, actors: Option<Arc<Actors>>, owner: Option<String>) -> Result<Value, String> {
+    loop {
+        if host.cancelled() || Instant::now() >= deadline { return Err("worker cancelled or deadline exceeded".into()); }
+        // Bounded quanta let transport and other workers progress even on one core.
+        for _ in 0..128 {
+            if !matches!(vm.status(), Status::Ready | Status::Running) { break; }
+            vm = vm.step();
+        }
+        match vm.status() {
+            Status::Finished => return vm.result.clone().ok_or("missing worker result".into()),
+            Status::Error => return Err(vm.state_string()),
+            Status::Signaled => {
+                let Some(request) = vm.pending_effect() else { return Err("worker interrupted".into()) };
+                if request.operation == "actor_call" {
+                    let result = if !vm.can_dispatch_effect("actor_call") {
+                        Err(fault("promise", "actor calls violate worker promise"))
+                    } else if let Some(actors) = &actors {
+                        match request.payload["name"].as_str() {
+                            Some(name) => actors.call(owner.as_deref(),name,Value::from_yaml(&request.payload["message"]),deadline).await
+                                .and_then(|value| value.plain_yaml().ok_or_else(|| fault("type", "actor reply must be ordinary data"))),
+                            None => Err(fault("type", "actor call requires a name")),
+                        }
+                    } else { Err(fault("actor", "actors unavailable outside server workers")) };
+                    vm = vm.resolve_effect(result);
+                } else if matches!(request.operation.as_str(), "stdin" | "exit" | "http_serve") {
+                    vm = vm.resolve_effect(Err(fault("effect", "operation forbidden in supervised worker")));
+                } else {
+                    // Keep the worker's capacity until any started blocking action settles.
+                    (vm, host) = tokio::task::spawn_blocking(move || {
+                        host.resolve_pending(&mut vm);
+                        (vm, host)
+                    }).await.map_err(|why| why.to_string())?;
+                }
+            }
+            _ => tokio::task::yield_now().await,
+        }
+    }
+}
 
 type Answer = Result<Value, (String, String)>;
 struct Message { value: Value, answer: oneshot::Sender<Answer> }
@@ -44,7 +117,7 @@ impl Actors {
 }
 
 pub(super) async fn start(options: &Value, parent_promises: &[Value], host: &EffectHost, policy: &ServerPolicy,
-    tasks: &mut JoinSet<()>) -> Result<Arc<Actors>, super::super::failure::Failure> {
+    tasks: &mut JoinSet<()>) -> Result<Arc<Actors>, Failure> {
     let Value::Hash(options) = options else { unreachable!() };
     let definitions = match options.get(&s("actors")) {
         Some(Value::Hash(definitions)) => definitions.iter().map(|(k,v)| (k.as_str().unwrap().to_owned(),v.clone())).collect::<Vec<_>>(),

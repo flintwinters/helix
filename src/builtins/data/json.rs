@@ -1,9 +1,7 @@
 //! Strict JSON data conversion with exact signed-integer boundaries.
 use crate::builtins::fault::Fault;
-use crate::{
-    graph,
-    value::{Hash, Value},
-};
+use crate::model::{MAX_NESTING, MAX_NODES};
+use crate::value::{Hash, Value};
 
 pub(super) fn parse(text: &str) -> Result<Value, Fault> {
     let parsed =
@@ -13,7 +11,7 @@ pub(super) fn parse(text: &str) -> Result<Value, Fault> {
 
 fn json_data(value: serde_json::Value, depth: usize, nodes: &mut usize) -> Result<Value, Fault> {
     *nodes += 1;
-    if *nodes > graph::MAX_NODES || depth > graph::MAX_NESTING {
+    if *nodes > MAX_NODES || depth > MAX_NESTING {
         return Err(Fault::at(
             0,
             "limit",

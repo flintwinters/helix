@@ -20,6 +20,8 @@
         "user:app": ~
       target: fixture-one
     linux: !call [import, "std:linux"]
+    # A validator without the "%s" candidate placeholder is refused before any effect.
+    blind_validator: {files: {/etc/app.conf: {content: x, validate: [/bin/true]}}}
     removal:
       files: {/srv/app/README: {content: "hi\n", state: absent}}
       symlinks: {/srv/current: {state: absent, target: /srv/app}}
@@ -33,5 +35,12 @@
           - [error]
           - !ref error.kind
     plan: !call [linux.plan, !ref baseline, !ref empty]
+    blind_validator: !call
+      - try
+      - !call [linux.resolve, !ref blind_validator]
+      - !call
+          - fn
+          - [error]
+          - !ref error.kind
     removal_graph: !call [linux.graph, !ref removal]
     resolved: !call [linux.resolve, !ref baseline]

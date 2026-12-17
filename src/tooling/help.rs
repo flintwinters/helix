@@ -4,7 +4,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value as J, json};
 
-use crate::graph::nearest;
+use crate::value::nearest;
 
 pub struct Command {
     pub name: &'static str,
@@ -21,7 +21,7 @@ const fn entry(name: &'static str, group: &'static str, forms: &'static [(&'stat
 
 /// Every command, grouped in the order a newcomer needs them: learn, write and run, observe,
 /// recover. `--help` output follows this order.
-pub const COMMANDS: &[Command] = &[
+const COMMANDS: &[Command] = &[
     entry("help", "learn", &[("[COMMAND] [--yaml]", "this overview, or one command's forms; also `helix COMMAND --help`")]),
     entry("docs", "learn", &[
         ("[DOC [SECTION]] [--yaml]", "list references or read a section; start with `helix docs language quick-start`"),
@@ -64,7 +64,8 @@ pub const COMMANDS: &[Command] = &[
     entry("lsp", "observe", &[("", "serve Language Server Protocol on stdin/stdout")]),
     entry("recover", "recover", &[("<file.yaml | ->", "save a pure recovery checkpoint on failure")]),
     entry("resume", "recover", &[("<state.yaml | ->", "run edited recovery source")]),
-    entry("snapshot", "recover", &[("FILE [--steps N]", "save executable state after N transitions")]),
+    entry("snapshot", "recover", &[("FILE [--steps N] [--effects OPS]", "save executable state after N transitions; --effects enforces permitted operations ('' forbids all)")]),
+    entry("dependencies", "recover", &[("SNAPSHOT", "classify what the saved machine needs: closed, bound or open, and whether promises enforce it")]),
     entry("restore", "recover", &[("FILE [--steps N]", "restore and run; --steps emits another checkpoint")]),
     entry("system-snapshot", "recover", &[("FILE [--steps N]", "form and save coordinated promised participants")]),
     entry("system-restore", "recover", &[("FILE [--steps N]", "restore all participants and communication")]),
@@ -84,7 +85,7 @@ const START: &[&str] = &[
     "helix check FILE       static errors with corrections, before `helix run FILE`",
 ];
 
-pub fn names() -> impl Iterator<Item = &'static str> {
+fn names() -> impl Iterator<Item = &'static str> {
     COMMANDS.iter().map(|command| command.name)
 }
 
@@ -122,14 +123,14 @@ pub fn command(args: &[&str]) -> ExitCode {
         rest.push("help");
     }
     match rest.as_slice() {
-        [] if json => super::source::print_report(&json!({
+        [] if json => super::stream::print_report(&json!({
             "usage": "helix COMMAND [ARGS]",
             "start": START,
             "commands": COMMANDS.iter().map(Command::json).collect::<Vec<_>>(),
         })),
         [] => println!("{}", overview()),
         [name] => match find(name) {
-            Some(found) if json => super::source::print_report(&found.json()),
+            Some(found) if json => super::stream::print_report(&found.json()),
             Some(found) => println!("{}", found.usage()),
             None => return unknown(name),
         },

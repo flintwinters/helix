@@ -6,7 +6,7 @@
 //! serialized, inspected or compared, so deleting the cache changes no behavior.
 use super::scope::Site;
 use super::syntax::Class;
-use super::{Graph, Kind, NodeId};
+use crate::model::{Graph, Kind, NodeId};
 use crate::builtins::{self, Descriptor};
 use crate::model::HelixError;
 use crate::value::Value;
@@ -26,7 +26,7 @@ pub(crate) struct Sites {
     pub(crate) root: Option<Site>,
 }
 
-pub(crate) struct Tables {
+struct Tables {
     /// Filled eagerly: classifying is one cheap pass, and every evaluation step reads it.
     classes: Vec<Class>,
     /// The builtin a call node names, if its head is a builtin identifier.
@@ -42,39 +42,13 @@ pub(crate) struct Tables {
     references: Vec<OnceLock<Value>>,
 }
 
-/// Lazily built per graph; reset by every mutation. Clones start empty; equality and debug
-/// output ignore it.
-#[derive(Default)]
-pub(crate) struct Derived(OnceLock<Tables>);
-
-impl Derived {
-    pub(crate) fn reset(&mut self) {
-        self.0.take();
-    }
-}
-impl Clone for Derived {
-    fn clone(&self) -> Self {
-        Self::default()
-    }
-}
-impl PartialEq for Derived {
-    fn eq(&self, _: &Self) -> bool {
-        true
-    }
-}
-impl std::fmt::Debug for Derived {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Derived")
-    }
-}
-
 fn cells<T>(len: usize) -> Vec<OnceLock<T>> {
     (0..len).map(|_| OnceLock::new()).collect()
 }
 
 impl Graph {
     fn tables(&self) -> &Tables {
-        self.derived.0.get_or_init(|| Tables {
+        self.derived.get_or_init(|| Tables {
             classes: (0..self.nodes.len()).map(|id| self.classify(id)).collect(),
             builtins: cells(self.nodes.len()),
             sites: cells(self.nodes.len()),

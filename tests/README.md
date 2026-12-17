@@ -241,6 +241,7 @@ its exact CLI command. Promote confirmed bugs to paired golden regression cases.
 | Pure shape defaults, merged constraints, provenance and equivalent nginx plans | `nginx_types`; `docker_nginx` baseline | One supported workload; not general machine-type membership or fleet realization |
 | Different journals targeting one lock domain, live-owner exclusion and crash-marker recovery | `target_coordination` | Cooperating controllers and working shared Unix locks; no remote fencing or implicit mutator quiescence |
 | Opaque secret delivery, transformed-output suppression, timeout failures and durable reconciliation | `secret_effects`, `ssh_host` | Caller-granted host inputs; ordinary plaintext and external program behavior are outside this boundary |
+| Derived and promise-enforced closed/bound/open dependencies; closed snapshot and bound journal moved and finished elsewhere; refused computed operations | `dependency_closure` | Over-approximates from all embedded code; environment contents are not captured, and open operations stay unenumerated |
 | Controller death, live read-only journal inspection, uncertain effects, exact-request reconciliation and fresh grants | `durable_effects` | One caller-owned journal; no distributed target lock or exactly-once external execution |
 | Local/SSH nginx convergence, no-op, drift, stale reviews and durable recovery on a disposable host | Opt-in `ssh_nginx`; committed SSH qualification record | Pinned Debian container/root/helper combination, not general remote provisioning |
 | Independent VMs, repeated run, terminal failures, successful and failing check | `library`; `tests/vm.rs` | Versioned restoration is checked separately by `snapshots` and the public snapshot boundary tests |
@@ -249,7 +250,8 @@ its exact CLI command. Promote confirmed bugs to paired golden regression cases.
 | 1,001 / 4,001 / 10,001-node flat arithmetic maps | `scale` | `memory` adds peak RSS and broad scaling thresholds; no historical statistical baseline |
 | Every registered actor: independent result witness, declared arity boundaries, applicable wrong types and error blame | `semantics`; `tests/suites/semantics.py`; `runtime/coverage/actors.yaml` | Finite scenarios; unrestricted operands have no wrong-type case; not every argument-position/type cross-product |
 | Captures, recursion, nested callbacks, lazy recovery and memoization composed together | `dogfood`; `tests/dogfood/interactions.yaml` | Pure recovery only; no suspended continuations |
-| Nested lists/maps/records/unions versus independent Python membership, invalid declarations, ordered violations, diamonds, explicit/default provenance and constraint revalidation | `type_algebra`; `tests/suites/type_algebra.py` | Finite implemented fragment, plus generated `type_laws` checks of reflexivity, transitivity, union/intersection bounds, commutativity, idempotence, absorption and top/bottom identities over a finite pool, and associativity over a smaller sample, with soundness against membership witnesses; these are executable checks, not proofs; section 8 still owns stronger algebra and proof obligations |
+| Generated core types and values versus the [type core](../LANGUAGE.md#type-core) oracle: membership agreement, `subtype` soundness, completeness on explicit finite types, descriptor emission round trip; minimized counterexamples replayed from `tests/fixtures/type_core/regressions.yaml` | `type_core`; `tests/suites/type_core.py` | Fixed seed and bounded pools over the core fragment only (no refinements, constraints or function types); tested correspondence, not a proof |
+| Nested lists/maps/records/unions versus the type-core membership oracle, invalid declarations, ordered violations, diamonds, explicit/default provenance and constraint revalidation | `type_algebra`; `tests/suites/type_algebra.py` | Finite implemented fragment, plus generated `type_laws` checks of reflexivity, transitivity, union/intersection bounds, commutativity, idempotence, absorption and top/bottom identities over a finite pool, and associativity over a smaller sample, with soundness against membership witnesses; these are executable checks, not proofs; section 8 still owns stronger algebra and proof obligations |
 | Immutable steps versus run, retained pause points, nested machines, type phases, constraints, unwinding and host payload allocation growth | `execution`; `tests/execution.rs`, `tests/execution_memory.rs` | Named inspection is not a disk snapshot format; allocation checks bound growth rather than allocator-specific fixed overhead |
 | Accepted/rejected syntax, graph, recursion, iteration and computed-growth boundaries | `resources`; computed-growth golden cases; `library` | Budgets are not a byte-exact heap quota; source reads precede limits |
 | Embedded-only and confined file imports, traversal, symlinks, transitive and uncalled imports | `permissions`; `library` | Path authorization assumes no hostile concurrent directory replacement |
@@ -320,9 +322,17 @@ bypass the log. The log is written by `tooling/usage_log.yaml`, a Helix program 
 ## Installing the CLI
 
 `cargo install --path . --locked` installs `helix`. `helix --help` lists commands
-(`repl`, `fmt`, `check`, `step`, `trace`, `inspect`, `watch`, `schema`, `lsp`; see
-[editor setup](../editor/README.md)); `./manage.py --help-yaml` describes project tooling.
+(`repl`, `fmt`, `check`, `step`, `trace`, `inspect`, `watch`, `schema`, `lsp`);
+`./manage.py --help-yaml` describes project tooling.
 Exit codes: 0 success, 1 evaluation/validation failure, 2 invalid arguments or unreadable input.
+
+Editor integration: `helix lsp` is a stdio LSP 3.17 server (full text sync, UTF-16
+positions) publishing parse and static arity diagnostics and whole-document canonical
+formatting. It never evaluates or opens imports; unsupported requests get MethodNotFound.
+`helix schema` prints the JSON Schema for a YAML extension; it describes program shape
+only, not dynamic Helix types. `helix fmt file.yaml` writes canonical source to stdout,
+re-attaching comments by structural path and verifying source-graph equivalence of its
+output. Protocol: https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/
 
 ## Failure artifacts
 
@@ -370,7 +380,7 @@ evidence for a restricted fragment, not a formal proof of runtime soundness.
 independent host observations cover malformed domains, numeric representation exclusions,
 failed predicates and purity errors.
 
-`semantics` records successful scenario counts per actor and rejects missing witnesses when the builtin registry changes. `type_algebra` checks independent membership judgments over nested descriptions and mixed values, plus ordered violations, shape diamonds, and numeric literal subtype implications with independent equality-class witnesses, and predicate identity across parent merging and reconstruction, and parent-order independence for distinguishable merged representations. This is evidence for the implemented structural fragment; section 8 retains normalization, recursive types and formal proof obligations. Declarative contracts live in `declarative_diagnostics.py`, `declarative_violations.py`, `raw_defaults.py` and `annotation_evidence.py`, all reached through `type_algebra`: declaration-first default validation, individual argument and predicate blame, complete nested violation data, and bounded source-preserving evidence. `execution` tests retained annotation histories; `errors` tests source-based annotated recovery. The static suite checks literal YAML declarations and applies the production mutation generator to annotated source; it asserts explicit unresolved obligations rather than treating a clean diagnostic list as proof.
+`semantics` records successful scenario counts per actor and rejects missing witnesses when the builtin registry changes. `type_algebra` checks independent membership judgments over nested descriptions and mixed values, plus ordered violations, shape diamonds, and numeric literal subtype implications with independent equality-class witnesses, and predicate identity across parent merging and reconstruction, and parent-order independence for distinguishable merged representations. This is evidence for the implemented structural fragment; section 8 retains normalization, preservation/progress and mechanized proof obligations. Declarative contracts live in `declarative_diagnostics.py`, `declarative_violations.py`, `raw_defaults.py` and `annotation_evidence.py`, all reached through `type_algebra`: declaration-first default validation, individual argument and predicate blame, complete nested violation data, and bounded source-preserving evidence. `execution` tests retained annotation histories; `errors` tests source-based annotated recovery. The static suite checks literal YAML declarations and applies the production mutation generator to annotated source; it asserts explicit unresolved obligations rather than treating a clean diagnostic list as proof.
 
 `memory` requires Linux and GNU `/usr/bin/time`. It measures only interpreter peak RSS (KiB), records platform/Python/debug-profile metadata, and saves exact sources and states. Workloads use 1,001/4,001/10,001-node arithmetic maps (each under two seconds and 192 MiB), with a broad 12x-plus-16-MiB scaling allowance, and compare 999 versus 99,999 constant-state iterations (at most 8 MiB extra RSS). The `scale` suite enforces a 0.8-second 10k-node bound, including Python YAML decoding. These tolerances catch large regressions while allowing allocator and host noise; they are not a historical statistical baseline. The manually dispatched full CI sweep runs these measurements and compiled mutation checks on Linux and uploads the reports even on success.
 
@@ -525,7 +535,8 @@ Executable snapshots: `./manage.py test --suite snapshots --suite library
 --suite execution` covers fresh-process restoration, edits to live parameters,
 embedded imports after source removal, version/schema rejection, retained
 branches and restoration at every transition of bounded nested-call, annotation,
-predicate and iteration examples. The committed version-1 compatibility fixture
+predicate and iteration examples. Nested pure-call checkpoints are taken with the
+stepwise transition function (`HELIX_NO_FAST`) and resumed by the default engine. The committed version-1 compatibility fixture
 is independent of freshly generated snapshots. Existing inspection tests retain
 their separate non-restorable format contract.
 
@@ -612,7 +623,8 @@ in `runtime/host-facts/` and `runtime/docker-facts/`.
 HELIX_DOCKER_SUDO=1 ./manage.py test --suite docker_systemd
 ```
 
-`docker_systemd` is explicit opt-in. It builds
+`docker_systemd` is explicit opt-in. Runs selecting a Docker suite unmask and start a
+masked `docker.service` and mask it again afterwards ([tooling/docker_daemon.py](../tooling/docker_daemon.py)). It builds
 [its image](fixtures/docker_systemd/Dockerfile) from the Ubuntu 26.10 digest that
 `docker_facts` pins (one `versions.json`) and boots `/sbin/init` as PID 1 until
 `systemctl is-system-running` reports `running`; `degraded` fails. The container
@@ -630,8 +642,12 @@ independent of Helix judge it: `dpkg-query`, `stat`/file bytes, `sshd -T`, `syst
 (re-pinning the regenerated host key). Covered: preview changes nothing, first apply,
 no-op rerun (no helper mutation), file drift repaired touching only the file, service
 stopped and disabled repaired, a review for other desired state refused, and missing
-command grant refused. Not covered: partial failure and controller-death recovery, other
-versions or policies, and invalid sshd configuration. The harness's `docker exec` path does not depend on sshd, so
+command grant refused. Invalid policy content is refused by the file's `validate` command
+(`sshd -t -f` on the staged fragment) before replacement: the report fails, installed
+configuration still passes `sshd -t`, and a login succeeds after a restart. Not covered:
+validation of the fragment combined with the rest of the installed configuration, reload
+on change (the drift step still reloads by hand), partial failure and controller-death
+recovery, and other versions or policies. The harness's `docker exec` path does not depend on sshd, so
 purging it is safe.
 `docker cp` cannot write into tmpfs mounts, so programs are copied under `/root`.
 

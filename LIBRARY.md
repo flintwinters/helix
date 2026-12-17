@@ -92,18 +92,27 @@ must be replaced with arguments.
 
 ## Structural subtype derivations
 
-`std:proof.derive(left, right)` produces a versioned `proved` certificate or
-`unknown` for a bounded fragment of primitive, list and nonempty union types.
-A certificate contains the exact source and target descriptors, rule names,
-selected union member and recursive premises. The producer consults the runtime
-`subtype` decision; `std:proof.verify(certificate, left, right)` independently
-checks the rule tree and its binding to the supplied types without calling
-`subtype`. Unknown includes unsupported types and unproved relationships; it is
-not a counterexample. Both operations use ordinary Helix execution budgets.
-The checked derivation establishes the subtype judgment under its stated rules;
-tests compare those rules with runtime membership, but do not prove the runtime
-implementation correct. Certificates do not assert anything about program source,
-termination, effects or later environment changes.
+`std:proof.derive(left, right)` returns a version 1 result. Its `status` is one of:
+
+- `proved`, with a certificate. Primitive, list and nonempty union types use the rule tree; the
+  producer consults the runtime `subtype` decision. A predicate-free type in the
+  `std:test.finite_values` fragment can use rule `enumeration`, whose premises are its whole
+  domain, each a member of `right`.
+- `disproved`, with a `witness` value that is a member of `left` and not of `right`. Witnesses come
+  from that domain or a fixed sample list, and only when neither type holds a function value, so no
+  caller code runs.
+- `exhausted`, with `bound: finite_domain` and `limit: 1024`, when the domain is larger than the
+  limit.
+- `unknown` otherwise.
+
+Malformed declarations raise `type`. `std:proof.verify(certificate, left, right)` checks rule
+trees, enumerations (by re-enumerating) and witnesses without calling `subtype`; it returns
+false for anything else, including `unknown` and `exhausted`. Unknown is not a counterexample and
+exhausted is not an answer. Both operations use ordinary Helix execution budgets. A checked
+result establishes the judgment under its stated rules and runtime membership. Tests compare
+those rules with the type core (LANGUAGE.md), but do not prove the runtime implementation correct.
+Certificates do not assert anything about program source, termination, effects or later
+environment changes.
 
 ## Testing in Helix
 
@@ -274,7 +283,10 @@ reuses `std:provider` and `std:orchestration`, with a helper executable (`std:he
 framing for local and SSH command effects) supplying mechanisms only. Fixture-qualified; see the
 [operator contract](tests/fixtures/docker_linux/README.md).
 Resolution rejects conflicting filesystem kinds and invalid dependency graphs, including
-absent-resource references. Helpers receive the operation and `-` in argv and request JSON
+absent-resource references. A file's optional `validate` argv runs on the staged
+candidate, with an argument exactly `%s` replaced by its path; resolution refuses a
+validator without one, and a nonzero exit fails the resource before the live file is
+replaced. Helpers receive the operation and `-` in argv and request JSON
 on stdin; file contents retain exact UTF-8 bytes. Failed application may have changed state
 and requires fresh observation; it does not imply rollback or remote process fencing.
 

@@ -1,16 +1,10 @@
 //! Source topology is embedded as representation nodes with checked path references.
-use super::*;
+use crate::model::*;
+use serde_json::Value as J;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 use std::collections::HashSet;
-pub(super) fn reference(g: &Graph, n: NodeId) -> R<J> {
-    if n >= g.nodes.len() {
-        return Err("source node outside graph".into());
-    }
-    Ok(
-        serde_json::json!({"source":g.source(n).unwrap_or("<root>"), "path":g.segments(n).iter().map(|s| match s {
-        Segment::Key(k) => J::String(k.clone()), Segment::Index(i) => serde_json::json!(i),
-    }).collect::<Vec<_>>()}),
-    )
-}
+use super::codec::{array, field, keys, reference, reference_key, Decoder, Encoder, Object, Wire, R};
 fn put_program(p: &Program, e: &mut Encoder) -> R<J> {
     let g = &p.graph;
     let mut rows = Vec::new();

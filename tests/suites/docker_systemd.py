@@ -34,11 +34,18 @@ PACKAGE = 'package:apt:openssh-server'
 FILE = 'file:' + POLICY
 
 
+# The candidate fragment must pass sshd's own check before it replaces the live file. `sshd -t`
+# refuses to run without /run/sshd, which systemd creates only while ssh.service runs
+# (RuntimeDirectory=sshd), so the check creates it as the unit would.
+SSHD_CHECK = ['/bin/sh', '-c', 'install -d -m 0755 /run/sshd && exec /usr/sbin/sshd -t -f "$1"', 'sshd-check', '%s']
+
+
 def workstation(version, content='PasswordAuthentication yes\n'):
     """The ANSIBLE_MIGRATION.md workload: package, then policy, then service."""
     return {'packages': {'apt': {'openssh-server': {'version': version}}},
             'directories': {'/etc/ssh/sshd_config.d': {'after': [PACKAGE]}},
-            'files': {POLICY: {'content': content, 'after': [PACKAGE, 'directory:/etc/ssh/sshd_config.d']}},
+            'files': {POLICY: {'content': content, 'validate': SSHD_CHECK,
+                               'after': [PACKAGE, 'directory:/etc/ssh/sshd_config.d']}},
             'services': {'ssh.service': {'active': True, 'enabled': True, 'after': [FILE]}}}
 
 
@@ -142,6 +149,24 @@ def workload(fixture):
     # Authority comes from the caller's grants.
     denied = w.run('check', config, grant=False)
     assert denied['status'] == 'failed' and denied.get('error'), denied
+    w.converged()
+    invalid_configuration(w)
+
+
+def invalid_configuration(w):
+    """Policy content sshd rejects must never become installed configuration (ANSIBLE_MIGRATION.md).
+
+    The source workflow validates candidate and full configuration before activation. Without that,
+    the broken file sits dormant: the running sshd keeps its old config, and the next restart or
+    reboot removes access. So the decisive observers are `sshd -t` on the installed tree and a
+    real login after a restart, judged before the Helix report."""
+    broken = workstation(w.version, 'PasswordAuthentication maybe\n')
+    result = w.converge(broken)
+    validity = w.sh('sshd -t')
+    assert validity.returncode == 0, ('Helix installed configuration sshd rejects', validity.stderr.strip(), w.policy(), result)
+    w.sh('systemctl restart ssh.service')
+    assert w.ssh_login(), 'sshd must still accept logins after a restart following a refused invalid policy'
+    assert result['status'] == 'failed' and result['applied'] is False, result
     w.converged()
 
 

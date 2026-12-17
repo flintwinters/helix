@@ -5,11 +5,12 @@
 //! parameter, an engine form, a limit that would trip) abandons the region before any state
 //! changes and the stepwise engine evaluates the node, producing its exact errors and traces.
 use crate::builtins::{self, Evaluation};
-use crate::graph::Syntax;
+use crate::graph::syntax::Syntax;
 use crate::model::{Binding, Evaluator, Measure, NodeId, Value};
 
 /// `HELIX_NO_FAST` turns regions off so the differential suite can compare exported states
-/// against pure stepwise evaluation; it changes no semantics.
+/// against pure stepwise evaluation. It changes which states are transition boundaries, never
+/// the YAML at a shared boundary, results, errors or budgets (LANGUAGE.md).
 pub(super) fn disabled() -> bool {
     static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *OFF.get_or_init(|| std::env::var_os("HELIX_NO_FAST").is_some())
@@ -58,8 +59,8 @@ impl Evaluator {
     /// Whether a value of this size passes the structural limits `charge_value` enforces
     /// (the produced-value budget is tracked by the caller).
     pub(super) fn admissible(&self, measure: &Measure) -> bool {
-        measure.height <= crate::graph::MAX_NESTING
-            && measure.nodes <= crate::graph::MAX_NODES
+        measure.height <= crate::model::MAX_NESTING
+            && measure.nodes <= crate::model::MAX_NODES
             && measure.units <= self.limits.max_value_size
     }
 
@@ -87,7 +88,7 @@ impl Evaluator {
                     height = height.max(self.pure(item, done, units)?);
                     operands.push(done.last()?.value.clone());
                 }
-                let mut never = |_: builtins::Ask| Err("pending answer".to_string());
+                let mut never = |_: builtins::typing::Ask| Err("pending answer".to_string());
                 (builtins::apply(descriptor.name, &operands, &mut never).ok()?, 1, height + 1, true)
             }
             _ => return None,

@@ -33,9 +33,12 @@ scope; the proving ground is a qualified real playbook migration.
   with `./manage.py --help` and suites with `./manage.py test --describe`.
   [tests/README.md](tests/README.md) owns test operation and evidence. Use the
   wrappers for runtime usage logging; Helix `std:test` owns test comparisons.
-- [src/tooling/](src/tooling/) owns static analysis and discovery; reuse the
-  parser and scoping rules, report undecidable results as unknown and keep
-  provenance bounded. Tool reports are agent-first and versioned.
+- [src/graph/reflect.rs](src/graph/reflect.rs) owns source reflection and the
+  static checker beneath the evaluator; [src/tooling/](src/tooling/) owns the
+  source tools and discovery built on them. Reuse the parser and scoping rules,
+  report undecidable results as unknown and keep provenance bounded. Tool
+  reports are agent-first and versioned. The module graph is acyclic
+  (`./manage.py quality lint`): import items from their owning module.
 - Default Cargo features provide HTTP, SQLite and regex drivers; HTTP and SQLite
   also gate their standard modules. `./manage.py build --core` must pass without
   them, and omitted libraries must fail explicitly with rebuild guidance.
@@ -45,13 +48,11 @@ scope; the proving ground is a qualified real playbook migration.
 1. Advance the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md), its
    integration and independent recovery evidence. Expand providers only for
    demonstrated workload needs.
-2. For a concrete workload, derive, enforce and inspect closed, explicitly bound
-   and open dependencies ([charter section 2](CHARTER.md#2-state-you-can-read-and-resume--complete-within-bounded-runtime-contracts)).
-3. Extend reversible and distributed execution only for concrete workloads;
+2. Extend reversible and distributed execution only for concrete workloads;
    the charter records the boundaries beyond coordinated restoration.
-4. Preserve the explicit YAML model and bounded source evidence; strengthen type
+3. Preserve the explicit YAML model and bounded source evidence; strengthen type
    evidence against runtime behavior without claiming formal soundness.
-5. Bare-metal core is deferred until an embedded workload exists. It requires a
+4. Bare-metal core is deferred until an embedded workload exists. It requires a
    core-owned YAML value with an optional hosted parser frontend, removal of
    hosted snapshot and runtime dependencies, and continued core-build coverage.
    The deployment direction is a compiled bare-metal target of programs developed

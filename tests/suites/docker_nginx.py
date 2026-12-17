@@ -172,10 +172,10 @@ class Docker:
         (self.artifacts / "docker-security-options.json").write_text(security.stdout)
         context = self.artifacts / "context"
         context.mkdir()
-        # The executable embeds these references (src/tooling/docs.rs), so the build needs them.
+        # The executable embeds these references (src/tooling/discover/docs.rs), so the build needs them.
         for name in ("Cargo.toml", "Cargo.lock", "LANGUAGE.md", "LIBRARY.md", "HOST.md"):
             shutil.copy2(self.root / name, context / name)
-        for name in ("src", "std", "editor", "tests/programs", f"tests/fixtures/{self.fixture}"):
+        for name in ("src", "std", "tests/programs", f"tests/fixtures/{self.fixture}"):
             shutil.copytree(self.root / name, context / name)
         self.command("build", "--force-rm", "--platform", VERSIONS["platform"], "--label", f"{LABEL}={self.run_id}",
                      "--build-arg", "HELIX_BUILDER_IMAGE=" + VERSIONS["builder"],

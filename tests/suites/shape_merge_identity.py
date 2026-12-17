@@ -3,7 +3,9 @@
 Fixed membership continues to use language equality; merging chooses executable data, which predicates
 can distinguish. Ambiguous parent contributions require an explicit child resolution.
 """
+import itertools
 import json
+import random
 
 from tests.suites.contracts import checked
 
@@ -121,6 +123,46 @@ def verify(h):
                                                    call("fn", ["error"], ref("error.kind")))
         expected[f"malformed_{label}"] = error_kind
 
+    verify_permutations(h)
     actual = checked(h, json.dumps(call("let", bindings, observations)))
     assert actual == expected, {key: {"actual": actual.get(key), "expected": value}
                                for key, value in expected.items() if actual.get(key) != value}
+
+
+def verify_permutations(h, seed=20261213):
+    """Generated parents: every order of the same parents merges to the same meaning or the same error.
+
+    `parents` and provenance record declaration order; fields, values, realization and
+    membership must not depend on it.
+    """
+    call = lambda actor, *args: {"!call": [actor, *args]}
+    ref = lambda name: {"!ref": name}
+    rng = random.Random(seed)
+    specs = ["integer", "string", call("optional", "integer"), call("default", "integer", 1),
+             call("default", "integer", 2)]
+    bindings = {"positive": call("fn", ["r"], call("gt", call("get", ref("r"), "x", 1), 0))}
+    for index in range(6):
+        fields = []
+        for name in rng.sample(["x", "y"], rng.randint(1, 2)):
+            fields += [name, rng.choice(specs)]
+        fixed = {"x": rng.choice([1, 2])} if "x" in fields and rng.random() < 0.3 else {}
+        shape = call("shape", f"p{index}", call("record", *fields), fixed)
+        bindings[f"p{index}"] = call("constrain", shape, ref("positive")) if rng.random() < 0.3 else shape
+    samples = [{}, {"x": 1}, {"x": 2}, {"x": -1}, {"x": "a"}, {"y": 1}, {"x": 1, "y": 1}, {"x": 2, "y": "a"}]
+    groups = [combo for size in (2, 3) for combo in itertools.combinations(range(6), size)]
+    observations = {}
+    for combo in groups:
+        for order in itertools.permutations(combo):
+            merged = call("extend", "joined", [ref(f"p{i}") for i in order], call("record"), {})
+            meaning = call("let", {"m": merged}, call("list", ref("m.fields"), ref("m.values"), ref("m.concrete"),
+                call("try", call("get", call("realize", ref("m")), "values"), call("fn", ["e"], ref("e.kind"))),
+                call("map", call("fn", ["v"], call("is", ref("v"), ref("m"))), {"!literal": samples})))
+            observations["_".join(map(str, order))] = call("try", meaning, call("fn", ["e"], ref("e.kind")))
+    actual = checked(h, json.dumps(call("let", bindings, observations)))
+    outcomes = set()
+    for combo in groups:
+        seen = {json.dumps(actual["_".join(map(str, order))], sort_keys=True) for order in itertools.permutations(combo)}
+        assert len(seen) == 1, (combo, seen)
+        outcomes.add("error" if seen.pop().startswith('"') else "merged")
+    # Both successful merges and conflicts must be exercised.
+    assert outcomes == {"error", "merged"}, outcomes

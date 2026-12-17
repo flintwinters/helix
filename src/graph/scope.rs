@@ -1,6 +1,7 @@
 //! Lexical scope over source: function parameter declarations and the declaration a name denotes.
 //! Both depend on the graph alone, so execution and non-executing analysis share them.
-use super::{Graph, Kind, NodeId, Syntax};
+use super::syntax::{Syntax};
+use crate::model::{Graph, Kind, NodeId};
 use crate::model::HelixError;
 
 /// Where a lexical name is declared.

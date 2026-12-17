@@ -2,7 +2,9 @@
 //! A pure function of the source graph: scalars, parameter reads, pure builtins, `if`, and calls
 //! of top-level unannotated functions whose bodies are themselves such expressions. Values
 //! decide the rest at run time, where the tier abandons the region before changing any state.
-use super::{Graph, NodeId, Site, Syntax};
+use super::{Site};
+use super::syntax::{Syntax};
+use crate::model::{Graph, NodeId};
 use crate::builtins::{Evaluation, Form};
 use std::collections::HashSet;
 

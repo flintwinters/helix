@@ -1,2410 +1,2119 @@
 annotations:
   - declaration:
       code:
-        "!ref": integer
+        "!ref": map
       location:
         path:
-          - range
+          - merge
           - "!call"
           - 1
           - 0
           - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: integer
-    value: 4
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 4
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 0
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 3
-        source: "std:math"
-    kind: result
-    target:
-      path:
-        - max
-        - "!call"
-        - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 4
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of: integer
-      type: list
-    value:
-      - 0
-      - 1
-      - 2
-      - 3
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-      - 3
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
+        source: "std:map"
     kind: parameter
     runtime_values_omitted: true
     target:
       path:
         - "!call"
         - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - charset
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:list"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-      - 3
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:list"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - all
-          - "!call"
-          - 2
-          - "!call"
-          - 1
-          - "!call"
-          - 2
-        source: "std:list"
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - find_index
-        - "!call"
-        - 2
-      source: "std:list"
-    type: integer
-    value: -1
-  - declaration:
-      code:
-        "!ref": boolean
-      location:
-        path:
-          - all
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-      source: "std:list"
-    type: boolean
-    value: true
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: string
-    value: /srv
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: string
-    value: /
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 3
-        source: "std:text"
-    kind: result
-    target:
-      path:
-        - split
-        - "!call"
-        - 2
-      source: "std:text"
-    type:
-      of: string
-      type: list
-    value:
-      - ""
-      - srv
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - drop
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - ""
-      - srv
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - drop
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: integer
-    value: 1
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - min
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - drop
+        - section_type
         - "!call"
         - 2
         - "!call"
         - 3
         - "!call"
-        - 2
-        - "!call"
         - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 1
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - min
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - drop
-        - "!call"
-        - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 2
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - min
-          - "!call"
-          - 3
-        source: "std:math"
-    kind: result
-    target:
-      path:
-        - min
-        - "!call"
-        - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 1
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - drop
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - drop
-        - "!call"
-        - 2
-      source: "std:list"
-    type: list
-    value:
-      - srv
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - srv
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - path
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:list"
-    type: list
-    value:
-      - srv
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:list"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - all
-          - "!call"
-          - 2
-          - "!call"
-          - 1
-          - "!call"
-          - 2
-        source: "std:list"
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - find_index
-        - "!call"
-        - 2
-      source: "std:list"
-    type: integer
-    value: -1
-  - declaration:
-      code:
-        "!ref": boolean
-      location:
-        path:
-          - all
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-      source: "std:list"
-    type: boolean
-    value: true
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
         - "!call"
         - 1
         - "!call"
         - 1
       source: "std:linux"
-    type: integer
-    value: 8
+    type: map
+    value:
+      gid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
   - declaration:
       code:
-        "!ref": number
+        "!ref": map
       location:
         path:
-          - max
+          - merge
           - "!call"
           - 1
-          - 0
           - 1
-        source: "std:math"
+          - 1
+        source: "std:map"
     kind: parameter
     target:
       path:
-        - range
+        - "!call"
+        - 1
+        - section_type
         - "!call"
         - 2
         - "!call"
         - 3
         - "!call"
         - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 8
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
+        - "!call"
+        - 1
         - "!call"
         - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 0
+      source: "std:linux"
+    type: map
+    value: {}
   - declaration:
       code:
-        "!ref": number
+        "!ref": map
       location:
         path:
-          - max
+          - merge
           - "!call"
           - 3
-        source: "std:math"
+        source: "std:map"
     kind: result
+    runtime_values_omitted: true
     target:
       path:
-        - max
+        - merge
         - "!call"
         - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 8
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of: integer
-      type: list
+      source: "std:map"
+    type: map
     value:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
+      gid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
   - declaration:
       code:
-        "!ref": list
+        "!ref": map
       location:
         path:
-          - all
+          - merge
           - "!call"
           - 1
           - 0
           - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
+        source: "std:map"
     kind: parameter
     runtime_values_omitted: true
     target:
       path:
         - "!call"
         - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - charset
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:list"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:list"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - all
-          - "!call"
-          - 2
-          - "!call"
-          - 1
-          - "!call"
-          - 2
-        source: "std:list"
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - find_index
-        - "!call"
-        - 2
-      source: "std:list"
-    type: integer
-    value: -1
-  - declaration:
-      code:
-        "!ref": boolean
-      location:
-        path:
-          - all
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-      source: "std:list"
-    type: boolean
-    value: true
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: string
-    value: /srv/app
-  - declaration:
-      code:
-        "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:text"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: string
-    value: /
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": string
-      location:
-        path:
-          - split
-          - "!call"
-          - 3
-        source: "std:text"
-    kind: result
-    target:
-      path:
-        - split
-        - "!call"
-        - 2
-      source: "std:text"
-    type:
-      of: string
-      type: list
-    value:
-      - ""
-      - srv
-      - app
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - drop
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - ""
-      - srv
-      - app
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - drop
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: integer
-    value: 1
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - min
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - drop
+        - section_type
         - "!call"
         - 2
         - "!call"
         - 3
         - "!call"
-        - 2
-        - "!call"
         - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 1
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - min
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - drop
-        - "!call"
-        - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 3
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - min
-          - "!call"
-          - 3
-        source: "std:math"
-    kind: result
-    target:
-      path:
-        - min
-        - "!call"
-        - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 1
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - drop
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - drop
-        - "!call"
-        - 2
-      source: "std:list"
-    type: list
-    value:
-      - srv
-      - app
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - srv
-      - app
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - "!call"
-        - 1
-        - path
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - path
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:list"
-    type: list
-    value:
-      - srv
-      - app
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:list"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - all
-          - "!call"
-          - 2
-          - "!call"
-          - 1
-          - "!call"
-          - 2
-        source: "std:list"
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - find_index
-        - "!call"
-        - 2
-      source: "std:list"
-    type: integer
-    value: -1
-  - declaration:
-      code:
-        "!ref": boolean
-      location:
-        path:
-          - all
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-      source: "std:list"
-    type: boolean
-    value: true
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
         - "!call"
         - 1
         - "!call"
         - 1
       source: "std:linux"
-    type: integer
-    value: 3
+    type: map
+    value:
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      home:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      shell:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      uid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
   - declaration:
       code:
-        "!ref": number
+        "!ref": map
       location:
         path:
-          - max
+          - merge
           - "!call"
           - 1
-          - 0
           - 1
-        source: "std:math"
+          - 1
+        source: "std:map"
     kind: parameter
     target:
       path:
-        - range
+        - "!call"
+        - 1
+        - section_type
         - "!call"
         - 2
         - "!call"
         - 3
         - "!call"
         - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 3
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
+        - "!call"
+        - 1
         - "!call"
         - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 0
+      source: "std:linux"
+    type: map
+    value: {}
   - declaration:
       code:
-        "!ref": number
+        "!ref": map
       location:
         path:
-          - max
+          - merge
           - "!call"
           - 3
-        source: "std:math"
+        source: "std:map"
     kind: result
+    runtime_values_omitted: true
     target:
       path:
-        - max
+        - merge
         - "!call"
         - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 3
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of: integer
-      type: list
+      source: "std:map"
+    type: map
     value:
-      - 0
-      - 1
-      - 2
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      home:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      shell:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      uid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
   - declaration:
       code:
-        "!ref": list
+        "!ref": map
       location:
         path:
-          - all
+          - merge
           - "!call"
           - 1
           - 0
           - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
+        source: "std:map"
     kind: parameter
     runtime_values_omitted: true
     target:
       path:
         - "!call"
         - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - charset
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:list"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:list"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - all
-          - "!call"
-          - 2
-          - "!call"
-          - 1
-          - "!call"
-          - 2
-        source: "std:list"
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - find_index
-        - "!call"
-        - 2
-      source: "std:list"
-    type: integer
-    value: -1
-  - declaration:
-      code:
-        "!ref": boolean
-      location:
-        path:
-          - all
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-      source: "std:list"
-    type: boolean
-    value: true
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: integer
-    value: 3
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
+        - section_type
         - "!call"
         - 2
         - "!call"
         - 3
         - "!call"
         - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 3
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 0
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 3
-        source: "std:math"
-    kind: result
-    target:
-      path:
-        - max
-        - "!call"
-        - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 3
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of: integer
-      type: list
-    value:
-      - 0
-      - 1
-      - 2
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-      source: "std:linux"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - charset
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
-  - declaration:
-      code:
-        "!ref": list
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 1
-      source: "std:list"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
-    kind: parameter
-    runtime_values_omitted: true
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-        - "!call"
-        - 2
-      source: "std:list"
-    type: function
-    value:
-      kind: function
-      location:
-        path:
-          - all
-          - "!call"
-          - 2
-          - "!call"
-          - 1
-          - "!call"
-          - 2
-        source: "std:list"
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - find_index
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - find_index
-        - "!call"
-        - 2
-      source: "std:list"
-    type: integer
-    value: -1
-  - declaration:
-      code:
-        "!ref": boolean
-      location:
-        path:
-          - all
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - all
-        - "!call"
-        - 2
-      source: "std:list"
-    type: boolean
-    value: true
-  - declaration:
-      code:
-        "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 1
-          - 0
-          - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
         - "!call"
         - 1
         - "!call"
         - 1
       source: "std:linux"
-    type: integer
-    value: 15
+    type: map
+    value:
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
   - declaration:
       code:
-        "!ref": number
+        "!ref": map
       location:
         path:
-          - max
+          - merge
           - "!call"
           - 1
-          - 0
           - 1
-        source: "std:math"
+          - 1
+        source: "std:map"
     kind: parameter
     target:
       path:
-        - range
+        - "!call"
+        - 1
+        - section_type
         - "!call"
         - 2
         - "!call"
         - 3
         - "!call"
         - 1
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 15
-  - declaration:
-      code:
-        "!ref": number
-      location:
-        path:
-          - max
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:math"
-    kind: parameter
-    target:
-      path:
-        - range
+        - "!call"
+        - 1
         - "!call"
         - 2
-        - "!call"
-        - 3
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 0
+      source: "std:linux"
+    type: map
+    value: {}
   - declaration:
       code:
-        "!ref": number
+        "!ref": map
       location:
         path:
-          - max
+          - merge
           - "!call"
           - 3
-        source: "std:math"
+        source: "std:map"
     kind: result
+    runtime_values_omitted: true
     target:
       path:
-        - max
+        - merge
         - "!call"
         - 2
-      source: "std:math"
-    type:
-      of:
-        - integer
-        - float
-      type: union
-    value: 15
-  - declaration:
-      code:
-        "!call":
-          - list_of
-          - "!ref": integer
-      location:
-        path:
-          - range
-          - "!call"
-          - 3
-        source: "std:list"
-    kind: result
-    target:
-      path:
-        - range
-        - "!call"
-        - 2
-      source: "std:list"
-    type:
-      of: integer
-      type: list
+      source: "std:map"
+    type: map
     value:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-      - 8
-      - 9
-      - 10
-      - 11
-      - 12
-      - 13
-      - 14
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
   - declaration:
       code:
-        "!ref": list
+        "!ref": map
       location:
         path:
-          - all
+          - merge
           - "!call"
           - 1
           - 0
           - 1
-        source: "std:list"
-    kind: parameter
-    target:
-      path:
-        - "!call"
-        - 1
-        - charset
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 2
-        - "!call"
-        - 1
-      source: "std:linux"
-    type: list
-    value:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-      - 8
-      - 9
-      - 10
-      - 11
-      - 12
-      - 13
-      - 14
-  - declaration:
-      code:
-        "!ref": function
-      location:
-        path:
-          - all
-          - "!call"
-          - 1
-          - 1
-          - 1
-        source: "std:list"
+        source: "std:map"
     kind: parameter
     runtime_values_omitted: true
     target:
       path:
         - "!call"
         - 1
-        - charset
+        - section_type
         - "!call"
         - 2
         - "!call"
-        - 2
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
+    value:
+      content: string
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
         - "!call"
         - 2
         - "!call"
-        - 2
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
         - "!call"
         - 2
       source: "std:linux"
-    type: function
+    type: map
     value:
-      kind: function
-      location:
-        path:
-          - "!call"
-          - 1
-          - charset
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-          - "!call"
-          - 2
-        source: "std:linux"
+      validate:
+        of: string
+        type: list
   - declaration:
       code:
-        "!ref": list
+        "!ref": map
       location:
         path:
-          - find_index
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    runtime_values_omitted: true
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      content: string
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      validate:
+        of: string
+        type: list
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
           - "!call"
           - 1
           - 0
           - 1
-        source: "std:list"
+        source: "std:map"
     kind: parameter
     target:
       path:
-        - all
+        - "!call"
+        - 1
+        - section_type
         - "!call"
         - 2
         - "!call"
+        - 3
+        - "!call"
         - 1
         - "!call"
         - 1
-      source: "std:list"
-    type: list
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
     value:
-      - 0
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-      - 8
-      - 9
-      - 10
-      - 11
-      - 12
-      - 13
-      - 14
+      active: boolean
+      enabled: boolean
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:linux"
+    type: map
+    value: {}
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      active: boolean
+      enabled: boolean
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:map"
+    kind: parameter
+    runtime_values_omitted: true
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
+    value:
+      target:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - charset
+              - "!call"
+              - 2
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - name
+                - "!call"
+                - 2
+              source: "std:provider"
+          of: string
+          type: refine
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:linux"
+    type: map
+    value: {}
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    runtime_values_omitted: true
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      target:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - charset
+              - "!call"
+              - 2
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - name
+                - "!call"
+                - 2
+              source: "std:provider"
+          of: string
+          type: refine
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:map"
+    kind: parameter
+    runtime_values_omitted: true
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
+    value:
+      gid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:linux"
+    type: map
+    value: {}
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    runtime_values_omitted: true
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      gid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:map"
+    kind: parameter
+    runtime_values_omitted: true
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
+    value:
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      home:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      shell:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      uid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:linux"
+    type: map
+    value: {}
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    runtime_values_omitted: true
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      home:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      shell:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - path
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      uid:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - numeric_id
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:map"
+    kind: parameter
+    runtime_values_omitted: true
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
+    value:
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:linux"
+    type: map
+    value: {}
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    runtime_values_omitted: true
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 0
+          - 1
+        source: "std:map"
+    kind: parameter
+    runtime_values_omitted: true
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+      source: "std:linux"
+    type: map
+    value:
+      content: string
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 1
+          - 1
+          - 1
+        source: "std:map"
+    kind: parameter
+    target:
+      path:
+        - "!call"
+        - 1
+        - section_type
+        - "!call"
+        - 2
+        - "!call"
+        - 3
+        - "!call"
+        - 1
+        - "!call"
+        - 1
+        - "!call"
+        - 2
+      source: "std:linux"
+    type: map
+    value:
+      validate:
+        of: string
+        type: list
+  - declaration:
+      code:
+        "!ref": map
+      location:
+        path:
+          - merge
+          - "!call"
+          - 3
+        source: "std:map"
+    kind: result
+    runtime_values_omitted: true
+    target:
+      path:
+        - merge
+        - "!call"
+        - 2
+      source: "std:map"
+    type: map
+    value:
+      content: string
+      group:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      mode:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - mode_type
+              - "!call"
+              - 2
+            source: "std:linux"
+        of: integer
+        type: refine
+      owner:
+        check:
+          kind: function
+          location:
+            path:
+              - "!call"
+              - 1
+              - account_name
+              - "!call"
+              - 2
+            source: "std:linux"
+        of:
+          check:
+            kind: function
+            location:
+              path:
+                - "!call"
+                - 1
+                - charset
+                - "!call"
+                - 2
+                - "!call"
+                - 2
+              source: "std:linux"
+          of:
+            check:
+              kind: function
+              location:
+                path:
+                  - name
+                  - "!call"
+                  - 2
+                source: "std:provider"
+            of: string
+            type: refine
+          type: refine
+        type: refine
+      validate:
+        of: string
+        type: list
 annotations_truncated: true
 root:
+  blind_validator: linux_invalid_spec
   graph:
     handlers: {}
     resources:
@@ -2612,6 +2321,22 @@ root:
         uid: 2001
 status: finished
 type_time_inputs:
+  - location:
+      path:
+        - "!call"
+        - 1
+        - realize_config
+        - "!call"
+        - 2
+      source: "std:linux"
+    reads:
+      - function:
+          path:
+            - "!call"
+            - 1
+            - realize_config
+          source: "std:linux"
+        name: config
   - location:
       path:
         - "!call"

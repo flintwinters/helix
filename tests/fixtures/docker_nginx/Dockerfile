@@ -6,7 +6,6 @@ WORKDIR /build
 COPY Cargo.toml Cargo.lock LANGUAGE.md LIBRARY.md HOST.md ./
 COPY src ./src
 COPY std ./std
-COPY editor/helix.schema.json ./editor/helix.schema.json
 RUN cargo build --locked --release
 
 FROM ${HELIX_RUNTIME_IMAGE}

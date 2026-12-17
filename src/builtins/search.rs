@@ -1,10 +1,11 @@
 //! Bounded regex observations; selection and matching policy live in Helix.
-use super::Fault;
+use super::fault::Fault;
+use super::typing::Ty;
 use crate::value::Value;
 pub(super) fn apply(actor: &str, args: &[Value]) -> Result<Value, Fault> {
     if actor == "source_subtype" {
-        let left = super::Ty::parse(&args[0]).map_err(|e| Fault::at(0, "type", e))?;
-        let right = super::Ty::parse(&args[1]).map_err(|e| Fault::at(1, "type", e))?;
+        let left = Ty::parse(&args[0]).map_err(|e| Fault::at(0, "type", e))?;
+        let right = Ty::parse(&args[1]).map_err(|e| Fault::at(1, "type", e))?;
         return Ok(Value::Boolean(left.below(&right)));
     }
     regex_apply(actor, args)

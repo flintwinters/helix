@@ -19,6 +19,13 @@ commutes with execution (`read(step_L(s)) = step_YAML(read(s))`). YAML export mu
 be available wherever the machine is observable. Differential tests through
 readback must establish these properties for the implemented lowering.
 
+Transition boundaries: a transition may complete a pure builtin region or a
+call of the lowerable pure subset in one step. States inside such a region are
+not transition boundaries and cannot be checkpointed; every boundary that both
+tiers reach exports identical YAML, and results, errors and budgets are equal.
+`HELIX_NO_FAST` selects the stepwise transition function, where every node visit
+is a boundary. A checkpoint taken by either function resumes under the other.
+
 ## Quick start
 
 ```yaml
@@ -248,6 +255,50 @@ constraints, as described below. `types_violation_order` and `types_refinement_c
 these ordering and composition contracts.
 
 `eq` on types is structural equality of their declaration values: record field order is ignored, list order (including union members and enum alternatives) is significant, and defaults and captured predicates participate. This is declaration equality, not equality of the sets of accepted values. In particular, language-equal closures can distinguish integer and float captures in their bodies. Subtyping, merged field agreement and constraint deduplication therefore use stricter predicate identity; `eq` itself is unchanged. Reconstruction preserves distinct original predicates rather than subtracting them with language equality. Types retain their readable declaration maps in saved state and round-trip through the same evaluator.
+
+### Type core
+
+The type core is the reference semantics the implementation is checked against.
+It covers `any`, `never`, `null`, `boolean`, `integer`, `float`, `string`, `list`, `map`,
+`literal`, `enum`, `union`, `intersection`, `list_of`, `map_of` (with optional `keys`),
+`tuple_of`, closed `record` with optional and defaulted fields, and `rec`/`var`. It
+excludes refinements, shape fixed values and constraints, function and pure-function
+types, `secret`, `vm` and promises: these keep the rules above without core evidence.
+
+- **Values.** null, booleans, signed 64-bit integers, finite floats, strings, finite lists of values
+  and finite maps from strings to values. Equality `≈` is structural; an integer and a
+  float are equal when numerically exactly equal (`0 ≈ 0.0 ≈ -0.0`, but `2^53+1 ≉ 2^53` as a
+  float); booleans are never numbers.
+- **Membership `v : T`.** Every `v : any`; no `v : never`; a primitive admits its kind.
+  `v : literal(x)` iff `v ≈ x`; `enum(xs)` iff `v ≈` some member. A union needs some member and an
+  intersection every member. `list_of(T)` needs every item `: T`; `map_of(T, K)` needs every key
+  `: K` and value `: T`; `tuple_of(T1..Tn)` needs length `n` and each position. `record(F)` admits
+  no key outside `F`, requires every required field, and checks each present field (defaults do not
+  affect membership). `v : rec(n, B)` iff `v : B[n := rec(n, B)]`; guardedness makes this a
+  recursion on `v`, so membership terminates.
+- **Evaluation and effects.** Type constructors are pure functions from declarations to descriptors
+  that raise `type` for malformed input. Core judgments evaluate no caller code, and an effect
+  requested inside `type_time` fails with `purity` and `phase: type`.
+- **Subtyping.** `A <: B` means every `v : A` has `v : B`. `subtype` is sound for it by the rules
+  above. It is complete when `A` is an *explicit finite type*: `never`, `literal`, `enum` or a union
+  of these, with `B` in the core. Elsewhere `false` means "not proved". Known gaps are splits
+  across union members (`boolean` against `literal(true) | literal(false)`, a tuple against a union
+  of tuples), jointly bounding intersections and empty recursive types.
+
+| Operation | Decision | Bound | Unfinished work |
+| --- | --- | --- | --- |
+| `is`, `violations`, `expect` | exact on the core; predicates run caller code | evaluator budgets; `rec` unfolds against the finite value | `limit`/`depth` error, never an answer |
+| `subtype` | sound; complete only on the fragment above; runs no predicate | 256 recursive-type assumptions; per-scalar representation alternatives | `false` (not proved), same as unproved |
+| `std:proof.derive` | `proved`, `disproved`, `exhausted` or `unknown` | finite domains of at most 1024 values; evaluator budgets | `exhausted` or `unknown` result; malformed declarations raise `type` |
+| `std:test.finite_values` | exact on its fragment | evaluator budgets | `unsupported` error outside the fragment |
+| `check` | bounded static fragment | 8 constructor levels, 4096 descriptor values | `unchecked` and `exhausted` entries |
+
+Evidence: the `type_core` suite restates this core as an independent oracle. It generates
+fixed-seed types and values, and checks that `is` agrees with core membership, that every
+proved `subtype` holds for core witnesses, and that `subtype` is complete on the finite fragment.
+Minimized counterexamples are kept in `tests/fixtures/type_core/regressions.yaml` and replayed
+first. `type_algebra` checks algebraic laws. This is tested correspondence, not a proof; preservation,
+progress and a mechanized core remain open (CHARTER section 8).
 
 ### Type-time evaluation
 
@@ -697,6 +748,24 @@ including stdin. Promised machines enforce these bounds at admission and transit
 source edits do not invalidate completed work. Retained provenance records prior
 execution, not proof that an externally edited value arose from it. Secret-safe
 serialization of arbitrary ordinary data remains outside this contract.
+
+`./manage.py runtime dependencies FILE` reads a snapshot or effect journal without
+running it and reports `helix.dependencies.v1`. An effect can only come from a written
+`effect` or `http_serve` call, so the report scans every embedded program. This
+includes code that already ran, so the result is an upper bound, not an exact
+set. Each operation is classified, and the strongest class applies. `closed` means
+no effect can be requested. `bound` means every operation reads or writes a
+declared resource that the destination grants afresh: files, environment,
+standard streams, clock, randomness, HTTP origins, SQLite, SSH files, listeners
+and peers. `open` covers `command`, `ssh_command`, computed operation names and
+operations without a standard contract. A grant for these cannot enumerate what
+they use. `snapshot --effects OPS` or `perform --effects OPS` (comma-separated,
+`''` for none) attaches the promise `{effects: [...]}`. It narrows the report and is
+enforced by admission, restoration and every transition. The report says
+`enforced: true` when the attached promises alone guarantee its class, and lists
+operations that are written but forbidden under `refused`. A bound requirement
+copies neither a resource's contents nor future observations of it. Evidence:
+`dependency_closure`.
 
 A snapshot is executable input. Its data carries no host grants. Restoring and
 running yields pending effects without applying them; a caller must supply a

@@ -4,8 +4,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::{
-    model::{Status, Vm},
-    graph::{Graph, ROOT},
+    model::{Graph, Status, Vm, ROOT},
     emit::document,
 };
 use yaml_rust2::Yaml;

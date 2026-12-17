@@ -32,7 +32,7 @@ def verify(h):
     workspace = run_directory / "workspace"
     workspace.mkdir()
     # Include compile-time assets as well as Rust and standard-library sources.
-    for name in ("src", "std", "editor"):
+    for name in ("src", "std"):
         shutil.copytree(h.root / name, workspace / name)
     # docs.rs embeds the reference documents with include_str!.
     for name in ("Cargo.toml", "Cargo.lock", "LANGUAGE.md", "LIBRARY.md", "HOST.md"):

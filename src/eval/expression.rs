@@ -1,7 +1,7 @@
 //! Source expressions initiate requests; the parent engine resumes their continuations.
 use crate::builtins;
 use crate::model::{Actor, Binding, Evaluator, HelixError, NodeId, Request, Value, string as s};
-use crate::graph::Syntax;
+use crate::graph::syntax::Syntax;
 
 impl Evaluator {
     pub(super) fn evaluate(&mut self, id: NodeId) -> Result<(), HelixError> {
@@ -92,7 +92,7 @@ impl Evaluator {
             let Syntax::Reference(name) = program.graph.syntax(site) else { unreachable!() };
             let found = match self.resolve_input(site, name) {
                 Some(found) => found,
-                None if builtins::is_primitive(name) => {
+                None if builtins::typing::is_primitive(name) => {
                     self.finish(s(name));
                     return Ok(());
                 }

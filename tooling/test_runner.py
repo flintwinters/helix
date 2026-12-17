@@ -1,4 +1,5 @@
 """Explicit test execution contexts, fixture selection and bounded case concurrency."""
+import os
 import shlex
 import subprocess
 import sys
@@ -216,11 +217,14 @@ class TestContext:
     root_section = staticmethod(root_section)
     malformed_state = staticmethod(malformed_state)
 
-    def helix(self, *args: str, stdin: str | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    def helix(self, *args: str, stdin: str | None = None, cwd: Path | None = None,
+              env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+        """`env` adds variables to the inherited environment."""
         command = [str(self.root / self.binary), *args]
         try:
+            extra = {} if env is None else {'env': {**os.environ, **env}}
             return self.process_runner(command, input=stdin, capture_output=True, text=True,
-                                       cwd=self.root if cwd is None else cwd, timeout=self.timeout)
+                                       cwd=self.root if cwd is None else cwd, timeout=self.timeout, **extra)
         except subprocess.TimeoutExpired as error:
             # TimeoutExpired may carry bytes even with text=True, including a
             # partial UTF-8 sequence. Preserve diagnostic text without letting

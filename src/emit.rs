@@ -3,7 +3,7 @@
 //! must stay quoted, or a serialized state would not round-trip.
 
 use yaml_rust2::Yaml;
-use crate::graph::Form;
+use crate::graph::syntax::Form;
 
 /// The reserved form a rendered mapping key names. Keys are rendered through `string`, so the
 /// canonical `!call` arrives quoted and the `$call` alias bare.
@@ -304,7 +304,7 @@ pub(crate) fn recovery(
             .unwrap_or_else(|| Encoded::source(graph, id))
     };
     match graph.syntax(crate::model::ROOT) {
-        crate::graph::Syntax::Mapping(entries) => Encoded::Map(
+        crate::graph::syntax::Syntax::Mapping(entries) => Encoded::Map(
             entries
                 .iter()
                 .map(|(name, id)| (string(name, false), encode(*id)))
@@ -490,4 +490,19 @@ fn excerpt_into(value: &crate::value::Value, limit: usize, out: &mut String) {
         Value::Machine(_) => out.push_str("<vm>"),
         leaf => out.push_str(&leaf.plain_yaml().map_or_else(String::new, |yaml| scalar(&yaml, false))),
     }
+}
+
+/// The largest record document tooling reads from a stream. Producers of records, such as
+/// source reflection, bound their own output beneath it.
+pub(crate) const MAX_RECORD_BYTES: u64 = 16_000_000;
+
+/// A YAML document as a JSON value, for building and inspecting records.
+pub(crate) fn to_json(yaml: &Yaml) -> serde_json::Value {
+    serde_json::from_str(&json_document(yaml).unwrap()).unwrap()
+}
+/// A JSON value as YAML, the inverse of `to_json` for ordinary data.
+pub(crate) fn from_json(value: &serde_json::Value) -> Yaml {
+    yaml_rust2::YamlLoader::load_from_str(&value.to_string())
+        .unwrap()
+        .remove(0)
 }
