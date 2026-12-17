@@ -452,10 +452,58 @@ its scope, qualification status and remaining gaps; `docker_systemd` is its
 [booted fixture](tests/README.md#booted-systemd-target). Which recovery and
 target-coordination guarantees it needs in practice is an open question.
 
-- [ ] Replace one real configuration playbook end to end: declare package, managed
-  file and service; observe, plan, review, apply and independently verify; a
-  second run mutates nothing and introduced drift gets only the necessary repair.
-  Declare the supported scope first.
+#### Workstation OpenSSH completion path
+
+Follow these steps in dependency order. The migration document owns the target,
+current evidence and detailed scope; update it when decisions or evidence change.
+Existing fixture results count only for the conditions they actually qualify.
+Real-host mutation requires a separately selected target and authorization.
+
+- [ ] Reinspect the workstation manifest, planner and generated execution at a
+  pinned revision. Record profile selection, dependency order, inspection,
+  package upgrade, file ownership, effective configuration, service enablement,
+  activation and failure behavior. Define the integration and single-writer
+  ownership handoff, including how existing reconciliation is restored.
+- [ ] Pin the supported Ubuntu release, architecture, package repository state,
+  OpenSSH and systemd versions, and source revision. Make a disposable, normally
+  booted systemd target representative of that scope reproducible through
+  `./manage.py`, with independent observations of package version, file contents
+  and metadata, effective SSH configuration, service state and connectivity.
+- [ ] Implement the complete package, policy and service chain using existing
+  providers and orchestration where they meet the observed source contract.
+  Preserve selection and ordering, explicit authority, reviewable plans and
+  operator-visible failures; handle pre-existing configuration and package and
+  service decisions according to the recorded contract.
+- [ ] Validate both the staged policy and combined installed configuration;
+  implement and observe the source-required reload and restart behavior. Refuse
+  or surface failed validation and activation, and qualify an out-of-band
+  recovery route before real-host mutation.
+- [ ] Qualify preview, first apply, a mutation-free second run, package/file/service
+  drift and targeted repair, unmanaged-state preservation, stale review, missing
+  authority, invalid configuration and activation or partial failures. Observe
+  host outcomes independently and record versions and bounded evidence; retain
+  existing fixture results without claiming untested conditions.
+- [ ] Define target identity, local coordination and the failure model, including
+  nonparticipating writers and the limits of any lock. Inject controller death
+  around each package, file and service mutation; preserve uncertain requests,
+  refuse blind replay, observe actual state, reconcile the exact request when
+  needed, obtain fresh authority and review, and verify recovery independently.
+- [ ] Integrate the chain into the workstation's normal reconciliation workflow
+  against its then-current source. Preserve profile selection and failure
+  reporting, transfer ownership without two active writers, and remove the
+  superseded Ansible execution path for this chain while retaining the rest.
+- [ ] On an explicitly authorized real target within the qualified scope, perform
+  the documented migration trial with a verified out-of-band recovery route.
+  Independently verify equivalent intended state and failures, a no-op rerun,
+  routine change and an interrupted deployment recovered with Helix; retain a
+  tested route back to workstation reconciliation.
+- [ ] Record reproducible acceptance evidence, exact supported bounds and the
+  migration, operation and recovery procedures. Mark the workload complete only
+  when the normal workflow uses Helix, the superseded path is removed, and all
+  preceding evidence and charter completion requirements hold.
+
+#### Broader one-host capabilities
+
 - [ ] Applying a plan: each step is an explicit effect recorded before it runs,
   resumes from the pending step, is idempotent, and leaves a fresh plan empty
 - [ ] Detect supported operating systems, package managers and service managers
