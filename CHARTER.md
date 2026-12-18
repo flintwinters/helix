@@ -298,9 +298,10 @@ they refuse to guess. An unresolved ambiguity is an error, never a quiet winner.
 
 The implemented merge, membership and provenance contracts are in
 [LANGUAGE.md](LANGUAGE.md#shapes-machines-and-drift), with `shape_*`,
-`types_shape_membership`, `shapes` and `dogfood_shape_conflict*` evidence.
+`types_shape_*`, `shapes` and `dogfood_shape_conflict*` evidence.
 
-- [ ] A shape is a type value: everything under first-class types applies to it
+- [x] A shape is a type value: everything under first-class types applies to it
+  (`types_shape_first_class`; `with_field` defers to `extend`)
 - [ ] The merged result emits as a plain flattened type that reads as hand-written
 - [x] Every conflict of one merge is reported in one pass (`data.conflicts`;
   `shape_conflicts`, `shape_collection_overrides`)

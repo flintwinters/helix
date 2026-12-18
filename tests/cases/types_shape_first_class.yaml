@@ -1,0 +1,34 @@
+# A shape is an ordinary type value: it passes through functions and collections, nests in every
+# constructor, recurses under `rec`, annotates parameters and keeps its fixed values in each position.
+# `with_field` is record-only (shapes grow with `extend`); `std:proof` leaves shapes `unknown`.
+annotated: !call [!call [fn, [[x, !ref web]], !ref x], {port: 80}]
+annotated_wrong_fixed: !call
+  - try
+  - !call [!call [fn, [[x, !ref web]], !ref x], {port: 81}]
+  - !call [fn, [e], !call [get, !ref e, kind]]
+as_argument: !call [!call [fn, [t], !call [is, {port: 1}, !ref t]], !ref machine]
+below_intersection: !call [subtype, !ref web, !call [intersection, !ref machine]]
+below_union: !call [subtype, !ref web, !call [union, !ref integer, !ref machine]]
+declaration_equal: !call [eq, !ref web, !ref web]
+default_field: !call [is, {}, !call [record, m, !call [default, !ref machine, {port: 2}]]]
+fixed_in_list: !call [violations, [{port: 81}], !call [list_of, !ref web]]
+in_map: !call [is, {a: {port: 1}}, !call [map_of, !ref machine]]
+in_tuple: !call [is, [{port: 1}], !call [tuple_of, !ref machine]]
+intersection_fixed: !call [violations, {port: 81}, !call [intersection, !ref machine, !ref web]]
+machine: !call [shape, machine, !call [record, port, !ref integer, role, !call [default, !ref string, web]]]
+optional_field: !call [is, {}, !call [record, m, !call [optional, !ref machine]]]
+proof: !call [get, !call [!call [get, !call [import, "std:proof"], derive], !ref web, !ref machine], status]
+recursive: !call [rec, t, !call [shape, node, !call [record, next, !call [optional, !call [var, t]]]]]
+recursive_member: !call [is, {next: {next: {}}}, !ref recursive]
+recursive_violation: !call [violations, {next: {next: 3}}, !ref recursive]
+refined_rejects_zero: !call
+  - is
+  - {port: 0}
+  - !call [refine, !ref machine, !call [fn, [v], !call [gt, !call [get, !ref v, port], 0]]]
+signature: !call [is, !call [fn, [[m, !ref machine]], !ref m, !ref machine], !call [function_of, [!ref web], !ref machine]]
+union_member: !call [is, {port: 1}, !call [union, !ref integer, !ref machine]]
+web: !call [from_parents, web, !call [list, !ref machine], {port: 80}]
+with_field: !call
+  - try
+  - !call [with_field, !ref web, extra, !ref string]
+  - !call [fn, [e], !call [get, !ref e, message]]
