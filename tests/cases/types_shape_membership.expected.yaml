@@ -192,6 +192,8 @@ root:
   parent_not_below_pinned: false
   pinned:
     concrete: false
+    constraint_sources:
+      - machine
     constraints:
       - ref: object0
     fields:
@@ -219,6 +221,8 @@ root:
   pinned_below_parent: true
   realized:
     concrete: true
+    constraint_sources:
+      - machine
     constraints:
       - ref: object0
     fields:
@@ -253,6 +257,8 @@ root:
   record_not_below_shape: false
   sane:
     concrete: false
+    constraint_sources:
+      - machine
     constraints:
       - ref: object0
     fields:

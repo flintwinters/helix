@@ -306,8 +306,10 @@ The implemented merge, membership and provenance contracts are in
   `shape_conflicts`, `shape_collection_overrides`)
 - [ ] Conflict errors give the path and line of each disagreeing declaration
   (today: field and shape names)
-- [ ] An override violating a parent's field type or constraint blames the
-  override and names the parent
+- [x] An override violating a parent's field type or constraint blames the
+  override and names the parent (redeclarations: `conflict` sources; values:
+  `declared_by`/`supplied_by`; constraints: `added_by`; `shapes`,
+  `shape_constraints`, `shape_conflicts`)
 - [ ] Provenance records each field's source as a root-relative path with line,
   shows what lost and to what, records parametric instantiation arguments,
   round-trips, and does not make the resolved type harder to read or diff

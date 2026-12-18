@@ -171,6 +171,9 @@ root:
     values: {}
   both:
     concrete: true
+    constraint_sources:
+      - base
+      - base
     constraints:
       - ref: object0
       - ref: object1
@@ -200,6 +203,9 @@ root:
   constraint_count: 2
   flipped:
     concrete: true
+    constraint_sources:
+      - base
+      - base
     constraints:
       - ref: object1
       - ref: object0
@@ -225,6 +231,8 @@ root:
       min: 1
   left:
     concrete: false
+    constraint_sources:
+      - base
     constraints:
       - ref: object0
     fields:
@@ -249,6 +257,8 @@ root:
     ref: object1
   right:
     concrete: false
+    constraint_sources:
+      - base
     constraints:
       - ref: object1
     fields:

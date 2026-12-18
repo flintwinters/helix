@@ -52,7 +52,8 @@ def verify(h):
     assert error['kind'] == 'type', error
     violation, = error['data']['violations']
     assert violation == {'at': '/x', 'message': 'expected integer, got string "wrong"',
-                         'expected': 'integer', 'actual': 'wrong', 'actual_present': True, 'rule': 'type'}, error
+                         'expected': 'integer', 'actual': 'wrong', 'actual_present': True, 'rule': 'type',
+                         'declared_by': 'probe', 'supplied_by': 'probe'}, error
 
     constraints = [predicate(False), predicate(7),
                    predicate(call('raise', 'constraint_probe', 'third constraint raised'))]

@@ -203,7 +203,9 @@ covers stacked predicates across the existing type formers, and
 `types_violation_order` fixes nested diagnostic traversal order.
 `types_refinement_failures` separates rejection from predicates that return
 non-booleans or raise; `shape_parent_merging_depth` covers deep parent merging, parent
-order independence and shapes used as ordinary type values.
+order independence and shapes used as ordinary type values. `shapes` and
+`shape_constraints` fix override blame and the parents named by value misfits and
+inherited constraint failures.
 
 ## Testing contracts and known gaps
 

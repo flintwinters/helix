@@ -40,8 +40,9 @@ struct Shape {
     name: String,
     parents: Vec<String>,
     slots: Vec<Slot>,
-    /// Raw predicates over the whole record of values, checked when the shape is realized.
-    constraints: Vec<Value>,
+    /// Predicates over the whole record of values, checked when the shape is realized, each
+    /// with the name of the shape that added it (`constraint_sources` in the descriptor).
+    constraints: Vec<(Value, String)>,
     concrete: bool,
 }
 
@@ -64,7 +65,8 @@ pub(super) fn apply(actor: &str, args: &[Value], pred: &mut Pred) -> Result<Valu
                 return Err(Fault::expected(1, "function", &args[1]));
             }
             predicate_shape(&args[1]).map_err(|why| Fault::at(1, "type", why))?;
-            shape.constraints.push(args[1].clone());
+            let name = shape.name.clone();
+            shape.constraints.push((args[1].clone(), name));
             // A stronger declaration needs explicit realization before its values are planned.
             shape.concrete = false;
             Ok(shape.to_value())
@@ -139,7 +141,15 @@ impl Shape {
             },
             _ => Err(bad()),
         };
-        let constraints = constraints(map).map_err(|why| Fault::at(arg, "type", why))?;
+        let checks = constraints(map).map_err(|why| Fault::at(arg, "type", why))?;
+        let sources: Vec<String> = match get("constraint_sources") {
+            // A hand-written descriptor declares its own constraints.
+            None => vec![name.to_string(); checks.len()],
+            Some(Value::Array(items)) if items.len() == checks.len() =>
+                items.iter().map(|item| if let Value::String(by) = item { Ok(by.to_string()) } else { Err(bad()) }).collect::<Result<_, _>>()?,
+            _ => return Err(Fault::at(arg, "type", "shape `constraint_sources` must name one shape per constraint".into())),
+        };
+        let constraints = checks.into_iter().zip(sources).collect();
         let slots = fields
             .iter()
             .map(|(field, spec)| {
@@ -174,7 +184,8 @@ impl Shape {
                 map.insert(s(k), Value::Hash(v));
             }
             if !self.constraints.is_empty() {
-                map.insert(s("constraints"), Value::Array(self.constraints.clone().into()));
+                map.insert(s("constraints"), Value::Array(self.constraints.iter().map(|(check, _)| check.clone()).collect()));
+                map.insert(s("constraint_sources"), Value::Array(self.constraints.iter().map(|(_, by)| s(by)).collect()));
             }
             map.insert(s("provenance"), Value::Hash(provenance));
             map.insert(s("concrete"), Value::Boolean(self.concrete));
@@ -277,14 +288,14 @@ fn extend(name: &str, parents: &[Shape], fields: &Hash, values: &Hash, at: Where
         let Value::String(stray) = stray else { unreachable!("value names are strings") };
         return Err(Fault::at(at.values, "type", format!("`{name}` sets `{stray}`, which no parent or field declares")));
     }
-    let mut constraints: Vec<Value> = Vec::new();
+    let mut constraints: Vec<(Value, String)> = Vec::new();
     for constraint in parents.iter().flat_map(|p| &p.constraints) {
-        if !constraints.iter().any(|existing| same_predicate(existing, constraint)) {
+        if !constraints.iter().any(|existing| same_predicate(&existing.0, &constraint.0)) {
             constraints.push(constraint.clone());
         }
     }
     let shape = Shape { name: name.to_string(), parents: parents.iter().map(|p| p.name.clone()).collect(), slots, constraints, concrete: false };
-    validate(&shape, Some(at.fields), pred)?;
+    validate(&shape, Some(at.fields), Some(at), pred)?;
     Ok(shape)
 }
 
@@ -303,23 +314,41 @@ fn narrow(field: &str, spec: &Value, merged: &[&Slot], name: &str, arg: usize, p
     Ok(found)
 }
 
-/// Every set value must fit its field's type; all misfits are reported together.
-fn validate(shape: &Shape, declaration_arg: Option<usize>, pred: &mut Pred) -> Result<(), Fault> {
+/// Every set value must fit its field's type; all misfits are reported together. Each misfit names
+/// the shapes that declared the field and supplied the value; while merging (`own` is given) the
+/// first misfit blames this shape's own value or redeclaration, whichever it contributed.
+fn validate(shape: &Shape, declaration_arg: Option<usize>, own: Option<Where>, pred: &mut Pred) -> Result<(), Fault> {
     let mut found = Vec::new();
     for slot in &shape.slots {
         let field = Field::parse(&slot.spec).map_err(|why| Fault { arg: declaration_arg, ..Fault::whole("type", why) })?;
         validate_field(&field, declaration_arg.unwrap_or(0), pred)
             .map_err(|fault| Fault { arg: declaration_arg, ..fault })?;
-        let Some((value, _, _)) = &slot.value else { continue };
-        let ty = field.ty;
-        found.extend(check_slot(&slot.name, value, &ty, pred));
+        let Some((value, supplied_by, _)) = &slot.value else { continue };
+        let blame = own.and_then(|at| if *supplied_by == shape.name { Some(at.values) } else if slot.declared_by == shape.name { Some(at.fields) } else { None });
+        for (mut violation, text) in check_slot(&slot.name, value, &field.ty, pred) {
+            if let Value::Hash(entry) = &mut violation {
+                entry.insert(s("declared_by"), s(&slot.declared_by));
+                entry.insert(s("supplied_by"), s(supplied_by));
+            }
+            found.push((violation, format!("{text}{}", origin(&shape.name, &slot.declared_by, supplied_by)), blame));
+        }
     }
-    if found.is_empty() {
-        return Ok(());
+    let Some((_, first, blame)) = found.first() else { return Ok(()) };
+    let message = format!("{} misfit{} in the values of `{}`: {first}", found.len(), if found.len() == 1 { "" } else { "s" }, shape.name);
+    let broken = found.iter().any(|(v, _, _)| matches!(v, Value::Hash(h) if h.get(&s("rule")).and_then(Value::as_str) == Some("predicate_error")));
+    Err(Fault { hint: None, cause: None, kind: if broken { "predicate" } else { "type" }.into(), message, arg: *blame, data: Some(mapping([("violations", Value::Array(found.into_iter().map(|f| f.0).collect()))])) })
+}
+
+/// Name the other shapes behind a misfit; a shape's own declaration and value need no note.
+fn origin(name: &str, declared_by: &str, supplied_by: &str) -> String {
+    let mut notes = Vec::new();
+    if declared_by != name {
+        notes.push(format!("declared by `{declared_by}`"));
     }
-    let message = format!("{} misfit{} in the values of `{}`: {}", found.len(), if found.len() == 1 { "" } else { "s" }, shape.name, found[0].1);
-    let broken = found.iter().any(|(v, _)| matches!(v, Value::Hash(h) if h.get(&s("rule")).and_then(Value::as_str) == Some("predicate_error")));
-    Err(Fault { hint: None, cause: None, kind: if broken { "predicate" } else { "type" }.into(), message, arg: None, data: Some(mapping([("violations", Value::Array(found.into_iter().map(|f| f.0).collect()))])) })
+    if supplied_by != name && supplied_by != declared_by {
+        notes.push(format!("value from `{supplied_by}`"));
+    }
+    if notes.is_empty() { String::new() } else { format!(" ({})", notes.join(", ")) }
 }
 
 fn check_slot(field: &str, value: &Value, ty: &Ty, pred: &mut Pred) -> Vec<(Value, String)> {
@@ -338,20 +367,25 @@ fn check_slot(field: &str, value: &Value, ty: &Ty, pred: &mut Pred) -> Vec<(Valu
 fn constrained(shape: &Shape, pred: &mut Pred) -> Result<(), Fault> {
     let values = Value::Hash(shape.slots.iter().filter_map(|slot| slot.value.as_ref().map(|(v, _, _)| (s(&slot.name), v.clone()))).collect());
     let mut found = Vec::new();
-    for (i, check) in shape.constraints.iter().enumerate() {
+    for (i, (check, by)) in shape.constraints.iter().enumerate() {
+        let from = if *by == shape.name { String::new() } else { format!(", added by `{by}`") };
         let (rule, why) = match predicate(pred, check, &values) {
             Ok(true) => continue,
-            Ok(false) => ("constraint", format!("constraint {i} of `{}` does not hold", shape.name)),
-            Err(why) => ("predicate_error", format!("constraint {i} of `{}` failed to run: {why}", shape.name)),
+            Ok(false) => ("constraint", format!("constraint {i} of `{}`{from} does not hold", shape.name)),
+            Err(why) => ("predicate_error", format!("constraint {i} of `{}`{from} failed to run: {why}", shape.name)),
         };
-        found.push(Violation::new("/", &Ty::Shape(Vec::new(), Vec::new(), Vec::new()), Some(&values), rule, why).predicate(check));
+        found.push((Violation::new("/", &Ty::Shape(Vec::new(), Vec::new(), Vec::new()), Some(&values), rule, why).predicate(check), by));
     }
     if found.is_empty() {
         return Ok(());
     }
-    let entries:Vec<_> = found.iter().map(Violation::to_value).collect();
-    let kind = if found.iter().any(|v| v.rule() == "predicate_error") { "predicate" } else { "type" };
-    Err(Fault { hint: None, cause: None, kind: kind.into(), message: found[0].message().into(), arg: None, data: Some(mapping([("violations", Value::Array(entries.into()))])) })
+    let entries: Vec<_> = found.iter().map(|(violation, by)| {
+        let Value::Hash(mut entry) = violation.to_value() else { unreachable!("violations are maps") };
+        entry.insert(s("added_by"), s(by));
+        Value::Hash(entry)
+    }).collect();
+    let kind = if found.iter().any(|(v, _)| v.rule() == "predicate_error") { "predicate" } else { "type" };
+    Err(Fault { hint: None, cause: None, kind: kind.into(), message: found[0].0.message().into(), arg: None, data: Some(mapping([("violations", Value::Array(entries.into()))])) })
 }
 
 /// Fill defaults and mark the shape concrete, or fail listing every required field still open.
@@ -374,7 +408,7 @@ fn realize(mut shape: Shape, arg: Option<usize>, pred: &mut Pred) -> Result<Shap
         let message = format!("shape `{}` is unfilled: missing {list}", shape.name);
         return Err(Fault { hint: None, cause: None, kind: "unfilled".into(), message, arg, data: Some(mapping([("missing", Value::Array(entries.into()))])) });
     }
-    validate(&shape, arg, pred)?;
+    validate(&shape, arg, None, pred)?;
     constrained(&shape, pred)?;
     shape.concrete = true;
     Ok(shape)

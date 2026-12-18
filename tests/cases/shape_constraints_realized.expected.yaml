@@ -207,6 +207,7 @@ root:
             enabled: true
             port: 8080
           actual_present: true
+          added_by: service
           at: /
           expected: shape
           message: "constraint 0 of `service` does not hold"

@@ -65,6 +65,41 @@ objects:
                   - record
                   - hostname
                   - "!ref": string
+          narrowed_inherited:
+            "!call":
+              - try
+              - "!call":
+                  - extend
+                  - strict
+                  - "!call":
+                      - list
+                      - "!call":
+                          - extend
+                          - fixed_host
+                          - "!call":
+                              - list
+                              - "!ref": machine
+                          - "!call":
+                              - record
+                          - hostname: db01
+                  - "!call":
+                      - record
+                      - hostname
+                      - "!call":
+                          - refine
+                          - "!ref": string
+                          - "!call":
+                              - fn
+                              - - h
+                              - "!call":
+                                  - eq
+                                  - "!ref": h
+                                  - web01
+                  - {}
+              - "!call":
+                  - fn
+                  - - e
+                  - "!ref": e
           not_yet:
             "!call":
               - try
@@ -201,6 +236,51 @@ root:
         type: machine
     type: shape
     values: {}
+  narrowed_inherited:
+    column: 11
+    data:
+      violations:
+        - actual: db01
+          actual_present: true
+          at: /hostname
+          declared_by: strict
+          expected: refined string
+          message: failed its refinement check
+          predicate:
+            column: 47
+            line: 29
+            path:
+              - narrowed_inherited
+              - "!call"
+              - 1
+              - "!call"
+              - 3
+              - "!call"
+              - 2
+              - "!call"
+              - 2
+            reference:
+              - narrowed_inherited
+              - "!call"
+              - 1
+              - "!call"
+              - 3
+              - "!call"
+              - 2
+              - "!call"
+              - 2
+            source: "<root>"
+          rule: refinement
+          supplied_by: fixed_host
+    kind: type
+    line: 27
+    message: "1 misfit in the values of `strict`: /hostname: failed its refinement check (value from `fixed_host`)"
+    reference:
+      - narrowed_inherited
+      - "!call"
+      - 1
+      - "!call"
+      - 3
   not_yet:
     column: 11
     data:
@@ -322,20 +402,24 @@ root:
       packages: []
       ssh_port: 2222
   wrong_value:
-    column: 11
+    column: 59
     data:
       violations:
         - actual: 5
           actual_present: true
           at: /hostname
+          declared_by: machine
           expected: string
           message: "expected string, got integer 5"
           rule: type
+          supplied_by: bad
     kind: type
-    line: 45
-    message: "1 misfit in the values of `bad`: /hostname: expected string, got integer 5"
+    line: 64
+    message: "1 misfit in the values of `bad`: /hostname: expected string, got integer 5 (declared by `machine`)"
     reference:
       - wrong_value
       - "!call"
       - 1
+      - "!call"
+      - 3
 status: finished

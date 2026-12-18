@@ -111,7 +111,35 @@ redeclare: !call
               - candidate: !call
                   - if
                   - !ref constraints_present
-                  - !call [set, !ref declared, constraints, !call [get, !ref t, constraints]]
+                  - !call
+                      - set
+                      - !call
+                          - if
+                          - !call [has, !ref t, constraint_sources]
+                          - !call
+                              - set
+                              - !ref declared
+                              - constraint_sources
+                              - !call [get, !ref t, constraint_sources]
+                          # Without sources the declaration owns its constraints; drop the parents'.
+                          - !call
+                              - fold
+                              - !call
+                                  - fn
+                                  - [result, key]
+                                  - !call
+                                      - if
+                                      - !call [eq, !ref key, constraint_sources]
+                                      - !ref result
+                                      - !call
+                                          - set
+                                          - !ref result
+                                          - !ref key
+                                          - !call [get, !ref declared, !ref key]
+                              - {}
+                              - !call [keys, !ref declared]
+                      - constraints
+                      - !call [get, !ref t, constraints]
                   - !ref declared
               - !call
                   - if

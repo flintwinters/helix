@@ -153,6 +153,8 @@ root:
     ref: object0
   sane:
     concrete: false
+    constraint_sources:
+      - machine
     constraints:
       - ref: object0
     fields:
@@ -173,9 +175,10 @@ root:
           max: 5
           min: 9
         actual_present: true
+        added_by: machine
         at: /
         expected: shape
-        message: "constraint 0 of `bad` does not hold"
+        message: "constraint 0 of `bad`, added by `machine` does not hold"
         predicate:
           column: 3
           line: 17

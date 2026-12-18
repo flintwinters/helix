@@ -471,7 +471,45 @@ objects:
                           - "!ref": constraints_present
                           - "!call":
                               - set
-                              - "!ref": declared
+                              - "!call":
+                                  - if
+                                  - "!call":
+                                      - has
+                                      - "!ref": t
+                                      - constraint_sources
+                                  - "!call":
+                                      - set
+                                      - "!ref": declared
+                                      - constraint_sources
+                                      - "!call":
+                                          - get
+                                          - "!ref": t
+                                          - constraint_sources
+                                  - "!call":
+                                      - fold
+                                      - "!call":
+                                          - fn
+                                          - - result
+                                            - key
+                                          - "!call":
+                                              - if
+                                              - "!call":
+                                                  - eq
+                                                  - "!ref": key
+                                                  - constraint_sources
+                                              - "!ref": result
+                                              - "!call":
+                                                  - set
+                                                  - "!ref": result
+                                                  - "!ref": key
+                                                  - "!call":
+                                                      - get
+                                                      - "!ref": declared
+                                                      - "!ref": key
+                                      - {}
+                                      - "!call":
+                                          - keys
+                                          - "!ref": declared
                               - constraints
                               - "!call":
                                   - get
@@ -924,7 +962,45 @@ objects:
                                 - "!ref": constraints_present
                                 - "!call":
                                     - set
-                                    - "!ref": declared
+                                    - "!call":
+                                        - if
+                                        - "!call":
+                                            - has
+                                            - "!ref": t
+                                            - constraint_sources
+                                        - "!call":
+                                            - set
+                                            - "!ref": declared
+                                            - constraint_sources
+                                            - "!call":
+                                                - get
+                                                - "!ref": t
+                                                - constraint_sources
+                                        - "!call":
+                                            - fold
+                                            - "!call":
+                                                - fn
+                                                - - result
+                                                  - key
+                                                - "!call":
+                                                    - if
+                                                    - "!call":
+                                                        - eq
+                                                        - "!ref": key
+                                                        - constraint_sources
+                                                    - "!ref": result
+                                                    - "!call":
+                                                        - set
+                                                        - "!ref": result
+                                                        - "!ref": key
+                                                        - "!call":
+                                                            - get
+                                                            - "!ref": declared
+                                                            - "!ref": key
+                                            - {}
+                                            - "!call":
+                                                - keys
+                                                - "!ref": declared
                                     - constraints
                                     - "!call":
                                         - get
