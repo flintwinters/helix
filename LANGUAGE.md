@@ -133,6 +133,20 @@ Values are immutable: `set` and `append` return new values.
 
 `!fn [[params], !ref body]` declares a function; give it a name by putting it in a map: `{double: !fn [[n], !mul [!ref n, 2]]}`. A `!call` whose actor resolves to such a function invokes it: `!double [4]`. Arguments are evaluated first (left to right) and bound to the parameters; a wrong argument count is an `arity` error blamed on the call. A function evaluates to a dedicated function value; inspecting or printing it does not turn its code into a data list.
 
+The outer brackets of any `!name [a, b]` hold the call's arguments, and the
+same call may be written with one `- ` item per argument. `fn` takes two
+arguments, the parameter list and the body, so `one_line` and `block` below are
+the same function. Its parameter list is `[n]` in both; the one-line `[[n], ...`
+is the argument list's bracket followed by the parameter list's.
+
+```yaml
+one_line: !fn [[n], !mul [!ref n, 2]]   # !fn [parameters, body]
+
+block: !fn                             # one item per argument
+  - [n]                                # parameters
+  - !mul [!ref n, 2]                   # body
+```
+
 Scope is **lexical**, through parent links: a body sees its parameters, then the maps enclosing the *definition* (not the caller), so a function closes over the object graph it is written in. Recursion works through the function's own name. Calls nested deeper than 200 fail with a `depth` error blamed on the call. Functions are values: pass or return them, bind them with `let`, and store them in lists and maps. `!call [call, !ref function_expression, !ref arg, ...]` calls any computed function; a named binding holding a computed function can also head a call. Iteration and `try` accept computed functions too. `!type [!ref f]` reports `function`, and `function` is a primitive type usable in annotations. A data list beginning with `fn` is still a list, regardless of quoting.
 
 Functions retain their original immutable code and lexical environment, including lazy source bindings. Passing a function never emits or reparses source, and creating one does not execute its free bindings. Different constructor calls retain independent environments. Functions compare structurally by original code and captured lexical bindings (code retains scalar kinds and sequence order; scalar style and mapping presentation order do not participate); recursive bindings are compared with cycle detection. This is not a proof that two functions compute the same result. Function errors retain their original source spans and module identity.
