@@ -1,5 +1,5 @@
 error:
-  column: 14
+  column: 15
   data:
     quantity: -2
   kind: invalid_order

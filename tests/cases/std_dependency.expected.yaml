@@ -953,22 +953,22 @@ annotations:
     value: {}
 error:
   calls:
-    - column: 20
+    - column: 22
       function_column: 3
       function_file: "std:dependency"
-      function_line: 17
-      line: 18
+      function_line: 13
+      line: 15
       reference:
         - independent
-  column: 29
+  column: 23
   data:
     violations:
       - actual: ""
         actual_present: true
         argument: tasks
         argument_location:
-          column: 29
-          line: 18
+          column: 23
+          line: 15
           reference:
             path:
               - independent
@@ -980,8 +980,8 @@ error:
         message: key  does not fit refined string
         rule: key
   kind: type
-  line: 18
-  message: "1 type violation in the arguments of `std:dependency:17:3`: key  does not fit refined string"
+  line: 15
+  message: "1 type violation in the arguments of `std:dependency:13:3`: key  does not fit refined string"
   reference:
     - independent
     - "!call"

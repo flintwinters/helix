@@ -18,9 +18,9 @@ root:
   status: signaled
   step_preserves_pending: true
   type_time:
-    column: 37
+    column: 33
     kind: purity
-    line: 38
+    line: 30
     message: effects are forbidden during type time
     phase: type
     reference:

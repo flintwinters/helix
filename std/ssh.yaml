@@ -46,11 +46,7 @@ check: !fn
               - !concat [!ref tools, [sudo]]
           - !ref extra
       - !let
-          - reply: !run
-              - !ref host
-              - ~
-              - sh
-              - !concat [["-c", !ref script, helix-check], !ref wanted]
+          - reply: !run [!ref host, ~, sh, !concat [["-c", !ref script, helix-check], !ref wanted]]
           - !if
               - !eq [!get [!ref reply, code], 0]
               - !let
@@ -59,13 +55,7 @@ check: !fn
                           - [name]
                           - !not [!eq [!ref name, ""]]
                       - !text.split [!get [!ref reply, stdout], "\n"]
-                  - !dict
-                      - host
-                      - !ref host
-                      - ok
-                      - !eq [!len [!ref missing], 0]
-                      - missing
-                      - !ref missing
+                  - !dict [host, !ref host, ok, !eq [!len [!ref missing], 0], missing, !ref missing]
               - !raise
                   - ssh_prerequisite_check
                   - The prerequisite check did not run on the remote host
@@ -78,15 +68,7 @@ run: !fn
       - !if
           - !eq [!ref become, ~]
           - !dict [host, !ref host, program, !ref program, args, !ref args]
-          - !dict
-              - host
-              - !ref host
-              - program
-              - !ref program
-              - args
-              - !ref args
-              - become
-              - !ref become
+          - !dict [host, !ref host, program, !ref program, args, !ref args, become, !ref become]
 script: "for tool do command -v \"$tool\" >/dev/null 2>&1 || printf '%s\\n' \"$tool\"; done"
 text: !import ["std:text"]
 # Tools the `ssh_file_read` and `ssh_file_write` effects invoke on the remote host (`sh` itself must exist

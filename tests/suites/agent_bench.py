@@ -146,7 +146,7 @@ def verify(h):
         failed_attempt = Path(args.directory) / saved['rows'][1]['artifact']
         assert (failed_attempt / 'candidate.yaml').read_text() == 'solve: !fn [[xs], 0]\n'
         formatted = (failed_attempt / 'candidate.formatted.yaml').read_text()
-        assert formatted.startswith('solve: !call\n') and formatted.count('\n') > 1
+        assert formatted.startswith('solve: !fn\n') and formatted.count('\n') > 1
         with patch.object(bench, 'request', side_effect=AssertionError('replay must be offline')):
             replay = bench.replay(h.root, args, h)
         assert replay['summary']['sum-squares']['pass_rate'] == 0.5

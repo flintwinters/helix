@@ -9,13 +9,8 @@ check: !ref provider.check
 classified: !fn
   - [config, args, response]
   - !if
-      - !expect
-          - !call [call, !get [!ref config, failed], !ref args, !ref response]
-          - !ref boolean
-      - !raise
-          - command_failed
-          - The command failure predicate rejected the result
-          - !ref response
+      - !expect [!call [call, !get [!ref config, failed], !ref args, !ref response], !ref boolean]
+      - !raise [command_failed, The command failure predicate rejected the result, !ref response]
       - !dict
           - reply
           - !ref response
@@ -25,8 +20,7 @@ classified: !fn
               - !ref boolean
 classify: !fn
   - [config, args, response]
-  - !type_time
-      - !classified [!ref config, !ref args, !expect [!ref response, !ref reply]]
+  - !type_time [!classified [!ref config, !ref args, !expect [!ref response, !ref reply]]]
 configuration: !record
   - id
   - !ref provider.name
@@ -103,9 +97,7 @@ reply: !record [code, !ref integer, stdout, !ref string, stderr, !ref string]
 reported: !fn
   - [report]
   - !if
-      - !and
-          - !eq [!get [!ref report, status], changed]
-          - !eq [!get [!ref report, phase], verify]
+      - !and [!eq [!get [!ref report, status], changed], !eq [!get [!ref report, phase], verify]]
       - !set
           - !ref report
           - status

@@ -1,5 +1,5 @@
 error:
-  column: 21
+  column: 15
   kind: type
   line: 3
   message: "`add` argument 1: expected number, got string \"yes_string\""

@@ -42,12 +42,7 @@ apply_override: !fn
           - !ref catalog
           - !ref groups
         patch: !get [!ref override, connection]
-      - !apply_override_checked
-          - !ref catalog
-          - !ref override
-          - !ref ids
-          - !ref patch
-          - !ref index
+      - !apply_override_checked [!ref catalog, !ref override, !ref ids, !ref patch, !ref index]
 apply_override_checked: !fn
   - [catalog, override, ids, patch, index]
   - !fold
@@ -145,9 +140,7 @@ override: !record
 provider: !import ["std:provider"]
 requested: !fn
   - [hosts, names, catalog, groups]
-  - !concat
-      - !validate_hosts [!ref hosts, !ref catalog]
-      - !group_hosts [!ref names, !ref groups]
+  - !concat [!validate_hosts [!ref hosts, !ref catalog], !group_hosts [!ref names, !ref groups]]
 require: !fn
   - [ok, kind, message, details, value]
   - !if
@@ -163,25 +156,14 @@ resolve: !fn
           - !expect [!ref selectors, !ref selection]
       - !fn
           - [error]
-          - !dict
-              - version
-              - 1
-              - status
-              - invalid
-              - targets
-              - []
-              - diagnostics
-              - !list [!ref error]
+          - !dict [version, 1, status, invalid, targets, [], diagnostics, !list [!ref error]]
 resolve_checked: !fn
   - [document, dynamic, selection]
   - !let
       - catalog: !fold
           - !fn
               - [acc, entry]
-              - !add_hosts
-                  - !ref acc
-                  - !get [!ref entry, source]
-                  - !get [!ref entry, hosts]
+              - !add_hosts [!ref acc, !get [!ref entry, source], !get [!ref entry, hosts]]
           - !ref initial
           - !validate_sources [!ref dynamic]
         groups: !validate_groups [!get [!ref document, groups], !ref catalog]
@@ -189,11 +171,7 @@ resolve_checked: !fn
         patched: !fold
           - !fn
               - [acc, pair]
-              - !apply_override
-                  - !ref acc
-                  - !ref groups
-                  - !get [!ref pair, 1]
-                  - !get [!ref pair, 0]
+              - !apply_override [!ref acc, !ref groups, !get [!ref pair, 1], !get [!ref pair, 0]]
           - !ref catalog
           - !sequences.enumerate [!get [!ref document, overrides]]
       - !dict

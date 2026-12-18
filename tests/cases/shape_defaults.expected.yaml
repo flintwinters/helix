@@ -1,6 +1,6 @@
 root:
   conflict:
-    column: 43
+    column: 37
     data:
       conflicts:
         - field: port
@@ -9,7 +9,7 @@ root:
             - first
             - second
     kind: conflict
-    line: 9
+    line: 7
     message: "field `port` has different declarations from both `first` and `second`; resolve it in `child`"
     reference:
       - "!call"

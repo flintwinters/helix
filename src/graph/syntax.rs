@@ -57,15 +57,24 @@ impl Form {
     }
 }
 
-/// Whether `name` can be written as an actor tag: `!add [1, 2]` is `!add [1, 2]`.
+/// Whether `name` can be written as an actor tag: `!add [1, 2]` is `!call [add, 1, 2]`.
 /// The reserved form names stay forms, and the spelling must survive as a YAML tag suffix
 /// unchanged as a string (never `true` or `null`), so the formatter and the parser agree on exactly which names this covers.
+/// The canonical spelling of a call to the named actor with already-spelled `arguments`.
+pub(crate) fn spell_call(name: &str, arguments: &str) -> String {
+    match (actor_tag(name), arguments.is_empty()) {
+        (true, _) => format!("!{name} [{arguments}]"),
+        (false, true) => format!("!call [{name}]"),
+        (false, false) => format!("!call [{name}, {arguments}]"),
+    }
+}
+
 pub(crate) fn actor_tag(name: &str) -> bool {
     Form::from_tag(name).is_none()
         && name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
         && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
         && !name.ends_with('.')
-        && matches!(super::infer(name), Yaml::String(_))
+        && matches!(infer(name), Yaml::String(_))
 }
 
 impl Graph {
@@ -137,5 +146,46 @@ impl Graph {
             }
         }
         Some(parent)
+    }
+}
+
+/// YAML 1.2 core-schema inference for plain scalars (floats are kept verbatim as `Real`).
+pub(crate) fn infer(text: &str) -> Yaml {
+    match text {
+        "" | "~" | "null" | "Null" | "NULL" => Yaml::Null,
+        "true" | "True" | "TRUE" => Yaml::Boolean(true),
+        "false" | "False" | "FALSE" => Yaml::Boolean(false),
+        ".inf" | ".Inf" | ".INF" | "+.inf" | "+.Inf" | "+.INF" | "-.inf" | "-.Inf" | "-.INF"
+        | ".nan" | ".NaN" | ".NAN" => Yaml::BadValue,
+        _ => {
+            if let Some(digits) = text.strip_prefix("0x")
+                && !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_hexdigit()) {
+                    return i64::from_str_radix(digits, 16)
+                        .map(Yaml::Integer)
+                        .unwrap_or(Yaml::BadValue);
+                }
+            if let Some(digits) = text.strip_prefix("0o")
+                && !digits.is_empty() && digits.bytes().all(|c| (b'0'..=b'7').contains(&c)) {
+                    return i64::from_str_radix(digits, 8)
+                        .map(Yaml::Integer)
+                        .unwrap_or(Yaml::BadValue);
+                }
+            let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+            if !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit()) {
+                return text
+                    .parse::<i64>()
+                    .map(Yaml::Integer)
+                    .unwrap_or(Yaml::BadValue);
+            }
+            if let Ok(value) = text.parse::<f64>()
+                && text.bytes().any(|b| b.is_ascii_digit()) {
+                    return if value.is_finite() {
+                        Yaml::Real(text.to_string())
+                    } else {
+                        Yaml::BadValue
+                    };
+                }
+            Yaml::String(text.to_string())
+        }
     }
 }

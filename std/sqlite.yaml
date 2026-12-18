@@ -32,22 +32,14 @@ records: !fn
       - !get [!ref result, rows]
 request: !fn
   - [path, sql, params, write]
-  - !effect
-      - sqlite
-      - !dict [path, !ref path, sql, !ref sql, params, !ref params, write, !ref write]
+  - !effect [sqlite, !dict [path, !ref path, sql, !ref sql, params, !ref params, write, !ref write]]
 # One result per statement, in order: `{rows, changes}` with rows as in `query`.
 transaction: !fn
   - [path, statements]
   - !map
       - !fn
           - [result]
-          - !dict
-              - rows
-              - !records [!ref result]
-              - changes
-              - !get [!ref result, changes]
+          - !dict [rows, !records [!ref result], changes, !get [!ref result, changes]]
       - !get
-          - !effect
-              - sqlite
-              - !dict [path, !ref path, statements, !ref statements, write, true]
+          - !effect [sqlite, !dict [path, !ref path, statements, !ref statements, write, true]]
           - results

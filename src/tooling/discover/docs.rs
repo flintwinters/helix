@@ -351,7 +351,7 @@ fn families(json: bool) -> ExitCode {
 
 /// The call a builtin's signature describes, as source: `!get [x, key[, default]]`.
 fn call_form(found: &builtins::Descriptor) -> String {
-    format!("!call [{}, {}]", found.name, found.signature)
+    crate::graph::syntax::spell_call(found.name, found.signature)
 }
 
 fn builtin(found: &builtins::Descriptor, json: bool) -> ExitCode {

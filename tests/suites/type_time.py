@@ -65,7 +65,7 @@ def verify(h):
     else:
         assert limited_state.get("status") == "error" and limited_state["error"]["kind"] == "limit", limited_state
     # Loading source is separate from executing effects in a pure region.
-    source = (h.root / "tests" / "cases" / "types_type_time_effect.yaml").read_text().replace(' modules/', ' tests/cases/modules/')
+    source = (h.root / "tests" / "cases" / "types_type_time_effect.yaml").read_text().replace('[modules/', '[tests/cases/modules/')
     for command in ("run", "check"):
         result = state(h, command, source)
         error = result["root"]["blocked"]

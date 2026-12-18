@@ -7,6 +7,7 @@
 //! Conversions between types are explicit: `str`, `int`, `float`.
 
 use crate::value::Value;
+use crate::graph::syntax;
 
 mod collection;
 mod data;
@@ -261,7 +262,7 @@ impl Descriptor {
         };
         Some((
             format!("`{}` takes {expected}, got {count}", self.name),
-            format!("write `!call [{}, {}]`: {}", self.name, self.signature, self.summary),
+            format!("write `{}`: {}", syntax::spell_call(self.name, self.signature), self.summary),
         ))
     }
 

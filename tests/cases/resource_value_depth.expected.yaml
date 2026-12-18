@@ -2,14 +2,14 @@ error:
   calls:
     - column: 7
       function_column: 7
-      function_line: 9
-      line: 9
+      function_line: 7
+      line: 7
       reference:
         - "!call"
         - 2
   column: 15
   kind: depth
-  line: 11
+  line: 8
   message: value nested deeper than 64 containers
   reference:
     - "!call"

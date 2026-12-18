@@ -1,5 +1,5 @@
 error:
-  column: 22
+  column: 16
   kind: type
   line: 2
   message: "`and` condition: expected boolean, got integer 1"

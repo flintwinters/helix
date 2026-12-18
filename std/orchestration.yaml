@@ -17,9 +17,7 @@ document: !record
 handler: !record [requires, !ref names]
 handler_ok: !fn
   - [result]
-  - !or
-      - !succeeded [!ref result]
-      - !eq [!get [!ref result, reason, ""], not_notified]
+  - !or [!succeeded [!ref result], !eq [!get [!ref result, reason, ""], not_notified]]
 invoke: !fn
   - [execute, kind, id]
   - !try
@@ -101,8 +99,7 @@ provider: !import ["std:provider"]
 report: !fn
   - [resources, handlers]
   - !let
-      - handler_values: !values [!ref handlers]
-        resource_values: !values [!ref resources]
+      - {handler_values: !values [!ref handlers], resource_values: !values [!ref resources]}
       - !dict
           - version
           - 1
@@ -114,9 +111,7 @@ report: !fn
               - finished
               - failed
           - changed
-          - !lists.any
-              - !concat [!ref resource_values, !ref handler_values]
-              - !ref was_changed
+          - !lists.any [!concat [!ref resource_values, !ref handler_values], !ref was_changed]
           - resources
           - !ref resources
           - handlers
@@ -187,9 +182,7 @@ run_handler: !fn
               - [source]
               - !was_changed [!get [!ref results, !ref source]]
       - !if
-          - !prerequisites_succeeded
-              - !concat [!ref sources, !ref requires]
-              - !ref results
+          - !prerequisites_succeeded [!concat [!ref sources, !ref requires], !ref results]
           - !invoke [!ref execute, handler, !ref id]
           - !dict [status, skipped, reason, prerequisite_failed]
       - !dict [status, skipped, reason, not_notified]

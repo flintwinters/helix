@@ -1,8 +1,8 @@
 # Checkable structural-subtype results over ordinary type descriptors: `proved`
 # derivations, `disproved` witnesses, `exhausted` bounds or `unknown`.
 # `verify` checks proofs and witnesses independently of the subtype builtin.
+# Predicate-free: no function value anywhere, so membership runs no caller code.
 !let
-  # Predicate-free: no function value anywhere, so membership runs no caller code.
   - closed: !fn
       - [t]
       - !cond
@@ -55,12 +55,7 @@
                   - !if
                       - !eq [!ref premise, ~]
                       - ~
-                      - !node
-                          - union_right
-                          - !ref left
-                          - !ref right
-                          - !list [!ref premise]
-                          - !ref index
+                      - !node [union_right, !ref left, !ref right, !list [!ref premise], !ref index]
     derive_node: !fn
       - [left, right]
       - !cond
@@ -84,15 +79,12 @@
                   - !get [!ref left, of]
           - !eq [!kind [!ref right], union]
           - !derive_choice [!ref left, !ref right, !get [!ref right, of]]
-          - !and
-              - !eq [!kind [!ref left], list]
-              - !eq [!kind [!ref right], list]
+          - !and [!eq [!kind [!ref left], list], !eq [!kind [!ref right], list]]
           - !derive_all
               - list
               - !ref left
               - !ref right
-              - !list
-                  - !derive_node [!get [!ref left, of], !get [!ref right, of]]
+              - !list [!derive_node [!get [!ref left, of], !get [!ref right, of]]]
           - ~
     # Size of the `std:test.finite_values` domain, capped at limit + 1 so tuple
     # products cannot overflow; null outside the finite-domain fragment.
@@ -109,9 +101,7 @@
                           - !if
                               - !or [!eq [!ref "n", ~], !eq [!ref size, ~]]
                               - ~
-                              - !math.min
-                                  - !mul [!ref "n", !ref size]
-                                  - !add [!ref limit, 1]
+                              - !math.min [!mul [!ref "n", !ref size], !add [!ref limit, 1]]
                   - 1
                   - !get [!ref t, of]
               - !len [!tests.finite_values [!ref t]]
@@ -155,15 +145,7 @@
                   - !eq [!ref size, ~]
                   - !witness [!ref samples, !ref left, !ref right]
                   - !gt [!ref size, !ref limit]
-                  - !dict
-                      - version
-                      - 1
-                      - status
-                      - exhausted
-                      - bound
-                      - finite_domain
-                      - limit
-                      - !ref limit
+                  - !dict [version, 1, status, exhausted, bound, finite_domain, limit, !ref limit]
                   - !let
                       - {domain: !tests.finite_values [!ref left]}
                       - !if
@@ -213,9 +195,7 @@
                   - !and
                       - !eq [!get [!ref certificate, status], proved]
                       - !if
-                          - !eq
-                              - !get [!get [!ref certificate, proof], rule, ""]
-                              - enumeration
+                          - !eq [!get [!get [!ref certificate, proof], rule, ""], enumeration]
                           - !verify_enumeration
                               - !get [!ref certificate, proof]
                               - !ref left
@@ -223,10 +203,7 @@
                           - !and
                               - !valid_type [!ref left]
                               - !valid_type [!ref right]
-                              - !verify_node
-                                  - !get [!ref certificate, proof]
-                                  - !ref left
-                                  - !ref right
+                              - !verify_node [!get [!ref certificate, proof], !ref left, !ref right]
                   - !eq [!keys [!ref certificate], [status, version, witness]]
                   - !and
                       - !eq [!get [!ref certificate, status], disproved]
@@ -275,22 +252,16 @@
             premises: !get [!ref proof, premises]
             rule: !get [!ref proof, rule]
           - !if
-              - !and
-                  - !eq [!type [!ref premises], list]
-                  - !eq [!type [!ref choice], integer]
+              - !and [!eq [!type [!ref premises], list], !eq [!type [!ref choice], integer]]
               - !cond
                   - !eq [!ref rule, same]
                   - !and
                       - !eq [!ref choice, -1]
-                      - !and
-                          - !eq [!ref premises, []]
-                          - !eq [!ref left, !ref right]
+                      - !and [!eq [!ref premises, []], !eq [!ref left, !ref right]]
                   - !eq [!ref rule, bottom]
                   - !and
                       - !eq [!ref choice, -1]
-                      - !and
-                          - !eq [!ref premises, []]
-                          - !eq [!ref left, !ref never]
+                      - !and [!eq [!ref premises, []], !eq [!ref left, !ref never]]
                   - !eq [!ref rule, top]
                   - !and
                       - !eq [!ref choice, -1]
@@ -299,9 +270,7 @@
                   - !and
                       - !eq [!ref choice, -1]
                       - !and
-                          - !and
-                              - !eq [!kind [!ref left], list]
-                              - !eq [!kind [!ref right], list]
+                          - !and [!eq [!kind [!ref left], list], !eq [!kind [!ref right], list]]
                           - !and
                               - !eq [!len [!ref premises], 1]
                               - !verify_node
@@ -314,9 +283,7 @@
                       - !and
                           - !eq [!kind [!ref left], union]
                           - !and
-                              - !eq
-                                  - !len [!ref premises]
-                                  - !len [!get [!ref left, of]]
+                              - !eq [!len [!ref premises], !len [!get [!ref left, of]]]
                               - !lists.all
                                   - !lists.range [!len [!ref premises]]
                                   - !fn
@@ -333,9 +300,7 @@
                           - !and
                               - !and
                                   - !ge [!ref choice, 0]
-                                  - !lt
-                                      - !ref choice
-                                      - !len [!get [!ref right, of]]
+                                  - !lt [!ref choice, !len [!get [!ref right, of]]]
                               - !and
                                   - !eq [!len [!ref premises], 1]
                                   - !verify_node
@@ -351,17 +316,9 @@
               - !ref candidates
               - !fn
                   - [v]
-                  - !and
-                      - !is [!ref v, !ref left]
-                      - !not [!is [!ref v, !ref right]]
+                  - !and [!is [!ref v, !ref left], !not [!is [!ref v, !ref right]]]
           - !if
               - !lt [!ref index, 0]
               - {status: unknown, version: 1}
-              - !dict
-                  - version
-                  - 1
-                  - status
-                  - disproved
-                  - witness
-                  - !get [!ref candidates, !ref index]
+              - !dict [version, 1, status, disproved, witness, !get [!ref candidates, !ref index]]
   - !dict [derive, !ref derive, verify, !ref verify]

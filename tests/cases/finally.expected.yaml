@@ -161,9 +161,9 @@ root:
     - assertion
     - 4
   cleanup_after_failure:
-    column: 65
+    column: 54
     kind: cleanup
-    line: 18
+    line: 13
     message: cleanup ran
     reference:
       - cleanup_after_failure
@@ -172,9 +172,9 @@ root:
       - "!call"
       - 2
   cleanup_after_success:
-    column: 31
+    column: 26
     kind: cleanup
-    line: 25
+    line: 18
     message: cleanup ran
     reference:
       - cleanup_after_success
@@ -187,11 +187,11 @@ root:
     ref: object0
   nested: outer
   original_error:
-    column: 27
+    column: 22
     data:
       step: 2
     kind: original
-    line: 50
+    line: 36
     message: body failed
     reference:
       - original_error

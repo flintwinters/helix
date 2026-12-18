@@ -26,9 +26,7 @@ response: !record
   - headers
   - !list_of [!tuple_of [!ref string, !ref string]]
   - body
-  - !union
-      - !ref string
-      - !record [file, !record [directory, !ref string, path, !ref string]]
+  - !union [!ref string, !record [file, !record [directory, !ref string, path, !ref string]]]
 route: !fn
   - [routes, fallback]
   - !fn

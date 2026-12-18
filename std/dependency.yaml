@@ -7,9 +7,7 @@
 # work/data budgets and until/fold iteration limits apply. No recursive calls.
 done: !fn
   - [state]
-  - !eq
-      - !len [!ready [!get [!ref state, pending], !get [!ref state, order]]]
-      - 0
+  - !eq [!len [!ready [!get [!ref state, pending], !get [!ref state, order]]], 0]
 maps: !import ["std:map"]
 plan: !fn
   - [[tasks, !map_of [!list_of [!ref string], !ref provider.name]]]

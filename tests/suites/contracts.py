@@ -199,7 +199,7 @@ def std_catalog(h):
             source = yaml.safe_load(shown.stdout)["source"]
             assert any(line.startswith(f"{export}: ") or line == f"{export}:" for line in source.splitlines()), source
             # A map module's export is its written slice; a let-built module's is emitted canonically.
-            written = not next(line for line in whole.splitlines() if not line.startswith("#")).startswith("!call")
+            written = not next(line for line in whole.splitlines() if not line.startswith("#")).startswith("!")
             assert not written or source in whole, (module, export, source)
         if written:
             assert whole.rstrip("\n").endswith(source), (module, "the last export runs to the end of the module")
@@ -213,7 +213,7 @@ def std_catalog(h):
     help_text = h.helix('fmt', '--help').stdout
     assert '!call' in help_text and 'helix fmt -' in help_text, help_text
     indexed = yaml.safe_load(h.helix("std", "map.index_by", "--yaml").stdout)
-    assert "index_by: !call" in indexed["source"] and "merge: !call" not in indexed["source"], indexed
+    assert indexed["source"].startswith("index_by: !fn\n") and "merge:" not in indexed["source"], indexed
     for args, hint in [(("std", "lst"), "did you mean `list`?"), (("std", "list.fnd"), "did you mean `find`?")]:
         result = h.helix(*args)
         assert result.returncode == 2 and not result.stdout and hint in result.stderr, (args, result)
@@ -304,7 +304,9 @@ def builtin_catalog(h):
         assert b["signature"] is not None and b["summary"], b
         if b["min"]:
             assert f"`{b['name']}` takes" in diagnostics, (b, diagnostics)
-            assert f"write `!call [{b['name']}, {b['signature']}]`" in diagnostics, (b, diagnostics)
+            # Reserved tag names cannot be actors and keep the explicit `!call` spelling.
+            spelled = f"!call [{b['name']}, " if b["name"] in ("call", "ref", "literal") else f"!{b['name']} ["
+            assert f"write `{spelled}{b['signature']}]`" in diagnostics, (b, diagnostics)
     one = h.helix("builtins", "get", "--yaml")
     shown = yaml.safe_load(one.stdout)
     assert one.returncode == 0 and shown["call"].startswith("!get [") and shown["mentions"], shown

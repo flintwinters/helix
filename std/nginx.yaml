@@ -4,12 +4,7 @@
 !let
   - activation_token: !fn
       - [config]
-      - !concat
-          - !ref provider_revision
-          - ":"
-          - !ref config.server_name
-          - ":"
-          - !str [!ref config.port]
+      - !concat [!ref provider_revision, ":", !ref config.server_name, ":", !str [!ref config.port]]
     apply: !fn
       - [config, review]
       - !apply_config [!ref config, !ref review]
@@ -25,9 +20,7 @@
                   - !provider_review [!ref config, !ref review]
           - !fn
               - [error]
-              - !with_dependencies
-                  - !ref config
-                  - !provider.failure_report [preflight, !ref error]
+              - !with_dependencies [!ref config, !provider.failure_report [preflight, !ref error]]
     before_fields: !fn
       - [config, before]
       - configuration: !configuration_before [!ref before]
@@ -38,10 +31,7 @@
       - [config]
       - !with_dependencies
           - !ref config
-          - !provider.check
-              - !descriptor_for [!ref config]
-              - !ref config
-              - !context [!ref config]
+          - !provider.check [!descriptor_for [!ref config], !ref config, !context [!ref config]]
     # Reuse the authoritative input schema; only these workload defaults differ.
     configuration: !shape
       - nginx
@@ -64,8 +54,7 @@
               - [path]
               - !ne
                   - !file_content [!get [!ref before.files, !ref path]]
-                  - !file_content
-                      - !get [!render_configuration [!ref config], !ref path]
+                  - !file_content [!get [!render_configuration [!ref config], !ref path]]
     content_path: /var/lib/helix-nginx/index.html
     context: !fn
       - [config]
@@ -93,10 +82,7 @@
       - [config]
       - !if
           - !has [!ref config, ssh_target]
-          - !set
-              - !set [!ref descriptor, id, ssh.debian.nginx]
-              - capabilities
-              - [ssh_command]
+          - !set [!set [!ref descriptor, id, ssh.debian.nginx], capabilities, [ssh_command]]
           - !ref descriptor
     desired_fields: !fn
       - [config]
@@ -222,8 +208,7 @@
           - !host
               - !ref config
               - files-install
-              - files: !dict [!ref content_path, !file [!ref config.content]]
-                validate: false
+              - {files: !dict [!ref content_path, !file [!ref config.content]], validate: false}
           - !host
               - !ref config
               - !if
@@ -252,11 +237,7 @@
       - files
       - !map_of [!union [!ref file_type, !ref null_type]]
       - service
-      - !record
-          - running
-          - !ref boolean
-          - activation
-          - !union [!ref string, !ref null_type]
+      - !record [running, !ref boolean, activation, !union [!ref string, !ref null_type]]
       - response
       - !union [!record [status, !ref integer, body, !ref string], !ref null_type]
     observe_state: !fn
@@ -346,11 +327,7 @@
     # command falsely reports success. The aggregate provider also verifies the whole.
     resource_changed: !fn
       - [config, id, reply]
-      - !resource_verified
-          - !ref config
-          - !ref id
-          - !ref reply
-          - !observe_state [!ref config]
+      - !resource_verified [!ref config, !ref id, !ref reply, !observe_state [!ref config]]
     resource_verified: !fn
       - [config, id, reply, after]
       - !if
@@ -393,9 +370,7 @@
         response: !if
           - !and
               - !eq [!ref config.state, present]
-              - !ne
-                  - !get [!ref before.files, !ref content_path]
-                  - !file [!ref config.content]
+              - !ne [!get [!ref before.files, !ref content_path], !file [!ref config.content]]
               - !ref before.service.running
           - {body: !ref config.content, status: 200}
           - !ref before.response
@@ -422,9 +397,7 @@
           - !filter
               - !fn
                   - [field]
-                  - !ne
-                      - !get [!ref desired, !ref field]
-                      - !get [!ref before, !ref field]
+                  - !ne [!get [!ref desired, !ref field], !get [!ref before, !ref field]]
               - [package, configuration, content, service]
     verified: !fn
       - [report]

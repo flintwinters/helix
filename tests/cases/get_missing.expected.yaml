@@ -1,5 +1,5 @@
 error:
-  column: 24
+  column: 18
   hint: "did you mean `a`? Otherwise pass a default as the third argument to tolerate absence"
   kind: missing
   line: 3

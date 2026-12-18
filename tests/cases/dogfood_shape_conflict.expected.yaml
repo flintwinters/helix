@@ -1,5 +1,5 @@
 error:
-  column: 34
+  column: 28
   data:
     conflicts:
       - field: restart
@@ -8,7 +8,7 @@ error:
           - interactive
           - unattended
   kind: conflict
-  line: 8
+  line: 7
   message: "field `restart` has different values from both `interactive` and `unattended`; resolve it in `worker`"
   phase: type
   reference:

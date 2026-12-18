@@ -1,5 +1,5 @@
 error:
-  column: 10
+  column: 9
   hint: "write `!add [a, b, more...]`: sum, folded left; int + int stays int, any float makes a float"
   kind: arity
   line: 3

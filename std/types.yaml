@@ -12,9 +12,7 @@ from_fields: !fn
 optional_field: !fn
   - [spec]
   - !if
-      - !and
-          - !eq [!type [!ref spec], map]
-          - !has [[optional, default], !get [!ref spec, type, ""]]
+      - !and [!eq [!type [!ref spec], map], !has [[optional, default], !get [!ref spec, type, ""]]]
       - !ref spec
       - !optional [!ref spec]
 optional_fields: !fn
@@ -24,10 +22,7 @@ optional_fields: !fn
       - !fold
           - !fn
               - [result, name]
-              - !with_field
-                  - !ref result
-                  - !ref name
-                  - !optional_field [!get [!ref specs, !ref name]]
+              - !with_field [!ref result, !ref name, !optional_field [!get [!ref specs, !ref name]]]
           - !record []
           - !keys [!ref specs]
   - !ref map
@@ -43,12 +38,8 @@ own_entries: !fn
               - !and
                   - !or
                       - !ne [!ref which, value]
-                      - !eq
-                          - !get [!get [!ref provenance, !ref key], value_kind]
-                          - explicit
-                  - !eq
-                      - !get [!get [!ref provenance, !ref key], !ref which, ""]
-                      - !ref name
+                      - !eq [!get [!get [!ref provenance, !ref key], value_kind], explicit]
+                  - !eq [!get [!get [!ref provenance, !ref key], !ref which, ""], !ref name]
               - !set [!ref result, !ref key, !get [!ref source, !ref key]]
               - !ref result
       - {}
@@ -69,16 +60,8 @@ redeclare: !fn
                   - type
                   - record
                   - fields
-                  - !own_entries
-                      - !get [!ref t, fields]
-                      - !get [!ref t, provenance]
-                      - !ref name
-                      - type
-              - !own_entries
-                  - !get [!ref t, values]
-                  - !get [!ref t, provenance]
-                  - !ref name
-                  - value
+                  - !own_entries [!get [!ref t, fields], !get [!ref t, provenance], !ref name, type]
+              - !own_entries [!get [!ref t, values], !get [!ref t, provenance], !ref name, value]
           - !let
               - candidate: !if
                   - !ref constraints_present
@@ -96,10 +79,7 @@ redeclare: !fn
                                   - !if
                                       - !eq [!ref key, constraint_sources]
                                       - !ref result
-                                      - !set
-                                          - !ref result
-                                          - !ref key
-                                          - !get [!ref declared, !ref key]
+                                      - !set [!ref result, !ref key, !get [!ref declared, !ref key]]
                               - {}
                               - !keys [!ref declared]
                       - constraints

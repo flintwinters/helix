@@ -1,5 +1,5 @@
 error:
-  column: 7
+  column: 9
   hint: "write `!import [path]`: load a Helix document or `std:` library"
   kind: arity
   line: 2

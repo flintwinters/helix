@@ -1841,11 +1841,11 @@ root:
     applied: false
     error:
       calls:
-        - column: 48
+        - column: 47
           file: "std:command"
           function_column: 19
-          function_line: 48
-          line: 103
+          function_line: 37
+          line: 80
           reference:
             - configured
             - "!call"
@@ -1864,12 +1864,12 @@ root:
             - 1
             - "!call"
             - 1
-        - column: 40
+        - column: 44
           file: "std:provider"
           function_column: 15
           function_file: "std:command"
-          function_line: 95
-          line: 294
+          function_line: 76
+          line: 218
           reference:
             - planned
             - "!call"
@@ -1888,8 +1888,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 280
-          line: 273
+          function_line: 210
+          line: 204
           reference:
             - plan_checked
             - "!call"
@@ -1900,8 +1900,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 267
-          line: 256
+          function_line: 200
+          line: 191
           reference:
             - plan
             - "!call"
@@ -1910,9 +1910,9 @@ root:
             - 1
             - "!call"
             - 1
-      column: 27
+      column: 29
       kind: purity
-      line: 50
+      line: 38
       message: effects are forbidden during type time
       phase: type
       reference:
@@ -1933,12 +1933,12 @@ root:
     version: 1
   failed:
     calls:
-      - column: 15
+      - column: 29
         file: "std:command"
         function_column: 3
         function_file: "std:command"
-        function_line: 11
-        line: 38
+        function_line: 10
+        line: 23
         reference:
           - classify
           - "!call"
@@ -1948,22 +1948,22 @@ root:
       - column: 11
         function_column: 3
         function_file: "std:command"
-        function_line: 34
-        line: 57
+        function_line: 22
+        line: 44
         reference:
           - "!call"
           - 2
           - failed
           - "!call"
           - 1
-    column: 11
+    column: 16
     data:
       code: 7
       stderr: ""
       stdout: "changed\n"
     file: "std:command"
     kind: command_failed
-    line: 20
+    line: 13
     message: The command failure predicate rejected the result
     phase: type
     reference:
@@ -1996,12 +1996,12 @@ root:
     applied: false
     error:
       calls:
-        - column: 40
+        - column: 44
           file: "std:provider"
           function_column: 15
           function_file: "std:command"
-          function_line: 95
-          line: 294
+          function_line: 76
+          line: 218
           reference:
             - planned
             - "!call"
@@ -2020,8 +2020,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 280
-          line: 273
+          function_line: 210
+          line: 204
           reference:
             - plan_checked
             - "!call"
@@ -2032,8 +2032,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 267
-          line: 256
+          function_line: 200
+          line: 191
           reference:
             - plan
             - "!call"
@@ -2053,7 +2053,7 @@ root:
             rule: type
       file: "std:command"
       kind: type
-      line: 103
+      line: 80
       message: "1 type violation: expected boolean, got string \"not boolean\""
       phase: type
       reference:

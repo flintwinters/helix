@@ -181,7 +181,7 @@ root:
         message: "constraint 0 of `bad`, added by `machine` does not hold"
         predicate:
           column: 3
-          line: 17
+          line: 14
           path:
             - ordered
           reference:

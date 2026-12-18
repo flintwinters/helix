@@ -26,9 +26,7 @@ finish: !fn
       - !ref size
       - !if
           - !lt [!get [!ref scan, start], !ref size]
-          - !append
-              - !get [!ref scan, bounds]
-              - !list [!get [!ref scan, start], !ref size]
+          - !append [!get [!ref scan, bounds], !list [!get [!ref scan, start], !ref size]]
           - !get [!ref scan, bounds]
 generate: !fn
   - [source, size]
@@ -69,9 +67,7 @@ render: !fn
                   - !if
                       - !eq [!mod [!ref index, 2], 0]
                       - !list [!ref prefix]
-                      - !list
-                          - !ref prefix
-                          - !list [!get [!ref pair, 1], !ref size]
+                      - !list [!ref prefix, !list [!get [!ref pair, 1], !ref size]]
           - !l.range [!mul [!len [!ref bounds], 2]]
         prefixes: !map
           - !fn
@@ -87,9 +83,7 @@ scan_end: !fn
       - start
       - !ref end
       - bounds
-      - !append
-          - !get [!ref state, bounds]
-          - !list [!get [!ref state, start], !ref end]
+      - !append [!get [!ref state, bounds], !list [!get [!ref state, start], !ref end]]
 scan_part: !fn
   - [state, chunk]
   - !let
@@ -97,9 +91,7 @@ scan_part: !fn
         # Consume lookahead only when it completes a CRLF. The next chunk
         # starts after that LF. A final chunk has no lookahead.
         end: !if
-          - !eq
-              - !slice [!ref text, !sub [!ref width, 1], !len [!ref text]]
-              - "\r\n"
+          - !eq [!slice [!ref text, !sub [!ref width, 1], !len [!ref text]], "\r\n"]
           - !add [!ref limit, 1]
           - !ref limit
         index: !get [!ref state, index]
@@ -111,19 +103,10 @@ scan_part: !fn
           - !set
               - !fold
                   - !ref scan_segment
-                  - !dict
-                      - index
-                      - !ref index
-                      - start
-                      - !get [!ref state, start]
-                      - bounds
-                      - []
+                  - !dict [index, !ref index, start, !get [!ref state, start], bounds, []]
                   - !regex_find
                       - "(?s:.*?)(?:\\r\\n|[\\r\\n\\x0B\\x0C\\x1C-\\x1E\\x{85}\\x{2028}\\x{2029}])"
-                      - !slice
-                          - !ref text
-                          - !sub [!ref index, !ref base]
-                          - !sub [!ref end, !ref base]
+                      - !slice [!ref text, !sub [!ref index, !ref base], !sub [!ref end, !ref base]]
               - index
               - !ref end
 # Match through the first line terminator. Counting the matched text keeps
@@ -132,6 +115,4 @@ scan_segment: !fn
   - [state, match]
   - !scan_end
       - !ref state
-      - !add
-          - !get [!ref state, index]
-          - !len [!get [!get [!get [!ref match, captures], 0], text]]
+      - !add [!get [!ref state, index], !len [!get [!get [!get [!ref match, captures], 0], text]]]

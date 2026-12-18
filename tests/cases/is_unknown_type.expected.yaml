@@ -1,5 +1,5 @@
 error:
-  column: 24
+  column: 18
   kind: type
   line: 2
   message: "`is` argument 2: unknown type `port`; use a primitive (any, never, integer, float, string, boolean, null, list, map, secret, function, vm) or pass a type descriptor"

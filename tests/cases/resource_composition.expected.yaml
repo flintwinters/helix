@@ -2031,8 +2031,8 @@ root:
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 158
-            line: 98
+            function_line: 122
+            line: 76
             reference:
               - planned
               - "!call"
@@ -2043,27 +2043,27 @@ root:
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 92
-            line: 87
+            function_line: 72
+            line: 68
             reference:
               - plan_checked
               - "!call"
               - 2
               - "!call"
               - 2
-          - column: 15
+          - column: 23
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 78
-            line: 61
+            function_line: 61
+            line: 46
             reference:
               - plan
               - "!call"
               - 2
               - "!call"
               - 1
-        column: 15
+        column: 16
         data:
           missing: []
           order: []
@@ -2075,7 +2075,7 @@ root:
           status: blocked
         file: "std:orchestration"
         kind: orchestration_dependency_cycle
-        line: 164
+        line: 126
         message: Resource prerequisites contain a cycle
         reference:
           - require
@@ -2104,11 +2104,11 @@ root:
       package:
         error:
           calls:
-            - column: 42
+            - column: 36
               file: "std:orchestration"
               function_column: 11
-              function_line: 34
-              line: 32
+              function_line: 29
+              line: 24
               reference:
                 - invoke
                 - "!call"
@@ -2119,9 +2119,9 @@ root:
                 - 1
                 - "!call"
                 - 1
-          column: 23
+          column: 24
           kind: package_failed
-          line: 39
+          line: 32
           message: Package failed
           reference:
             - "!call"
@@ -2144,8 +2144,8 @@ root:
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 158
-            line: 335
+            function_line: 122
+            line: 254
             reference:
               - validate_references
               - "!call"
@@ -2158,8 +2158,8 @@ root:
             file: "std:orchestration"
             function_column: 11
             function_file: "std:orchestration"
-            function_line: 332
-            line: 332
+            function_line: 252
+            line: 252
             reference:
               - validate_references
               - "!call"
@@ -2170,8 +2170,8 @@ root:
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 327
-            line: 179
+            function_line: 249
+            line: 137
             reference:
               - resource_graph
               - "!call"
@@ -2186,20 +2186,20 @@ root:
             file: "std:orchestration"
             function_column: 11
             function_file: "std:orchestration"
-            function_line: 172
-            line: 172
+            function_line: 132
+            line: 132
             reference:
               - resource_graph
               - "!call"
               - 2
               - "!call"
               - 1
-          - column: 19
+          - column: 29
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 167
-            line: 88
+            function_line: 129
+            line: 68
             reference:
               - plan_checked
               - "!call"
@@ -2208,26 +2208,26 @@ root:
               - 2
               - "!call"
               - 1
-          - column: 15
+          - column: 23
             file: "std:orchestration"
             function_column: 3
             function_file: "std:orchestration"
-            function_line: 78
-            line: 61
+            function_line: 61
+            line: 46
             reference:
               - plan
               - "!call"
               - 2
               - "!call"
               - 1
-        column: 15
+        column: 16
         data:
           field: requires
           owner: file
           target: missing
         file: "std:orchestration"
         kind: orchestration_missing_reference
-        line: 164
+        line: 126
         message: Resource composition references an unknown prerequisite or handler
         reference:
           - require

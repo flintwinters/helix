@@ -1,15 +1,15 @@
 error:
   calls:
-    - column: 10
+    - column: 7
       function_column: 3
       function_line: 3
-      line: 9
+      line: 7
       reference:
         - r
-  column: 30
-  hint: "this reference is inside the value of the field `a` at line 7, which cannot read itself, and no enclosing scope declares `a`; rename the field or bind the outer value under another name"
+  column: 24
+  hint: "this reference is inside the value of the field `a` at line 5, which cannot read itself, and no enclosing scope declares `a`; rename the field or bind the outer value under another name"
   kind: unbound
-  line: 7
+  line: 5
   message: "unbound symbol `a`"
   reference:
     - f

@@ -13,17 +13,10 @@ persist: !fn
       - !fn
           - [state, message]
           - !let
-              - transition: !call
-                  - call
-                  - !get [!ref definition, receive]
-                  - !ref state
-                  - !ref message
+              - transition: !call [call, !get [!ref definition, receive], !ref state, !ref message]
               - !call
                   - call
                   - !fn
                       - [saved]
                       - !ref transition
-                  - !call
-                      - call
-                      - !get [!ref storage, save]
-                      - !get [!ref transition, state]
+                  - !call [call, !get [!ref storage, save], !get [!ref transition, state]]

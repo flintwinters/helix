@@ -145,11 +145,11 @@ annotations:
     value:
       error:
         calls:
-          - column: 21
+          - column: 24
             function_column: 3
             function_file: "std:test"
-            function_line: 70
-            line: 12
+            function_line: 49
+            line: 9
             reference:
               - result
               - "!call"
@@ -160,11 +160,11 @@ annotations:
               - run
               - "!call"
               - 2
-          - column: 64
+          - column: 58
             file: "std:test"
             function_column: 13
-            function_line: 10
-            line: 9
+            function_line: 8
+            line: 7
             reference:
               - capture
               - "!call"
@@ -175,7 +175,7 @@ annotations:
               - 4
               - "!call"
               - 1
-        column: 11
+        column: 16
         data:
           actual:
             - 1
@@ -185,7 +185,7 @@ annotations:
             - 3
         file: "std:test"
         kind: assertion
-        line: 77
+        line: 53
         message: values differ
         reference:
           - equal
@@ -214,11 +214,11 @@ annotations:
     value:
       error:
         calls:
-          - column: 21
+          - column: 24
             function_column: 3
             function_file: "std:test"
-            function_line: 70
-            line: 12
+            function_line: 49
+            line: 9
             reference:
               - result
               - "!call"
@@ -229,11 +229,11 @@ annotations:
               - run
               - "!call"
               - 2
-          - column: 64
+          - column: 58
             file: "std:test"
             function_column: 13
-            function_line: 10
-            line: 9
+            function_line: 8
+            line: 7
             reference:
               - capture
               - "!call"
@@ -244,7 +244,7 @@ annotations:
               - 4
               - "!call"
               - 1
-        column: 11
+        column: 16
         data:
           actual:
             - 1
@@ -254,7 +254,7 @@ annotations:
             - 3
         file: "std:test"
         kind: assertion
-        line: 77
+        line: 53
         message: values differ
         reference:
           - equal
@@ -411,11 +411,11 @@ annotations:
     value:
       error:
         calls:
-          - column: 21
+          - column: 24
             function_column: 3
             function_file: "std:test"
-            function_line: 70
-            line: 12
+            function_line: 49
+            line: 9
             reference:
               - result
               - "!call"
@@ -426,11 +426,11 @@ annotations:
               - run
               - "!call"
               - 2
-          - column: 64
+          - column: 58
             file: "std:test"
             function_column: 13
-            function_line: 10
-            line: 9
+            function_line: 8
+            line: 7
             reference:
               - capture
               - "!call"
@@ -441,7 +441,7 @@ annotations:
               - 4
               - "!call"
               - 1
-        column: 11
+        column: 16
         data:
           actual:
             - 1
@@ -451,7 +451,7 @@ annotations:
             - 3
         file: "std:test"
         kind: assertion
-        line: 77
+        line: 53
         message: values differ
         reference:
           - equal
@@ -550,11 +550,11 @@ annotations:
       results:
         - error:
             calls:
-              - column: 21
+              - column: 24
                 function_column: 3
                 function_file: "std:test"
-                function_line: 70
-                line: 12
+                function_line: 49
+                line: 9
                 reference:
                   - result
                   - "!call"
@@ -565,11 +565,11 @@ annotations:
                   - run
                   - "!call"
                   - 2
-              - column: 64
+              - column: 58
                 file: "std:test"
                 function_column: 13
-                function_line: 10
-                line: 9
+                function_line: 8
+                line: 7
                 reference:
                   - capture
                   - "!call"
@@ -580,7 +580,7 @@ annotations:
                   - 4
                   - "!call"
                   - 1
-            column: 11
+            column: 16
             data:
               actual:
                 - 1
@@ -590,7 +590,7 @@ annotations:
                 - 3
             file: "std:test"
             kind: assertion
-            line: 77
+            line: 53
             message: values differ
             reference:
               - equal
@@ -631,11 +631,11 @@ annotations:
       results:
         - error:
             calls:
-              - column: 21
+              - column: 24
                 function_column: 3
                 function_file: "std:test"
-                function_line: 70
-                line: 12
+                function_line: 49
+                line: 9
                 reference:
                   - result
                   - "!call"
@@ -646,11 +646,11 @@ annotations:
                   - run
                   - "!call"
                   - 2
-              - column: 64
+              - column: 58
                 file: "std:test"
                 function_column: 13
-                function_line: 10
-                line: 9
+                function_line: 8
+                line: 7
                 reference:
                   - capture
                   - "!call"
@@ -661,7 +661,7 @@ annotations:
                   - 4
                   - "!call"
                   - 1
-            column: 11
+            column: 16
             data:
               actual:
                 - 1
@@ -671,7 +671,7 @@ annotations:
                 - 3
             file: "std:test"
             kind: assertion
-            line: 77
+            line: 53
             message: values differ
             reference:
               - equal
@@ -692,22 +692,22 @@ error:
     - column: 3
       function_column: 3
       function_file: "std:test"
-      function_line: 225
+      function_line: 155
       line: 4
       reference:
         - result
-  column: 15
+  column: 16
   data:
     failed: 1
     passed: 1
     results:
       - error:
           calls:
-            - column: 21
+            - column: 24
               function_column: 3
               function_file: "std:test"
-              function_line: 70
-              line: 12
+              function_line: 49
+              line: 9
               reference:
                 - result
                 - "!call"
@@ -718,11 +718,11 @@ error:
                 - run
                 - "!call"
                 - 2
-            - column: 64
+            - column: 58
               file: "std:test"
               function_column: 13
-              function_line: 10
-              line: 9
+              function_line: 8
+              line: 7
               reference:
                 - capture
                 - "!call"
@@ -733,7 +733,7 @@ error:
                 - 4
                 - "!call"
                 - 1
-          column: 11
+          column: 16
           data:
             actual:
               - 1
@@ -743,7 +743,7 @@ error:
               - 3
           file: "std:test"
           kind: assertion
-          line: 77
+          line: 53
           message: values differ
           reference:
             - equal
@@ -761,7 +761,7 @@ error:
     total: 2
   file: "std:test"
   kind: test_failure
-  line: 231
+  line: 159
   message: suite contains failures
   reference:
     - require_pass

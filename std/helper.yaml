@@ -2,8 +2,8 @@
 # The helper receives `OPERATION -` in argv and JSON on stdin, prints one JSON value on success, and on
 # failure exits nonzero with `{error: {...}}` on stdout. Helpers supply mechanisms, never plans.
 # Authority comes from the caller's command/SSH grant, not from this module.
+# A malformed failure payload must not replace the original command failure.
 !let
-  # A malformed failure payload must not replace the original command failure.
   - call: !fn
       - [kind, ssh_target, executable, operation, payload]
       - !reply

@@ -1,14 +1,14 @@
 error:
   calls:
-    - column: 15
+    - column: 19
       function_column: 3
       function_line: 4
-      line: 18
+      line: 14
       reference:
         - result
   column: 15
   kind: assertion
-  line: 11
+  line: 8
   message: "allocate count must be positive; pass at least 1"
   reference:
     - allocate

@@ -1,7 +1,7 @@
 error:
-  column: 21
+  column: 15
   kind: type
-  line: 6
+  line: 5
   message: "`len` argument 1: expected string, list or map, got function"
   reference:
     - r

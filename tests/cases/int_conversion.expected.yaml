@@ -1,5 +1,5 @@
 error:
-  column: 16
+  column: 10
   kind: conversion
   line: 2
   message: "cannot parse `12abc` as an integer"

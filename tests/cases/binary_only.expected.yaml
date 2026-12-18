@@ -1,5 +1,5 @@
 error:
-  column: 10
+  column: 9
   hint: "write `!div [a, b]`: a divided by b; integer division truncates toward zero"
   kind: arity
   line: 2

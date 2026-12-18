@@ -17,18 +17,14 @@ apply_checked: !fn
   - [p, args, ctx, review, current]
   - !if
       - !has [[changed, unchanged], !get [!ref current, status]]
+      # Public equality equates numeric representations that callbacks can distinguish.
+      # Canonical data encoding preserves those representations and ignores map presentation.
       - !if
-          # Public equality equates numeric representations that callbacks can distinguish.
-          # Canonical data encoding preserves those representations and ignores map presentation.
           - !yaml.same [!ref review, !ref current]
           - !if
               - !eq [!get [!ref current, status], unchanged]
               - !ref current
-              - !mutate
-                  - !ref p
-                  - !ref args
-                  - !ref ctx
-                  - !set [!ref current, attempted, true]
+              - !mutate [!ref p, !ref args, !ref ctx, !set [!ref current, attempted, true]]
           - !raise
               - provider_stale_plan
               - The reviewed plan does not match fresh provider state and caller inputs
@@ -49,11 +45,7 @@ check_guarded: !fn
   - !if
       - !eq [!get [!ref guard, status], ready]
       - !try
-          - !plan
-              - !ref p
-              - !ref args
-              - !call [call, !get [!ref p, observe], !ref args]
-              - !ref ctx
+          - !plan [!ref p, !ref args, !call [call, !get [!ref p, observe], !ref args], !ref ctx]
           - !fn
               - [error]
               - !failure_report [observe, !ref error]
@@ -167,10 +159,7 @@ mutate: !fn
       - !fn
           - [error]
           - !set
-              - !set
-                  - !set [!set [!ref review, status, failed], phase, apply]
-                  - attempted
-                  - true
+              - !set [!set [!set [!ref review, status, failed], phase, apply], attempted, true]
               - error
               - !ref error
 mutated: !fn
@@ -181,15 +170,11 @@ mutated: !fn
           - !ref args
           - !ref ctx
           - !ref review
-          - !type_time
-              - !data [!expect [!ref result, !get [!ref p, result]]]
+          - !type_time [!data [!expect [!ref result, !get [!ref p, result]]]]
       - !fn
           - [error]
           - !set
-              - !set
-                  - !set [!set [!ref review, status, failed], phase, verify]
-                  - applied
-                  - true
+              - !set [!set [!set [!ref review, status, failed], phase, verify], applied, true]
               - error
               - !ref error
 name: !refine
@@ -230,9 +215,7 @@ planned: !fn
       - !ref ctx
       - !valid_steps
           - !data
-              - !expect
-                  - !call [call, !get [!ref p, plan], !ref args, !ref before]
-                  - !ref steps_type
+              - !expect [!call [call, !get [!ref p, plan], !ref args, !ref before], !ref steps_type]
           - !ref ctx
 require: !fn
   - [ok, kind, message, value]
@@ -266,15 +249,7 @@ reviewed: !fn
       - plan
       - applied
       - false
-step: !record
-  - field
-  - !ref name
-  - op
-  - !enum [set, remove]
-  - to
-  - !ref any
-  - from
-  - !optional [!ref any]
+step: !record [field, !ref name, op, !enum [set, remove], to, !ref any, from, !optional [!ref any]]
 steps_type: !list_of [!ref step]
 unsupported: !fn
   - [reason]
@@ -322,10 +297,7 @@ verified: !fn
   - [review, result, after]
   - !let
       - report: !set
-          - !set
-              - !set [!set [!ref review, phase, verify], applied, true]
-              - result
-              - !ref result
+          - !set [!set [!set [!ref review, phase, verify], applied, true], result, !ref result]
           - after
           - !ref after
       - !if

@@ -1743,8 +1743,8 @@ root:
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 187
-            line: 19
+            function_line: 145
+            line: 15
             reference:
               - add_hosts
               - "!call"
@@ -1759,20 +1759,20 @@ root:
             file: "std:inventory"
             function_column: 11
             function_file: "std:inventory"
-            function_line: 13
-            line: 13
+            function_line: 11
+            line: 11
             reference:
               - add_hosts
               - "!call"
               - 2
               - "!call"
               - 1
-          - column: 19
+          - column: 28
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
             function_line: 8
-            line: 228
+            line: 166
             reference:
               - resolve_checked
               - "!call"
@@ -1788,8 +1788,8 @@ root:
             file: "std:inventory"
             function_column: 15
             function_file: "std:inventory"
-            function_line: 225
-            line: 225
+            function_line: 165
+            line: 165
             reference:
               - resolve_checked
               - "!call"
@@ -1803,21 +1803,21 @@ root:
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 218
-            line: 200
+            function_line: 161
+            line: 154
             reference:
               - resolve
               - "!call"
               - 2
               - "!call"
               - 1
-        column: 15
+        column: 16
         data:
           host: local
           source: duplicate
         file: "std:inventory"
         kind: inventory_duplicate_host
-        line: 193
+        line: 149
         message: Host identities must be unique across all inventory inputs
         phase: type
         reference:
@@ -1836,7 +1836,7 @@ root:
     version: 1
   invalid_connection:
     diagnostics:
-      - column: 33
+      - column: 27
         data:
           violations:
             - actual:
@@ -1848,7 +1848,7 @@ root:
               rule: type
         file: "std:inventory"
         kind: type
-        line: 201
+        line: 154
         message: "1 type violation: expected record | record, got map {transport: \"ssh\"}"
         phase: type
         reference:
@@ -1871,8 +1871,8 @@ root:
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 187
-            line: 355
+            function_line: 145
+            line: 259
             reference:
               - validate_hosts
               - "!call"
@@ -1885,20 +1885,20 @@ root:
             file: "std:inventory"
             function_column: 11
             function_file: "std:inventory"
-            function_line: 352
-            line: 352
+            function_line: 257
+            line: 257
             reference:
               - validate_hosts
               - "!call"
               - 2
               - "!call"
               - 1
-          - column: 15
+          - column: 30
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 347
-            line: 184
+            function_line: 254
+            line: 143
             reference:
               - requested
               - "!call"
@@ -1909,8 +1909,8 @@ root:
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 180
-            line: 300
+            function_line: 142
+            line: 215
             reference:
               - select_targets
               - "!call"
@@ -1918,12 +1918,12 @@ root:
               - "!call"
               - 1
               - included
-          - column: 19
+          - column: 29
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 289
-            line: 256
+            function_line: 207
+            line: 183
             reference:
               - resolve_checked
               - "!call"
@@ -1936,20 +1936,20 @@ root:
             file: "std:inventory"
             function_column: 3
             function_file: "std:inventory"
-            function_line: 218
-            line: 200
+            function_line: 161
+            line: 154
             reference:
               - resolve
               - "!call"
               - 2
               - "!call"
               - 1
-        column: 15
+        column: 16
         data:
           host: missing
         file: "std:inventory"
         kind: inventory_missing_host
-        line: 193
+        line: 149
         message: Inventory references an unknown host
         phase: type
         reference:

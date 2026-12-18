@@ -24,8 +24,7 @@ set_in: !fn
       - !eq [!len [!ref path], 0]
       - !ref replacement
       - !let
-          - key: !get [!ref path, 0]
-            tail: !slice [!ref path, 1, !len [!ref path]]
+          - {key: !get [!ref path, 0], tail: !slice [!ref path, 1, !len [!ref path]]}
           - !set
               - !ref value
               - !ref key

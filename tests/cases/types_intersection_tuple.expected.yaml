@@ -526,7 +526,7 @@ root:
       message: failed its refinement check
       predicate:
         column: 7
-        line: 77
+        line: 62
         path:
           - small
           - "!call"

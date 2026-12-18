@@ -1,9 +1,9 @@
 root:
   caught:
-    column: 25
+    column: 19
     hint: pass a default as the third argument to tolerate absence
     kind: missing
-    line: 5
+    line: 4
     message: index 9 is out of range for a list of length 2
     reference:
       - caught

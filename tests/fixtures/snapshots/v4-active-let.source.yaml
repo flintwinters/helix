@@ -1,6 +1,8 @@
-solve: !fn
+solve: !call
+  - fn
   - [x]
-  - !let
-      - {shared: !add [!ref x, 1], unused: !div [1, 0]}
-      - !map [!fn [[x], !add [!ref shared, !ref x]], [0, 1, 2]]
-result: [!solve [10], !solve [20]]
+  - !call
+      - let
+      - {shared: !call [add, !ref x, 1], unused: !call [div, 1, 0]}
+      - !call [map, !call [fn, [x], !call [add, !ref shared, !ref x]], [0, 1, 2]]
+result: [!call [solve, 10], !call [solve, 20]]

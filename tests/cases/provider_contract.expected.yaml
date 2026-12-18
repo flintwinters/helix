@@ -1977,12 +1977,12 @@ root:
     applied: false
     error:
       calls:
-        - column: 23
+        - column: 26
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 81
-          line: 261
+          function_line: 54
+          line: 195
           reference:
             - plan
             - "!call"
@@ -1993,7 +1993,7 @@ root:
             - 1
             - "!call"
             - 5
-      column: 42
+      column: 30
       data:
         violations:
           - actual: 42
@@ -2004,7 +2004,7 @@ root:
             rule: type
       file: "std:provider"
       kind: type
-      line: 86
+      line: 57
       message: "1 type violation: expected string, got integer 42"
       phase: type
       reference:
@@ -2073,8 +2073,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 298
-          line: 382
+          function_line: 221
+          line: 283
           reference:
             - valid_steps
             - "!call"
@@ -2085,8 +2085,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 363
-          line: 289
+          function_line: 270
+          line: 217
           reference:
             - planned
             - "!call"
@@ -2097,8 +2097,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 280
-          line: 273
+          function_line: 210
+          line: 204
           reference:
             - plan_checked
             - "!call"
@@ -2109,8 +2109,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 267
-          line: 256
+          function_line: 200
+          line: 191
           reference:
             - plan
             - "!call"
@@ -2119,10 +2119,10 @@ root:
             - 1
             - "!call"
             - 1
-      column: 15
+      column: 16
       file: "std:provider"
       kind: provider_removal_denied
-      line: 304
+      line: 225
       message: Removal requires explicit caller consent in addition to managed ownership
       phase: type
       reference:
@@ -2143,8 +2143,8 @@ root:
           file: "std:provider"
           function_column: 3
           function_file: "std:provider"
-          function_line: 21
-          line: 10
+          function_line: 17
+          line: 8
           reference:
             - apply
             - "!call"
@@ -2154,7 +2154,7 @@ root:
       column: 15
       file: "std:provider"
       kind: provider_stale_plan
-      line: 42
+      line: 29
       message: The reviewed plan does not match fresh provider state and caller inputs
       reference:
         - apply_checked

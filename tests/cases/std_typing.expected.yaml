@@ -3897,24 +3897,24 @@ root:
     - 3.0
   bad_abs:
     calls:
-      - column: 11
+      - column: 12
         function_column: 3
         function_file: "std:math"
         function_line: 4
-        line: 11
+        line: 9
         reference:
           - bad_abs
           - "!call"
           - 1
-    column: 19
+    column: 13
     data:
       violations:
         - actual: x
           actual_present: true
           argument: "n"
           argument_location:
-            column: 19
-            line: 11
+            column: 13
+            line: 9
             reference:
               path:
                 - bad_abs
@@ -3928,7 +3928,7 @@ root:
           message: "expected integer | float, got string \"x\""
           rule: type
     kind: type
-    line: 11
+    line: 9
     message: "1 type violation in the arguments of `std:math:4:3`: expected integer | float, got string \"x\""
     reference:
       - bad_abs
@@ -3942,8 +3942,8 @@ root:
         actual_present: true
         argument: a
         argument_location:
-          column: 19
-          line: 18
+          column: 13
+          line: 14
           reference:
             path:
               - bad_min
@@ -3960,8 +3960,8 @@ root:
         actual_present: true
         argument: b
         argument_location:
-          column: 22
-          line: 18
+          column: 16
+          line: 14
           reference:
             path:
               - bad_min
@@ -3980,8 +3980,8 @@ root:
         actual_present: true
         argument: xs
         argument_location:
-          column: 23
-          line: 25
+          column: 17
+          line: 19
           reference:
             path:
               - bad_product
@@ -4000,8 +4000,8 @@ root:
         actual_present: true
         argument: "n"
         argument_location:
-          column: 21
-          line: 32
+          column: 15
+          line: 24
           reference:
             path:
               - bad_range
@@ -4020,8 +4020,8 @@ root:
         actual_present: true
         argument: xs
         argument_location:
-          column: 23
-          line: 39
+          column: 17
+          line: 29
           reference:
             path:
               - bad_reverse
@@ -4040,8 +4040,8 @@ root:
         actual_present: true
         argument: before
         argument_location:
-          column: 27
-          line: 46
+          column: 21
+          line: 34
           reference:
             path:
               - bad_sort
@@ -4060,8 +4060,8 @@ root:
         actual_present: true
         argument: xs
         argument_location:
-          column: 19
-          line: 53
+          column: 13
+          line: 39
           reference:
             path:
               - bad_sum
@@ -4078,8 +4078,8 @@ root:
         actual_present: true
         argument: xs
         argument_location:
-          column: 19
-          line: 53
+          column: 13
+          line: 39
           reference:
             path:
               - bad_sum
@@ -4098,8 +4098,8 @@ root:
         actual_present: true
         argument: xs
         argument_location:
-          column: 22
-          line: 60
+          column: 16
+          line: 44
           reference:
             path:
               - bad_unique

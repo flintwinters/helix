@@ -247,8 +247,8 @@ root:
           expected: refined string
           message: failed its refinement check
           predicate:
-            column: 47
-            line: 29
+            column: 39
+            line: 22
             path:
               - narrowed_inherited
               - "!call"
@@ -273,7 +273,7 @@ root:
           rule: refinement
           supplied_by: fixed_host
     kind: type
-    line: 27
+    line: 21
     message: "1 misfit in the values of `strict`: /hostname: failed its refinement check (value from `fixed_host`)"
     reference:
       - narrowed_inherited
@@ -282,13 +282,13 @@ root:
       - "!call"
       - 3
   not_yet:
-    column: 11
+    column: 19
     data:
       missing:
         - field: packages
           required_by: server
     kind: unfilled
-    line: 11
+    line: 9
     message: "shape `bare` is unfilled: missing `packages` (required by server)"
     reference:
       - not_yet
@@ -402,7 +402,7 @@ root:
       packages: []
       ssh_port: 2222
   wrong_value:
-    column: 59
+    column: 47
     data:
       violations:
         - actual: 5
@@ -414,7 +414,7 @@ root:
           rule: type
           supplied_by: bad
     kind: type
-    line: 64
+    line: 50
     message: "1 misfit in the values of `bad`: /hostname: expected string, got integer 5 (declared by `machine`)"
     reference:
       - wrong_value

@@ -1094,15 +1094,14 @@ def verify_format(ctx):
     compact = ctx.helix('fmt', '-', stdin='sum: {"!call": [fold, {"!ref": combine}, 0, {"!ref": xs}]}')
     assert compact.returncode == 0 and compact.stdout == 'sum: !fold [!ref combine, 0, !ref xs]\n', compact
     structured = 'double: !fn [[x], !mul [!ref x, 2]]'
-    expected = ('double: !call\n  - fn\n  - [x]\n'
-                '  - !mul [!ref x, 2]\n')
+    expected = 'double: !fn\n  - [x]\n  - !mul [!ref x, 2]\n'
     result = ctx.helix('fmt', '-', stdin=structured)
     assert (result.returncode, result.stdout) == (0, expected), result
     # Structural forms must remain visible through enclosing calls and data.
     for actor in ('fn', 'let', 'if', 'try', 'until'):
         source = json.dumps({'outer': {'!call': ['wrap', {'!call': [actor, [], 1, 2]}]}})
         result = ctx.helix('fmt', '-', stdin=source)
-        assert result.returncode == 0 and f'- {actor}\n' in result.stdout, result
+        assert result.returncode == 0 and f'!{actor}\n' in result.stdout, result
         # The runtime formatter checks complete normalized graph equality.
         again = ctx.helix('fmt', '-', stdin=result.stdout)
         assert (again.returncode, again.stdout) == (0, result.stdout), again
@@ -1258,7 +1257,7 @@ def verify_lsp(ctx):
     diagnostic = replies[1]['params']['diagnostics'][0]
     # LSP has no hint field, so the correction follows the message.
     assert diagnostic['code'] == 'unbound' and diagnostic['message'] == 'unbound symbol `countr`\nhint: did you mean `counter`?', diagnostic
-    assert diagnostic['range']['start'] == {'line': 1, 'character': 20}, diagnostic
+    assert diagnostic['range']['start'] == {'line': 1, 'character': 14}, diagnostic
     for bad in (b'Content-Length: 99999999\r\n\r\n', b'Content-Length: 3\r\n\r\nxx', b'Content-Length: 1\r\n\r\nx'):
         result = subprocess.run([str(ctx.binary), 'lsp'], input=bad, capture_output=True, cwd=ctx.root, timeout=ctx.timeout)
         assert result.returncode != 0 and not result.stdout, result

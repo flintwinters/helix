@@ -2,7 +2,7 @@ root:
   bad_callback:
     column: 11
     kind: type
-    line: 8
+    line: 6
     message: "expected a function (`!fn [[params], body]` or its name)"
     reference:
       - bad_callback
@@ -13,7 +13,7 @@ root:
   bad_constructor:
     column: 11
     kind: type
-    line: 25
+    line: 18
     message: "`list_of` argument 1: expected a type, got integer 42"
     reference:
       - bad_constructor
@@ -24,7 +24,7 @@ root:
   bad_let:
     column: 9
     kind: type
-    line: 38
+    line: 27
     message: "`let` bindings must be a map"
     reference:
       - bad_let
@@ -35,7 +35,7 @@ root:
   not_callable:
     column: 18
     kind: type
-    line: 49
+    line: 35
     message: "expected a function (`!fn [[params], body]` or its name)"
     reference:
       - not_callable
@@ -47,8 +47,8 @@ root:
     calls:
       - column: 11
         function_column: 11
-        function_line: 59
-        line: 59
+        function_line: 43
+        line: 43
         reference:
           - wrong_type
           - "!call"
@@ -63,7 +63,7 @@ root:
           argument: t
           argument_location:
             column: 14
-            line: 62
+            line: 45
             reference:
               path:
                 - wrong_type
@@ -77,8 +77,8 @@ root:
           message: "expected function, got string \"integer\""
           rule: type
     kind: type
-    line: 62
-    message: "1 type violation in the arguments of `59:11`: expected function, got string \"integer\""
+    line: 45
+    message: "1 type violation in the arguments of `43:11`: expected function, got string \"integer\""
     reference:
       - wrong_type
       - "!call"

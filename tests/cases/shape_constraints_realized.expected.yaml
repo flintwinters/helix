@@ -155,9 +155,9 @@ annotations:
 root:
   accepted_concrete: false
   accepted_pending_converge:
-    column: 31
+    column: 25
     kind: unfilled
-    line: 32
+    line: 23
     message: "shape `service` is unfilled; realize it first"
     reference:
       - "!call"
@@ -171,9 +171,9 @@ root:
   original_concrete: true
   original_plan: []
   pending_converge:
-    column: 31
+    column: 25
     kind: unfilled
-    line: 39
+    line: 29
     message: "shape `service` is unfilled; realize it first"
     reference:
       - "!call"
@@ -184,9 +184,9 @@ root:
       - "!call"
       - 1
   pending_drift:
-    column: 28
+    column: 22
     kind: unfilled
-    line: 43
+    line: 32
     message: "shape `service` is unfilled; realize it first"
     reference:
       - "!call"
@@ -200,7 +200,7 @@ root:
   rejected_concrete: false
   rejected_membership: false
   rejected_realization:
-    column: 15
+    column: 18
     data:
       violations:
         - actual:
@@ -213,7 +213,7 @@ root:
           message: "constraint 0 of `service` does not hold"
           predicate:
             column: 11
-            line: 26
+            line: 19
             path:
               - "!call"
               - 1
@@ -229,7 +229,7 @@ root:
             source: "<root>"
           rule: constraint
     kind: type
-    line: 50
+    line: 38
     message: "constraint 0 of `service` does not hold"
     reference:
       - "!call"

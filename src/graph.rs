@@ -540,10 +540,10 @@ impl MarkedEventReceiver for Builder<'_> {
                 let plain = style == TScalarStyle::Plain;
                 let value = match tag.as_ref().map(|tag| tag.suffix.as_str()) {
                     Some("str" | "ref") => Yaml::String(text.clone()),
-                    Some("literal") if plain => infer(&text),
+                    Some("literal") if plain => syntax::infer(&text),
                     Some("literal") => Yaml::String(text.clone()),
                     Some(kind) => {
-                        let value = infer(&text);
+                        let value = syntax::infer(&text);
                         match (kind, value) {
                             ("int", value @ Yaml::Integer(_))
                             | ("bool", value @ Yaml::Boolean(_))
@@ -559,7 +559,7 @@ impl MarkedEventReceiver for Builder<'_> {
                             }
                         }
                     }
-                    None if plain => infer(&text),
+                    None if plain => syntax::infer(&text),
                     None => Yaml::String(text.clone()),
                 };
                 if matches!(value, Yaml::BadValue) {
@@ -644,46 +644,6 @@ impl MarkedEventReceiver for Builder<'_> {
     }
 }
 
-/// YAML 1.2 core-schema inference for plain scalars (floats are kept verbatim as `Real`).
-fn infer(text: &str) -> Yaml {
-    match text {
-        "" | "~" | "null" | "Null" | "NULL" => Yaml::Null,
-        "true" | "True" | "TRUE" => Yaml::Boolean(true),
-        "false" | "False" | "FALSE" => Yaml::Boolean(false),
-        ".inf" | ".Inf" | ".INF" | "+.inf" | "+.Inf" | "+.INF" | "-.inf" | "-.Inf" | "-.INF"
-        | ".nan" | ".NaN" | ".NAN" => Yaml::BadValue,
-        _ => {
-            if let Some(digits) = text.strip_prefix("0x")
-                && !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_hexdigit()) {
-                    return i64::from_str_radix(digits, 16)
-                        .map(Yaml::Integer)
-                        .unwrap_or(Yaml::BadValue);
-                }
-            if let Some(digits) = text.strip_prefix("0o")
-                && !digits.is_empty() && digits.bytes().all(|c| (b'0'..=b'7').contains(&c)) {
-                    return i64::from_str_radix(digits, 8)
-                        .map(Yaml::Integer)
-                        .unwrap_or(Yaml::BadValue);
-                }
-            let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
-            if !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit()) {
-                return text
-                    .parse::<i64>()
-                    .map(Yaml::Integer)
-                    .unwrap_or(Yaml::BadValue);
-            }
-            if let Ok(value) = text.parse::<f64>()
-                && text.bytes().any(|b| b.is_ascii_digit()) {
-                    return if value.is_finite() {
-                        Yaml::Real(text.to_string())
-                    } else {
-                        Yaml::BadValue
-                    };
-                }
-            Yaml::String(text.to_string())
-        }
-    }
-}
 
 /// Find the block header after its key/sequence prefix, including quoted keys and properties.
 fn block_keep(header: &str, indicator: char) -> bool {

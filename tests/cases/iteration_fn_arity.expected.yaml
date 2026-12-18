@@ -2,16 +2,16 @@ error:
   calls:
     - column: 7
       function_column: 7
-      function_line: 5
-      line: 5
+      function_line: 4
+      line: 4
       reference:
         - r
         - "!call"
         - 1
   column: 7
   kind: arity
-  line: 5
-  message: "the function defined at 5:7 takes 2 arguments (a, b), got 1"
+  line: 4
+  message: "the function defined at 4:7 takes 2 arguments (a, b), got 1"
   reference:
     - r
     - "!call"

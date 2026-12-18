@@ -2,7 +2,7 @@ error:
   column: 6
   hint: "write `x` or `[x, integer]`; a default or extra entry belongs in the body"
   kind: type
-  line: 4
+  line: 3
   message: "`fn` parameter 1 must be a name or a `[name, type]` pair"
   reference:
     - broken

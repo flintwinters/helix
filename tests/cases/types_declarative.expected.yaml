@@ -229,7 +229,7 @@ root:
       message: failed its refinement check
       predicate:
         column: 3
-        line: 33
+        line: 32
         path:
           - in_port
         reference:

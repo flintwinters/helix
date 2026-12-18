@@ -3,8 +3,7 @@
   - apply: !fn
       - [contract, before, args, reviewed]
       - !try
-          - !type_time
-              - !apply_checked [!ref contract, !ref before, !ref args, !ref reviewed]
+          - !type_time [!apply_checked [!ref contract, !ref before, !ref args, !ref reviewed]]
           - !fn
               - [error]
               - !report [!list [!unknown [application, !ref error]]]
@@ -18,23 +17,15 @@
                   - !and
                       - !yaml.same [!ref args, !get [!ref binding, args]]
                       - !and
-                          - !yaml.same
-                              - !get [!ref contract, id]
-                              - !get [!ref binding, id]
+                          - !yaml.same [!get [!ref contract, id], !get [!ref binding, id]]
                           - !and
                               - !yaml.same
                                   - !get [!ref contract, revision]
                                   - !get [!ref binding, revision]
-                              - !eq
-                                  - !get [!ref reviewed, encoding]
-                                  - !yaml_dump [!ref binding]
+                              - !eq [!get [!ref reviewed, encoding], !yaml_dump [!ref binding]]
               - !apply_review
                   - !ref reviewed
-                  - !review
-                      - !ref contract
-                      - !ref before
-                      - !ref args
-                      - !get [!ref binding, after]
+                  - !review [!ref contract, !ref before, !ref args, !get [!ref binding, after]]
               - !stale []
     apply_checked: !fn
       - [contract, before, args, reviewed]
@@ -189,12 +180,7 @@
                           - !predicate3 [!ref spec, !ref before, !ref args, !ref after]
                       - !concat
                           - !get [!ref contract, postconditions]
-                          - !list
-                              - !dict
-                                  - name
-                                  - frame
-                                  - predicate
-                                  - !get [!ref contract, frame]
+                          - !list [!dict [name, frame, predicate, !get [!ref contract, frame]]]
           - !report [!ref checks]
     predicate2: !fn
       - [spec, before, args]
@@ -213,12 +199,7 @@
           - !predicate_result
               - !get [!ref spec, name]
               - !expect
-                  - !call
-                      - call
-                      - !get [!ref spec, predicate]
-                      - !ref before
-                      - !ref args
-                      - !ref after
+                  - !call [call, !get [!ref spec, predicate], !ref before, !ref args, !ref after]
                   - !ref boolean
           - !fn
               - [error]
@@ -257,8 +238,7 @@
           - !report [!list [!ref descriptor_check]]
     prepare_preconditions: !fn
       - [contract, before, args, checks]
-      - !report
-          - !with_preconditions [!ref contract, !ref before, !ref args, !ref checks]
+      - !report [!with_preconditions [!ref contract, !ref before, !ref args, !ref checks]]
     prepare_valid: !fn
       - [contract, before, args]
       - !prepare_checked
@@ -370,9 +350,7 @@
     strengthen: !fn
       - [machine, obligation]
       - !try
-          - !strengthen_checked
-              - !ref machine
-              - !type_time [!data [!ref obligation]]
+          - !strengthen_checked [!ref machine, !type_time [!data [!ref obligation]]]
           - !fn
               - [error]
               - !dict
@@ -431,12 +409,4 @@
                   - !get [!ref contract, preconditions]
           - !ref checks
     yaml: !import ["std:yaml"]
-  - !dict
-      - check
-      - !ref check
-      - propose
-      - !ref propose
-      - apply
-      - !ref apply
-      - strengthen
-      - !ref strengthen
+  - !dict [check, !ref check, propose, !ref propose, apply, !ref apply, strengthen, !ref strengthen]

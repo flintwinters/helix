@@ -116,23 +116,23 @@ root:
     calls:
       - column: 11
         function_column: 3
-        function_line: 10
-        line: 16
+        function_line: 8
+        line: 12
         reference:
           - middle
           - "!call"
           - 2
-      - column: 11
+      - column: 13
         function_column: 3
-        function_line: 14
-        line: 4
+        function_line: 11
+        line: 3
         reference:
           - caught
           - "!call"
           - 1
-    column: 11
+    column: 10
     kind: divide_by_zero
-    line: 12
+    line: 9
     message: "`div` by zero"
     reference:
       - leaf
@@ -146,8 +146,8 @@ root:
     calls:
       - column: 11
         function_column: 11
-        function_line: 29
-        line: 29
+        function_line: 21
+        line: 21
         reference:
           - nested
           - "!call"
@@ -158,8 +158,8 @@ root:
       calls:
         - column: 15
           function_column: 15
-          function_line: 25
-          line: 25
+          function_line: 18
+          line: 18
           reference:
             - nested
             - "!call"
@@ -169,11 +169,11 @@ root:
             - "!call"
             - 2
       cause:
-        column: 19
+        column: 20
         data:
           step: 3
         kind: original
-        line: 23
+        line: 16
         message: failure
         reference:
           - nested
@@ -183,11 +183,11 @@ root:
           - 1
           - "!call"
           - 1
-      column: 23
+      column: 24
       data:
         step: 3
       kind: original
-      line: 27
+      line: 19
       message: failure
       reference:
         - nested
@@ -199,11 +199,11 @@ root:
         - 2
         - "!call"
         - 2
-    column: 19
+    column: 20
     data:
       step: 3
     kind: original
-    line: 31
+    line: 22
     message: failure
     reference:
       - nested
@@ -217,8 +217,8 @@ root:
     calls:
       - column: 11
         function_column: 11
-        function_line: 42
-        line: 42
+        function_line: 30
+        line: 30
         reference:
           - reraised
           - "!call"
@@ -229,33 +229,33 @@ root:
       calls:
         - column: 11
           function_column: 3
-          function_line: 10
-          line: 16
+          function_line: 8
+          line: 12
           reference:
             - middle
             - "!call"
             - 2
-        - column: 15
+        - column: 17
           function_column: 3
-          function_line: 14
-          line: 40
+          function_line: 11
+          line: 28
           reference:
             - reraised
             - "!call"
             - 1
             - "!call"
             - 1
-      column: 11
+      column: 10
       kind: divide_by_zero
-      line: 12
+      line: 9
       message: "`div` by zero"
       reference:
         - leaf
         - "!call"
         - 2
-    column: 19
+    column: 20
     kind: divide_by_zero
-    line: 44
+    line: 31
     message: "`div` by zero"
     reference:
       - reraised

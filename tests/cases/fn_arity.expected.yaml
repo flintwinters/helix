@@ -1,12 +1,12 @@
 error:
   calls:
-    - column: 12
+    - column: 14
       function_column: 3
       function_line: 4
       line: 2
       reference:
         - bad
-  column: 12
+  column: 14
   kind: arity
   line: 2
   message: "the function defined at 4:3 takes 1 argument (n), got 2"

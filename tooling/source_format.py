@@ -1,5 +1,6 @@
 """Source YAML reading and batch formatting through the authoritative runtime formatter."""
 import copy
+import re
 from pathlib import Path
 
 import yaml
@@ -23,6 +24,19 @@ def _literal(loader, node):
 
 
 SourceLoader.add_constructor("!literal", _literal)
+
+ACTOR = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]*(?<!\.)')
+
+
+def _actor(loader, suffix, node):
+    """Construct `!name [args]` as the call `{!call: [name, args...]}`, as the runtime parser does."""
+    plain = loader.resolve(yaml.ScalarNode, suffix, (True, False)) == 'tag:yaml.org,2002:str'
+    if not (ACTOR.fullmatch(suffix) and plain and isinstance(node, yaml.SequenceNode)):
+        raise yaml.constructor.ConstructorError(None, None, f'`!{suffix}` is not an actor call', node.start_mark)
+    return {"!call": [suffix, *loader.construct_sequence(node, deep=True)]}
+
+
+SourceLoader.add_multi_constructor("!", _actor)
 
 
 def format_files(ctx, paths, *, write=False, output_format='text'):

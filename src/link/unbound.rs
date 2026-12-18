@@ -5,6 +5,7 @@
 
 use super::library;
 use crate::builtins;
+use crate::graph::syntax;
 use crate::model::{Graph, HelixError, NodeId};
 use crate::value::nearest;
 
@@ -36,10 +37,10 @@ impl Graph {
         if let (false, None, Some(found)) = (actor, member, builtins::descriptor(name)) {
             let params = parameters(found);
             hints.push(format!(
-                "`{name}` is a builtin actor, not a value: call it as `!call [{name}, {signature}]`, or wrap it to pass it as a function: `!fn [[{list}], !call [{name}, {args}]]`",
-                signature = found.signature,
+                "`{name}` is a builtin actor, not a value: call it as `{call}`, or wrap it to pass it as a function: `!fn [[{list}], {body}]`",
+                call = syntax::spell_call(name, found.signature),
                 list = params.join(", "),
-                args = params.iter().map(|p| format!("!ref {p}")).collect::<Vec<_>>().join(", "),
+                body = syntax::spell_call(name, &params.iter().map(|p| format!("!ref {p}")).collect::<Vec<_>>().join(", ")),
             ));
         }
         if member.is_some() && library::source(head).is_some() && self.lexical_site(id, head).is_none() {
@@ -51,7 +52,7 @@ impl Graph {
                 .map(|(module, _)| *module)
                 .collect();
             if let Some(&module) = modules.first() {
-                let usage = if actor { format!("!call [{module}.{name}, ...]") } else { format!("!ref {module}.{name}") };
+                let usage = if actor { syntax::spell_call(&format!("{module}.{name}"), "...") } else { format!("!ref {module}.{name}") };
                 let also = match &modules[1..] {
                     [] => String::new(),
                     more => format!(" (also exported by {})", more.iter().map(|m| format!("std:{m}")).collect::<Vec<_>>().join(", ")),

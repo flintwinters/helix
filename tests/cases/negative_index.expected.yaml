@@ -1,5 +1,5 @@
 error:
-  column: 24
+  column: 18
   kind: range
   line: 2
   message: index -1 is negative

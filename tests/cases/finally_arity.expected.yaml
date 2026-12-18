@@ -1,5 +1,5 @@
 error:
-  column: 7
+  column: 10
   hint: "write `!finally [expr, cleanup]`: expr, then cleanup whether or not expr failed"
   kind: arity
   line: 2

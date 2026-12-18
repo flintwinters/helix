@@ -7,9 +7,7 @@
 !let
   - absent_entry: !fn
       - [entries, id]
-      - !eq
-          - !get [!get [!get [!ref entries, !ref id], spec], state]
-          - absent
+      - !eq [!get [!get [!get [!ref entries, !ref id], spec], state], absent]
     account_name: !refine
       - !charset [abcdefghijklmnopqrstuvwxyz0123456789_-, 32]
       - !fn
@@ -39,9 +37,7 @@
                   - !provider_review [!ref config, !ref review]
           - !fn
               - [error]
-              - !with_dependencies
-                  - !ref config
-                  - !provider.failure_report [preflight, !ref error]
+              - !with_dependencies [!ref config, !provider.failure_report [preflight, !ref error]]
     # A resource needs a step when its observation differs from its desired value or an identity it references changed.
     changed: !fn
       - [declared, before, id]
@@ -76,18 +72,12 @@
       - [config]
       - !with_dependencies
           - !ref config
-          - !provider.check
-              - !descriptor_for [!ref config]
-              - !ref config
-              - !context [!ref config]
+          - !provider.check [!descriptor_for [!ref config], !ref config, !context [!ref config]]
     # Types validate keys at resolution; then check paths and prerequisites, rejecting cycles before any effect.
     checked: !fn
       - [values]
       - !get
-          - !list
-              - !validated_paths [!ref values]
-              - !validated_graph [!ref values]
-              - !ref values
+          - !list [!validated_paths [!ref values], !validated_graph [!ref values], !ref values]
           - 2
     common_defaults: {after: [], state: present}
     # Each section defaults to empty, so a configuration declares only the kinds it manages.
@@ -141,18 +131,13 @@
       - !if
           - !eq [!get [!ref config, ssh_target, ~], ~]
           - !ref descriptor
-          - !set
-              - !set [!ref descriptor, id, ssh.debian.linux]
-              - capabilities
-              - [ssh_command]
+          - !set [!set [!ref descriptor, id, ssh.debian.linux], capabilities, [ssh_command]]
     desired_value: !fn
       - [entry]
       - !if
           - !eq [!ref entry.spec.state, absent]
           - ~
-          - !maps.select
-              - !ref entry.spec
-              - !keys [!get [!ref field_types, !ref entry.kind]]
+          - !maps.select [!ref entry.spec, !keys [!get [!ref field_types, !ref entry.kind]]]
     entries: !fn
       - [config]
       - !fold
@@ -166,10 +151,7 @@
                           - !set
                               - !ref acc
                               - !concat [!ref kind, ":", !ref key]
-                              - !entry
-                                  - !ref kind
-                                  - !ref key
-                                  - !get [!ref declared, !ref key]
+                              - !entry [!ref kind, !ref key, !get [!ref declared, !ref key]]
                       - !ref all
                       - !keys [!ref declared]
           - {}
@@ -185,19 +167,14 @@
                   - !not [!has [!ref normalized, !ref field]]
               - !get [!ref required_fields, !ref family]
             normalized: !maps.merge
-              - !maps.merge
-                  - !ref common_defaults
-                  - !get [!ref kind_defaults, !ref family]
+              - !maps.merge [!ref common_defaults, !get [!ref kind_defaults, !ref family]]
               - !ref spec
           - !cond
-              - !and
-                  - !eq [!ref normalized.state, present]
-                  - !ne [!ref lacking, []]
+              - !and [!eq [!ref normalized.state, present], !ne [!ref lacking, []]]
               - !raise
                   - linux_invalid_spec
                   - A present resource omits required fields
-                  - missing: !ref lacking
-                    resource: !concat [!ref family, ":", !ref identity]
+                  - {missing: !ref lacking, resource: !concat [!ref family, ":", !ref identity]}
               # A validator that never sees the candidate would vouch for nothing.
               - !and
                   - !ne [!get [!ref normalized, validate, []], []]
@@ -260,8 +237,7 @@
                   - !set
                       - !ref acc
                       - !ref id
-                      - notify: []
-                        requires: !node_requires [!ref config, !ref declared, !ref id]
+                      - {notify: [], requires: !node_requires [!ref config, !ref declared, !ref id]}
               - {}
               - !keys [!ref declared]
             version: 1
@@ -319,10 +295,7 @@
       - !fold
           - !fn
               - [type, kind]
-              - !with_field
-                  - !ref type
-                  - !get [!ref sections, !ref kind]
-                  - !section_type [!ref kind]
+              - !with_field [!ref type, !get [!ref sections, !ref kind], !section_type [!ref kind]]
           - !record []
           - !ref kinds
       - ssh_target
@@ -331,9 +304,7 @@
       - [parent, child]
       - !and
           - !lt [!len [!ref parent], !len [!ref child]]
-          - !eq
-              - !slice [!ref child, 0, !add [!len [!ref parent], 1]]
-              - !concat [!ref parent, /]
+          - !eq [!slice [!ref child, 0, !add [!len [!ref parent], 1]], !concat [!ref parent, /]]
     key_types:
       directory: !ref path
       file: !ref path
@@ -399,9 +370,7 @@
                   - [other]
                   - !and
                       - !absent_entry [!ref entries, !ref other]
-                      - !has
-                          - !requirements [!ref config, !ref entries, !ref other]
-                          - !ref id
+                      - !has [!requirements [!ref config, !ref entries, !ref other], !ref id]
               - !keys [!ref entries]
           - !let
               - needed: !requirements [!ref config, !ref entries, !ref id]
@@ -433,10 +402,7 @@
       - !observed
           - !ref declared
           - !expect
-              - !helper_call
-                  - !ref config
-                  - observe
-                  - {subjects: !subject_list [!ref config]}
+              - !helper_call [!ref config, observe, {subjects: !subject_list [!ref config]}]
               - !ref observation_type
     observe_state: !fn
       - [config]
@@ -450,8 +416,7 @@
           - !raise
               - linux_observation
               - The host did not observe exactly the declared resources
-              - expected: !keys [!ref declared]
-                observed: !keys [!ref observation.resources]
+              - {expected: !keys [!ref declared], observed: !keys [!ref observation.resources]}
     orchestration: !import ["std:orchestration"]
     # The package installer layer: a package is an exact version of a name within one
     # manager, declared `packages: {MANAGER: {NAME: spec}}` and identified
@@ -477,9 +442,7 @@
                   - !ref type
                   - !ref manager
                   - !optional
-                      - !map_of
-                          - !spec_of [{version: !ref declared.version}]
-                          - !ref declared.name
+                      - !map_of [!spec_of [{version: !ref declared.version}], !ref declared.name]
       - !record []
       - !keys [!ref package_managers]
     # Absolute, normalized and never the root: no empty, `.` or `..` segments.
@@ -548,9 +511,7 @@
                       - !fn
                           - [other]
                           - !has [!ref entries, !ref other]
-                      - !concat
-                          - !ref entry.spec.after
-                          - !implied [!ref config, !ref entry]
+                      - !concat [!ref entry.spec.after, !implied [!ref config, !ref entry]]
               - !raise
                   - linux_dependency
                   - A resource requires an undeclared resource
@@ -569,23 +530,17 @@
           - !if
               - !eq [!ref selected, []]
               - {status: unchanged}
-              - !resource_selected
-                  - !ref config
-                  - !ref declared
-                  - !ref id
-                  - !get [!ref selected, 0]
+              - !resource_selected [!ref config, !ref declared, !ref id, !get [!ref selected, 0]]
     resource_selected: !fn
       - [config, declared, id, step]
+      # Equal projections represent a reviewed numeric-identity rebinding. A
+      # prerequisite's OS tool may already have rebound this resource; skip it
+      # only after fresh observation, rather than blindly rewriting its inode.
       - !if
-          # Equal projections represent a reviewed numeric-identity rebinding. A
-          # prerequisite's OS tool may already have rebound this resource; skip it
-          # only after fresh observation, rather than blindly rewriting its inode.
           - !and
               - !eq [!ref step.from, !ref step.to]
               - !eq
-                  - !get
-                      - !get [!observe_declared [!ref config, !ref declared], resources]
-                      - !ref id
+                  - !get [!get [!observe_declared [!ref config, !ref declared], resources], !ref id]
                   - !ref step.to
           - {status: unchanged}
           - !resource_verified
@@ -694,10 +649,7 @@
       - !fold
           - !fn
               - [acc, kind]
-              - !set
-                  - !ref acc
-                  - !ref kind
-                  - !keys [!section [!ref config, !ref kind]]
+              - !set [!ref acc, !ref kind, !keys [!section [!ref config, !ref kind]]]
           - {}
           - !ref kinds
     text: !import ["std:text"]
@@ -707,8 +659,7 @@
     validated_graph: !fn
       - [config]
       - !let
-          - declared: !graph [!ref config]
-            scheduled: !orchestration.plan [!ref declared]
+          - {declared: !graph [!ref config], scheduled: !orchestration.plan [!ref declared]}
           - !if
               - !eq [!ref scheduled.status, ready]
               - !ref declared
@@ -720,18 +671,14 @@
     validated_paths: !fn
       - [config]
       - !let
-          - leaves: !concat
-              - !keys [!ref config.files]
-              - !keys [!ref config.symlinks]
+          - leaves: !concat [!keys [!ref config.files], !keys [!ref config.symlinks]]
             paths: !concat
               - !keys [!ref config.directories]
               - !keys [!ref config.files]
               - !keys [!ref config.symlinks]
           - !if
               - !and
-                  - !eq
-                      - !len [!ref paths]
-                      - !len [!lists.unique [!ref paths]]
+                  - !eq [!len [!ref paths], !len [!lists.unique [!ref paths]]]
                   - !lists.all
                       - !ref leaves
                       - !fn

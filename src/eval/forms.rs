@@ -1,6 +1,7 @@
 //! Special forms choose argument order and schedule work on the shared request engine.
 use crate::builtins::{self, Descriptor, Evaluation, Form};
 use crate::model::{Evaluator, Region, Function, HelixError, Iteration, Kind, NodeId, Request, Value, Vm};
+use crate::graph::syntax;
 use std::sync::Arc;
 
 impl Evaluator {
@@ -14,7 +15,7 @@ impl Evaluator {
         builtins::list(value.clone(), 0).map_err(|f| {
             let swapped = matches!(value, Value::Function(_)).then(|| {
                 let operands = if name == "fold" { "f, init, list" } else { "f, list" };
-                format!("iteration takes the function first: `!call [{name}, {operands}]`")
+                format!("iteration takes the function first: `{}`", syntax::spell_call(name, operands))
             });
             self.operand(blame, &format!("`{name}` list"), f).with_hint(swapped)
         })

@@ -12,10 +12,7 @@ capture: !fn
 case: !fn
   - [[spec, !ref map]]
   - !set
-      - !set
-          - !capture [!get [!ref spec, run]]
-          - name
-          - !get [!ref spec, name]
+      - !set [!capture [!get [!ref spec, run]], name, !get [!ref spec, name]]
       - input
       - !get [!ref spec, input, ~]
   - !ref map
@@ -46,19 +43,14 @@ compare: !fn
           - !ref samples
       - !fn
           - [sample]
-          - !equal
-              - !call [call, !ref left, !ref sample]
-              - !call [call, !ref right, !ref sample]
+          - !equal [!call [call, !ref left, !ref sample], !call [call, !ref right, !ref sample]]
   - !ref map
 equal: !fn
   - [actual, expected]
   - !if
       - !eq [!ref actual, !ref expected]
       - ~
-      - !raise
-          - assertion
-          - values differ
-          - !dict [expected, !ref expected, actual, !ref actual]
+      - !raise [assertion, values differ, !dict [expected, !ref expected, actual, !ref actual]]
 failures: !fn
   - [[report, !ref map]]
   - !filter [!ref is_failure, !get [!ref report, results]]
@@ -72,16 +64,11 @@ fields_equal: !fn
               - !and
                   - !ref ok
                   - !has [!ref actual, !ref key]
-                  - !eq
-                      - !get [!ref actual, !ref key]
-                      - !get [!ref expected, !ref key]
+                  - !eq [!get [!ref actual, !ref key], !get [!ref expected, !ref key]]
           - true
           - !keys [!ref expected]
       - ~
-      - !raise
-          - assertion
-          - map fields differ
-          - !dict [expected, !ref expected, actual, !ref actual]
+      - !raise [assertion, map fields differ, !dict [expected, !ref expected, actual, !ref actual]]
 # Enumerate only types whose every representation is explicit and finite.
 # Numeric enum members are excluded: language equality admits distinct number representations.
 finite_values: !fn
@@ -102,9 +89,7 @@ finite_values: !fn
                   - !fold
                       - !fn
                           - [valid, value]
-                          - !and
-                              - !ref valid
-                              - !has [[string, boolean, "null"], !type [!ref value]]
+                          - !and [!ref valid, !has [[string, boolean, "null"], !type [!ref value]]]
                       - true
                       - !get [!ref t, values]
                   - !get [!ref t, values]
@@ -192,8 +177,7 @@ sequences: !import ["std:list"]
 suite: !fn
   - [[cases, !ref list]]
   - !let
-      - failures: !filter [!ref is_failure, !ref results]
-        results: !map [!ref case, !ref cases]
+      - {failures: !filter [!ref is_failure, !ref results], results: !map [!ref case, !ref cases]}
       - !dict
           - total
           - !len [!ref results]

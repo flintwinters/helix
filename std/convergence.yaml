@@ -22,10 +22,7 @@ report: !fn
   - changed: !fold
       - !fn
           - [result, change]
-          - !set
-              - !ref result
-              - !ref change.key
-              - {have: !ref change.before, want: !ref change.after}
+          - !set [!ref result, !ref change.key, {have: !ref change.before, want: !ref change.after}]
       - {}
       - !ref difference.changed
     extra: !project [!ref observed, !ref difference.removed]

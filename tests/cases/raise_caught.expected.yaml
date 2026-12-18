@@ -1,11 +1,11 @@
 root:
   custom:
-    column: 11
+    column: 12
     data:
       item: widget
       wanted: 3
     kind: out_of_stock
-    line: 5
+    line: 4
     message: no widgets left
     reference:
       - custom

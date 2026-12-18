@@ -1122,31 +1122,31 @@ root:
       rule: closed_record
   invalid_type:
     calls:
-      - column: 15
+      - column: 32
         function_column: 3
         function_file: "std:types"
-        function_line: 27
-        line: 15
+        function_line: 19
+        line: 13
         reference:
           - audited_change
           - "!call"
           - 2
           - "!call"
           - 6
-      - column: 29
+      - column: 33
         function_column: 3
         function_line: 6
-        line: 27
+        line: 23
         reference:
           - invalid_type
           - "!call"
           - 1
           - "!call"
           - 1
-    column: 37
+    column: 31
     file: "std:types"
     kind: type
-    line: 31
+    line: 21
     message: "`fields` argument 1: expected a record or shape type, got string \"integer\""
     phase: type
     reference:

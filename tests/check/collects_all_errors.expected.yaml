@@ -78,7 +78,7 @@ annotations:
       host: a
       port: 22
 errors:
-  - column: 26
+  - column: 20
     data:
       violations:
         - actual: 0
@@ -88,7 +88,7 @@ errors:
           message: failed its refinement check
           predicate:
             column: 3
-            line: 11
+            line: 10
             path:
               - in_port
             reference:
@@ -102,14 +102,14 @@ errors:
       - bad_port
       - "!call"
       - 1
-  - column: 20
+  - column: 19
     kind: divide_by_zero
     line: 4
     message: "`div` by zero"
     reference:
       - fleet
       - one
-  - column: 55
+  - column: 43
     data:
       violations:
         - actual: 7
@@ -132,9 +132,9 @@ errors:
     message: values must be unique
     reference:
       - fleet_unique
-  - column: 34
+  - column: 28
     kind: unbound
-    line: 16
+    line: 14
     message: "unbound symbol `nothing_here`"
     reference:
       - unbound_use

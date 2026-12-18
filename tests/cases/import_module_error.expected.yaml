@@ -1,5 +1,5 @@
 error:
-  column: 13
+  column: 12
   file: tests/cases/modules/fails.yaml
   kind: divide_by_zero
   line: 2

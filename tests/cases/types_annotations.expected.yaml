@@ -520,23 +520,23 @@ objects:
 root:
   bad_args:
     calls:
-      - column: 11
+      - column: 10
         function_column: 3
-        function_line: 62
-        line: 4
+        function_line: 47
+        line: 3
         reference:
           - bad_args
           - "!call"
           - 1
-    column: 17
+    column: 11
     data:
       violations:
         - actual: 1
           actual_present: true
           argument: host
           argument_location:
-            column: 17
-            line: 4
+            column: 11
+            line: 3
             reference:
               path:
                 - bad_args
@@ -553,8 +553,8 @@ root:
           actual_present: true
           argument: p
           argument_location:
-            column: 20
-            line: 4
+            column: 14
+            line: 3
             reference:
               path:
                 - bad_args
@@ -568,7 +568,7 @@ root:
           message: failed its refinement check
           predicate:
             column: 3
-            line: 30
+            line: 24
             path:
               - in_port
             reference:
@@ -576,8 +576,8 @@ root:
             source: "<root>"
           rule: refinement
     kind: type
-    line: 4
-    message: "2 type violations in the arguments of `62:3`: expected string, got integer 1"
+    line: 3
+    message: "2 type violations in the arguments of `47:3`: expected string, got integer 1"
     reference:
       - bad_args
       - "!call"
@@ -590,8 +590,8 @@ root:
         actual_present: true
         argument: e
         argument_location:
-          column: 22
-          line: 11
+          column: 16
+          line: 8
           reference:
             path:
               - bad_record
@@ -608,8 +608,8 @@ root:
         actual_present: false
         argument: e
         argument_location:
-          column: 22
-          line: 11
+          column: 16
+          line: 8
           reference:
             path:
               - bad_record
@@ -651,7 +651,7 @@ root:
     - 1
     - 2
     - 3
-  typed_map_bad: "1 type violation in the arguments of `46:11`: failed its refinement check"
+  typed_map_bad: "1 type violation in the arguments of `35:11`: failed its refinement check"
   unchecked_value:
     violations:
       - actual: 0
@@ -661,7 +661,7 @@ root:
         message: failed its refinement check
         predicate:
           column: 3
-          line: 30
+          line: 24
           path:
             - in_port
           reference:

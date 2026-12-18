@@ -2,15 +2,15 @@ error:
   calls:
     - column: 7
       function_column: 7
-      function_line: 5
-      line: 5
+      function_line: 4
+      line: 4
       reference:
         - r
         - "!call"
         - 1
-  column: 15
+  column: 14
   kind: divide_by_zero
-  line: 7
+  line: 5
   message: "`div` by zero"
   reference:
     - r

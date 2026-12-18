@@ -1,5 +1,5 @@
 error:
-  column: 21
+  column: 15
   data:
     violations:
       - actual: http

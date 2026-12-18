@@ -45,9 +45,7 @@ repeat: !fn
   # Doubling keeps the work logarithmic in count.
   - !cond
       - !lt [!ref count, 0]
-      - !raise
-          - range
-          - !concat ["repeat count ", !str [!ref count], " is negative"]
+      - !raise [range, !concat ["repeat count ", !str [!ref count], " is negative"]]
       - !eq [!ref count, 0]
       - ""
       - !let

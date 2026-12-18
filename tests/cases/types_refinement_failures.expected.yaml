@@ -196,7 +196,7 @@ root:
         message: "refinement check failed to run: returned integer 1, expected boolean"
         predicate:
           column: 3
-          line: 53
+          line: 42
           path:
             - returns_integer
           reference:
@@ -212,7 +212,7 @@ root:
         message: failed its refinement check
         predicate:
           column: 3
-          line: 39
+          line: 31
           path:
             - positive
           reference:
@@ -229,7 +229,7 @@ root:
       message: failed its refinement check
       predicate:
         column: 3
-        line: 39
+        line: 31
         path:
           - positive
         reference:
@@ -249,7 +249,7 @@ root:
       message: failed its refinement check
       predicate:
         column: 3
-        line: 39
+        line: 31
         path:
           - positive
         reference:
@@ -264,7 +264,7 @@ root:
       message: failed its refinement check
       predicate:
         column: 3
-        line: 39
+        line: 31
         path:
           - positive
         reference:
@@ -287,7 +287,7 @@ root:
           message: "refinement check failed to run: returned integer 1, expected boolean"
           predicate:
             column: 3
-            line: 53
+            line: 42
             path:
               - returns_integer
             reference:
@@ -295,7 +295,7 @@ root:
             source: "<root>"
           rule: predicate_error
     kind: predicate
-    line: 53
+    line: 42
     message: "refinement check failed to run: returned integer 1, expected boolean"
     reference:
       - returns_integer
@@ -304,17 +304,17 @@ root:
   raised_error:
     cause:
       calls:
-        - column: 11
+        - column: 17
           function_column: 3
-          function_line: 22
-          line: 44
+          function_line: 18
+          line: 34
           reference:
             - raised_error
             - "!call"
             - 1
-      column: 11
+      column: 10
       kind: divide_by_zero
-      line: 24
+      line: 19
       message: "`div` by zero"
       reference:
         - divides_by_zero
@@ -330,7 +330,7 @@ root:
           message: "refinement check failed to run: divide_by_zero: `div` by zero"
           predicate:
             column: 3
-            line: 22
+            line: 18
             path:
               - divides_by_zero
             reference:
@@ -338,7 +338,7 @@ root:
             source: "<root>"
           rule: predicate_error
     kind: predicate
-    line: 22
+    line: 18
     message: "refinement check failed to run: divide_by_zero: `div` by zero"
     reference:
       - divides_by_zero
@@ -355,7 +355,7 @@ root:
       message: failed its refinement check
       predicate:
         column: 3
-        line: 39
+        line: 31
         path:
           - positive
         reference:

@@ -64,9 +64,7 @@ remove: !fn
   - !ref list
 symmetric_difference: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !concat
-      - !difference [!ref left, !ref right]
-      - !difference [!ref right, !ref left]
+  - !concat [!difference [!ref left, !ref right], !difference [!ref right, !ref left]]
   - !ref list
 union: !fn
   - [[left, !ref list], [right, !ref list]]

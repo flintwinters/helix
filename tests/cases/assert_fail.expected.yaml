@@ -1,5 +1,5 @@
 error:
-  column: 14
+  column: 16
   kind: assertion
   line: 2
   message: total must be 4

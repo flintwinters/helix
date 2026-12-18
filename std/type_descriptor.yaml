@@ -10,14 +10,10 @@ build: !fn
       - !eq [!ref actor, map_of]
       - !if
           - !gt [!len [!ref args], 1]
-          - !descriptor
-              - map
-              - {keys: !get [!ref args, 1], of: !get [!ref args, 0]}
+          - !descriptor [map, {keys: !get [!ref args, 1], of: !get [!ref args, 0]}]
           - !descriptor [map, {of: !get [!ref args, 0]}]
       - !eq [!ref actor, function_of]
-      - !descriptor
-          - function
-          - {params: !get [!ref args, 0], result: !get [!ref args, 1]}
+      - !descriptor [function, {params: !get [!ref args, 0], result: !get [!ref args, 1]}]
       - !eq [!ref actor, pure_function_of]
       - !descriptor
           - function
@@ -25,9 +21,7 @@ build: !fn
       - !eq [!ref actor, optional]
       - !descriptor [optional, {of: !get [!ref args, 0]}]
       - !eq [!ref actor, default]
-      - !descriptor
-          - default
-          - {default: !get [!ref args, 1], of: !get [!ref args, 0]}
+      - !descriptor [default, {default: !get [!ref args, 1], of: !get [!ref args, 0]}]
       - !eq [!ref actor, union]
       - !descriptor [union, {of: !ref args}]
       - !eq [!ref actor, intersection]

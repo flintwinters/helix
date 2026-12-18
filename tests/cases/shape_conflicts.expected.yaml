@@ -293,7 +293,7 @@ root:
     mode: fast
     port: 1
   type_clash:
-    column: 30
+    column: 24
     data:
       conflicts:
         - field: mode
@@ -307,7 +307,7 @@ root:
             - a
             - b
     kind: conflict
-    line: 49
+    line: 38
     message: "field `mode` has different values from both `a` and `b`; resolve it in `ab` (and 1 more conflict)"
     reference:
       - type_clash

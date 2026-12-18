@@ -464,21 +464,21 @@ root:
   area: 12
   blocked:
     calls:
-      - column: 29
+      - column: 31
         function_column: 3
         function_file: tests/cases/modules/phase_effect.yaml
         function_line: 2
-        line: 5
+        line: 4
         reference:
           - blocked
           - "!call"
           - 1
           - "!call"
           - 1
-    column: 11
+    column: 13
     file: tests/cases/modules/phase_effect.yaml
     kind: purity
-    line: 4
+    line: 3
     message: effects are forbidden during type time
     phase: type
     reference:

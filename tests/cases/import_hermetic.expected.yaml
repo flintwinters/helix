@@ -1,5 +1,5 @@
 error:
-  column: 24
+  column: 18
   file: tests/cases/modules/hermetic.yaml
   kind: type
   line: 3

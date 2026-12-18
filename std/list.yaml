@@ -22,10 +22,7 @@ drop: !fn
   - !if
       - !lt [!ref "n", 0]
       - !raise [range, drop count must be non-negative]
-      - !slice
-          - !ref xs
-          - !math.min [!ref "n", !len [!ref xs]]
-          - !len [!ref xs]
+      - !slice [!ref xs, !math.min [!ref "n", !len [!ref xs]], !len [!ref xs]]
   - !ref list
 # Return each repeated member once, in first-repetition order.
 duplicates: !fn
@@ -43,10 +40,7 @@ duplicates: !fn
                           - !ref state
                           - repeated
                           - !append [!get [!ref state, repeated], !ref item]
-                  - !set
-                      - !ref state
-                      - seen
-                      - !append [!get [!ref state, seen], !ref item]
+                  - !set [!ref state, seen, !append [!get [!ref state, seen], !ref item]]
           - {repeated: [], seen: []}
           - !ref xs
       - repeated
@@ -75,9 +69,7 @@ find_index: !fn
       - position: !until
           - !fn
               - [i]
-              - !or
-                  - !ge [!ref i, !len [!ref xs]]
-                  - !predicate [!get [!ref xs, !ref i]]
+              - !or [!ge [!ref i, !len [!ref xs]], !predicate [!get [!ref xs, !ref i]]]
           - !fn
               - [i]
               - !add [!ref i, 1]
@@ -137,10 +129,7 @@ partition: !fn
                   - !predicate [!ref x]
                   - 0
                   - 1
-              - !set
-                  - !ref parts
-                  - !ref side
-                  - !append [!get [!ref parts, !ref side], !ref x]
+              - !set [!ref parts, !ref side, !append [!get [!ref parts, !ref side], !ref x]]
       - [[], []]
       - !ref xs
   - !ref list

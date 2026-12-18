@@ -1,7 +1,7 @@
 error:
   column: 5
   kind: type
-  line: 4
+  line: 3
   message: "`let` bindings must be a map"
   reference:
     - r

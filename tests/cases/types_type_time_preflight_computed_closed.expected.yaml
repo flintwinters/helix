@@ -1,7 +1,7 @@
 error:
-  column: 37
+  column: 30
   kind: divide_by_zero
-  line: 9
+  line: 7
   message: "`div` by zero"
   phase: type
   reference:

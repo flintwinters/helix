@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value as J, json};
 
-use crate::graph::syntax::{Syntax};
+use crate::graph::syntax::{self, Syntax};
 use crate::model::{Graph, ROOT};
 use crate::value::nearest;
 use crate::model::NodeId;
@@ -135,8 +135,8 @@ fn index(module: &Module, json: bool) -> ExitCode {
 fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
     let import = format!("{}: !import ['std:{}']", module.name, module.name);
     let call = export.shape.as_ref().map(|shape| {
-        let args = shape.params.iter().map(|(name, _)| format!(", <{name}>")).collect::<String>();
-        format!("!call [{}.{}{args}]", module.name, export.name)
+        let args = shape.params.iter().map(|(name, _)| format!("<{name}>")).collect::<Vec<_>>().join(", ");
+        syntax::spell_call(&format!("{}.{}", module.name, export.name), &args)
     });
     let example = export_example(&module.name, &export.name);
     if json {

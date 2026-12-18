@@ -1,5 +1,5 @@
 error:
-  column: 15
+  column: 14
   kind: divide_by_zero
   line: 2
   message: "`div` by zero"

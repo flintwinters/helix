@@ -1,6 +1,7 @@
 //! Correction hints for absent members and misspelled names, derived only from the values and
 //! candidates at hand. Hints are advisory; they never change an error's kind, message or blame.
 
+use crate::graph::syntax;
 use crate::model::{Hash, Value};
 
 /// The member names of a map value, or the type name of anything else.
@@ -44,7 +45,7 @@ pub(crate) fn not_callable(written: Option<&str>, value: &Value) -> Option<Strin
     });
     let correction = function.map_or_else(
         || "select a function as the call actor".to_string(),
-        |key| format!("call one of its function members as `!call [{written}.{key}, ...]`"),
+        |key| format!("call one of its function members as `{}`", syntax::spell_call(&format!("{written}.{key}"), "...")),
     );
     Some(format!("`{written}` is a map; {correction}; {}", members(written, &keys)))
 }

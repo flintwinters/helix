@@ -99,9 +99,9 @@ root:
       fixed: "yes"
       required: 1
   invalid:
-    column: 31
+    column: 27
     kind: type
-    line: 21
+    line: 18
     message: "`open_fields` argument 1: expected a shape"
     reference:
       - invalid

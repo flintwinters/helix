@@ -42,11 +42,7 @@
           - !map
               - !fn
                   - [d]
-                  - !dict
-                      - name
-                      - !get [!ref d, name]
-                      - version
-                      - !get [!ref d, version]
+                  - !dict [name, !get [!ref d, name], version, !get [!ref d, version]]
               - !get [!ref request, custom]
           - facts
           - !ref observations
@@ -139,20 +135,13 @@
         parse: !fn
           - [source]
           - !packages_parse [!ref source]
-        value_type: !list_of
-          - !record [name, !ref string, version, !ref string, state, !ref string]
+        value_type: !list_of [!record [name, !ref string, version, !ref string, state, !ref string]]
       platform:
         command: {args: [/etc/os-release], program: cat}
         parse: !fn
           - [source]
           - !os_release [!ref source]
-        value_type: !record
-          - ID
-          - !ref name
-          - VERSION_ID
-          - !ref name
-          - VERSION_CODENAME
-          - !ref name
+        value_type: !record [ID, !ref name, VERSION_ID, !ref name, VERSION_CODENAME, !ref name]
       service_manager:
         command:
           args:
@@ -172,8 +161,7 @@
         parse: !fn
           - [source]
           - !services_parse [!ref source]
-        value_type: !list_of
-          - !record [unit, !ref name, active, !ref string, sub, !ref string]
+        value_type: !list_of [!record [unit, !ref name, active, !ref string, sub, !ref string]]
       storage:
         command:
           args: ["--json", "--list", "--bytes", "--output", "NAME,TYPE,SIZE"]
@@ -183,8 +171,7 @@
           - !json_parse [!ref source]
         value_type: !record
           - blockdevices
-          - !list_of
-              - !record [name, !ref string, type, !ref string, size, !ref integer]
+          - !list_of [!record [name, !ref string, type, !ref string, size, !ref integer]]
     check: !fn
       - [target, request, configure]
       - !check_snapshot [!gather [!ref target, !ref request], !ref configure]
@@ -227,10 +214,7 @@
               - output: !expect
                   - !json_parse [!get [!ref reply, stdout]]
                   - !record [version, !call [literal, 1], value, !ref any]
-              - !known
-                  - !expect
-                      - !get [!ref output, value]
-                      - !get [!ref declaration, value_type]
+              - !known [!expect [!get [!ref output, value], !get [!ref declaration, value_type]]]
           - !failure [inaccessible, !ref reply]
     custom_observe: !fn
       - [target, declaration]
@@ -272,19 +256,14 @@
       - [reply]
       - !if
           - !eq [!get [!ref reply, code], 0]
-          - !known
-              - !expect [!json_parse [!get [!ref reply, stdout]], !ref integer]
+          - !known [!expect [!json_parse [!get [!ref reply, stdout]], !ref integer]]
           - !failure [inaccessible, !ref reply]
     dispatch: !fn
       - [target, request]
       - !if
           - !eq [!ref target, ~]
           - !effect [command, !ref request]
-          - !ssh.run
-              - !ref target
-              - ~
-              - !get [!ref request, program]
-              - !get [!ref request, args]
+          - !ssh.run [!ref target, ~, !get [!ref request, program], !get [!ref request, args]]
     evidence: !fn
       - [snapshot]
       - !let
@@ -305,17 +284,14 @@
     fact_evidence: !fn
       - [name, result]
       - !if
-          - !and
-              - !eq [!ref name, identity]
-              - !eq [!get [!ref result, status], known]
+          - !and [!eq [!ref name, identity], !eq [!get [!ref result, status], known]]
           - !set
               - !result_evidence [!ref result]
               - value
               - !set
                   - !get [!ref result, value]
                   - machine_id
-                  - !result_evidence
-                      - !get [!get [!ref result, value], machine_id]
+                  - !result_evidence [!get [!get [!ref result, value], machine_id]]
           - !result_evidence [!ref result]
     failure: !fn
       - [status, diagnostic]
@@ -411,9 +387,7 @@
       - !try
           - !decode
               - !ref name
-              - !dispatch
-                  - !ref target
-                  - !get [!get [!ref catalog, !ref name], command]
+              - !dispatch [!ref target, !get [!get [!ref catalog, !ref name], command]]
           - !fn
               - [error]
               - !failure [inaccessible, !ref error]
@@ -426,16 +400,11 @@
                   - !let
                       - {pair: !text.split [!ref line, "="]}
                       - !if
-                          - !has
-                              - [ID, VERSION_ID, VERSION_CODENAME]
-                              - !get [!ref pair, 0]
+                          - !has [[ID, VERSION_ID, VERSION_CODENAME], !get [!ref pair, 0]]
                           - !set
                               - !ref out
                               - !get [!ref pair, 0]
-                              - !unquote
-                                  - !text.join
-                                      - !slice [!ref pair, 1, !len [!ref pair]]
-                                      - "="
+                              - !unquote [!text.join [!slice [!ref pair, 1, !len [!ref pair]], "="]]
                           - !ref out
               - {}
               - !lines [!ref source]
@@ -492,10 +461,7 @@
       - !fold
           - !fn
               - [out, name]
-              - !set
-                  - !ref out
-                  - !ref name
-                  - !result_evidence [!get [!ref results, !ref name]]
+              - !set [!ref out, !ref name, !result_evidence [!get [!ref results, !ref name]]]
           - {}
           - !keys [!ref results]
     project_results: !fn
@@ -513,11 +479,7 @@
     request_type: !record [select, !ref strings, custom, !list_of [!ref custom_type]]
     result_evidence: !fn
       - [result]
-      - !dict
-          - status
-          - !get [!ref result, status]
-          - value
-          - !get [!ref result, value]
+      - !dict [status, !get [!ref result, status], value, !get [!ref result, value]]
     result_type: !record
       - status
       - !enum [known, unknown, inaccessible, unsupported]
@@ -528,9 +490,7 @@
     review_type: !record [version, !call [literal, 1], evidence, !ref any, review, !ref any]
     same_evidence: !fn
       - [left, right]
-      - !eq
-          - !yaml_dump [!evidence [!ref left]]
-          - !yaml_dump [!evidence [!ref right]]
+      - !eq [!yaml_dump [!evidence [!ref left]], !yaml_dump [!evidence [!ref right]]]
     selected: !fn
       - [request]
       - !lists.unique [!concat [!ref mandatory, !get [!ref request, select]]]
@@ -583,8 +543,7 @@
     supported: !fn
       - [snapshot]
       - !let
-          - identity: !value [!ref snapshot, identity]
-            platform: !value [!ref snapshot, platform]
+          - {identity: !value [!ref snapshot, identity], platform: !value [!ref snapshot, platform]}
           - !if
               - !and
                   - !eq [!get [!ref platform, ID], ubuntu]
@@ -607,9 +566,7 @@
           - !json_parse [!ref s]
           - !eq [!slice [!ref s, 0, 1], "'"]
           - !if
-              - !eq
-                  - !slice [!ref s, !sub [!len [!ref s], 1], !len [!ref s]]
-                  - "'"
+              - !eq [!slice [!ref s, !sub [!len [!ref s], 1], !len [!ref s]], "'"]
               - !slice [!ref s, 1, !sub [!len [!ref s], 1]]
               - !raise [facts_validation, Unclosed OS-release value]
           - !ref s
@@ -625,10 +582,7 @@
           - !if
               - !and
                   - !le [!len [!ref custom_names], 32]
-                  - !eq
-                      - !lists.duplicates
-                          - !concat [!get [!ref r, select], !ref custom_names]
-                      - []
+                  - !eq [!lists.duplicates [!concat [!get [!ref r, select], !ref custom_names]], []]
                   - !lists.all
                       - !get [!ref r, select]
                       - !fn
@@ -659,13 +613,10 @@
                       - !get [!ref s, selectors]
                       - !fn
                           - [name]
-                          - !validated_fact
-                              - !ref name
-                              - !get [!get [!ref s, facts], !ref name]
+                          - !validated_fact [!ref name, !get [!get [!ref s, facts], !ref name]]
                   - !eq
                       - !yaml_dump
-                          - !lists.unique
-                              - !concat [!ref mandatory, !get [!ref s, selectors]]
+                          - !lists.unique [!concat [!ref mandatory, !get [!ref s, selectors]]]
                       - !yaml_dump [!get [!ref s, selectors]]
                   - !eq
                       - !keys [!get [!ref s, facts]]

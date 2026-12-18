@@ -1,11 +1,11 @@
 errors:
-  - column: 16
+  - column: 15
     kind: divide_by_zero
     line: 2
     message: "`div` by zero"
     reference:
       - failure
-  - column: 16
+  - column: 15
     kind: divide_by_zero
     line: 2
     message: "`div` by zero"

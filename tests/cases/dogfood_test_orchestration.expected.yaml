@@ -1611,8 +1611,8 @@ root:
         actual_present: true
         argument: catalog
         argument_location:
-          column: 29
-          line: 10
+          column: 23
+          line: 7
           reference:
             path:
               - "!call"
@@ -1634,8 +1634,8 @@ root:
         actual_present: true
         argument: observation
         argument_location:
-          column: 31
-          line: 14
+          column: 25
+          line: 10
           reference:
             path:
               - "!call"
@@ -1657,8 +1657,8 @@ root:
         actual_present: true
         argument: observations
         argument_location:
-          column: 31
-          line: 18
+          column: 25
+          line: 13
           reference:
             path:
               - "!call"
@@ -1680,8 +1680,8 @@ root:
         actual_present: true
         argument: previous
         argument_location:
-          column: 39
-          line: 22
+          column: 33
+          line: 16
           reference:
             path:
               - "!call"

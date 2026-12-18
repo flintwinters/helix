@@ -16,21 +16,15 @@ machine: !extend
   - !list [!ref host, !ref packages, !ref files, !ref services, !ref users]
   - !record []
   - {}
-packages: !shape
-  - packages
-  - !record [packages, !default [!list_of [!ref string], []]]
+packages: !shape [packages, !record [packages, !default [!list_of [!ref string], []]]]
 port: !refine
   - !ref integer
   - !fn
       - ["n"]
       - !and [!ge [!ref "n", 1], !le [!ref "n", 65535]]
-services: !shape
-  - services
-  - !record [services, !default [!map_of [!enum [running, stopped]], {}]]
+services: !shape [services, !record [services, !default [!map_of [!enum [running, stopped]], {}]]]
 unique_hostnames: !fn
   - [[fleet, !ref list]]
   - !eq [!lists.duplicates [!hostnames [!ref fleet]], []]
   - !ref boolean
-users: !shape
-  - users
-  - !record [users, !default [!list_of [!ref string], []]]
+users: !shape [users, !record [users, !default [!list_of [!ref string], []]]]

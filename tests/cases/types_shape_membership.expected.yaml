@@ -291,7 +291,7 @@ root:
       message: constraint 0 does not hold
       predicate:
         column: 3
-        line: 15
+        line: 13
         path:
           - ordered
         reference:

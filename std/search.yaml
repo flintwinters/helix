@@ -21,9 +21,7 @@ calls: !fn
   - !filter
       - !fn
           - [node]
-          - !and
-              - !eq [!ref node.kind, call]
-              - !eq [!get [!ref node, actor, ~], !ref name]
+          - !and [!eq [!ref node.kind, call], !eq [!get [!ref node, actor, ~], !ref name]]
       - !ref source.nodes
 declared_result_type: !fn
   - [record, wanted]
@@ -85,13 +83,7 @@ match: !fn
   - [source, reference, pattern]
   - !if
       - !eq [!len [!sources.node [!ref source, !ref reference]], 0]
-      - !dict
-          - matched
-          - false
-          - captures
-          - {}
-          - unresolved
-          - reference is outside semantic source nodes
+      - !dict [matched, false, captures, {}, unresolved, reference is outside semantic source nodes]
       - !match_value
           - !ref source
           - !ref pattern
@@ -128,9 +120,7 @@ match_value: !fn
                           - !has [!ref inner.captures, !ref pattern.name]
                           - !if
                               - !eq
-                                  - !get
-                                      - !get [!ref inner.captures, !ref pattern.name]
-                                      - value
+                                  - !get [!get [!ref inner.captures, !ref pattern.name], value]
                                   - !ref value
                               - !ref inner
                               - !dict [matched, false, captures, !ref inner.captures]
@@ -158,9 +148,7 @@ match_value: !fn
                   - !dict [matched, false, captures, !ref state.captures]
               - !eq [!ref tag, call]
               - !if
-                  - !and
-                      - !eq [!type [!ref value], map]
-                      - !eq [!keys [!ref value], ["!call"]]
+                  - !and [!eq [!type [!ref value], map], !eq [!keys [!ref value], ["!call"]]]
                   - !match_value
                       - !ref source
                       - !dict
@@ -208,9 +196,7 @@ match_value: !fn
                               - !eq [!keys [!ref value], ["!ref"]]
                       - !or
                           - !not [!get [!ref pattern, exact, false]]
-                          - !eq
-                              - !len [!keys [!ref value]]
-                              - !len [!keys [!ref pattern.fields]]
+                          - !eq [!len [!keys [!ref value]], !len [!keys [!ref pattern.fields]]]
                   - !fold
                       - !fn
                           - [current, key]
@@ -244,9 +230,7 @@ parameter_type: !fn
               - !or
                   - !eq [!ref declaration, ~]
                   - !ge [!ref index, !len [!ref parameters]]
-                  - !eq
-                      - !get [!get [!ref parameters, !ref index], annotation, ~]
-                      - ~
+                  - !eq [!get [!get [!ref parameters, !ref index], annotation, ~], ~]
               - ~
               - !get [!ref declaration.params, !ref index]
           - !ref wanted
@@ -271,9 +255,7 @@ reachable: !fn
       - done: !until
           - !fn
               - [state]
-              - !or
-                  - !eq [!ref state.pending, []]
-                  - !ge [!ref state.steps, !ref limit]
+              - !or [!eq [!ref state.pending, []], !ge [!ref state.steps, !ref limit]]
           - !fn
               - [state]
               - !let
@@ -306,21 +288,13 @@ reachable: !fn
                           - steps
                           - !add [!ref state.steps, 1]
           - !dict [pending, [!ref start], visited, [], steps, 0]
-      - !dict
-          - visited
-          - !ref done.visited
-          - complete
-          - !eq [!ref done.pending, []]
-          - basis
-          - syntax
+      - !dict [visited, !ref done.visited, complete, !eq [!ref done.pending, []], basis, syntax]
 references: !fn
   - [source, name]
   - !filter
       - !fn
           - [node]
-          - !and
-              - !eq [!ref node.kind, reference]
-              - !eq [!get [!ref node, name, ~], !ref name]
+          - !and [!eq [!ref node.kind, reference], !eq [!get [!ref node, name, ~], !ref name]]
       - !ref source.nodes
 regex: !fn
   - [pattern, text]
@@ -343,12 +317,9 @@ result_expressions: !fn
   - !let
       - {code: !sources.code_at [!ref source, !ref reference]}
       - !if
-          - !and
-              - !eq [!type [!ref code], map]
-              - !eq [!keys [!ref code], ["!call"]]
+          - !and [!eq [!type [!ref code], map], !eq [!keys [!ref code], ["!call"]]]
           - !let
-              - head: !get [!get [!ref code, "!call"], 0]
-                parts: !get [!ref code, "!call"]
+              - {head: !get [!get [!ref code, "!call"], 0], parts: !get [!ref code, "!call"]}
               - !cond
                   - !eq [!ref head, if]
                   - !concat
@@ -390,9 +361,7 @@ result_expressions: !fn
                                   - !gt [!ref index, 0]
                                   - !or
                                       - !eq [!mod [!ref index, 2], 0]
-                                      - !eq
-                                          - !ref index
-                                          - !sub [!len [!ref parts], 1]
+                                      - !eq [!ref index, !sub [!len [!ref parts], 1]]
                               - !concat
                                   - !ref found
                                   - !result_expressions
@@ -401,9 +370,7 @@ result_expressions: !fn
                                           - source
                                           - !ref reference.source
                                           - path
-                                          - !concat
-                                              - !ref reference.path
-                                              - ["!call", !ref index]
+                                          - !concat [!ref reference.path, ["!call", !ref index]]
                               - !ref found
                       - []
                       - !lists.range [!len [!ref parts]]
@@ -424,10 +391,7 @@ result_matches: !fn
       - !result_expressions [!ref source, !ref function.body]
 result_type: !fn
   - [record, wanted]
-  - !relationship
-      - !get [!get [!ref record, types, {}], inferred_result, ~]
-      - !ref wanted
-      - inference
+  - !relationship [!get [!get [!ref record, types, {}], inferred_result, ~], !ref wanted, inference]
 select_bodies: !fn
   - [source, pattern]
   - !select_functions
@@ -440,9 +404,7 @@ select_functions: !fn
   - !set
       - !ref source
       - selection
-      - !filter
-          - !ref predicate
-          - !get [!ref source, selection, !function_candidates [!ref source]]
+      - !filter [!ref predicate, !get [!ref source, selection, !function_candidates [!ref source]]]
 select_results: !fn
   - [source, pattern]
   - !select_functions
@@ -459,9 +421,7 @@ select_results: !fn
               - 0
 signature_matches: !fn
   - [record, pattern]
-  - !text_matches
-      - !ref pattern
-      - !get [!get [!ref record, types, {}], signature, ""]
+  - !text_matches [!ref pattern, !get [!get [!ref record, types, {}], signature, ""]]
 sources: !import ["std:source"]
 text: !import ["std:text"]
 text_matches: !ref text.matches

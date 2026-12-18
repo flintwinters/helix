@@ -843,18 +843,18 @@ objects:
         source: "std:types"
 root:
   captured_error:
-    column: 11
+    column: 10
     kind: divide_by_zero
-    line: 5
+    line: 4
     message: "`div` by zero"
     reference:
       - captured_error
       - "!call"
       - 1
   caught_inside:
-    column: 25
+    column: 19
     kind: type
-    line: 14
+    line: 10
     message: "`list_of` argument 1: expected a type, got integer 42"
     phase: type
     reference:
@@ -866,9 +866,9 @@ root:
       - "!call"
       - 1
   caught_outside:
-    column: 29
+    column: 22
     kind: divide_by_zero
-    line: 21
+    line: 15
     message: "`div` by zero"
     phase: type
     reference:
@@ -896,9 +896,9 @@ root:
     of: integer
     type: list
   rechecked:
-    column: 11
+    column: 10
     kind: divide_by_zero
-    line: 5
+    line: 4
     message: "`div` by zero"
     phase: type
     reference:
@@ -906,9 +906,9 @@ root:
       - "!call"
       - 1
   runtime_after:
-    column: 11
+    column: 10
     kind: divide_by_zero
-    line: 41
+    line: 30
     message: "`div` by zero"
     reference:
       - runtime_after

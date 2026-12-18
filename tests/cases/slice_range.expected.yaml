@@ -1,5 +1,5 @@
 error:
-  column: 28
+  column: 22
   hint: "guard the range with len; compare a prefix with `!eq [!slice [text, start, end], prefix]` after checking `len`"
   kind: range
   line: 2

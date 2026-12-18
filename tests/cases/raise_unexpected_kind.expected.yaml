@@ -3,23 +3,23 @@ error:
     - column: 10
       function_column: 3
       function_line: 4
-      line: 10
+      line: 8
       reference:
         - unexpected
         - "!call"
         - 2
   cause:
-    column: 11
+    column: 12
     kind: fatal
-    line: 9
+    line: 7
     message: disk gone
     reference:
       - unexpected
       - "!call"
       - 1
-  column: 81
+  column: 64
   kind: fatal
-  line: 6
+  line: 5
   message: disk gone
   reference:
     - guard
