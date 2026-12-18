@@ -154,7 +154,15 @@ impl Encoded {
                 let (key, value) = entries.pop().unwrap();
                 let form = form_key(&key).expect("guarded above");
                 let value = if form == Form::Literal { value } else { value.tagged() };
-                Self::Tagged(form.tag().to_owned(), Box::new(value))
+                // A call whose actor is a plain name writes the name as its tag: `!add [1, 2]`.
+                match (form, value) {
+                    (Form::Call, Self::List(mut items)) if matches!(items.first(),
+                        Some(Self::Scalar(actor)) if crate::graph::syntax::actor_tag(actor)) => {
+                        let Self::Scalar(actor) = items.remove(0) else { unreachable!() };
+                        Self::Tagged(actor, Box::new(Self::List(items)))
+                    }
+                    (form, value) => Self::Tagged(form.tag().to_owned(), Box::new(value)),
+                }
             }
             Self::Map(entries) => Self::Map(entries.into_iter().map(|(k, v)| (k, v.tagged())).collect()),
             Self::List(items) => Self::List(items.into_iter().map(Self::tagged).collect()),
@@ -193,12 +201,7 @@ impl Encoded {
                 control || entries.iter().any(|(_, value)| value.structural())
             }
             Self::List(items) => items.iter().any(Self::structural),
-            Self::Tagged(tag, value) => {
-                (tag == "call" && matches!(value.as_ref(), Self::List(items)
-                    if matches!(items.first(), Some(Self::Scalar(actor))
-                        if matches!(actor.as_str(), "fn" | "let" | "if" | "try" | "until"))))
-                    || value.structural()
-            },
+            Self::Tagged(tag, value) => matches!(tag.as_str(), "fn" | "let" | "if" | "try" | "until") || value.structural(),
             Self::Scalar(_) => false,
         }
     }

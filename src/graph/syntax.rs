@@ -57,6 +57,17 @@ impl Form {
     }
 }
 
+/// Whether `name` can be written as an actor tag: `!add [1, 2]` is `!call [add, 1, 2]`.
+/// The reserved form names stay forms, and the spelling must survive as a YAML tag suffix
+/// unchanged as a string (never `true` or `null`), so the formatter and the parser agree on exactly which names this covers.
+pub(crate) fn actor_tag(name: &str) -> bool {
+    Form::from_tag(name).is_none()
+        && name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+        && !name.ends_with('.')
+        && matches!(super::infer(name), Yaml::String(_))
+}
+
 impl Graph {
     pub(crate) fn syntax(&self, id: NodeId) -> Syntax<'_> {
         match (self.class(id), self.kind(id)) {

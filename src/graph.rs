@@ -474,8 +474,21 @@ impl MarkedEventReceiver for Builder<'_> {
             (tag.handle == "!" && matches!(tag.suffix.as_str(), "call" | "ref" | "literal"))
                 .then_some(tag.suffix.as_str())
         });
+        // `!name [args...]` is `!call [name, args...]`: the tag supplies the actor scalar.
+        let actor = tagged.and_then(|(tag, _)| {
+            (tag.handle == "!" && syntax::actor_tag(&tag.suffix)).then(|| tag.suffix.clone())
+        });
         if let Some((tag, container)) = tagged {
-            if local.is_some() {
+            if actor.is_some() && container != Some("seq") {
+                let shape = if container.is_some() { "a mapping" } else { "a scalar" };
+                return self.fail_hinted(
+                    "parse",
+                    format!("`!{0}` calls `{0}` with a sequence of arguments, got {shape}", tag.suffix),
+                    Some(format!("write `!{0} [arg, ...]`, or `!{0} []` for no arguments; plain YAML values need no tag", tag.suffix)),
+                    at,
+                );
+            }
+            if local.is_some() || actor.is_some() {
                 if self.awaiting_key() {
                     return self.fail("unsupported", "Helix tags cannot annotate mapping keys", at);
                 }
@@ -499,19 +512,17 @@ impl MarkedEventReceiver for Builder<'_> {
                     "tag:yaml.org,2002:" => format!("!!{}", tag.suffix),
                     handle => format!("{handle}{}", tag.suffix),
                 };
-                let hint = match (tag.handle.as_str(), crate::builtins::arity(&tag.suffix)) {
-                    ("!", Some(_)) => format!("`{}` is a builtin actor; write `!call [{}, ...]`", tag.suffix, tag.suffix),
-                    _ => "Helix tags are `!call`, `!ref` and `!literal`; plain YAML values need no tag".into(),
-                };
+                let hint = "Helix tags are `!call`, `!ref`, `!literal` and actor names such as `!add [1, 2]`; plain YAML values need no tag".to_owned();
                 return self.fail_hinted("unsupported", format!("unsupported YAML tag `{written}`"), Some(hint), at);
             }
         }
-        if let Some(tag) = local {
-            if self.graph.nodes.len() + 1 >= MAX_NODES || self.stack.len() + 1 >= MAX_NESTING {
+        if let Some(form) = local.map(|tag| Form::from_tag(tag).expect("local tags are call, ref and literal"))
+            .or(actor.as_ref().map(|_| Form::Call)) {
+            if self.graph.nodes.len() + 2 >= MAX_NODES || self.stack.len() + 1 >= MAX_NESTING {
                 return self.fail("limit", "tag expansion exceeds syntax limits", at);
             }
             let wrapper = self.add(Kind::Map(Vec::new()), at);
-            self.stack.push((wrapper, Some(Form::from_tag(&tag).expect("local tags are call, ref and literal").key().to_owned())));
+            self.stack.push((wrapper, Some(form.key().to_owned())));
             self.tag_wrappers.push(wrapper);
         }
         if self.graph.nodes.len() >= MAX_NODES
@@ -593,6 +604,9 @@ impl MarkedEventReceiver for Builder<'_> {
                 self.stack.push((id, None));
                 if anchor != 0 {
                     self.anchor_node(anchor, id);
+                }
+                if let Some(name) = actor {
+                    self.add(Kind::Scalar { value: Yaml::String(name) }, at);
                 }
             }
             Event::SequenceEnd | Event::MappingEnd => {
