@@ -200,9 +200,7 @@ YAML encodings of the complete fresh and reviewed reports before mutation.
 Numeric kinds and signed zero must match, including inside arguments, observations
 and steps; map presentation order does not matter. Ordinary language `eq` is
 insufficient because callbacks can distinguish equal numeric representations.
-Migration: a representation-only change now produces `provider_stale_plan`;
-obtain and review a fresh plan before applying it. Encoding both reports adds
-bounded serialization work under the existing runtime budgets. This detects
+A representation-only change therefore produces `provider_stale_plan`. This detects
 changed inputs or observations; it does not provide a lock against changes between observation and
 mutation. Provider revisions are declarations, not verified content hashes.
 Provider authors must include target identity in arguments and change revisions
@@ -441,8 +439,8 @@ provider-specific observation is still needed to establish what happened remotel
 private regular UTF-8 file (within the effect text ceiling). The source carries
 `!call [secret, NAME]` or its ordinary `{type: secret, ref: NAME}` descriptor.
 Use the handle as `command.stdin`, `ssh_command.stdin`, or `ssh_file_write.text`.
-Command/SSH grants are still required. Local commands now accept the same bounded
-optional UTF-8 stdin as SSH commands. Handles are never expanded in command arguments.
+Command/SSH grants are still required; local and SSH commands accept the same
+bounded optional UTF-8 stdin. Handles are never expanded in command arguments.
 Secret SSH writes default to mode `0600`; an explicit mode remains the caller's decision.
 
 The host resolves the handle immediately before dispatch, outside the VM. Requests,

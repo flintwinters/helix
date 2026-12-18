@@ -196,8 +196,7 @@ copying costs and all policy execution shares the caller's resource budgets.
 `with_field` validates the replacement spec and every retained field through the
 same field parser as `record`. A malformed retained field raises `type` at the
 input record argument; replacing that malformed field itself is allowed because
-its old spec is discarded. Migration: repair or remove malformed sibling specs
-before extending a hand-built record. Record construction and value checking also
+its old spec is discarded. Record construction and value checking also
 validate declared defaults through the ordinary predicate engine, even when a
 supplied field hides a default or an empty collection hides its element type.
 Invalid defaults are declaration errors with structured expected/actual values and
@@ -227,7 +226,7 @@ Subtyping uses conservative internal type identity and `any` as the top type. Pr
 
 Equivalence is mutual subtyping, `subtype` in both directions; like `subtype`, `false` means "not proved", not "different" (`union(a, b)` and `union(b, a)` are equivalent but not `eq`; `integer` and `float` are neither). `eq` stays declaration equality. A shape's constraints from several parents are intersected: the child keeps the deduplicated union of its parents' predicates, so it is below every parent and no parent is below it, and parent order does not change the result (`shape_constraint_intersection`).
 
-For example, `literal(1)` accepts both `1` and `1.0`, so it is below `integer | float` but not below `integer` alone. The same rule applies inside lists and maps. Code that previously used an integral numeric literal to narrow an integer field should use `refine(integer, predicate)` with an equality predicate when the integer representation is required, or permit both numeric types. This corrects subtype proofs; literal membership and numeric equality are unchanged.
+For example, `literal(1)` accepts both `1` and `1.0`, so it is below `integer | float` but not below `integer` alone. The same rule applies inside lists and maps. To require the integer representation, use `refine(integer, predicate)` with an equality predicate.
 
 `!call [function_of, [param_types...], result_type]` describes a function: `{type: function, params: [...], result: T}`, and the bare `function` is the type of every function. Parameter and result types may be function types, so higher-order signatures nest. A function inhabits a function type when its declared annotations prove it: the same number of parameters, each target parameter type a subtype of the declared one (contravariant), and the declared result a subtype of the target result (covariant). An unannotated parameter is `any` and accepts every argument; an unannotated result is `any` and promises nothing, so it only satisfies a result of `any`. Membership evaluates the annotations in the function's own lexical environment without calling it, through the same predicate-aware engine requests; a failing annotation is a violation, not a crash. Subtyping between function types follows the same variance, and every function type is below `function`. Violations name both signatures, for example `expected function (integer) -> integer, got function (any) -> any`. Annotated parameters and results therefore check callbacks when a function is called (`types_function_signatures`). `!call [pure_function_of, [param_types...], result_type]` is the same type with an effect contract, `{..., pure: true}`: the function must also be provably free of effect requests, judged from its source without calling it. The analysis scans everything the function can reach by name (its body and annotations, the functions and bindings it mentions, imported modules it names; called or not, so the answer is conservative). It is not provable when the scan finds `effect` or `step`, or a call whose callee it cannot see: a parameter not annotated with a `pure_function_of` type, or a computed callee. Recursion and iteration over visible pure functions are provable. Predicates a value carries into `is`/`expect` run when the check does and are not tracked. A pure function type is below the same type without the contract, never the reverse, and violations say `(not provably pure)` when purity alone was missing (`types_function_purity`). Annotate callback parameters with a `pure_function_of` type to write higher-order functions that stay provably pure, such as those required in `type_time`.
 
@@ -293,12 +292,9 @@ types, `secret`, `vm` and promises: these keep the rules above without core evid
 | `std:test.finite_values` | exact on its fragment | evaluator budgets | `unsupported` error outside the fragment |
 | `check` | bounded static fragment | 8 constructor levels, 4096 descriptor values | `unchecked` and `exhausted` entries |
 
-Evidence: the `type_core` suite restates this core as an independent oracle. It generates
-fixed-seed types and values, and checks that `is` agrees with core membership, that every
-proved `subtype` holds for core witnesses, and that `subtype` is complete on the finite fragment.
-Minimized counterexamples are kept in `tests/fixtures/type_core/regressions.yaml` and replayed
-first. `type_algebra` checks algebraic laws. This is tested correspondence, not a proof, and formal soundness is not
-claimed or pursued.
+The `type_core` and `type_algebra` suites check this core against an independent
+oracle ([evidence](tests/README.md#testing-contracts-and-known-gaps)). This is tested
+correspondence, not a proof; formal soundness is not claimed.
 
 ### Type-time evaluation
 
@@ -326,11 +322,11 @@ The retained scheduling boundaries serve distinct existing workloads:
 | Unreached function and import root | Importing reusable policy does not execute every declaration. A statically reached imported function still participates in closed-region discovery. |
 | Unchosen branches outside these boundaries | Closed validation runs before earlier effects, even when a branch would be skipped. The existing preflight golden cases fix this deliberate early-validation rule. |
 
-These boundaries retain one evaluator, one purity guard and phase-local memoization; preflight only schedules ordinary evaluation. The `type_time`, `execution` and provider suites cover the resulting interactions. Migration for computed heads: closed failures previously missed by the scan now precede runtime effects; parameter-dependent heads previously hoisted without their frame now run with their arguments. Use `try` when failure must be handled in runtime order, as with other placements. Successful `check --evaluate` runs no longer incidentally execute the run preflight schedule after collection; an unrelated sibling error therefore cannot change branch reachability. Check results retain type-time inputs across independent entries, including captures in memoized closures, under the same shared budgets.
+These boundaries retain one evaluator, one purity guard and phase-local memoization; preflight only schedules ordinary evaluation. The `type_time`, `execution`, `provider_contract` and `command_provider` suites cover the resulting interactions. Closed failures of computed heads precede runtime effects; parameter-dependent heads run with their arguments. Use `try` when failure must be handled in runtime order. `check --evaluate` does not execute the run preflight schedule, so an unrelated sibling error cannot change branch reachability. Check results retain type-time inputs across independent entries, including captures in memoized closures, under the same shared budgets.
 
 Determinism: a region's result is determined by the complete linked source graph and the run-time values it reads. Effect requests are rejected inside the phase and its dependencies are recomputed purely, so the only run-time data that can enter is a parameter or captured value from a frame that predates the region. The machine records each such value for an outermost region (a function by its source node, since its captured values are recorded when read). The state lists `type_time_inputs: [{location, reads: [{function, name}]}]`; inspection adds the values. Input deduplication preserves ordinary-data representations, including integer versus float, signed zero, and nested values. Exact repeated reads deduplicate; equal numeric values with different representations remain separate entries. The compact summary can therefore repeat a location/name pair whose inspected values differ. A region that reads none leaves no entry, and preflighted regions are always closed. Recording is bounded by the value budget and exceeding it is a `limit` error.
 
-File and embedded `std:` imports use the same pure evaluation boundary. The loader reads, authorizes and links module source before evaluation; evaluating an import reads the retained graph, not the filesystem. Missing files, import cycles and confinement failures remain load errors outside `try`. Reproducibility across fresh loads requires preserving every transitive module source as well as the main program; a path alone does not pin its contents. Existing machines retain their loaded graph when files change. Explicit effect requests for clock, randomness, environment, network and other host operations are rejected before yielding in type time, including requests in imported functions. Import roots are not scanned merely because they are imported. As with local functions, closed regions in a statically reached imported function can be preflighted; other module regions run when reached. Migration: pure regions formerly rejected solely because a file import existed now evaluate normally; callers must not rely on that former `effect` error as an import authorization check. Use loader confinement for that policy.
+File and embedded `std:` imports use the same pure evaluation boundary. The loader reads, authorizes and links module source before evaluation; evaluating an import reads the retained graph, not the filesystem. Missing files, import cycles and confinement failures remain load errors outside `try`. Reproducibility across fresh loads requires preserving every transitive module source as well as the main program; a path alone does not pin its contents. Existing machines retain their loaded graph when files change. Explicit effect requests for clock, randomness, environment, network and other host operations are rejected before yielding in type time, including requests in imported functions. Import roots are not scanned merely because they are imported. As with local functions, closed regions in a statically reached imported function can be preflighted; other module regions run when reached. Import authorization is loader confinement, not a type-time error.
 
 A shape descriptor is ordinary data: `!call [get, !ref shape, parents]` gives immediate parent names in declaration order. `!call [open_fields, !ref shape]` returns a map of required field names to their declared specs that still need values. Fixed, defaulted and optional fields are omitted; a realized shape has no open fields. This uses the same field interpretation as realization. It and `fields` return ordinary data suitable for further type construction.
 
@@ -469,28 +465,21 @@ Machine state is compared as data. `!call [drift, !ref shape, !ref actual]` retu
 [`std:provider` contract](HOST.md#resource-provider-contract) supplies an explicit reviewed
 application lifecycle for provider callbacks; complete declarative machine
 application remains future work. A `!call [secret, !ref ref]` handle (`{type: secret, ref}`) is the only value a `secret`-typed field accepts; inline strings are rejected.
-Secret propagation rule: execution never holds secret plaintext. The handle is the only
-representation inside a machine, so snapshots, journals, inspection and diagnostics can
-contain only it. The host resolves a handle outside the VM at dispatch, from caller
-authority supplied again on every run or restoration, and replaces the captured output of a
-secret-consuming effect with empty strings. No builtin dereferences a handle, so no
-secret-derived value exists in execution data. Contract details: [HOST.md](HOST.md#opaque-secret-inputs).
+Execution never holds secret plaintext: no builtin dereferences a handle, so snapshots,
+journals, inspection and diagnostics contain only the handle. The host resolves it at
+dispatch ([opaque secret inputs](HOST.md#opaque-secret-inputs)).
 
 Collection helpers used to build such data: `!call [list, ...]` and `!call [dict, !ref k, !ref v, ...]` evaluate their arguments (plain strings in literal lists and maps are data, not symbols), `values` returns a map's values; `std:list.duplicates` returns repeated list members.
 
-`std:convergence.compare(wanted, observed)` and `plan(wanted, observed)` own the
-pure comparison and plan policy over maps. The public `drift` and `converge`
-builtins check descriptor shape and concreteness and extract shape values before calling
-these functions through the same evaluator. Planning does not rerun field or whole-record
-predicates. Shape descriptors are ordinary data, and manually setting `concrete` is
-not evidence of validation; use `realize` after editing a descriptor. The module reuses `std:diff`, treats
-nested changes as whole-field replacements, and distinguishes absence from null.
-Its collection passes and immutable map updates consume the caller's work/data
-budgets; this migration does not add observation, application or disk recovery.
+`drift` and `converge` check descriptor shape and concreteness, then call the pure
+`std:convergence` policy ([LIBRARY.md](LIBRARY.md)). Nested changes are whole-field
+replacements, absence differs from null, and planning does not rerun predicates.
+Manually setting `concrete` is not evidence of validation; use `realize` after
+editing a descriptor.
 
 ## Error kinds
 
-`permission` (a denied file import), `effect` (a host input forbidden at type time), `import` (module loading or circular dependency), `parse`, `unbound`, `type`, `predicate` (a type predicate raised or returned a non-boolean), `conflict` (incompatible shape parents), `unfilled` (unfilled required fields on realization), `arity`, `cycle`, `overflow`, `divide_by_zero`, `missing`, `range`, `conversion`, `unsupported`, `depth` (syntax/value, call, dependency or import nesting), `limit` (work/data/graph or iteration budgets), `assertion` (failed `assert`), `promise` (an operation outside a promised machine's bounds or effect policy), plus any kind chosen by user code with `raise`.
+`permission` (a denied file import), `effect` (an unknown or unavailable host operation, such as any effect under `check`), `purity` (an effect requested in type time), `import` (module loading or circular dependency), `parse`, `unbound`, `type`, `predicate` (a type predicate raised or returned a non-boolean), `conflict` (incompatible shape parents), `unfilled` (unfilled required fields on realization), `arity`, `cycle`, `overflow`, `divide_by_zero`, `missing`, `range`, `conversion`, `unsupported`, `depth` (syntax/value, call, dependency or import nesting), `limit` (work/data/graph or iteration budgets), `assertion` (failed `assert`), `promise` (an operation outside a promised machine's bounds or effect policy), plus any kind chosen by user code with `raise`.
 
 An error may carry an advisory `hint` string naming the likely correction. Hints are derived
 only from authoritative sources: the builtin registry, lexical scope, standard-module exports,

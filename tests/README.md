@@ -266,9 +266,9 @@ its exact CLI command. Promote confirmed bugs to paired golden regression cases.
 | Growing graphs and constant-state 999/99,999-step loops, interpreter peak RSS and environment | `memory`; `runtime/memory/` | Linux + GNU time; broad operational thresholds, not a universal memory bound |
 
 These are executable branch scenarios and failure-path contracts, not compiler
-branch-coverage percentages. No instrumented Rust branch report exists yet; do not
-infer exhaustive coverage from case counts. The scale suite measures debug CLI execution including Python YAML decoding.
-It requires the largest workload to finish within one second, in addition
+branch-coverage percentages; do not infer exhaustive coverage from case counts.
+The scale suite measures debug CLI execution including Python YAML decoding.
+It requires the 10,001-node workload to finish within 0.8 seconds, in addition
 to the subprocess timeout. The measurement is evidence for this
 workload, not a universal runtime guarantee.
 
@@ -285,7 +285,7 @@ Local timing evidence does not establish hosted CI timing guarantees.
 Each module exports a `report` built with `std:test`. Assertions, tables,
 properties, and nested failure aggregation run inside Helix; Python discovers
 files, checks process/state integrity, and saves replayable inputs and states
-under `runtime/dogfood/`. This suite is part of the fast CI step and the default test run.
+under `runtime/dogfood/`. This suite is part of the default test run.
 
 Start a new module from [string_slices.yaml](dogfood/string_slices.yaml), a small
 property test, or [reports.yaml](dogfood/reports.yaml) for named cases and
@@ -479,119 +479,42 @@ and legacy anchors; fixtures verify missing-file and missing-anchor detection.
 
 Resource regressions grow function and machine capture graphs from shallow source until an enforced limit. They must emit structured errors and exit cleanly when releasing the retained graph. Public execution tests also release captured graphs on a small-stack thread and through thread-local teardown, preserving retained machine versions.
 
-## Docker Linux acceptance
+## Infrastructure acceptance
 
-`./manage.py test --suite docker_linux` is the same kind of explicit Docker test for `std:linux`
-(accounts, packages, directories, files, symlinks): baseline, updates, drift repair, explicit
-removal, invalid input, stale reviews, failure gating, false success, authority and lifecycle,
-each judged by an independent probe of actual container state. It reuses the nginx driver, pins and
-cleanup. `HELIX_DOCKER_LINUX_SCENARIO` / `_REPEAT` / `_KEEP_FAILED` mirror the nginx selectors; see
-the [fixture contract](fixtures/docker_linux/README.md). Pure planning is in the golden case
-`linux_planning`; the default `harness` suite checks the independent oracle without Docker.
-The `peers` scenario runs Helix controllers inside two containers that configure
-each other over pinned SSH, then checks no-op convergence and targeted drift repair.
-See the fixture contract for retaining and operating the successful pair.
-Its adversarial matrix also covers all resource failure/false-success modes, exact file
-bytes and partial replacement, real dpkg locks, seeded transitions, concurrent observations,
-simultaneous peers, transport failures and durable controller-death recovery. Comma-separated
-`HELIX_DOCKER_LINUX_SCENARIO` values select focused subsets; `_REPEAT` repeats them.
+Docker suites are skipped by default; selecting one explicitly requires a working
+Docker CLI/daemon and fails if it is unavailable. Set `HELIX_DOCKER_SUDO=1` when
+Docker needs noninteractive sudo; the harness never infers that authority. Runs
+remove only resources bearing their own label, and evidence stays under `runtime/`.
+Independent observers judge actual target state; Python never decides which
+mutations implement a plan. The default `harness` suite checks opt-in
+authorization, cleanup ownership and observer sensitivity without Docker.
 
-## Docker nginx acceptance
+| Suite | Qualifies | Operator contract |
+| --- | --- | --- |
+| `docker_nginx` | Pinned Debian nginx with the controller inside the container: baseline, no-op, drift, stale reviews, failure injection, controller death | [docker_nginx fixture](fixtures/docker_nginx/README.md); `./manage.py docker-nginx describe` |
+| `ssh_nginx` | The same policy from an external controller over SSH, including host-key rejection and durable recovery after controller death | [SSH operation](fixtures/docker_nginx/README.md#ssh-operation) |
+| `docker_linux` | `std:linux` accounts, packages, directories, files and symlinks, an adversarial failure matrix and two peers configuring each other | [docker_linux fixture](fixtures/docker_linux/README.md); pure planning in golden `linux_planning` |
 
-`./manage.py test --suite docker_nginx` is an explicit infrastructure test. The
-ordinary default test plan reports it as skipped; explicitly selecting it requires
-a working Docker CLI/daemon and fails if they are unavailable. Build inputs use
-pinned Linux/amd64 image manifests, locked Rust dependencies and a dated Debian
-package snapshot from `tests/fixtures/docker_nginx/versions.json`. The fixture
-starts without nginx. The controller runs inside that container using only its
-ordinary command effect grant; the host harness retains Docker authority.
+Focused iteration uses `HELIX_DOCKER_NGINX_SCENARIO` / `_REPEAT` / `_KEEP_FAILED`
+(and the `HELIX_DOCKER_LINUX_` equivalents, which also accept comma-separated
+scenarios); `./manage.py docker-nginx cleanup RUN_ID` removes a retained run.
 
-Discover scenarios and replay commands with `./manage.py docker-nginx describe`.
-The suite runs every scenario twice by default. For a focused iteration:
+## Snapshots, participants and durable effects
 
-```sh
-HELIX_DOCKER_NGINX_SCENARIO=baseline HELIX_DOCKER_NGINX_REPEAT=1 ./manage.py test --suite docker_nginx
-HELIX_DOCKER_NGINX_KEEP_FAILED=1 ./manage.py test --suite docker_nginx
-./manage.py docker-nginx cleanup RUN_ID
-```
-
-Run artifacts are under `runtime/docker-nginx/RUN_ID/`: Docker/image versions,
-inputs, raw command output, independent OS observations, action traces, timings,
-per-scenario outcomes and replay commands. Failure retention is explicit; ordinary
-success, failure and cancellation remove only resources bearing that run's label.
-Cleanup verifies labels again and retains evidence on disk. No Docker socket or
-host-system mount enters the managed container; HTTP publication is loopback-only.
-The first build requires registry, crates.io and Debian snapshot access.
-
-The independent observer checks dpkg state, file bytes/ownership/mode, process
-identity and HTTP output. Helix supplies desired-state resolution and planning;
-Python never decides which mutations should implement a plan. PID 1 owns nginx
-and reaps its children so the command host can clean up its own process groups.
-This qualifies a local container process model, not systemd, SSH, fleet operation,
-application rollback or restoration of serialized execution. Controller-death
-cases start a fresh observed/reviewed application instead of replaying old effects.
-The `harness` suite checks opt-in authorization, prerequisite failure, cleanup
-ownership and independent-observer sensitivity without Docker.
-
-
-Executable snapshots: `./manage.py test --suite snapshots --suite library
---suite execution` covers fresh-process restoration, edits to live parameters,
-embedded imports after source removal, version/schema rejection, retained
-branches and restoration at every transition of bounded nested-call, annotation,
-predicate and iteration examples. Nested pure-call checkpoints are taken with the
-stepwise transition function (`HELIX_NO_FAST`) and resumed by the default engine. The committed version-1 compatibility fixture
-is independent of freshly generated snapshots. Existing inspection tests retain
-their separate non-restorable format contract.
-
-The fresh-process suite also checks byte-stable zero-step restoration and a
-live-parameter edit whose unified diff changes only the argument value. A
-120-item nested-call map resumes with independently checked arithmetic results;
-its checkpoint exposes completed iteration output, active arguments and pending
-call returns. A detached checkpoint finishes in another working directory after
-both its original source and imported module have been removed. These are
-bounded acceptance workloads, not a guarantee of small diffs for arbitrary
-execution transitions or dependency invalidation after source edits.
-
-
-The same `snapshots` and `library` suites qualify promised participant
-communication: a client request and stateful server reply, fresh-process joint
-restoration between acceptance and reply, duplicate delivery, retained branches,
-receipt/participant consistency, unpromised participant rejection, and scheduler
-fairness while another participant remains runnable. These tests restore the
-complete coordinated system; they do not establish an independently checkpointed
-remote transport or undo effects outside that system.
+`./manage.py test --suite snapshots --suite library --suite execution` qualifies
+[executable snapshots](../LANGUAGE.md#executable-disk-snapshots): fresh-process
+restoration at every transition of bounded examples (checkpoints taken stepwise
+with `HELIX_NO_FAST` and resumed by the default engine), live-parameter edits,
+detached completion after source removal, version/schema rejection and a committed
+version-1 compatibility fixture. The same suites qualify
+[promised participant communication](../LANGUAGE.md#communication-between-promised-machines)
+by restoring the complete coordinated system; no independently checkpointed remote
+transport is claimed.
 
 `./manage.py test --suite durable_effects` kills a real controller during a
-command, independently observes its mutation, rejects concurrent journal use
-and blind replay, checks exact-request reconciliation and fresh grants, and
-verifies that completed effects and host exit status survive fresh processes.
-The ordinary `effects` and `long_commands` suites continue to own host failure,
-retry, cancellation and capability contracts shared by both controller modes.
-
-
-## SSH nginx acceptance
-
-`./manage.py test --suite ssh_nginx` qualifies the same nginx policy with an
-external controller and a disposable SSH target. Like `docker_nginx`, it is
-skipped by default and explicit selection fails when prerequisites are absent.
-It requires Docker, an OpenSSH client and `ssh-keygen`; the pinned fixture image
-adds OpenSSH server and Python before application, while nginx starts absent.
-If Docker access requires noninteractive sudo, explicitly set
-`HELIX_DOCKER_SUDO=1` for either infrastructure suite. The harness never infers
-that authority; all Docker invocations, including cleanup, use the same choice.
-
-The suite runs the local baseline, then SSH preview/review/apply, repeated no-op,
-stale-review rejection, drift repair, denied authority and host-key rejection.
-It kills the external controller after a remote configuration mutation, verifies
-the installed files independently, refuses blind replay, reconciles the exact
-uncertain request and resumes with fresh grants. Independent HTTP and action
-observations prove activation and that the configuration mutation was not repeated.
-Reports, checkpoint and command evidence stay under
-`runtime/docker-nginx/RUN_ID/`; owned containers, networks and images are removed.
-The disposable keys in those local artifacts are test credentials, never production
-credentials. This is one Debian container/root/helper combination; it does not
-qualify generic remote provisioning, target locking, fleet operation or secret
-redaction. See the [operator contract](fixtures/docker_nginx/README.md#ssh-operation).
+command and checks the [durable effect](../HOST.md#durable-effect-checkpoints)
+contract: independent observation, journal exclusion, refused blind replay,
+exact-request reconciliation and fresh grants.
 
 ## Ubuntu facts qualification
 

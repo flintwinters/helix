@@ -445,8 +445,6 @@ nesting to 64 and results to 4096 matches. Invalid patterns raise `regex`;
 exceeded bounds raise `limit`. `regex_replace(pattern, text, replacement)` replaces every
 non-overlapping match; the replacement (at most 16 KiB) expands `$1`, `${name}` and `$$`,
 and the result is bounded by the value size limit. `std:text.matches` tests for any match.
-The former `std:text.regex` forwarding alias has been removed; replace calls to it
-with `regex_find` using the same arguments and result handling.
 
 Source-aware pipelines can use `function_candidates(source)` and
 `select_functions(source, predicate)` to retain the source's shared code while
@@ -481,7 +479,7 @@ record against ordinary-data bounds. Expanded typed paths can exhaust those
 bounds even for a small source; indexing emits a `limit` diagnostic and an
 incomplete summary, while `source_parse` raises `limit`.
 
-`std:list.duplicates(xs)` returns each repeated member once, in order of its first repetition, retaining the repeated occurrence’s representation. It uses language equality and ordinary fold work and iteration budgets. The former `duplicates` builtin has moved to this library function.
+`std:list.duplicates(xs)` returns each repeated member once, in order of its first repetition, retaining the repeated occurrence’s representation. It uses language equality and ordinary fold work and iteration budgets.
 
 ### Streaming execution inputs
 
