@@ -2,6 +2,7 @@
 from copy import deepcopy
 import itertools
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -168,6 +169,9 @@ def verify(h):
         {"transport": "ssh", "address": "host", "port": True},
         {"transport": "ssh", "address": "host", "port": "22"},
         {"transport": "ssh", "address": "host", "password": "not-authority"},
+        {"transport": "ssh", "address": "host", "become": "root"},
+        {"transport": "ssh", "address": "host", "identity": "/key"},
+        {"transport": "ssh", "address": "host", "known_hosts": "/known"},
     ]
     for index, connection in enumerate(malformed_connections):
         broken = document([{"id": "broken", "connection": connection}])
@@ -209,4 +213,44 @@ def verify(h):
     opaque = document([host(opaque_id)], {opaque_group: [opaque_id]})
     assert ready("opaque_identities", opaque, targets=selection(groups=[opaque_group]))[0]["id"] == opaque_id
     invalid("literal_executable_connection", document([{"id": "x", "connection": {"!call": ["effect", "command", {}]}}]))
+    # Authority stays with the caller: a resolved target names no grant. A recording `ssh`
+    # and probe executable observe, outside Helix, whether any host action is attempted.
+    fake = artifacts / "bin"
+    fake.mkdir()
+    launches = artifacts / "launches.log"
+    for name in ("ssh", "probe"):
+        (fake / name).write_text(f"#!/bin/sh\nprintf '%s\\n' {name} \"$@\" >> '{launches}'\nexit 255\n")
+        (fake / name).chmod(0o755)
+    (artifacts / "known_hosts").touch()
+    authority_inventory = document([remote, local])
+
+    def perform(name, identity, request, *grants):
+        nonlocal count
+        count += 1
+        target = {"!call": ["get", {"!call": ["get", {"!ref": "report"}, "targets"]}, 0]}
+        source = {"!call": ["let", {
+            "inventory": {"!call": ["import", "std:inventory"]},
+            "report": {"!call": ["inventory.resolve", {"!literal": authority_inventory}, {"!literal": []},
+                                 {"!literal": selection(hosts=[identity])}]},
+        }, {"!call": ["effect", request[0], {**request[1], "host": {"!call": ["get", target, "id"]}}
+                      if request[0] == "ssh_command" else request[1]]}]}
+        path = artifacts / f"{name}.yaml"
+        path.write_text(json.dumps(source) + "\n")
+        result = h.helix("perform", *grants, str(path), env={"PATH": f"{fake}:{os.environ['PATH']}"})
+        state = yaml.safe_load(result.stderr)
+        assert isinstance(state, dict) and state.get("status") == "error", (name, result.stderr[-2000:])
+        return state["error"]["kind"]
+
+    ssh_true = ("ssh_command", {"program": "true", "args": []})
+    known = f"known_hosts={artifacts / 'known_hosts'}"
+    assert perform("ungranted_ssh", "web", ssh_true) == "capability"
+    assert perform("other_alias_ssh", "web", ssh_true, "--allow-ssh", f"other,host=web.example,{known}") == "capability"
+    assert perform("ungranted_local", "controller", ("command", {"program": str(fake / "probe"), "args": []})) == "capability"
+    assert not launches.exists(), launches.read_text()
+    # Positive control: a matching grant reaches ssh, which connects with the grant's
+    # destination and none of the inventory's address, user, port or jump host.
+    perform("granted_ssh", "web", ssh_true, "--allow-ssh", f"web,host=granted.example,{known}")
+    argv = launches.read_text().splitlines()
+    assert argv[0] == "ssh" and "granted.example" in argv, argv
+    assert not {"web.example", "deploy", "2222", "bastion"} & {word for line in argv for word in line.split()}, argv
     print(f"host_inventory: {count} pure/runtime scenarios; independent 32-way selection oracle; replay artifacts in runtime/host-inventory/")

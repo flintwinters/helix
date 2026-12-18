@@ -568,8 +568,11 @@ persist (`secret_effects`, `ssh_host`). Ordinary plaintext inputs and later
 secret-bearing observations are outside that boundary; opaque handles never enter
 execution (`LANGUAGE.md`) and restoration needs fresh grants.
 
-- [ ] Inventory data stays separate from authority: credentials, escalation and
-  provider capabilities remain caller grants
+- [x] Inventory data stays separate from authority: credentials, escalation and
+  provider capabilities remain caller grants (`host_inventory`: authority fields
+  are schema errors; resolved SSH and local targets are refused without a
+  matching grant before any process starts, and a granted connection uses only
+  the grant's destination). Bound: SSH and local command effects.
 - [ ] Secret-bearing ordinary data and observations, extending the opaque-input
   boundary without persisting plaintext — **deferred, low priority; do not work on
   it without a workload that needs it.** Provenance/plan/drift canaries and
