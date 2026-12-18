@@ -129,7 +129,7 @@ def verify(h):
             command, result, direct
         )
 
-    profiled = invoke("runtime", "profile", "-", "--limit", "0", "--top", "0", stdin="answer: !call [add, 1, 2]")
+    profiled = invoke("runtime", "profile", "-", "--limit", "0", "--top", "0", stdin="answer: !add [1, 2]")
     report = yaml.safe_load(profiled.stdout)
     assert profiled.returncode == 1 and report["stop"] == "limit" and report["advances"] == 0, (profiled, report)
     assert report["by_time"] == report["by_count"] == []

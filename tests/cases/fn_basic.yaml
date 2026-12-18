@@ -1,12 +1,10 @@
 # Helix explicit syntax; migrated from legacy source.
-answer: !call [double, 21]
-double: !call
-  - fn
+answer: !double [21]
+double: !fn
   - ["n"]
-  - !call [mul, !ref "n", 2]
-nested: !call [double, !call [double, 4]]
-sum3: !call
-  - fn
+  - !mul [!ref "n", 2]
+nested: !double [!double [4]]
+sum3: !fn
   - [a, b, c]
-  - !call [add, !ref a, !ref b, !ref c]
-total: !call [sum3, 1, 2, 3]
+  - !add [!ref a, !ref b, !ref c]
+total: !sum3 [1, 2, 3]

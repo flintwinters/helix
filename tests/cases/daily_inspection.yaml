@@ -1,8 +1,7 @@
 # Helix explicit syntax; migrated from legacy source.
 # A short call with several navigable evaluation positions for CLI tracing.
-answer: !call [increase, !call [mul, !ref base, 2]]
+answer: !increase [!mul [!ref base, 2]]
 base: 20
-increase: !call
-  - fn
+increase: !fn
   - [value]
-  - !call [add, !ref value, 2]
+  - !add [!ref value, 2]

@@ -22,11 +22,11 @@ plain YAML you can read, diff and edit.**
   blame; some common mistakes add an advisory `hint`.
 
 ```yaml
-math: !call [import, 'std:math']
-prices: !call [list, 3, 5, 8]
-square_price: !call [fn, [price], !call [math.square, !ref price]]
-squared: !call [map, !ref square_price, !ref prices]
-recovered: !call [try, !call [div, 1, 0], !call [fn, [error], !call [get, !ref error, kind]]]
+math: !import ['std:math']
+prices: !list [3, 5, 8]
+square_price: !fn [[price], !math.square [!ref price]]
+squared: !map [!ref square_price, !ref prices]
+recovered: !try [!div [1, 0], !fn [[error], !get [!ref error, kind]]]
 ```
 
 `squared` is `[9, 25, 64]`; `recovered` is `divide_by_zero`.

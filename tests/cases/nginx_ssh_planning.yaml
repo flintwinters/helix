@@ -1,6 +1,5 @@
 # Remote selection is ordinary reviewed data; it supplies no SSH authority.
-!call
-  - let
+!let
   - config:
       content: "Hello over SSH\n"
       package_version: pinned-test-version
@@ -8,7 +7,7 @@
       server_name: helix.remote
       ssh_target: fixture
       state: present
-    nginx: !call [import, "std:nginx"]
+    nginx: !import ["std:nginx"]
     observed:
       files:
         /etc/helix-nginx/nginx.conf: ~
@@ -18,4 +17,4 @@
       response: ~
       service: {activation: ~, running: false}
       target: remote-fixture-one
-  - !call [nginx.plan, !ref config, !ref observed]
+  - !nginx.plan [!ref config, !ref observed]

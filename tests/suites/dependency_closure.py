@@ -15,12 +15,11 @@ import time
 
 import yaml
 
-BOUND_PROGRAM = """!call
-- let
-- seen: !call [effect, stdin, null]
-  text: !call [effect, file_read, input.txt]
-  name: !call [effect, env, HELIX_DEPENDENCY_NAME]
-- !call [effect, file_write, {path: output.txt, text: !call [concat, !ref seen, !ref text, !ref name]}]
+BOUND_PROGRAM = """!let
+- seen: !effect [stdin, null]
+  text: !effect [file_read, input.txt]
+  name: !effect [env, HELIX_DEPENDENCY_NAME]
+- !effect [file_write, {path: output.txt, text: !concat [!ref seen, !ref text, !ref name]}]
 """
 BOUND_OPERATIONS = ['env', 'file_read', 'file_write', 'stdin']
 
@@ -43,7 +42,7 @@ def saved(h, base, name, source, *options):
 
 def closed(h, base):
     (base / 'helper.yaml').write_text('value: 42\n')
-    source = 'helper: !call [import, "helper.yaml"]\nanswer: !ref helper.value\n'
+    source = 'helper: !import ["helper.yaml"]\nanswer: !ref helper.value\n'
     derived = report(h, saved(h, base, 'derived', source, '--steps', '3'))
     assert (derived['class'], derived['enforced'], derived['operations']) == ('closed', False, []), derived
     checkpoint = saved(h, base, 'closed', source, '--steps', '3', '--effects', '')
@@ -60,7 +59,7 @@ def closed(h, base):
 
 
 def open_and_refused(h, base):
-    computed = 'op: command\nresult: !call [effect, !ref op, {program: /bin/true, args: []}]\n'
+    computed = 'op: command\nresult: !effect [!ref op, {program: /bin/true, args: []}]\n'
     data = report(h, saved(h, base, 'open', computed))
     assert data['class'] == 'open' and not data['enforced'], data
     assert [(row['operation'], row['boundary']) for row in data['operations']] == [(None, 'open')], data
@@ -72,7 +71,7 @@ def open_and_refused(h, base):
     refused = h.helix('restore', str(bounded))
     state = yaml.safe_load(refused.stdout)
     assert refused.returncode == 1 and state['error']['kind'] == 'promise', refused
-    literal = 'a: !call [effect, env, HOME]\nb: !call [effect, file_read, x]\n'
+    literal = 'a: !effect [env, HOME]\nb: !effect [file_read, x]\n'
     data = report(h, saved(h, base, 'refused', literal, '--effects', 'file_read'))
     assert data['refused'] == {'env': 1} and data['class'] == 'bound', data
     malformed = base / 'malformed.snapshot'

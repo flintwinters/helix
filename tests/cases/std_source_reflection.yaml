@@ -1,46 +1,35 @@
 # code_at follows a reference into parsed source; enclosing_functions lists the function
 # nodes whose reference is a prefix of the given one, outermost first.
-!call
-  - let
-  - s: !call [import, "std:source"]
-    t: !call [import, "std:test"]
-    parsed: !call [s.parse, "f: !call [fn, [x], !call [let, {g: !call [fn, [y], !call [add, !ref x, !ref y]]}, !ref g]]\nk: 1\n"]
-    at: !call
-      - fn
+!let
+  - s: !import ["std:source"]
+    t: !import ["std:test"]
+    parsed: !s.parse ["f: !fn [[x], !let [{g: !fn [[y], !add [!ref x, !ref y]]}, !ref g]]\nk: 1\n"]
+    at: !fn
       - [path]
-      - !call [dict, source, "<input>", path, !ref path]
-    paths: !call
-      - fn
+      - !dict [source, "<input>", path, !ref path]
+    paths: !fn
       - [nodes]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [node]
               - !ref node.reference.path
           - !ref nodes
-    inner_add: !call [at, [f, "!call", 2, "!call", 1, g, "!call", 2]]
-  - code_at_scalar: !call [t.equal, !call [s.code_at, !ref parsed, !call [at, [k]]], 1]
-    code_at_call: !call
-      - t.equal
-      - !call [s.code_at, !ref parsed, !ref inner_add]
+    inner_add: !at [[f, "!call", 2, "!call", 1, g, "!call", 2]]
+  - code_at_scalar: !t.equal [!s.code_at [!ref parsed, !at [[k]]], 1]
+    code_at_call: !t.equal
+      - !s.code_at [!ref parsed, !ref inner_add]
       - !literal {"!call": [add, {"!ref": x}, {"!ref": y}]}
-    code_at_other_source: !call
-      - t.equal
-      - !call
-          - try
-          - !call [s.code_at, !ref parsed, !call [dict, source, other, path, [k]]]
-          - !call
-              - fn
+    code_at_other_source: !t.equal
+      - !try
+          - !s.code_at [!ref parsed, !dict [source, other, path, [k]]]
+          - !fn
               - [error]
               - [!ref error.kind, !ref error.message]
       - [source, reference belongs to another source]
-    nested: !call
-      - t.equal
-      - !call [paths, !call [s.enclosing_functions, !ref parsed, !ref inner_add]]
+    nested: !t.equal
+      - !paths [!s.enclosing_functions [!ref parsed, !ref inner_add]]
       - [[f], [f, "!call", 2, "!call", 1, g]]
-    outer_only: !call
-      - t.equal
-      - !call [paths, !call [s.enclosing_functions, !ref parsed, !call [at, [f, "!call", 2, "!call", 2]]]]
+    outer_only: !t.equal
+      - !paths [!s.enclosing_functions [!ref parsed, !at [[f, "!call", 2, "!call", 2]]]]
       - [[f]]
-    none: !call [t.equal, !call [s.enclosing_functions, !ref parsed, !call [at, [k]]], []]
+    none: !t.equal [!s.enclosing_functions [!ref parsed, !at [[k]]], []]

@@ -2,54 +2,42 @@
 # a non-boolean result or a raised error reports that the check failed to run,
 # and the predicate is never invoked when the base type already rejects the value.
 # Execution failures are structured predicate errors; catch them to inspect all outcomes.
-accepted: !call [violations, 1, !ref rejects]
-base_gates_predicate: !call [violations, x, !ref raising]
-caught_non_boolean: !call
-  - try
-  - !call [expect, 1, !ref non_boolean]
-  - !call
-      - fn
+accepted: !violations [1, !ref rejects]
+base_gates_predicate: !violations [x, !ref raising]
+caught_non_boolean: !try
+  - !expect [1, !ref non_boolean]
+  - !fn
       - [e]
-      - !call [get, !ref e, data]
-caught_rejection: !call
-  - try
-  - !call [expect, -1, !ref rejects]
-  - !call
-      - fn
+      - !get [!ref e, data]
+caught_rejection: !try
+  - !expect [-1, !ref rejects]
+  - !fn
       - [e]
-      - !call [get, !ref e, data]
-divides_by_zero: !call
-  - fn
+      - !get [!ref e, data]
+divides_by_zero: !fn
   - ["n"]
-  - !call [div, 1, 0]
-element_paths: !call [violations, [1, -2, x, 3, 0], !call [list_of, !ref rejects]]
-field_paths: !call
-  - violations
+  - !div [1, 0]
+element_paths: !violations [[1, -2, x, 3, 0], !list_of [!ref rejects]]
+field_paths: !violations
   - {high: 2, low: 0}
-  - !call [record, high, !ref rejects, low, !ref rejects]
-non_boolean: !call [refine, !ref integer, !ref returns_integer]
-non_boolean_result: !call
-  - try
-  - !call [violations, 1, !ref non_boolean]
-  - !call
-      - fn
+  - !record [high, !ref rejects, low, !ref rejects]
+non_boolean: !refine [!ref integer, !ref returns_integer]
+non_boolean_result: !try
+  - !violations [1, !ref non_boolean]
+  - !fn
       - [e]
       - !ref e
-positive: !call
-  - fn
+positive: !fn
   - ["n"]
-  - !call [gt, !ref "n", 0]
-raised_error: !call
-  - try
-  - !call [violations, 1, !ref raising]
-  - !call
-      - fn
+  - !gt [!ref "n", 0]
+raised_error: !try
+  - !violations [1, !ref raising]
+  - !fn
       - [e]
       - !ref e
-raising: !call [refine, !ref integer, !ref divides_by_zero]
-rejected: !call [violations, -1, !ref rejects]
-rejects: !call [refine, !ref integer, !ref positive]
-returns_integer: !call
-  - fn
+raising: !refine [!ref integer, !ref divides_by_zero]
+rejected: !violations [-1, !ref rejects]
+rejects: !refine [!ref integer, !ref positive]
+returns_integer: !fn
   - ["n"]
   - !ref "n"

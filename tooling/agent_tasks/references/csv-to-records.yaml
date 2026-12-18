@@ -1,15 +1,12 @@
-l: !call [import, std:list]
-records: !call
-  - fn
+l: !import [std:list]
+records: !fn
   - [rows]
   - !call
-    - !call
-      - fn
+    - !fn
       - [header, columns]
-      - !call
-        - map
-        - !call [fn, [row], !call [fold, !call [fn, [record, i], !call [set, !ref record, !call [get, !ref header, !ref i], !call [get, !ref row, !ref i]]], {}, !ref columns]]
-        - !call [slice, !ref rows, 1, !call [len, !ref rows]]
-    - !call [get, !ref rows, 0]
-    - !call [l.range, !call [len, !call [get, !ref rows, 0]]]
-solve: !call [fn, [source], !call [records, !call [csv_parse, !ref source]]]
+      - !map
+        - !fn [[row], !fold [!fn [[record, i], !set [!ref record, !get [!ref header, !ref i], !get [!ref row, !ref i]]], {}, !ref columns]]
+        - !slice [!ref rows, 1, !len [!ref rows]]
+    - !get [!ref rows, 0]
+    - !l.range [!len [!get [!ref rows, 0]]]
+solve: !fn [[source], !records [!csv_parse [!ref source]]]

@@ -1,18 +1,13 @@
 # Exhaustively check De Morgan's law over all boolean pairs in type time.
-report: !call
-  - type_time
-  - !call
-      - t.property
+report: !type_time
+  - !t.property
       - de morgan for booleans
-      - !call [t.finite_values, !call [tuple_of, !ref boolean, !ref boolean]]
-      - !call
-          - fn
+      - !t.finite_values [!tuple_of [!ref boolean, !ref boolean]]
+      - !fn
           - [pair]
-          - !call
-              - let
-              - {a: !call [get, !ref pair, 0], b: !call [get, !ref pair, 1]}
-              - !call
-                  - eq
-                  - !call [not, !call [and, !ref a, !ref b]]
-                  - !call [or, !call [not, !ref a], !call [not, !ref b]]
-t: !call [import, "std:test"]
+          - !let
+              - {a: !get [!ref pair, 0], b: !get [!ref pair, 1]}
+              - !eq
+                  - !not [!and [!ref a, !ref b]]
+                  - !or [!not [!ref a], !not [!ref b]]
+t: !import ["std:test"]

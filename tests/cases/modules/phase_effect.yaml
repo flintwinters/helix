@@ -1,4 +1,3 @@
-emit: !call
-  - fn
+emit: !fn
   - []
-  - !call [effect, stdout, "phase probe\n"]
+  - !effect [stdout, "phase probe\n"]

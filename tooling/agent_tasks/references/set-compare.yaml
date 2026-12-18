@@ -1,11 +1,9 @@
-solve: !call
-  - fn
+solve: !fn
   - [input]
-  - !call
-    - let
-    - index: !call [fn, [items], !call [fold, !call [fn, [acc, x], !call [set, !ref acc, !ref x, true]], {}, !ref items]]
-      left: !call [index, !call [get, !ref input, left]]
-      right: !call [index, !call [get, !ref input, right]]
+  - !let
+    - index: !fn [[items], !fold [!fn [[acc, x], !set [!ref acc, !ref x, true]], {}, !ref items]]
+      left: !index [!get [!ref input, left]]
+      right: !index [!get [!ref input, right]]
       # map keys come back in Unicode order
-      within: !call [fn, [from, other, wanted], !call [filter, !call [fn, [x], !call [eq, !call [has, !ref other, !ref x], !ref wanted]], !call [keys, !ref from]]]
-    - !call [dict, both, !call [within, !ref left, !ref right, true], only_left, !call [within, !ref left, !ref right, false], only_right, !call [within, !ref right, !ref left, false]]
+      within: !fn [[from, other, wanted], !filter [!fn [[x], !eq [!has [!ref other, !ref x], !ref wanted]], !keys [!ref from]]]
+    - !dict [both, !within [!ref left, !ref right, true], only_left, !within [!ref left, !ref right, false], only_right, !within [!ref right, !ref left, false]]

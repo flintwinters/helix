@@ -1,24 +1,18 @@
-merge: !call
-  - fn
+merge: !fn
   - [base, override]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [result, key]
-      - !call
-        - let
-        - old: !call [get, !ref result, !ref key, null]
-          new: !call [get, !ref override, !ref key]
-        - !call
-          - set
+      - !let
+        - old: !get [!ref result, !ref key, null]
+          new: !get [!ref override, !ref key]
+        - !set
           - !ref result
           - !ref key
-          - !call
-            - if
-            - !call [and, !call [eq, !call [type, !ref old], map], !call [eq, !call [type, !ref new], map]]
-            - !call [merge, !ref old, !ref new]
+          - !if
+            - !and [!eq [!type [!ref old], map], !eq [!type [!ref new], map]]
+            - !merge [!ref old, !ref new]
             - !ref new
     - !ref base
-    - !call [keys, !ref override]
-solve: !call [fn, [input], !call [merge, !call [get, !ref input, base], !call [get, !ref input, override]]]
+    - !keys [!ref override]
+solve: !fn [[input], !merge [!get [!ref input, base], !get [!ref input, override]]]

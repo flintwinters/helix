@@ -328,7 +328,7 @@ pub fn command(args: &[&str]) -> ExitCode {
             }
         }
         for module in imports {
-            println!("{module}: !call [import, 'std:{module}']");
+            println!("{module}: !import ['std:{module}']");
         }
         if total > hits.len() {
             println!("Showing {} of {total} matches.", hits.len());

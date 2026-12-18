@@ -1,32 +1,24 @@
-!call
-  - let
-  - base: !call [promise, durable, [reversible]]
-    composed: !call [promise, reviewed, [!ref base]]
-    machine: !call
-      - with_promise
-      - !call
-          - vm
-          - !call
-              - fn
+!let
+  - base: !promise [durable, [reversible]]
+    composed: !promise [reviewed, [!ref base]]
+    machine: !with_promise
+      - !vm
+          - !fn
               - []
               - 42
       - !ref composed
   - annotated: !call
       - call
-      - !call
-          - fn
+      - !fn
           - [[m, !ref base]]
           - true
       - !ref machine
-    base_member: !call [is, !ref machine, !ref base]
-    composed_member: !call [is, !ref machine, !ref composed]
-    plain_member: !call
-      - is
-      - !call
-          - vm
-          - !call
-              - fn
+    base_member: !is [!ref machine, !ref base]
+    composed_member: !is [!ref machine, !ref composed]
+    plain_member: !is
+      - !vm
+          - !fn
               - []
               - 42
       - !ref base
-    subtype: !call [subtype, !ref composed, !ref base]
+    subtype: !subtype [!ref composed, !ref base]

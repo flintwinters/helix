@@ -1,5 +1,4 @@
 # Checking prerequisites yields one read-only request; authority remains with the caller.
-!call
-  - let
-  - {ssh: !call [import, "std:ssh"]}
-  - !call [ssh.check, fixture, ~, [/usr/local/bin/helix-nginx-host]]
+!let
+  - {ssh: !import ["std:ssh"]}
+  - !ssh.check [fixture, ~, [/usr/local/bin/helix-nginx-host]]

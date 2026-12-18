@@ -1,22 +1,16 @@
-!call
-  - let
-  - {search: !call [import, "std:search"]}
-  - !call
-      - fn
+!let
+  - {search: !import ["std:search"]}
+  - !fn
       - [record]
-      - !call
-          - if
-          - !call [eq, !ref record.kind, source]
-          - !call
-              - let
-              - {selected: !call [search.select_results, !ref record, {fields: {}, tag: mapping}]}
-              - !call
-                  - if
-                  - !call [gt, !call [len, !ref selected.selection], 0]
+      - !if
+          - !eq [!ref record.kind, source]
+          - !let
+              - {selected: !search.select_results [!ref record, {fields: {}, tag: mapping}]}
+              - !if
+                  - !gt [!len [!ref selected.selection], 0]
                   - [!ref selected]
                   - []
-          - !call
-              - if
-              - !call [has, [diagnostic, summary], !ref record.kind]
+          - !if
+              - !has [[diagnostic, summary], !ref record.kind]
               - [!ref record]
               - []

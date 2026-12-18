@@ -1,8 +1,6 @@
 # The former builtin no longer binds or evaluates a body specially.
-!call
-  - closure
+!closure
   - {value: 7}
-  - !call
-      - fn
+  - !fn
       - []
       - !ref value

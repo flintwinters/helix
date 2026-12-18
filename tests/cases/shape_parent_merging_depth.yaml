@@ -1,56 +1,47 @@
 # Parent merging composes to any depth into one flattened shape, parent order does
 # not change the resolved description, and shapes are first-class type values:
 # they are stored in data, passed to functions, reflected on and used as types.
-as_element_type: !call [violations, [{hostname: a}, {hostname: 2}], !call [list_of, !ref host]]
-deep: !call [from_parents, deep, !call [list, !ref level4], {e: 5}]
-deep_fields: !call [fields, !ref deep]
-deep_missing_leaf: !call
-  - try
-  - !call [from_parents, no_leaf, !call [list, !ref level4], {}]
-  - !call
-      - fn
+as_element_type: !violations [[{hostname: a}, {hostname: 2}], !list_of [!ref host]]
+deep: !from_parents [deep, !list [!ref level4], {e: 5}]
+deep_fields: !fields [!ref deep]
+deep_missing_leaf: !try
+  - !from_parents [no_leaf, !list [!ref level4], {}]
+  - !fn
       - [e]
-      - !call [get, !ref e, data]
-deep_parents: !call [get, !ref deep, parents]
-deep_source: !call
-  - map
-  - !call
-      - fn
+      - !get [!ref e, data]
+deep_parents: !get [!ref deep, parents]
+deep_source: !map
+  - !fn
       - [k]
-      - !call [get, !call [get, !call [get, !ref deep, provenance], !ref k], type]
-  - !call [keys, !ref deep_fields]
-deep_values: !call [get, !ref deep, values]
-fields_of: !call
-  - fn
+      - !get [!get [!get [!ref deep, provenance], !ref k], type]
+  - !keys [!ref deep_fields]
+deep_values: !get [!ref deep, values]
+fields_of: !fn
   - [t]
-  - !call [fields, !ref t]
-host: !call [shape, host, !call [record, hostname, !ref string]]
-host_then_sized: !call [from_parents, node, !call [list, !ref host, !ref sized], {hostname: n1}]
-level0: !call [shape, level0, !call [record, a, !ref integer], {a: 1}]
-level1: !call [extend, level1, !call [list, !ref level0], !call [record, b, !ref integer], {b: 2}]
-level2: !call [extend, level2, !call [list, !ref level1], !call [record, c, !ref integer], {c: 3}]
-level3: !call [extend, level3, !call [list, !ref level2], !call [record, d, !ref integer], {d: 4}]
-level4: !call [extend, level4, !call [list, !ref level3], !call [record, e, !ref integer], {}]
-member: !call [is, {hostname: n1}, !ref host]
-non_member: !call [is, {hostname: 1}, !ref host]
+  - !fields [!ref t]
+host: !shape [host, !record [hostname, !ref string]]
+host_then_sized: !from_parents [node, !list [!ref host, !ref sized], {hostname: n1}]
+level0: !shape [level0, !record [a, !ref integer], {a: 1}]
+level1: !extend [level1, !list [!ref level0], !record [b, !ref integer], {b: 2}]
+level2: !extend [level2, !list [!ref level1], !record [c, !ref integer], {c: 3}]
+level3: !extend [level3, !list [!ref level2], !record [d, !ref integer], {d: 4}]
+level4: !extend [level4, !list [!ref level3], !record [e, !ref integer], {}]
+member: !is [{hostname: n1}, !ref host]
+non_member: !is [{hostname: 1}, !ref host]
 order_independent:
-  fields: !call [eq, !call [fields, !ref host_then_sized], !call [fields, !ref sized_then_host]]
-  provenance: !call
-    - eq
-    - !call [get, !ref host_then_sized, provenance]
-    - !call [get, !ref sized_then_host, provenance]
-  values: !call
-    - eq
-    - !call [get, !ref host_then_sized, values]
-    - !call [get, !ref sized_then_host, values]
-passed_shape: !call [fields_of, !ref sized]
+  fields: !eq [!fields [!ref host_then_sized], !fields [!ref sized_then_host]]
+  provenance: !eq
+    - !get [!ref host_then_sized, provenance]
+    - !get [!ref sized_then_host, provenance]
+  values: !eq
+    - !get [!ref host_then_sized, values]
+    - !get [!ref sized_then_host, values]
+passed_shape: !fields_of [!ref sized]
 registry: {first: !ref host, second: !ref sized}
-registry_names: !call
-  - map
-  - !call
-      - fn
+registry_names: !map
+  - !fn
       - [k]
-      - !call [get, !call [get, !ref registry, !ref k], name]
-  - !call [keys, !ref registry]
-sized: !call [shape, sized, !call [record, cpus, !ref integer], {cpus: 2}]
-sized_then_host: !call [from_parents, node, !call [list, !ref sized, !ref host], {hostname: n1}]
+      - !get [!get [!ref registry, !ref k], name]
+  - !keys [!ref registry]
+sized: !shape [sized, !record [cpus, !ref integer], {cpus: 2}]
+sized_then_host: !from_parents [node, !list [!ref sized, !ref host], {hostname: n1}]

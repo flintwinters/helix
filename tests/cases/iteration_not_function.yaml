@@ -1,3 +1,3 @@
 # Helix explicit syntax; migrated from legacy source.
-r: !call [map, !ref xs, !ref xs]
+r: !map [!ref xs, !ref xs]
 xs: [1, 2]

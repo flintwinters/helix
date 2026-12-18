@@ -134,7 +134,7 @@ def run_annotations(h):
     assert plain_state == full_state and len(plain.stdout) < len(full.stdout)
     quiet = yaml.safe_load(h.helix("run", "-", stdin="value: 1").stdout)
     assert "annotations_omitted" not in quiet, quiet
-    source = "answer: 42\nhelper: !call [fn, [], 42]\n"
+    source = "answer: 42\nhelper: !fn [[], 42]\n"
     compact = yaml.safe_load(h.helix("run", "-", stdin=source).stdout)
     details = yaml.safe_load(h.helix("run", "-", "--details", stdin=source).stdout)
     annotated = yaml.safe_load(h.helix("run", "--annotations", "-", stdin=source).stdout)
@@ -206,9 +206,9 @@ def std_catalog(h):
     text = h.helix("std", "list")
     assert text.returncode == 0 and "find(" in text.stdout and "`helix std list.EXPORT`" in text.stdout, text
     one = h.helix("std", "list.find")
-    assert one.returncode == 0 and one.stdout.endswith("\n") and "import: `list: !call [import, 'std:list']`" in one.stdout
+    assert one.returncode == 0 and one.stdout.endswith("\n") and "import: `list: !import ['std:list']`" in one.stdout
     detail = yaml.safe_load(h.helix("std", "list.find", "--yaml").stdout)
-    assert detail['import'] == "list: !call [import, 'std:list']" and detail['call_template'].startswith('!call [list.find, <'), detail
+    assert detail['import'] == "list: !import ['std:list']" and detail['call_template'].startswith('!list.find [<'), detail
     assert detail['call_template'] in one.stdout and 'replace placeholders' in one.stdout, one
     help_text = h.helix('fmt', '--help').stdout
     assert '!call' in help_text and 'helix fmt -' in help_text, help_text
@@ -307,7 +307,7 @@ def builtin_catalog(h):
             assert f"write `!call [{b['name']}, {b['signature']}]`" in diagnostics, (b, diagnostics)
     one = h.helix("builtins", "get", "--yaml")
     shown = yaml.safe_load(one.stdout)
-    assert one.returncode == 0 and shown["call"].startswith("!call [get, ") and shown["mentions"], shown
+    assert one.returncode == 0 and shown["call"].startswith("!get [") and shown["mentions"], shown
     assert all(m["document"] in {"language", "library", "host"} for m in shown["mentions"]), shown
     for args, hint in [(("builtins", "gett"), "did you mean `get`?"),
                        (("builtins", "find"), "exported by std:list: see `helix std list.find`")]:
@@ -342,7 +342,7 @@ def generated(h):
     rng = random.Random(seed)
     # Independent integer-tree oracle; deliberately bounded far below i64 overflow.
     programs = [expression(rng, 4) for _ in range(100)]
-    source = 'm: !call [import, "std:math"]\n' + "".join(f"v{i}: {p}\n" for i, (p, _) in enumerate(programs))
+    source = 'm: !import ["std:math"]\n' + "".join(f"v{i}: {p}\n" for i, (p, _) in enumerate(programs))
     root = checked(h, source)
     for i, (_, expected) in enumerate(programs):
         assert root[f"v{i}"] == expected, f"seed={seed} expression={programs[i]}"
@@ -411,11 +411,11 @@ def imports(h):
         package = base / "package"
         package.mkdir()
         (package / "value.yaml").write_text("value: 21\n")
-        (package / "main.yaml").write_text('s: !call [import, value.yaml]\nvalue: !ref s.value\n')
-        main.write_text('a: !call [import, package]\nb: !call [import, package/main.yaml]\nanswer: !call [add, !ref a.value, !ref b.value]\n')
+        (package / "main.yaml").write_text('s: !import [value.yaml]\nvalue: !ref s.value\n')
+        main.write_text('a: !import [package]\nb: !import [package/main.yaml]\nanswer: !add [!ref a.value, !ref b.value]\n')
         result = h.helix("run", str(main))
         assert result.returncode == 0 and yaml.safe_load(result.stdout)["root"]["answer"] == 42
-        (package / "main.yaml").write_text('again: !call [import, ../package]\n')
+        (package / "main.yaml").write_text('again: !import [../package]\n')
         result = h.helix("run", str(main))
         assert result.returncode == 1 and "circular import" in result.stdout
         (package / "main.yaml").unlink()

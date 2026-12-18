@@ -1,178 +1,133 @@
 # Type derivation stays ordinary Helix: reflection, folds and the checked constructors.
 # These helpers use canonical field order and leave the input declaration unchanged.
-from_fields: !call
-  - fn
+from_fields: !fn
   - [[specs, !ref map]]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [result, name]
-          - !call [with_field, !ref result, !ref name, !call [get, !ref specs, !ref name]]
-      - !call [record]
-      - !call [keys, !ref specs]
+          - !with_field [!ref result, !ref name, !get [!ref specs, !ref name]]
+      - !record []
+      - !keys [!ref specs]
   - !ref map
-optional_field: !call
-  - fn
+optional_field: !fn
   - [spec]
-  - !call
-      - if
-      - !call
-          - and
-          - !call [eq, !call [type, !ref spec], map]
-          - !call [has, [optional, default], !call [get, !ref spec, type, ""]]
+  - !if
+      - !and
+          - !eq [!type [!ref spec], map]
+          - !has [[optional, default], !get [!ref spec, type, ""]]
       - !ref spec
-      - !call [optional, !ref spec]
-optional_fields: !call
-  - fn
+      - !optional [!ref spec]
+optional_fields: !fn
   - [t]
-  - !call
-      - let
-      - {specs: !call [fields, !ref t]}
-      - !call
-          - fold
-          - !call
-              - fn
+  - !let
+      - {specs: !fields [!ref t]}
+      - !fold
+          - !fn
               - [result, name]
-              - !call
-                  - with_field
+              - !with_field
                   - !ref result
                   - !ref name
-                  - !call [optional_field, !call [get, !ref specs, !ref name]]
-          - !call [record]
-          - !call [keys, !ref specs]
+                  - !optional_field [!get [!ref specs, !ref name]]
+          - !record []
+          - !keys [!ref specs]
   - !ref map
 # Shape declaration is recoverable from reflection plus the parent shapes: provenance says which
 # fields and values the shape itself declared. Retain the complete constraint list;
 # language equality is not a proof that two predicates enforce the same requirement.
-own_entries: !call
-  - fn
+own_entries: !fn
   - [source, provenance, name, which]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [result, key]
-          - !call
-              - if
-              - !call
-                  - and
-                  - !call
-                      - or
-                      - !call [ne, !ref which, value]
-                      - !call
-                          - eq
-                          - !call [get, !call [get, !ref provenance, !ref key], value_kind]
+          - !if
+              - !and
+                  - !or
+                      - !ne [!ref which, value]
+                      - !eq
+                          - !get [!get [!ref provenance, !ref key], value_kind]
                           - explicit
-                  - !call
-                      - eq
-                      - !call [get, !call [get, !ref provenance, !ref key], !ref which, ""]
+                  - !eq
+                      - !get [!get [!ref provenance, !ref key], !ref which, ""]
                       - !ref name
-              - !call [set, !ref result, !ref key, !call [get, !ref source, !ref key]]
+              - !set [!ref result, !ref key, !get [!ref source, !ref key]]
               - !ref result
       - {}
-      - !call [keys, !ref source]
-redeclare: !call
-  - fn
+      - !keys [!ref source]
+redeclare: !fn
   - [t, parents]
-  - !call
-      - let
-      - name: !call
-          - if
-          - !call [subtype, !ref t, any]
-          - !call [get, !ref t, name]
-          - !call [raise, type, expected a shape declaration]
-      - !call
-          - let
-          - constraints_present: !call [has, !ref t, constraints]
-            declared: !call
-              - extend
+  - !let
+      - name: !if
+          - !subtype [!ref t, any]
+          - !get [!ref t, name]
+          - !raise [type, expected a shape declaration]
+      - !let
+          - constraints_present: !has [!ref t, constraints]
+            declared: !extend
               - !ref name
               - !ref parents
-              - !call
-                  - dict
+              - !dict
                   - type
                   - record
                   - fields
-                  - !call
-                      - own_entries
-                      - !call [get, !ref t, fields]
-                      - !call [get, !ref t, provenance]
+                  - !own_entries
+                      - !get [!ref t, fields]
+                      - !get [!ref t, provenance]
                       - !ref name
                       - type
-              - !call
-                  - own_entries
-                  - !call [get, !ref t, values]
-                  - !call [get, !ref t, provenance]
+              - !own_entries
+                  - !get [!ref t, values]
+                  - !get [!ref t, provenance]
                   - !ref name
                   - value
-          - !call
-              - let
-              - candidate: !call
-                  - if
+          - !let
+              - candidate: !if
                   - !ref constraints_present
-                  - !call
-                      - set
-                      - !call
-                          - if
-                          - !call [has, !ref t, constraint_sources]
-                          - !call
-                              - set
+                  - !set
+                      - !if
+                          - !has [!ref t, constraint_sources]
+                          - !set
                               - !ref declared
                               - constraint_sources
-                              - !call [get, !ref t, constraint_sources]
+                              - !get [!ref t, constraint_sources]
                           # Without sources the declaration owns its constraints; drop the parents'.
-                          - !call
-                              - fold
-                              - !call
-                                  - fn
+                          - !fold
+                              - !fn
                                   - [result, key]
-                                  - !call
-                                      - if
-                                      - !call [eq, !ref key, constraint_sources]
+                                  - !if
+                                      - !eq [!ref key, constraint_sources]
                                       - !ref result
-                                      - !call
-                                          - set
+                                      - !set
                                           - !ref result
                                           - !ref key
-                                          - !call [get, !ref declared, !ref key]
+                                          - !get [!ref declared, !ref key]
                               - {}
-                              - !call [keys, !ref declared]
+                              - !keys [!ref declared]
                       - constraints
-                      - !call [get, !ref t, constraints]
+                      - !get [!ref t, constraints]
                   - !ref declared
-              - !call
-                  - if
-                  - !call
-                      - subtype
-                      - !call
-                          - if
+              - !if
+                  - !subtype
+                      - !if
                           - !ref constraints_present
                           - !ref candidate
                           - !ref t
                       - !ref declared
-                  - !call
-                      - if
-                      - !call [get, !ref t, concrete]
-                      - !call [realize, !ref candidate]
+                  - !if
+                      - !get [!ref t, concrete]
+                      - !realize [!ref candidate]
                       - !ref candidate
-                  - !call [raise, type, Redeclaration must preserve every merged requirement]
-without_field: !call
-  - fn
+                  - !raise [type, Redeclaration must preserve every merged requirement]
+without_field: !fn
   - [t, [name, !ref string]]
-  - !call
-      - let
-      - {specs: !call [fields, !ref t]}
-      - !call
-          - fold
-          - !call
-              - fn
+  - !let
+      - {specs: !fields [!ref t]}
+      - !fold
+          - !fn
               - [result, field]
-              - !call
-                  - if
-                  - !call [eq, !ref field, !ref name]
+              - !if
+                  - !eq [!ref field, !ref name]
                   - !ref result
-                  - !call [with_field, !ref result, !ref field, !call [get, !ref specs, !ref field]]
-          - !call [record]
-          - !call [keys, !ref specs]
+                  - !with_field [!ref result, !ref field, !get [!ref specs, !ref field]]
+          - !record []
+          - !keys [!ref specs]
   - !ref map

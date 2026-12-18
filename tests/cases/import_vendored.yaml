@@ -1,5 +1,5 @@
 # Helix explicit syntax; migrated from legacy source.
-new: !call [import, modules/vendor/offset-v2/main.yaml]
-new_result: !call [new.apply, 40]
-old: !call [import, modules/vendor/offset-v1/main.yaml]
-old_result: !call [old.apply, 40]
+new: !import [modules/vendor/offset-v2/main.yaml]
+new_result: !new.apply [40]
+old: !import [modules/vendor/offset-v1/main.yaml]
+old_result: !old.apply [40]

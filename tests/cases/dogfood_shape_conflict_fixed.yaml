@@ -1,15 +1,13 @@
 # Helix explicit syntax; migrated from legacy source.
 # Same deployment, resolved explicitly using the diagnostic's restart field.
-base: !call [record, restart, !ref string, enabled, !ref boolean]
-explicit_choice: !call [assert, !call [eq, !ref values, {enabled: true, restart: on-failure}]]
-interactive: !call [shape, interactive, !ref base, {enabled: true, restart: on-failure}]
-resolved: !call
-  - type_time
-  - !call
-      - extend
+base: !record [restart, !ref string, enabled, !ref boolean]
+explicit_choice: !assert [!eq [!ref values, {enabled: true, restart: on-failure}]]
+interactive: !shape [interactive, !ref base, {enabled: true, restart: on-failure}]
+resolved: !type_time
+  - !extend
       - worker
-      - !call [list, !ref interactive, !ref unattended]
-      - !call [record]
+      - !list [!ref interactive, !ref unattended]
+      - !record []
       - {restart: on-failure}
-unattended: !call [shape, unattended, !ref base, {enabled: true, restart: always}]
-values: !call [get, !ref resolved, values]
+unattended: !shape [unattended, !ref base, {enabled: true, restart: always}]
+values: !get [!ref resolved, values]

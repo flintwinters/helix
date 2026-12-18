@@ -1,38 +1,30 @@
-l: !call [import, std:list]
-credit: !call [fn, [balances, account, delta], !call [set, !ref balances, !ref account, !call [add, !call [get, !ref balances, !ref account, 0], !ref delta]]]
-apply: !call
-  - fn
+l: !import [std:list]
+credit: !fn [[balances, account, delta], !set [!ref balances, !ref account, !add [!get [!ref balances, !ref account, 0], !ref delta]]]
+apply: !fn
   - [balances, op]
-  - !call
-    - let
-    - amount: !call [get, !ref op, amount]
-      kind: !call [get, !ref op, op]
-    - !call
-      - cond
-      - !call [eq, !ref kind, deposit]
-      - !call [credit, !ref balances, !call [get, !ref op, account], !ref amount]
-      - !call [eq, !ref kind, withdraw]
-      - !call [credit, !ref balances, !call [get, !ref op, account], !call [sub, 0, !ref amount]]
-      - !call [credit, !call [credit, !ref balances, !call [get, !ref op, from], !call [sub, 0, !ref amount]], !call [get, !ref op, to], !ref amount]
-solve: !call
-  - fn
+  - !let
+    - amount: !get [!ref op, amount]
+      kind: !get [!ref op, op]
+    - !cond
+      - !eq [!ref kind, deposit]
+      - !credit [!ref balances, !get [!ref op, account], !ref amount]
+      - !eq [!ref kind, withdraw]
+      - !credit [!ref balances, !get [!ref op, account], !sub [0, !ref amount]]
+      - !credit [!credit [!ref balances, !get [!ref op, from], !sub [0, !ref amount]], !get [!ref op, to], !ref amount]
+solve: !fn
   - [ops]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [state, entry]
-      - !call
-        - let
-        - index: !call [get, !ref entry, 0]
-          op: !call [get, !ref entry, 1]
-          balances: !call [get, !ref state, balances]
-          kind: !call [get, !ref op, op]
-          debited: !call [cond, !call [eq, !ref kind, withdraw], !call [get, !ref op, account], !call [eq, !ref kind, transfer], !call [get, !ref op, from], null]
-        - !call
-          - if
-          - !call [and, !call [ne, !ref debited, null], !call [lt, !call [get, !ref balances, !ref debited, 0], !call [get, !ref op, amount]]]
-          - !call [set, !ref state, rejected, !call [append, !call [get, !ref state, rejected], !ref index]]
-          - !call [set, !ref state, balances, !call [apply, !ref balances, !ref op]]
+      - !let
+        - index: !get [!ref entry, 0]
+          op: !get [!ref entry, 1]
+          balances: !get [!ref state, balances]
+          kind: !get [!ref op, op]
+          debited: !cond [!eq [!ref kind, withdraw], !get [!ref op, account], !eq [!ref kind, transfer], !get [!ref op, from], null]
+        - !if
+          - !and [!ne [!ref debited, null], !lt [!get [!ref balances, !ref debited, 0], !get [!ref op, amount]]]
+          - !set [!ref state, rejected, !append [!get [!ref state, rejected], !ref index]]
+          - !set [!ref state, balances, !apply [!ref balances, !ref op]]
     - {balances: {}, rejected: []}
-    - !call [l.enumerate, !ref ops]
+    - !l.enumerate [!ref ops]

@@ -1,4 +1,4 @@
 # Read-only Ubuntu facts through command grants only. Performed without grants, each refused
 # observation names the `--allow-command` grant it needs; host_facts pins that exact set.
-facts: !call [import, "std:facts"]
-snapshot: !call [facts.gather, ~, {custom: [], select: [cpu, memory, packages, network, mounts]}]
+facts: !import ["std:facts"]
+snapshot: !facts.gather [~, {custom: [], select: [cpu, memory, packages, network, mounts]}]

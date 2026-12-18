@@ -7,62 +7,47 @@
 # and statements cannot issue BEGIN/COMMIT/ROLLBACK/SAVEPOINT themselves. It does not coordinate
 # with other writers beyond SQLite's ten-second busy timeout, and a transaction cannot span requests.
 # Number of rows the statement changed.
-execute: !call
-  - fn
+execute: !fn
   - [path, sql, params]
-  - !call [get, !call [request, !ref path, !ref sql, !ref params, true], changes]
-l: !call [import, "std:list"]
+  - !get [!request [!ref path, !ref sql, !ref params, true], changes]
+l: !import ["std:list"]
 # Rows as maps keyed by column name; duplicate column names keep the last value.
-query: !call
-  - fn
+query: !fn
   - [path, sql, params]
-  - !call [records, !call [request, !ref path, !ref sql, !ref params, false]]
+  - !records [!request [!ref path, !ref sql, !ref params, false]]
 # Rows of a request result as maps keyed by column name; duplicate column names keep the last value.
 # `result` is a parameter of an applied function, not a `let`: a `let` binding is re-evaluated
 # on every read, which would re-issue the statement once per row.
-records: !call
-  - fn
+records: !fn
   - [result]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [row]
-          - !call
-              - fold
-              - !call
-                  - fn
+          - !fold
+              - !fn
                   - [record, pair]
-                  - !call [set, !ref record, !call [get, !ref pair, 0], !call [get, !ref pair, 1]]
-              - !call [dict]
-              - !call [l.zip, !call [get, !ref result, columns], !ref row]
-      - !call [get, !ref result, rows]
-request: !call
-  - fn
+                  - !set [!ref record, !get [!ref pair, 0], !get [!ref pair, 1]]
+              - !dict []
+              - !l.zip [!get [!ref result, columns], !ref row]
+      - !get [!ref result, rows]
+request: !fn
   - [path, sql, params, write]
-  - !call
-      - effect
+  - !effect
       - sqlite
-      - !call [dict, path, !ref path, sql, !ref sql, params, !ref params, write, !ref write]
+      - !dict [path, !ref path, sql, !ref sql, params, !ref params, write, !ref write]
 # One result per statement, in order: `{rows, changes}` with rows as in `query`.
-transaction: !call
-  - fn
+transaction: !fn
   - [path, statements]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [result]
-          - !call
-              - dict
+          - !dict
               - rows
-              - !call [records, !ref result]
+              - !records [!ref result]
               - changes
-              - !call [get, !ref result, changes]
-      - !call
-          - get
-          - !call
-              - effect
+              - !get [!ref result, changes]
+      - !get
+          - !effect
               - sqlite
-              - !call [dict, path, !ref path, statements, !ref statements, write, true]
+              - !dict [path, !ref path, statements, !ref statements, write, true]
           - results

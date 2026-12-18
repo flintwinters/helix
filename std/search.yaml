@@ -1,60 +1,45 @@
 # Bounded evidence-preserving search policy. No candidate execution.
-body_matches: !call
-  - fn
+body_matches: !fn
   - [source, pattern]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [node]
-          - !call
-              - dict
+          - !dict
               - reference
               - !ref node.reference
               - basis
               - syntax
               - match
-              - !call [match, !ref source, !ref node.body, !ref pattern]
-      - !call
-          - filter
-          - !call
-              - fn
+              - !match [!ref source, !ref node.body, !ref pattern]
+      - !filter
+          - !fn
               - [node]
-              - !call [eq, !ref node.kind, function]
+              - !eq [!ref node.kind, function]
           - !ref source.nodes
-calls: !call
-  - fn
+calls: !fn
   - [source, name]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [node]
-          - !call
-              - and
-              - !call [eq, !ref node.kind, call]
-              - !call [eq, !call [get, !ref node, actor, ~], !ref name]
+          - !and
+              - !eq [!ref node.kind, call]
+              - !eq [!get [!ref node, actor, ~], !ref name]
       - !ref source.nodes
-declared_result_type: !call
-  - fn
+declared_result_type: !fn
   - [record, wanted]
-  - !call
-      - relationship
-      - !call
-          - if
-          - !call [eq, !call [get, !ref record, result_annotation, ~], ~]
+  - !relationship
+      - !if
+          - !eq [!get [!ref record, result_annotation, ~], ~]
           - ~
-          - !call [get, !call [get, !call [get, !ref record, types, {}], declared, {}], result, ~]
+          - !get [!get [!get [!ref record, types, {}], declared, {}], result, ~]
       - !ref wanted
       - declaration
-documentation: !call
-  - fn
+documentation: !fn
   - [record]
-  - !call [eq, !call [get, !ref record, kind, ~], documentation]
-effect_finding: !call
-  - fn
+  - !eq [!get [!ref record, kind, ~], documentation]
+effect_finding: !fn
   - [record]
-  - !call [get, !ref record, effects, !call [dict, state, unresolved, basis, syntax]]
+  - !get [!ref record, effects, !dict [state, unresolved, basis, syntax]]
 evidence_fields:
   - version
   - kind
@@ -68,551 +53,415 @@ evidence_fields:
   - resolved
   - target
   - revision
-function_candidates: !call
-  - fn
+function_candidates: !fn
   - [source]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [node]
-          - !call [eq, !ref node.kind, function]
+          - !eq [!ref node.kind, function]
       - !ref source.nodes
-functions: !call
-  - fn
+functions: !fn
   - [record]
-  - !call [eq, !call [get, !ref record, kind, ~], function]
-keep: !call
-  - fn
+  - !eq [!get [!ref record, kind, ~], function]
+keep: !fn
   - [record, predicate]
-  - !call
-      - if
-      - !call
-          - or
-          - !call [eq, !ref record.kind, diagnostic]
-          - !call [eq, !ref record.kind, summary]
+  - !if
+      - !or
+          - !eq [!ref record.kind, diagnostic]
+          - !eq [!ref record.kind, summary]
           - !call [call, !ref predicate, !ref record]
       - [!ref record]
       - []
-lists: !call [import, "std:list"]
-locate: !call
-  - fn
+lists: !import ["std:list"]
+locate: !fn
   - [source, reference]
-  - !call
-      - let
-      - {found: !call [sources.node, !ref source, !ref reference]}
-      - !call
-          - if
-          - !call [eq, !call [len, !ref found], 0]
+  - !let
+      - {found: !sources.node [!ref source, !ref reference]}
+      - !if
+          - !eq [!len [!ref found], 0]
           - ~
-          - !call [get, !call [get, !ref found, 0], location]
-match: !call
-  - fn
+          - !get [!get [!ref found, 0], location]
+match: !fn
   - [source, reference, pattern]
-  - !call
-      - if
-      - !call [eq, !call [len, !call [sources.node, !ref source, !ref reference]], 0]
-      - !call
-          - dict
+  - !if
+      - !eq [!len [!sources.node [!ref source, !ref reference]], 0]
+      - !dict
           - matched
           - false
           - captures
           - {}
           - unresolved
           - reference is outside semantic source nodes
-      - !call
-          - match_value
+      - !match_value
           - !ref source
           - !ref pattern
-          - !call [sources.code_at, !ref source, !ref reference]
+          - !sources.code_at [!ref source, !ref reference]
           - !ref reference
-          - !call [dict, matched, true, captures, !call [dict]]
-match_value: !call
-  - fn
+          - !dict [matched, true, captures, !dict []]
+match_value: !fn
   - [source, pattern, value, reference, state]
-  - !call
-      - if
-      - !call [not, !ref state.matched]
+  - !if
+      - !not [!ref state.matched]
       - !ref state
-      - !call
-          - let
-          - {tag: !call [get, !ref pattern, tag]}
-          - !call
-              - cond
-              - !call [eq, !ref tag, wildcard]
+      - !let
+          - {tag: !get [!ref pattern, tag]}
+          - !cond
+              - !eq [!ref tag, wildcard]
               - !ref state
-              - !call [eq, !ref tag, exact]
-              - !call
-                  - if
-                  - !call [eq, !ref value, !ref pattern.value]
+              - !eq [!ref tag, exact]
+              - !if
+                  - !eq [!ref value, !ref pattern.value]
                   - !ref state
-                  - !call [dict, matched, false, captures, !ref state.captures]
-              - !call [eq, !ref tag, capture]
-              - !call
-                  - let
-                  - inner: !call
-                      - match_value
+                  - !dict [matched, false, captures, !ref state.captures]
+              - !eq [!ref tag, capture]
+              - !let
+                  - inner: !match_value
                       - !ref source
-                      - !call [get, !ref pattern, of, !call [dict, tag, wildcard]]
+                      - !get [!ref pattern, of, !dict [tag, wildcard]]
                       - !ref value
                       - !ref reference
                       - !ref state
-                  - !call
-                      - if
-                      - !call [not, !ref inner.matched]
+                  - !if
+                      - !not [!ref inner.matched]
                       - !ref inner
-                      - !call
-                          - if
-                          - !call [has, !ref inner.captures, !ref pattern.name]
-                          - !call
-                              - if
-                              - !call
-                                  - eq
-                                  - !call
-                                      - get
-                                      - !call [get, !ref inner.captures, !ref pattern.name]
+                      - !if
+                          - !has [!ref inner.captures, !ref pattern.name]
+                          - !if
+                              - !eq
+                                  - !get
+                                      - !get [!ref inner.captures, !ref pattern.name]
                                       - value
                                   - !ref value
                               - !ref inner
-                              - !call [dict, matched, false, captures, !ref inner.captures]
-                          - !call
-                              - dict
+                              - !dict [matched, false, captures, !ref inner.captures]
+                          - !dict
                               - matched
                               - true
                               - captures
-                              - !call
-                                  - set
+                              - !set
                                   - !ref inner.captures
                                   - !ref pattern.name
-                                  - !call
-                                      - dict
+                                  - !dict
                                       - value
                                       - !ref value
                                       - reference
                                       - !ref reference
                                       - location
-                                      - !call [locate, !ref source, !ref reference]
-              - !call [eq, !ref tag, reference]
-              - !call
-                  - if
-                  - !call
-                      - and
-                      - !call [eq, !call [type, !ref value], map]
-                      - !call [eq, !call [keys, !ref value], ["!ref"]]
-                      - !call [eq, !call [get, !ref value, "!ref"], !ref pattern.name]
+                                      - !locate [!ref source, !ref reference]
+              - !eq [!ref tag, reference]
+              - !if
+                  - !and
+                      - !eq [!type [!ref value], map]
+                      - !eq [!keys [!ref value], ["!ref"]]
+                      - !eq [!get [!ref value, "!ref"], !ref pattern.name]
                   - !ref state
-                  - !call [dict, matched, false, captures, !ref state.captures]
-              - !call [eq, !ref tag, call]
-              - !call
-                  - if
-                  - !call
-                      - and
-                      - !call [eq, !call [type, !ref value], map]
-                      - !call [eq, !call [keys, !ref value], ["!call"]]
-                  - !call
-                      - match_value
+                  - !dict [matched, false, captures, !ref state.captures]
+              - !eq [!ref tag, call]
+              - !if
+                  - !and
+                      - !eq [!type [!ref value], map]
+                      - !eq [!keys [!ref value], ["!call"]]
+                  - !match_value
                       - !ref source
-                      - !call
-                          - dict
+                      - !dict
                           - tag
                           - sequence
                           - items
-                          - !call [concat, [!ref pattern.head], !ref pattern.args]
-                      - !call [get, !ref value, "!call"]
-                      - !call
-                          - dict
+                          - !concat [[!ref pattern.head], !ref pattern.args]
+                      - !get [!ref value, "!call"]
+                      - !dict
                           - source
                           - !ref reference.source
                           - path
-                          - !call [append, !ref reference.path, "!call"]
+                          - !append [!ref reference.path, "!call"]
                       - !ref state
-                  - !call [dict, matched, false, captures, !ref state.captures]
-              - !call [eq, !ref tag, sequence]
-              - !call
-                  - if
-                  - !call
-                      - and
-                      - !call [eq, !call [type, !ref value], list]
-                      - !call [eq, !call [len, !ref value], !call [len, !ref pattern.items]]
-                  - !call
-                      - fold
-                      - !call
-                          - fn
+                  - !dict [matched, false, captures, !ref state.captures]
+              - !eq [!ref tag, sequence]
+              - !if
+                  - !and
+                      - !eq [!type [!ref value], list]
+                      - !eq [!len [!ref value], !len [!ref pattern.items]]
+                  - !fold
+                      - !fn
                           - [current, index]
-                          - !call
-                              - match_value
+                          - !match_value
                               - !ref source
-                              - !call [get, !ref pattern.items, !ref index]
-                              - !call [get, !ref value, !ref index]
-                              - !call
-                                  - dict
+                              - !get [!ref pattern.items, !ref index]
+                              - !get [!ref value, !ref index]
+                              - !dict
                                   - source
                                   - !ref reference.source
                                   - path
-                                  - !call [append, !ref reference.path, !ref index]
+                                  - !append [!ref reference.path, !ref index]
                               - !ref current
                       - !ref state
-                      - !call [lists.range, !call [len, !ref pattern.items]]
-                  - !call [dict, matched, false, captures, !ref state.captures]
-              - !call [eq, !ref tag, mapping]
-              - !call
-                  - if
-                  - !call
-                      - and
-                      - !call [eq, !call [type, !ref value], map]
-                      - !call
-                          - not
-                          - !call
-                              - or
-                              - !call [eq, !call [keys, !ref value], ["!literal"]]
-                              - !call [eq, !call [keys, !ref value], ["!call"]]
-                              - !call [eq, !call [keys, !ref value], ["!ref"]]
-                      - !call
-                          - or
-                          - !call [not, !call [get, !ref pattern, exact, false]]
-                          - !call
-                              - eq
-                              - !call [len, !call [keys, !ref value]]
-                              - !call [len, !call [keys, !ref pattern.fields]]
-                  - !call
-                      - fold
-                      - !call
-                          - fn
+                      - !lists.range [!len [!ref pattern.items]]
+                  - !dict [matched, false, captures, !ref state.captures]
+              - !eq [!ref tag, mapping]
+              - !if
+                  - !and
+                      - !eq [!type [!ref value], map]
+                      - !not
+                          - !or
+                              - !eq [!keys [!ref value], ["!literal"]]
+                              - !eq [!keys [!ref value], ["!call"]]
+                              - !eq [!keys [!ref value], ["!ref"]]
+                      - !or
+                          - !not [!get [!ref pattern, exact, false]]
+                          - !eq
+                              - !len [!keys [!ref value]]
+                              - !len [!keys [!ref pattern.fields]]
+                  - !fold
+                      - !fn
                           - [current, key]
-                          - !call
-                              - if
-                              - !call [and, !ref current.matched, !call [has, !ref value, !ref key]]
-                              - !call
-                                  - match_value
+                          - !if
+                              - !and [!ref current.matched, !has [!ref value, !ref key]]
+                              - !match_value
                                   - !ref source
-                                  - !call [get, !ref pattern.fields, !ref key]
-                                  - !call [get, !ref value, !ref key]
-                                  - !call
-                                      - dict
+                                  - !get [!ref pattern.fields, !ref key]
+                                  - !get [!ref value, !ref key]
+                                  - !dict
                                       - source
                                       - !ref reference.source
                                       - path
-                                      - !call [append, !ref reference.path, !ref key]
+                                      - !append [!ref reference.path, !ref key]
                                   - !ref current
-                              - !call [dict, matched, false, captures, !ref current.captures]
+                              - !dict [matched, false, captures, !ref current.captures]
                       - !ref state
-                      - !call [keys, !ref pattern.fields]
-                  - !call [dict, matched, false, captures, !ref state.captures]
-              - !call [raise, pattern, unknown structural pattern tag]
-name_matches: !call
-  - fn
+                      - !keys [!ref pattern.fields]
+                  - !dict [matched, false, captures, !ref state.captures]
+              - !raise [pattern, unknown structural pattern tag]
+name_matches: !fn
   - [record, pattern]
-  - !call [text_matches, !ref pattern, !call [get, !ref record, name, ""]]
-parameter_type: !call
-  - fn
+  - !text_matches [!ref pattern, !get [!ref record, name, ""]]
+parameter_type: !fn
   - [record, index, wanted]
-  - !call
-      - let
-      - declaration: !call [get, !call [get, !ref record, types, {}], declared, ~]
-        parameters: !call [get, !ref record, parameters, []]
-      - !call
-          - relationship
-          - !call
-              - if
-              - !call
-                  - or
-                  - !call [eq, !ref declaration, ~]
-                  - !call [ge, !ref index, !call [len, !ref parameters]]
-                  - !call
-                      - eq
-                      - !call [get, !call [get, !ref parameters, !ref index], annotation, ~]
+  - !let
+      - declaration: !get [!get [!ref record, types, {}], declared, ~]
+        parameters: !get [!ref record, parameters, []]
+      - !relationship
+          - !if
+              - !or
+                  - !eq [!ref declaration, ~]
+                  - !ge [!ref index, !len [!ref parameters]]
+                  - !eq
+                      - !get [!get [!ref parameters, !ref index], annotation, ~]
                       - ~
               - ~
-              - !call [get, !ref declaration.params, !ref index]
+              - !get [!ref declaration.params, !ref index]
           - !ref wanted
           - declaration
-project: !call
-  - fn
+project: !fn
   - [record, fields]
-  - !call
-      - if
-      - !call [has, [diagnostic, summary], !ref record.kind]
+  - !if
+      - !has [[diagnostic, summary], !ref record.kind]
       - !ref record
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [result, field]
-              - !call
-                  - if
-                  - !call [has, !ref record, !ref field]
-                  - !call [set, !ref result, !ref field, !call [get, !ref record, !ref field]]
+              - !if
+                  - !has [!ref record, !ref field]
+                  - !set [!ref result, !ref field, !get [!ref record, !ref field]]
                   - !ref result
           - {}
-          - !call [concat, !ref evidence_fields, !ref fields]
-reachable: !call
-  - fn
+          - !concat [!ref evidence_fields, !ref fields]
+reachable: !fn
   - [edges, start, limit]
-  - !call
-      - let
-      - done: !call
-          - until
-          - !call
-              - fn
+  - !let
+      - done: !until
+          - !fn
               - [state]
-              - !call
-                  - or
-                  - !call [eq, !ref state.pending, []]
-                  - !call [ge, !ref state.steps, !ref limit]
-          - !call
-              - fn
+              - !or
+                  - !eq [!ref state.pending, []]
+                  - !ge [!ref state.steps, !ref limit]
+          - !fn
               - [state]
-              - !call
-                  - let
-                  - next: !call [get, !ref state.pending, 0]
-                    rest: !call [slice, !ref state.pending, 1, !call [len, !ref state.pending]]
-                  - !call
-                      - if
-                      - !call [has, !ref state.visited, !ref next]
-                      - !call
-                          - dict
+              - !let
+                  - next: !get [!ref state.pending, 0]
+                    rest: !slice [!ref state.pending, 1, !len [!ref state.pending]]
+                  - !if
+                      - !has [!ref state.visited, !ref next]
+                      - !dict
                           - pending
                           - !ref rest
                           - visited
                           - !ref state.visited
                           - steps
-                          - !call [add, !ref state.steps, 1]
-                      - !call
-                          - dict
+                          - !add [!ref state.steps, 1]
+                      - !dict
                           - pending
-                          - !call
-                              - concat
+                          - !concat
                               - !ref rest
-                              - !call
-                                  - map
-                                  - !call
-                                      - fn
+                              - !map
+                                  - !fn
                                       - [edge]
                                       - !ref edge.to
-                                  - !call
-                                      - filter
-                                      - !call
-                                          - fn
+                                  - !filter
+                                      - !fn
                                           - [edge]
-                                          - !call [eq, !ref edge.from, !ref next]
+                                          - !eq [!ref edge.from, !ref next]
                                       - !ref edges
                           - visited
-                          - !call [append, !ref state.visited, !ref next]
+                          - !append [!ref state.visited, !ref next]
                           - steps
-                          - !call [add, !ref state.steps, 1]
-          - !call [dict, pending, [!ref start], visited, [], steps, 0]
-      - !call
-          - dict
+                          - !add [!ref state.steps, 1]
+          - !dict [pending, [!ref start], visited, [], steps, 0]
+      - !dict
           - visited
           - !ref done.visited
           - complete
-          - !call [eq, !ref done.pending, []]
+          - !eq [!ref done.pending, []]
           - basis
           - syntax
-references: !call
-  - fn
+references: !fn
   - [source, name]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [node]
-          - !call
-              - and
-              - !call [eq, !ref node.kind, reference]
-              - !call [eq, !call [get, !ref node, name, ~], !ref name]
+          - !and
+              - !eq [!ref node.kind, reference]
+              - !eq [!get [!ref node, name, ~], !ref name]
       - !ref source.nodes
-regex: !call
-  - fn
+regex: !fn
   - [pattern, text]
-  - !call [regex_find, !ref pattern, !ref text]
-relationship: !call
-  - fn
+  - !regex_find [!ref pattern, !ref text]
+relationship: !fn
   - [actual, wanted, basis]
-  - !call
-      - dict
+  - !dict
       - basis
       - !ref basis
       - status
-      - !call
-          - if
-          - !call [or, !call [eq, !ref actual, ~], !call [eq, !ref actual, any]]
+      - !if
+          - !or [!eq [!ref actual, ~], !eq [!ref actual, any]]
           - unresolved
-          - !call
-              - if
-              - !call [source_subtype, !ref actual, !ref wanted]
+          - !if
+              - !source_subtype [!ref actual, !ref wanted]
               - matches
               - unresolved
-result_expressions: !call
-  - fn
+result_expressions: !fn
   - [source, reference]
-  - !call
-      - let
-      - {code: !call [sources.code_at, !ref source, !ref reference]}
-      - !call
-          - if
-          - !call
-              - and
-              - !call [eq, !call [type, !ref code], map]
-              - !call [eq, !call [keys, !ref code], ["!call"]]
-          - !call
-              - let
-              - head: !call [get, !call [get, !ref code, "!call"], 0]
-                parts: !call [get, !ref code, "!call"]
-              - !call
-                  - cond
-                  - !call [eq, !ref head, if]
-                  - !call
-                      - concat
-                      - !call
-                          - result_expressions
+  - !let
+      - {code: !sources.code_at [!ref source, !ref reference]}
+      - !if
+          - !and
+              - !eq [!type [!ref code], map]
+              - !eq [!keys [!ref code], ["!call"]]
+          - !let
+              - head: !get [!get [!ref code, "!call"], 0]
+                parts: !get [!ref code, "!call"]
+              - !cond
+                  - !eq [!ref head, if]
+                  - !concat
+                      - !result_expressions
                           - !ref source
-                          - !call
-                              - dict
+                          - !dict
                               - source
                               - !ref reference.source
                               - path
-                              - !call [concat, !ref reference.path, ["!call", 2]]
-                      - !call
-                          - result_expressions
+                              - !concat [!ref reference.path, ["!call", 2]]
+                      - !result_expressions
                           - !ref source
-                          - !call
-                              - dict
+                          - !dict
                               - source
                               - !ref reference.source
                               - path
-                              - !call [concat, !ref reference.path, ["!call", 3]]
-                  - !call [has, [let, type_time], !ref head]
-                  - !call
-                      - result_expressions
+                              - !concat [!ref reference.path, ["!call", 3]]
+                  - !has [[let, type_time], !ref head]
+                  - !result_expressions
                       - !ref source
-                      - !call
-                          - dict
+                      - !dict
                           - source
                           - !ref reference.source
                           - path
-                          - !call
-                              - concat
+                          - !concat
                               - !ref reference.path
                               -
                                 - "!call"
-                                - !call
-                                    - if
-                                    - !call [eq, !ref head, let]
+                                - !if
+                                    - !eq [!ref head, let]
                                     - 2
                                     - 1
-                  - !call [eq, !ref head, cond]
-                  - !call
-                      - fold
-                      - !call
-                          - fn
+                  - !eq [!ref head, cond]
+                  - !fold
+                      - !fn
                           - [found, index]
-                          - !call
-                              - if
-                              - !call
-                                  - and
-                                  - !call [gt, !ref index, 0]
-                                  - !call
-                                      - or
-                                      - !call [eq, !call [mod, !ref index, 2], 0]
-                                      - !call
-                                          - eq
+                          - !if
+                              - !and
+                                  - !gt [!ref index, 0]
+                                  - !or
+                                      - !eq [!mod [!ref index, 2], 0]
+                                      - !eq
                                           - !ref index
-                                          - !call [sub, !call [len, !ref parts], 1]
-                              - !call
-                                  - concat
+                                          - !sub [!len [!ref parts], 1]
+                              - !concat
                                   - !ref found
-                                  - !call
-                                      - result_expressions
+                                  - !result_expressions
                                       - !ref source
-                                      - !call
-                                          - dict
+                                      - !dict
                                           - source
                                           - !ref reference.source
                                           - path
-                                          - !call
-                                              - concat
+                                          - !concat
                                               - !ref reference.path
                                               - ["!call", !ref index]
                               - !ref found
                       - []
-                      - !call [lists.range, !call [len, !ref parts]]
+                      - !lists.range [!len [!ref parts]]
                   - [!ref reference]
           - [!ref reference]
-result_matches: !call
-  - fn
+result_matches: !fn
   - [source, function, pattern]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [reference]
-          - !call
-              - dict
+          - !dict
               - reference
               - !ref reference
               - basis
               - syntax
               - match
-              - !call [match, !ref source, !ref reference, !ref pattern]
-      - !call [result_expressions, !ref source, !ref function.body]
-result_type: !call
-  - fn
+              - !match [!ref source, !ref reference, !ref pattern]
+      - !result_expressions [!ref source, !ref function.body]
+result_type: !fn
   - [record, wanted]
-  - !call
-      - relationship
-      - !call [get, !call [get, !ref record, types, {}], inferred_result, ~]
+  - !relationship
+      - !get [!get [!ref record, types, {}], inferred_result, ~]
       - !ref wanted
       - inference
-select_bodies: !call
-  - fn
+select_bodies: !fn
   - [source, pattern]
-  - !call
-      - select_functions
+  - !select_functions
       - !ref source
-      - !call
-          - fn
+      - !fn
           - [node]
-          - !call [get, !call [match, !ref source, !ref node.body, !ref pattern], matched]
-select_functions: !call
-  - fn
+          - !get [!match [!ref source, !ref node.body, !ref pattern], matched]
+select_functions: !fn
   - [source, predicate]
-  - !call
-      - set
+  - !set
       - !ref source
       - selection
-      - !call
-          - filter
+      - !filter
           - !ref predicate
-          - !call [get, !ref source, selection, !call [function_candidates, !ref source]]
-select_results: !call
-  - fn
+          - !get [!ref source, selection, !function_candidates [!ref source]]
+select_results: !fn
   - [source, pattern]
-  - !call
-      - select_functions
+  - !select_functions
       - !ref source
-      - !call
-          - fn
+      - !fn
           - [node]
-          - !call
-              - gt
-              - !call
-                  - len
-                  - !call
-                      - filter
-                      - !call
-                          - fn
+          - !gt
+              - !len
+                  - !filter
+                      - !fn
                           - [result]
                           - !ref result.match.matched
-                      - !call [result_matches, !ref source, !ref node, !ref pattern]
+                      - !result_matches [!ref source, !ref node, !ref pattern]
               - 0
-signature_matches: !call
-  - fn
+signature_matches: !fn
   - [record, pattern]
-  - !call
-      - text_matches
+  - !text_matches
       - !ref pattern
-      - !call [get, !call [get, !ref record, types, {}], signature, ""]
-sources: !call [import, "std:source"]
-text: !call [import, "std:text"]
+      - !get [!get [!ref record, types, {}], signature, ""]
+sources: !import ["std:source"]
+text: !import ["std:text"]
 text_matches: !ref text.matches

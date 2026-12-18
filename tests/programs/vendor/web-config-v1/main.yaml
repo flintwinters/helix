@@ -1,16 +1,14 @@
 # Version is pinned by this directory and the consuming repository revision.
-build: !call
-  - fn
+build: !fn
   - [[settings, !ref input]]
-  - !call
-      - let
-      - {notification: !call [policy.notification, !call [get, !ref settings, service]]}
-      - handlers: !call [dict, !ref notification, {requires: [package]}]
+  - !let
+      - {notification: !policy.notification [!get [!ref settings, service]]}
+      - handlers: !dict [!ref notification, {requires: [package]}]
         resources:
-          configuration: {notify: !call [list, !ref notification], requires: [package]}
+          configuration: {notify: !list [!ref notification], requires: [package]}
           package: {notify: [], requires: []}
         version: 1
   - !ref orchestration.document
-input: !call [record, service, !ref string]
-orchestration: !call [import, "std:orchestration"]
-policy: !call [import, "../service-policy-v1/main.yaml"]
+input: !record [service, !ref string]
+orchestration: !import ["std:orchestration"]
+policy: !import ["../service-policy-v1/main.yaml"]

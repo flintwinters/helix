@@ -1,20 +1,19 @@
 # Helix explicit syntax; migrated from legacy source.
-as_text: !call
-  - concat
+as_text: !concat
   - n=
-  - !call [str, 42]
+  - !str [42]
   - " ok="
-  - !call [str, true]
+  - !str [true]
   - " x="
-  - !call [str, 1.5]
+  - !str [1.5]
   - " z="
-  - !call [str, ~]
-empty_slice: !call [slice, !ref name, 2, 2]
-greeting: !call [concat, "hello, ", !ref name, "!"]
-has_sub: !call [has, !ref greeting, world]
-lacks_sub: !call [has, !ref greeting, xyz]
-length: !call [len, !ref greeting]
-middle: !call [slice, !ref greeting, 7, 12]
+  - !str [~]
+empty_slice: !slice [!ref name, 2, 2]
+greeting: !concat ["hello, ", !ref name, "!"]
+has_sub: !has [!ref greeting, world]
+lacks_sub: !has [!ref greeting, xyz]
+length: !len [!ref greeting]
+middle: !slice [!ref greeting, 7, 12]
 name: world
-ordered: !call [lt, apple, banana]
-unicode_length: !call [len, "héllo"]
+ordered: !lt [apple, banana]
+unicode_length: !len ["héllo"]

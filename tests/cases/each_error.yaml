@@ -1,8 +1,6 @@
 # Helix explicit syntax; migrated from legacy source.
-r: !call
-  - map
-  - !call
-      - fn
+r: !map
+  - !fn
       - ["n"]
-      - !call [div, 1, !ref "n"]
+      - !div [1, !ref "n"]
   - [1, 0]

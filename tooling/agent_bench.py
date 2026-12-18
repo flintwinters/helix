@@ -152,7 +152,7 @@ def messages(documentation, task, mode='one-shot'):
                 'public_test.yaml that imports candidate.yaml, CALLS solve on the example input and asserts the expected output. '
                 'Use workspace tools to read documentation and write candidate.yaml exporting solve(input). '
                 'Use helix with args ["run", "public_test.yaml"] to execute that test. Fix problems and rerun as needed. '
-                'Write source with !call/!ref/!literal tags. '
+                'Write calls as !name [args] tags (!call only for computed functions), with !ref/!literal for references and data. '
                 'Running candidate.yaml alone only defines the function; it does not test its body. '
                 'The first passing public test automatically accepts the saved files and ends your attempt. '
                 'Do not rewrite code in a final chat answer. You may add helper modules and your own tests. '

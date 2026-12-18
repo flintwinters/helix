@@ -191,7 +191,7 @@ impl Walk<'_> {
         }
     }
 
-    /// The actor form `!call [name, arguments...]`: the function's node is read (and memoized)
+    /// The actor form `!name [arguments...]`: the function's node is read (and memoized)
     /// as a value, the arguments are evaluated in the caller's frame, then the body in the callee's.
     fn apply(&mut self, id: NodeId, items: &[NodeId]) -> Option<Value> {
         let name = self.graph.identifier(items[0])?;

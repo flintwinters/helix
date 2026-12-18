@@ -1,22 +1,16 @@
-t: !call [import, std:text]
-solve: !call
-  - fn
+t: !import [std:text]
+solve: !fn
   - [input]
-  - !call
-    - t.join
-    - !call
-      - map
-      - !call
-        - fn
+  - !t.join
+    - !map
+      - !fn
         - [m]
-        - !call
-          - let
-          - captures: !call [get, !ref m, captures]
-          - !call
-            - if
-            - !call [eq, !call [get, !ref captures, 1], null]
-            - !call [get, !call [get, !ref captures, 0], text]
-            - !call [get, !call [get, !ref input, values], !call [get, !call [get, !ref captures, 1], text], ""]
+        - !let
+          - captures: !get [!ref m, captures]
+          - !if
+            - !eq [!get [!ref captures, 1], null]
+            - !get [!get [!ref captures, 0], text]
+            - !get [!get [!ref input, values], !get [!get [!ref captures, 1], text], ""]
       # every character is covered: a placeholder, a run without "{", or a lone "{"
-      - !call [regex_find, '\{\{([A-Za-z0-9_]+)\}\}|[^{]+|\{', !call [get, !ref input, template]]
+      - !regex_find ['\{\{([A-Za-z0-9_]+)\}\}|[^{]+|\{', !get [!ref input, template]]
     - ""

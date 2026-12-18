@@ -1,4 +1,4 @@
 # Helix explicit syntax; migrated from legacy source.
 # The same self-contained program runs in a REPL, watch session, or installed CLI.
-answer: !call [mul, !ref input, 7]
+answer: !mul [!ref input, 7]
 input: 6

@@ -1,21 +1,16 @@
-l: !call [import, std:list]
-total: !call [fn, [data, i], !call [l.sum, !call [map, !call [fn, [row], !call [int, !call [get, !ref row, !ref i]]], !ref data]]]
-totals: !call
-  - fn
+l: !import [std:list]
+total: !fn [[data, i], !l.sum [!map [!fn [[row], !int [!get [!ref row, !ref i]]], !ref data]]]
+totals: !fn
   - [rows, columns]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [result, column]
-      - !call
-        - set
+      - !set
         - !ref result
         - !ref column
-        - !call
-          - total
-          - !call [slice, !ref rows, 1, !call [len, !ref rows]]
-          - !call [l.find_index, !call [get, !ref rows, 0], !call [fn, [name], !call [eq, !ref name, !ref column]]]
+        - !total
+          - !slice [!ref rows, 1, !len [!ref rows]]
+          - !l.find_index [!get [!ref rows, 0], !fn [[name], !eq [!ref name, !ref column]]]
     - {}
     - !ref columns
-solve: !call [fn, [input], !call [totals, !call [csv_parse, !call [get, !ref input, csv]], !call [get, !ref input, columns]]]
+solve: !fn [[input], !totals [!csv_parse [!get [!ref input, csv]], !get [!ref input, columns]]]

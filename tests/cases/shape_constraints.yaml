@@ -1,27 +1,21 @@
 # Helix explicit syntax; migrated from legacy source.
-inherited_twice: !call
-  - get
-  - !call
-      - from_parents
+inherited_twice: !get
+  - !from_parents
       - d
-      - !call [list, !ref sane, !call [extend, x, !call [list, !ref sane], !call [record], {}]]
+      - !list [!ref sane, !extend [x, !list [!ref sane], !record [], {}]]
       - {max: 2, min: 1}
   - constraints
-machine: !call [shape, machine, !call [record, min, !ref integer, max, !ref integer]]
-ok: !call [get, !call [from_parents, ok, !call [list, !ref sane], {max: 5, min: 1}], values]
-open_after_partial: !call
-  - open_fields
-  - !call [extend, p, !call [list, !ref sane], !call [record], {min: 1}]
-open_before: !call [open_fields, !ref sane]
-ordered: !call
-  - fn
+machine: !shape [machine, !record [min, !ref integer, max, !ref integer]]
+ok: !get [!from_parents [ok, !list [!ref sane], {max: 5, min: 1}], values]
+open_after_partial: !open_fields
+  - !extend [p, !list [!ref sane], !record [], {min: 1}]
+open_before: !open_fields [!ref sane]
+ordered: !fn
   - [v]
-  - !call [le, !call [get, !ref v, min], !call [get, !ref v, max]]
-sane: !call [constrain, !ref machine, !ref ordered]
-violated: !call
-  - try
-  - !call [from_parents, bad, !call [list, !ref sane], {max: 5, min: 9}]
-  - !call
-      - fn
+  - !le [!get [!ref v, min], !get [!ref v, max]]
+sane: !constrain [!ref machine, !ref ordered]
+violated: !try
+  - !from_parents [bad, !list [!ref sane], {max: 5, min: 9}]
+  - !fn
       - [e]
-      - !call [get, !ref e, data]
+      - !get [!ref e, data]

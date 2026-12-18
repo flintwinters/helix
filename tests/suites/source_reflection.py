@@ -4,7 +4,7 @@ import yaml
 
 
 def verify(h):
-    source = '''item: !call [fn, [[x, !ref integer]], !ref x, !ref integer]
+    source = '''item: !fn [[[x, !ref integer]], !ref x, !ref integer]
 quoted: !literal {$call: [effect, time, {}]}
 "1": ["雪"]
 '''

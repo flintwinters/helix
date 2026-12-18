@@ -1,30 +1,24 @@
-l: !call [import, std:list]
-t: !call [import, std:text]
-segments: !call [fn, [path], !call [map, !call [fn, [m], !call [get, !call [get, !call [get, !ref m, captures], 0], text]], !call [regex_find, "[^/]+", !ref path]]]
+l: !import [std:list]
+t: !import [std:text]
+segments: !fn [[path], !map [!fn [[m], !get [!get [!get [!ref m, captures], 0], text]], !regex_find ["[^/]+", !ref path]]]
 # Adds bytes to "/" and every ancestor directory named by the first depth segments.
-rollup: !call
-  - fn
+rollup: !fn
   - [totals, dirs, bytes]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [acc, depth]
       - !call
-        - !call [fn, [directory], !call [set, !ref acc, !ref directory, !call [add, !call [get, !ref acc, !ref directory, 0], !ref bytes]]]
-        - !call [concat, /, !call [t.join, !call [slice, !ref dirs, 0, !ref depth], /]]
+        - !fn [[directory], !set [!ref acc, !ref directory, !add [!get [!ref acc, !ref directory, 0], !ref bytes]]]
+        - !concat [/, !t.join [!slice [!ref dirs, 0, !ref depth], /]]
     - !ref totals
-    - !call [l.range, !call [add, !call [len, !ref dirs], 1]]
-solve: !call
-  - fn
+    - !l.range [!add [!len [!ref dirs], 1]]
+solve: !fn
   - [files]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [totals, file]
       - !call
-        - !call [fn, [parts], !call [rollup, !ref totals, !call [slice, !ref parts, 0, !call [sub, !call [len, !ref parts], 1]], !call [get, !ref file, bytes]]]
-        - !call [segments, !call [get, !ref file, path]]
+        - !fn [[parts], !rollup [!ref totals, !slice [!ref parts, 0, !sub [!len [!ref parts], 1]], !get [!ref file, bytes]]]
+        - !segments [!get [!ref file, path]]
     - {}
     - !ref files

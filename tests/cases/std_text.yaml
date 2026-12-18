@@ -1,70 +1,55 @@
 # Helix explicit syntax; migrated from legacy source.
-basic: !call [t.split, "one::two::three", "::"]
-combining: !call [t.split, "é/é", /]
-empty_fields: !call [t.split, "::a::::", "::"]
-empty_join: !call [t.join, [], "|"]
-empty_separator: !call [t.join, ["🙂", "世界"], ""]
-empty_source: !call [t.split, "", ","]
-empty_split_separator: !call
-  - try
-  - !call [t.split, abc, ""]
-  - !call
-      - fn
+basic: !t.split ["one::two::three", "::"]
+combining: !t.split ["é/é", /]
+empty_fields: !t.split ["::a::::", "::"]
+empty_join: !t.join [[], "|"]
+empty_separator: !t.join [["🙂", "世界"], ""]
+empty_source: !t.split ["", ","]
+empty_split_separator: !try
+  - !t.split [abc, ""]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-joined: !call [t.join, !ref basic, "::"]
-leading_empty: !call [t.join, ["", a, ""], ":"]
-no_match: !call [t.split, abc, abcd]
-overlap: !call [t.split, aaaaa, aa]
-roundtrip: !call [assert, !call [eq, !call [t.join, !ref empty_fields, "::"], "::a::::"]]
-single: !call [t.join, [hello], "|"]
-t: !call [import, "std:text"]
-unicode: !call [t.split, "🙂é🙂世界🙂", "🙂"]
-wrong_arity: !call
-  - try
-  - !call [t.split, abc]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+joined: !t.join [!ref basic, "::"]
+leading_empty: !t.join [["", a, ""], ":"]
+no_match: !t.split [abc, abcd]
+overlap: !t.split [aaaaa, aa]
+roundtrip: !assert [!eq [!t.join [!ref empty_fields, "::"], "::a::::"]]
+single: !t.join [[hello], "|"]
+t: !import ["std:text"]
+unicode: !t.split ["🙂é🙂世界🙂", "🙂"]
+wrong_arity: !try
+  - !t.split [abc]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_element: !call
-  - try
-  - !call [t.join, [a, 1], ","]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_element: !try
+  - !t.join [[a, 1], ","]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_empty_join_separator: !call
-  - try
-  - !call [t.join, [], ~]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_empty_join_separator: !try
+  - !t.join [[], ~]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_parts: !call
-  - try
-  - !call [t.join, abc, ","]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_parts: !try
+  - !t.join [abc, ","]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_separator: !call
-  - try
-  - !call [t.split, abc, 1]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_separator: !try
+  - !t.split [abc, 1]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_source: !call
-  - try
-  - !call [t.split, [], ","]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_source: !try
+  - !t.split [[], ","]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-repeat_unicode: !call [assert, !call [eq, !call [t.repeat, "🙂 ", 2], "🙂 🙂 "]]
-repeat_zero: !call [assert, !call [eq, !call [t.repeat, a, 0], ""]]
-repeat_limit: !call
-  - try
-  - !call [t.repeat, "🙂", 1000000]
-  - !call [fn, [e], !ref e.kind]
+      - !get [!ref e, kind]
+repeat_unicode: !assert [!eq [!t.repeat ["🙂 ", 2], "🙂 🙂 "]]
+repeat_zero: !assert [!eq [!t.repeat [a, 0], ""]]
+repeat_limit: !try
+  - !t.repeat ["🙂", 1000000]
+  - !fn [[e], !ref e.kind]

@@ -1,96 +1,77 @@
 # Predicates compose through the same checker; failed bases must not call them.
-!call
-  - let
-  - accepts: !call
-      - fn
+!let
+  - accepts: !fn
       - [value]
       - true
-    choice: !call [enum, 1, 2]
-    impossible: !call
-      - fn
+    choice: !enum [1, 2]
+    impossible: !fn
       - [value]
-      - !call [raise, unexpected_predicate, Base rejection must skip this predicate]
-    member: !call [shape, member, !call [record, count, !ref small], {}]
+      - !raise [unexpected_predicate, Base rejection must skip this predicate]
+    member: !shape [member, !record [count, !ref small], {}]
     one: !call [literal, 1]
-    positive: !call
-      - refine
+    positive: !refine
       - !ref integer
-      - !call
-          - fn
+      - !fn
           - ["n"]
-          - !call [gt, !ref "n", 0]
-    row: !call
-      - record
+          - !gt [!ref "n", 0]
+    row: !record
       - required
       - !ref small
       - optional
-      - !call [optional, !ref small]
+      - !optional [!ref small]
       - defaulted
-      - !call [default, !ref small, 1]
-    samples: !call
-      - list
+      - !default [!ref small, 1]
+    samples: !list
       - {type: !ref any, value: ~}
       - {type: !ref integer, value: 1}
       - {type: !ref float, value: 1.5}
       - {type: !ref string, value: text}
       - {type: !ref boolean, value: false}
       - {type: "null", value: ~}
-      - {type: !ref secret, value: !call [secret, vault/name]}
+      - {type: !ref secret, value: !secret [vault/name]}
       - {type: !ref function, value: !ref accepts}
       - type: !ref vm
-        value: !call
-          - vm
-          - !call
-              - fn
+        value: !vm
+          - !fn
               - []
               - 1
-      - {type: !call [list_of, !ref small], value: [1, 9]}
-      - {type: !call [map_of, !ref small], value: {a: 1}}
+      - {type: !list_of [!ref small], value: [1, 9]}
+      - {type: !map_of [!ref small], value: {a: 1}}
       - {type: !ref row, value: {required: 1}}
-      - {type: !call [union, !ref small, "null"], value: ~}
+      - {type: !union [!ref small, "null"], value: ~}
       - {type: !ref choice, value: 2}
       - {type: !ref one, value: 1}
       - {type: !ref member, value: {count: 1}}
-    small: !call
-      - refine
+    small: !refine
       - !ref positive
-      - !call
-          - fn
+      - !fn
           - ["n"]
-          - !call [lt, !ref "n", 10]
-  - base_short_circuit: !call [violations, 0, !call [refine, !ref positive, !ref impossible]]
-    bottom_rejection: !call [is, ~, !call [refine, !ref never, !ref impossible]]
-    shape_realized: !call
-      - get
-      - !call [realize, !call [from_parents, child, !call [list, !ref member], {count: 2}]]
+          - !lt [!ref "n", 10]
+  - base_short_circuit: !violations [0, !refine [!ref positive, !ref impossible]]
+    bottom_rejection: !is [~, !refine [!ref never, !ref impossible]]
+    shape_realized: !get
+      - !realize [!from_parents [child, !list [!ref member], {count: 2}]]
       - values
-    shape_rejected: !call
-      - try
-      - !call [from_parents, child, !call [list, !ref member], {count: 10}]
-      - !call
-          - fn
+    shape_rejected: !try
+      - !from_parents [child, !list [!ref member], {count: 10}]
+      - !fn
           - [error]
-          - !call [get, !ref error, data]
-    enum_rejection: !call [is, 3, !call [refine, !ref choice, !ref impossible]]
-    fields: !call [violations, {defaulted: 0, optional: 10, required: 0}, !ref row]
-    literal_rejection: !call [is, 2, !call [refine, !ref one, !ref impossible]]
-    nested_list: !call [violations, [1, 0, 10], !call [list_of, !ref small]]
-    nested_map: !call [violations, {a: 0, z: 10}, !call [map_of, !ref small]]
-    refined_bases: !call
-      - map
-      - !call
-          - fn
+          - !get [!ref error, data]
+    enum_rejection: !is [3, !refine [!ref choice, !ref impossible]]
+    fields: !violations [{defaulted: 0, optional: 10, required: 0}, !ref row]
+    literal_rejection: !is [2, !refine [!ref one, !ref impossible]]
+    nested_list: !violations [[1, 0, 10], !list_of [!ref small]]
+    nested_map: !violations [{a: 0, z: 10}, !map_of [!ref small]]
+    refined_bases: !map
+      - !fn
           - [sample]
-          - !call
-              - is
-              - !call [get, !ref sample, value]
-              - !call [refine, !call [get, !ref sample, type], !ref accepts]
+          - !is
+              - !get [!ref sample, value]
+              - !refine [!get [!ref sample, type], !ref accepts]
       - !ref samples
-    stacked: !call
-      - map
-      - !call
-          - fn
+    stacked: !map
+      - !fn
           - ["n"]
-          - !call [is, !ref "n", !ref small]
+          - !is [!ref "n", !ref small]
       - [0, 1, 9, 10, wrong]
-    union: !call [is, 10, !call [union, !ref small, "null"]]
+    union: !is [10, !union [!ref small, "null"]]

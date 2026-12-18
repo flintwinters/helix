@@ -1,9 +1,7 @@
 # Public ordinary review and receipt representation.
-!call
-  - let
-  - x: !call [import, "std:transform"]
-    contract: !call
-      - dict
+!let
+  - x: !import ["std:transform"]
+    contract: !dict
       - id
       - increment
       - revision
@@ -17,18 +15,17 @@
       - preconditions
       - []
       - postconditions
-      - !call [list, !call [dict, name, sum, predicate, !call [fn, [before, args, after], !call [eq, !ref after, !call [add, !ref before, !ref args]]]]]
+      - !list [!dict [name, sum, predicate, !fn [[before, args, after], !eq [!ref after, !add [!ref before, !ref args]]]]]
       - frame
-      - !call [fn, [before, args, after], true]
-    change: !call [fn, [before, args], !call [add, !ref before, !ref args]]
-    reviewed: !call [x.propose, !ref contract, 4, 3, !ref change]
-  - !call
-      - dict
+      - !fn [[before, args, after], true]
+    change: !fn [[before, args], !add [!ref before, !ref args]]
+    reviewed: !x.propose [!ref contract, 4, 3, !ref change]
+  - !dict
       - review
       - !ref reviewed
       - application
-      - !call [x.apply, !ref contract, 4, 3, !ref reviewed]
+      - !x.apply [!ref contract, 4, 3, !ref reviewed]
       - rejected
-      - !call [x.check, !call [set, !ref contract, frame, !call [fn, [before, args, after], false]], 4, 3, 7]
+      - !x.check [!set [!ref contract, frame, !fn [[before, args, after], false]], 4, 3, 7]
       - unknown
-      - !call [x.check, !call [set, !ref contract, frame, !call [fn, [before, args, after], !call [raise, deliberate, failure]]], 4, 3, 7]
+      - !x.check [!set [!ref contract, frame, !fn [[before, args, after], !raise [deliberate, failure]]], 4, 3, 7]

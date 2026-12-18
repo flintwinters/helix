@@ -29,23 +29,21 @@
 # ---------------------
 # Each top-level name below (like `services:` or `report:`) is a named value.
 # Order does not matter: a name can use another name defined above or below it.
-# `!call [f, a, b]` means "apply f to a and b". `!ref x` means "the value named x".
+# `!f [a, b]` means "apply f to a and b". `!ref x` means "the value named x".
 
 # Load the library of list helpers. We use its `duplicates` and `group_by`.
-l: !call [import, "std:list"]
+l: !import ["std:list"]
 
 # ---- 1. What a valid service looks like -----------------------------------
 
 # A valid port number is a whole number from 1 to 65535.
 # "refine" means: take the type `integer`, and additionally require that the
 # test function returns true. The function receives the candidate number as `p`.
-port_type: !call
-  - refine
+port_type: !refine
   - !ref integer
-  - !call
-      - fn
+  - !fn
       - [p]
-      - !call [and, !call [ge, !ref p, 1], !call [le, !ref p, 65535]]
+      - !and [!ge [!ref p, 1], !le [!ref p, 65535]]
 
 # A valid service has exactly these four fields and nothing else:
 #   name      text
@@ -53,8 +51,7 @@ port_type: !call
 #   port      a valid port number, as defined just above
 #   protocol  either "tcp" or "udp"
 # A missing field, an extra field, or a wrong value counts as a mistake.
-service_type: !call
-  - record
+service_type: !record
   - name
   - !ref string
   - host
@@ -62,7 +59,7 @@ service_type: !call
   - port
   - !ref port_type
   - protocol
-  - !call [enum, tcp, udp]
+  - !enum [tcp, udp]
 
 # ---- 2. The list to check --------------------------------------------------
 # Replace this with your own data. Each line below is one service. The comments
@@ -83,96 +80,83 @@ services:
 
 # Given an entry, return its name, or "<unnamed>" if it has none. Used only to
 # make messages readable, even for an entry that is badly broken.
-label: !call
-  - fn
+label: !fn
   - [s]
-  - !call [get, !ref s, name, "<unnamed>"]
+  - !get [!ref s, name, "<unnamed>"]
 
 # Given an entry, compare it against `service_type`. Returns a small record:
 #   service     the entry's name
 #   record      the entry itself
 #   violations  a list of everything wrong with it (empty list = entry is fine)
-check_one: !call
-  - fn
+check_one: !fn
   - [s]
-  - !call
-      - dict
+  - !dict
       - service
       - !call [call, !ref label, !ref s]
       - record
       - !ref s
       - violations
-      - !call [violations, !ref s, !ref service_type]
+      - !violations [!ref s, !ref service_type]
 
 # True if a checked entry has at least one thing wrong with it.
-has_problems: !call
-  - fn
+has_problems: !fn
   - [c]
-  - !call [gt, !call [len, !call [get, !ref c, violations]], 0]
+  - !gt [!len [!get [!ref c, violations]], 0]
 
 # Run `check_one` on every entry in the list.
-all_checked: !call [map, !ref check_one, !ref services]
+all_checked: !map [!ref check_one, !ref services]
 
 # Entries with at least one problem, together with the list of problems.
-malformed: !call [filter, !ref has_problems, !ref all_checked]
+malformed: !filter [!ref has_problems, !ref all_checked]
 
 # Entries with no problems. The clash check below looks only at these, so that
 # a half-broken entry (say, with no port) cannot cause a confusing false clash.
-well_formed: !call
-  - filter
-  - !call
-      - fn
+well_formed: !filter
+  - !fn
       - [s]
-      - !call [eq, !call [len, !call [violations, !ref s, !ref service_type]], 0]
+      - !eq [!len [!violations [!ref s, !ref service_type]], 0]
   - !ref services
 
 # ---- 4. Check the entries against each other -------------------------------
 
 # Every entry's name, in order. Names that appear more than once are listed
 # once each in `duplicate_names`. This looks at all entries, broken or not.
-names: !call [map, !ref label, !ref services]
-duplicate_names: !call [l.duplicates, !ref names]
+names: !map [!ref label, !ref services]
+duplicate_names: !l.duplicates [!ref names]
 
 # Build a text key that identifies "which port, on which machine, with which
 # protocol" an entry wants. For example: "node-a:8080/tcp". Two entries with
 # the same key are fighting over the same port.
-port_key: !call
-  - fn
+port_key: !fn
   - [s]
-  - !call
-      - concat
-      - !call [get, !ref s, host]
+  - !concat
+      - !get [!ref s, host]
       - ":"
-      - !call [str, !call [get, !ref s, port]]
+      - !str [!get [!ref s, port]]
       - "/"
-      - !call [get, !ref s, protocol]
+      - !get [!ref s, protocol]
 
 # Sort the well-formed entries into groups, one group per key.
 # The result looks like: {"node-a:443/tcp": [web], "node-a:8080/tcp": [api, metrics], ...}
-entries_by_port: !call [l.group_by, !ref well_formed, !ref port_key]
+entries_by_port: !l.group_by [!ref well_formed, !ref port_key]
 
 # Keep only the keys whose group has more than one entry. Those are clashes.
-clashing_keys: !call
-  - filter
-  - !call
-      - fn
+clashing_keys: !filter
+  - !fn
       - [k]
-      - !call [gt, !call [len, !call [get, !ref entries_by_port, !ref k]], 1]
-  - !call [keys, !ref entries_by_port]
+      - !gt [!len [!get [!ref entries_by_port, !ref k]], 1]
+  - !keys [!ref entries_by_port]
 
 # For each clashing key, produce a small record saying which port is contested
 # and the names of the services fighting over it.
-clashes: !call
-  - map
-  - !call
-      - fn
+clashes: !map
+  - !fn
       - [k]
-      - !call
-          - dict
+      - !dict
           - port
           - !ref k
           - claimed_by
-          - !call [map, !ref label, !call [get, !ref entries_by_port, !ref k]]
+          - !map [!ref label, !get [!ref entries_by_port, !ref k]]
   - !ref clashing_keys
 
 # ---- 5. The answer ----------------------------------------------------------
@@ -185,18 +169,16 @@ clashes: !call
 #   malformed        the entries that failed, each with the reasons
 #   duplicate_names  names used more than once
 #   clashes          ports claimed by more than one service
-report: !call
-  - dict
+report: !dict
   - ok
-  - !call
-      - and
-      - !call [eq, !call [len, !ref malformed], 0]
-      - !call [eq, !call [len, !ref duplicate_names], 0]
-      - !call [eq, !call [len, !ref clashes], 0]
+  - !and
+      - !eq [!len [!ref malformed], 0]
+      - !eq [!len [!ref duplicate_names], 0]
+      - !eq [!len [!ref clashes], 0]
   - total
-  - !call [len, !ref services]
+  - !len [!ref services]
   - well_formed
-  - !call [len, !ref well_formed]
+  - !len [!ref well_formed]
   - malformed
   - !ref malformed
   - duplicate_names

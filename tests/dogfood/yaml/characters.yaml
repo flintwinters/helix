@@ -1,9 +1,8 @@
 # Helix explicit syntax; migrated from legacy source.
 # Exhaust the forbidden C0/C1 ranges and both forbidden BMP noncharacters.
 # Escaped character values are legal; literal characters in YAML source are not.
-boundaries: !call [list, "\t", "\n", "\r", "\u0085", " ", "퟿", "", "�", "𐀀", "􏿿"]
-forbidden: !call
-  - list
+boundaries: !list ["\t", "\n", "\r", "\u0085", " ", "퟿", "", "�", "𐀀", "􏿿"]
+forbidden: !list
   - "\u0000"
   - "\u0001"
   - "\u0002"
@@ -67,48 +66,36 @@ forbidden: !call
   - "\u009f"
   - "\ufffe"
   - "\uffff"
-l: !call [import, "std:list"]
-literal_sources: !call
-  - l.flat_map
+l: !import ["std:list"]
+literal_sources: !l.flat_map
   - !ref forbidden
-  - !call
-      - fn
+  - !fn
       - [ch]
-      - !call
-          - list
-          - !call [concat, a, !ref ch, b]
-          - !call [concat, "\"a", !ref ch, "b\""]
-          - !call [concat, "a: 1\n# ", !ref ch]
-rejections: !call
-  - t.table
-  - !call
-      - map
-      - !call
-          - fn
+      - !list
+          - !concat [a, !ref ch, b]
+          - !concat ["\"a", !ref ch, "b\""]
+          - !concat ["a: 1\n# ", !ref ch]
+rejections: !t.table
+  - !map
+      - !fn
           - [source]
-          - !call [dict, name, forbidden literal character, input, !ref source]
+          - !dict [name, forbidden literal character, input, !ref source]
       - !ref literal_sources
-  - !call
-      - fn
+  - !fn
       - [source]
-      - !call
-          - finally
-          - !call
-              - t.throws
-              - !call
-                  - fn
+      - !finally
+          - !t.throws
+              - !fn
                   - []
-                  - !call [y.parse, !ref source]
+                  - !y.parse [!ref source]
               - parse
-          - !call [t.equal, !call [y.valid, !ref source], false]
-report: !call [t.combine, !call [list, !ref rejections, !ref roundtrips]]
-roundtrips: !call
-  - t.property
+          - !t.equal [!y.valid [!ref source], false]
+report: !t.combine [!list [!ref rejections, !ref roundtrips]]
+roundtrips: !t.property
   - escaped characters survive serialization
-  - !call [concat, !ref forbidden, !ref boundaries]
-  - !call
-      - fn
+  - !concat [!ref forbidden, !ref boundaries]
+  - !fn
       - [ch]
-      - !call [eq, !call [y.parse, !call [y.dump, !ref ch]], !ref ch]
-t: !call [import, "std:test"]
-"y": !call [import, "std:yaml"]
+      - !eq [!y.parse [!y.dump [!ref ch]], !ref ch]
+t: !import ["std:test"]
+"y": !import ["std:yaml"]

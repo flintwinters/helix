@@ -6,7 +6,7 @@ pub(crate) fn yaml(src: &str, info: &str, offset: usize) -> Option<String> {
     if let Some((open, line, column)) = unclosed(src.get(..offset).unwrap_or(src)) {
         if info == "\"-\" is only valid inside a block" {
             return Some(format!(
-                "the flow collection opened with `{open}` at line {line} column {column} cannot contain a block list. Use a bracketed list such as `!call [add, 1, 2]`, or write the enclosing collection in block style"
+                "the flow collection opened with `{open}` at line {line} column {column} cannot contain a block list. Use a bracketed list such as `!add [1, 2]`, or write the enclosing collection in block style"
             ));
         }
         let close = if open == '[' { ']' } else { '}' };

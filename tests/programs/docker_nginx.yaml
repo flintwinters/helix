@@ -1,13 +1,11 @@
 # Compose a typed site and realize defaults without contacting a host.
 # The same shape can be passed to nginx.plan/check/apply; nginx.explain reports provenance.
-!call
-  - let
-  - nginx: !call [import, "std:nginx"]
-    site: !call
-      - from_parents
+!let
+  - nginx: !import ["std:nginx"]
+    site: !from_parents
       - helix.local
       - [!ref nginx.configuration]
       - content: "Hello from Helix\n"
         package_version: "1.22.1-9+deb12u3"
         server_name: helix.local
-  - !call [nginx.resolve, !ref site]
+  - !nginx.resolve [!ref site]

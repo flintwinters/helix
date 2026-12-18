@@ -1,2 +1,2 @@
-l: !call [import, std:list]
-solve: !call [fn, [xs], !call [l.frequencies, !ref xs]]
+l: !import [std:list]
+solve: !fn [[xs], !l.frequencies [!ref xs]]

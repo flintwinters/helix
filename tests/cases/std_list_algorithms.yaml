@@ -1,84 +1,62 @@
 # Helix explicit syntax; migrated from legacy source.
-again: !call
-  - l.sort_by
+again: !l.sort_by
   - !ref ascending
-  - !call
-      - fn
+  - !fn
       - [a, b]
-      - !call [lt, !ref a, !ref b]
-ascending: !call
-  - l.sort_by
+      - !lt [!ref a, !ref b]
+ascending: !l.sort_by
   - [3, -1, 2, 2, 0]
-  - !call
-      - fn
+  - !fn
       - [a, b]
-      - !call [lt, !ref a, !ref b]
-bad_list: !call
-  - try
-  - !call [l.unique, 1]
-  - !call
-      - fn
+      - !lt [!ref a, !ref b]
+bad_list: !try
+  - !l.unique [1]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-bad_predicate: !call
-  - try
-  - !call
-      - l.sort_by
+      - !get [!ref e, kind]
+bad_predicate: !try
+  - !l.sort_by
       - [2, 1]
-      - !call
-          - fn
+      - !fn
           - [a, b]
           - 0
-  - !call
-      - fn
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-descending: !call
-  - l.sort_by
+      - !get [!ref e, kind]
+descending: !l.sort_by
   - [1, 3, 2]
-  - !call
-      - fn
+  - !fn
       - [a, b]
-      - !call [gt, !ref a, !ref b]
-empty_sort: !call
-  - l.sort_by
+      - !gt [!ref a, !ref b]
+empty_sort: !l.sort_by
   - []
-  - !call
-      - fn
+  - !fn
       - [a, b]
-      - !call [lt, !ref a, !ref b]
-empty_unique: !call [l.unique, []]
-l: !call [import, "std:list"]
-nested: !call [l.unique, [[1, 2], [1, 2], {a: 1}, {a: 1}, ~, ~, false, false]]
-numeric: !call [l.unique, [1, 1.0, 2.0, 2]]
-reverse_sorted: !call
-  - l.sort_by
-  - !call [l.reverse, !ref small_range]
-  - !call
-      - fn
+      - !lt [!ref a, !ref b]
+empty_unique: !l.unique [[]]
+l: !import ["std:list"]
+nested: !l.unique [[[1, 2], [1, 2], {a: 1}, {a: 1}, ~, ~, false, false]]
+numeric: !l.unique [[1, 1.0, 2.0, 2]]
+reverse_sorted: !l.sort_by
+  - !l.reverse [!ref small_range]
+  - !fn
       - [a, b]
-      - !call [lt, !ref a, !ref b]
-singleton: !call
-  - l.sort_by
+      - !lt [!ref a, !ref b]
+singleton: !l.sort_by
   - [7]
-  - !call
-      - fn
+  - !fn
       - [a, b]
-      - !call [lt, !ref a, !ref b]
-size_sort_ok: !call [assert, !call [eq, !ref reverse_sorted, !ref small_range]]
-size_unique_ok: !call
-  - assert
-  - !call
-      - eq
-      - !call [l.unique, !call [concat, !ref small_range, !ref small_range]]
+      - !lt [!ref a, !ref b]
+size_sort_ok: !assert [!eq [!ref reverse_sorted, !ref small_range]]
+size_unique_ok: !assert
+  - !eq
+      - !l.unique [!concat [!ref small_range, !ref small_range]]
       - !ref small_range
-small_range: !call [l.range, 32]
-text: !call [l.unique, ["é", "é", x]]
-unique: !call [l.unique, [3, 1, 3, 2, 1]]
-words: !call
-  - l.sort_by
+small_range: !l.range [32]
+text: !l.unique [["é", "é", x]]
+unique: !l.unique [[3, 1, 3, 2, 1]]
+words: !l.sort_by
   - [z, a, b]
-  - !call
-      - fn
+  - !fn
       - [a, b]
-      - !call [lt, !ref a, !ref b]
+      - !lt [!ref a, !ref b]

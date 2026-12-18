@@ -1,95 +1,73 @@
 # Deterministic charter contract; host acceptance lives in the corresponding suite.
-!call
-  - let
-  - command: !call [import, "std:command"]
+!let
+  - command: !import ["std:command"]
     config:
       capabilities: [command]
-      changed: !call
-        - fn
+      changed: !fn
         - [args, reply]
-        - !call [eq, !call [get, !ref reply, stdout], "changed\n"]
-      failed: !call
-        - fn
+        - !eq [!get [!ref reply, stdout], "changed\n"]
+      failed: !fn
         - [args, reply]
-        - !call [ne, !call [get, !ref reply, code], 0]
-      guard: !call
-        - fn
+        - !ne [!get [!ref reply, code], 0]
+      guard: !fn
         - [args, before]
-        - !call [ne, !ref before, done]
+        - !ne [!ref before, done]
       id: golden.command
       observation: !ref string
-      observe: !call
-        - fn
+      observe: !fn
         - [args]
         - done
       platforms: [test-linux]
       revision: "1"
-    spec: !call [command.make, !ref config]
-  - changed: !call
-      - try
-      - !call
-          - command.classify
+    spec: !command.make [!ref config]
+  - changed: !try
+      - !command.classify
           - !ref config
           - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
           - {code: 0, stderr: "", stdout: "changed\n"}
-      - !call
-          - fn
+      - !fn
           - [e]
           - !ref e
-    effectful_guard: !call
-      - command.plan
-      - !call
-          - command.make
-          - !call
-              - set
+    effectful_guard: !command.plan
+      - !command.make
+          - !set
               - !ref config
               - guard
-              - !call
-                  - fn
+              - !fn
                   - [args, before]
-                  - !call [effect, time, ~]
+                  - !effect [time, ~]
       - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
       - pending
       - !literal {allow_remove: false, capabilities: [command], managed: true, platform: test-linux}
-    failed: !call
-      - try
-      - !call
-          - command.classify
+    failed: !try
+      - !command.classify
           - !ref config
           - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
           - {code: 7, stderr: "", stdout: "changed\n"}
-      - !call
-          - fn
+      - !fn
           - [e]
           - !ref e
-    guard_satisfied: !call
-      - command.plan
+    guard_satisfied: !command.plan
       - !ref spec
       - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
       - done
       - !literal {allow_remove: false, capabilities: [command], managed: true, platform: test-linux}
-    invalid_guard: !call
-      - command.plan
-      - !call
-          - command.make
-          - !call
-              - set
+    invalid_guard: !command.plan
+      - !command.make
+          - !set
               - !ref config
               - guard
-              - !call
-                  - fn
+              - !fn
                   - [args, before]
                   - not boolean
       - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
       - pending
       - !literal {allow_remove: false, capabilities: [command], managed: true, platform: test-linux}
-    noop_apply: !call
-      - command.apply
+    noop_apply: !command.apply
       - !ref spec
       - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
       - !literal {allow_remove: false, capabilities: [command], managed: true, platform: test-linux}
-      - !call
-          - command.plan
+      - !command.plan
           - !ref spec
           - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
           - done
@@ -98,20 +76,16 @@
               capabilities: [command]
               managed: true
               platform: test-linux
-    preview: !call
-      - command.plan
+    preview: !command.plan
       - !ref spec
       - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
       - pending
       - !literal {allow_remove: false, capabilities: [command], managed: true, platform: test-linux}
-    unchanged: !call
-      - try
-      - !call
-          - command.classify
+    unchanged: !try
+      - !command.classify
           - !ref config
           - !literal {args: ["spaces ; $literal", "Unicode: λ"], program: /bin/echo}
           - {code: 0, stderr: "", stdout: ""}
-      - !call
-          - fn
+      - !fn
           - [e]
           - !ref e

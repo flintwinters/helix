@@ -1,25 +1,19 @@
-children_of: !call
-  - fn
+children_of: !fn
   - [rows]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [result, row]
-      - !call
-        - let
-        - parent: !call [get, !ref row, parent]
-        - !call
-          - if
-          - !call [eq, !ref parent, null]
+      - !let
+        - parent: !get [!ref row, parent]
+        - !if
+          - !eq [!ref parent, null]
           - !ref result
-          - !call [set, !ref result, !ref parent, !call [append, !call [get, !ref result, !ref parent, []], !call [get, !ref row, id]]]
+          - !set [!ref result, !ref parent, !append [!get [!ref result, !ref parent, []], !get [!ref row, id]]]
     - {}
     - !ref rows
-build: !call [fn, [children, node], !call [dict, id, !ref node, children, !call [map, !call [fn, [child], !call [build, !ref children, !ref child]], !call [get, !ref children, !ref node, []]]]]
-solve: !call
-  - fn
+build: !fn [[children, node], !dict [id, !ref node, children, !map [!fn [[child], !build [!ref children, !ref child]], !get [!ref children, !ref node, []]]]]
+solve: !fn
   - [rows]
   - !call
-    - !call [fn, [children], !call [map, !call [fn, [row], !call [build, !ref children, !call [get, !ref row, id]]], !call [filter, !call [fn, [row], !call [eq, !call [get, !ref row, parent], null]], !ref rows]]]
-    - !call [children_of, !ref rows]
+    - !fn [[children], !map [!fn [[row], !build [!ref children, !get [!ref row, id]]], !filter [!fn [[row], !eq [!get [!ref row, parent], null]], !ref rows]]]
+    - !children_of [!ref rows]

@@ -3,54 +3,41 @@
 # Presence is checked separately from values: missing is distinct from null.
 # Immutable list copies and key lookups can be quadratic for large inputs.
 # Bounded map/filter iteration applies; intended for small configuration maps.
-compare: !call
-  - fn
+compare: !fn
   - [[old, !ref map], [new, !ref map]]
-  - !call
-      - let
-      - added: !call
-          - filter
-          - !call
-              - fn
+  - !let
+      - added: !filter
+          - !fn
               - [key]
-              - !call [not, !call [has, !ref old, !ref key]]
-          - !call [keys, !ref new]
-        changed: !call
-          - filter
-          - !call
-              - fn
+              - !not [!has [!ref old, !ref key]]
+          - !keys [!ref new]
+        changed: !filter
+          - !fn
               - [key]
-              - !call
-                  - and
-                  - !call [has, !ref new, !ref key]
-                  - !call [ne, !call [get, !ref old, !ref key], !call [get, !ref new, !ref key]]
-          - !call [keys, !ref old]
-        removed: !call
-          - filter
-          - !call
-              - fn
+              - !and
+                  - !has [!ref new, !ref key]
+                  - !ne [!get [!ref old, !ref key], !get [!ref new, !ref key]]
+          - !keys [!ref old]
+        removed: !filter
+          - !fn
               - [key]
-              - !call [not, !call [has, !ref new, !ref key]]
-          - !call [keys, !ref old]
-      - !call
-          - dict
+              - !not [!has [!ref new, !ref key]]
+          - !keys [!ref old]
+      - !dict
           - added
           - !ref added
           - removed
           - !ref removed
           - changed
-          - !call
-              - map
-              - !call
-                  - fn
+          - !map
+              - !fn
                   - [key]
-                  - !call
-                      - dict
+                  - !dict
                       - key
                       - !ref key
                       - before
-                      - !call [get, !ref old, !ref key]
+                      - !get [!ref old, !ref key]
                       - after
-                      - !call [get, !ref new, !ref key]
+                      - !get [!ref new, !ref key]
               - !ref changed
   - !ref map

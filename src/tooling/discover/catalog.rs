@@ -133,7 +133,7 @@ fn index(module: &Module, json: bool) -> ExitCode {
 }
 
 fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
-    let import = format!("{}: !call [import, 'std:{}']", module.name, module.name);
+    let import = format!("{}: !import ['std:{}']", module.name, module.name);
     let call = export.shape.as_ref().map(|shape| {
         let args = shape.params.iter().map(|(name, _)| format!(", <{name}>")).collect::<String>();
         format!("!call [{}.{}{args}]", module.name, export.name)
@@ -146,7 +146,7 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
         return ExitCode::SUCCESS;
     }
     println!("{}    # std:{}", export.signature, module.name);
-    println!("import: `{0}: !call [import, 'std:{0}']`, then refer to `{0}.{1}`\n", module.name, export.name);
+    println!("import: `{0}: !import ['std:{0}']`, then refer to `{0}.{1}`\n", module.name, export.name);
     if let Some(call) = call { println!("call template (replace placeholders): `{call}`\n"); }
     if let Some(example) = example { println!("Runnable example:\n{example}\n"); }
     println!("{}", &*export.source);
@@ -156,10 +156,10 @@ fn show(module: &Module, export: &Export, json: bool) -> ExitCode {
 pub(crate) fn export_example(module: &str, export: &str) -> Option<String> {
     match (module, export) {
         ("csv", "dump") => Some(r#"# Output: "\"user,name\",note\r\nAda,\"\"\r\n"
-codec: !call [import, 'std:csv']
-csv: !call [codec.dump, [['user,name', note], [Ada, '']]]"#.into()),
-        ("list", "take") => Some("# Output: [a, b]\nlist: !call [import, 'std:list']\nitems: !call [list.take, [a, b], 3]".into()),
-        ("test", "equal") => Some("test: !call [import, 'std:test']\ncheck: !call [test.equal, !call [add, 1, 2], 3]".into()),
+codec: !import ['std:csv']
+csv: !codec.dump [[['user,name', note], [Ada, '']]]"#.into()),
+        ("list", "take") => Some("# Output: [a, b]\nlist: !import ['std:list']\nitems: !list.take [[a, b], 3]".into()),
+        ("test", "equal") => Some("test: !import ['std:test']\ncheck: !test.equal [!add [1, 2], 3]".into()),
         _ => None,
     }
 }

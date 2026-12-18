@@ -1,40 +1,33 @@
 # Reflection and declaration are inverse: a shape is recovered from its reflected parts plus its
 # parent shapes, with provenance, fixed values and constraints, so `eq` holds with the original.
-base: !call
-  - constrain
-  - !call
-      - shape
+base: !constrain
+  - !shape
       - base
-      - !call
-          - record
+      - !record
           - min
           - !ref integer
           - max
           - !ref integer
           - role
-          - !call [default, !ref string, web]
+          - !default [!ref string, web]
       - {min: 1}
   - !ref ordered
-base_again: !call [eq, !ref base, !call [t.redeclare, !ref base, []]]
-leaf: !call [from_parents, leaf, !call [list, !ref mid], {zone: a}]
-leaf_again: !call [eq, !ref leaf, !call [t.redeclare, !ref leaf, !call [list, !ref mid]]]
-mid: !call
-  - extend
+base_again: !eq [!ref base, !t.redeclare [!ref base, []]]
+leaf: !from_parents [leaf, !list [!ref mid], {zone: a}]
+leaf_again: !eq [!ref leaf, !t.redeclare [!ref leaf, !list [!ref mid]]]
+mid: !extend
   - mid
-  - !call [list, !ref base]
-  - !call [record, zone, !call [optional, !ref string]]
+  - !list [!ref base]
+  - !record [zone, !optional [!ref string]]
   - {max: 5}
-mid_again: !call [eq, !ref mid, !call [t.redeclare, !ref mid, !call [list, !ref base]]]
-ordered: !call
-  - fn
+mid_again: !eq [!ref mid, !t.redeclare [!ref mid, !list [!ref base]]]
+ordered: !fn
   - [v]
-  - !call [le, !call [get, !ref v, min], !call [get, !ref v, max]]
-own_constraints_kept: !call [len, !call [get, !call [t.redeclare, !ref base, []], constraints]]
-t: !call [import, "std:types"]
-wrong_parent: !call
-  - try
-  - !call [t.redeclare, !ref mid, []]
-  - !call
-      - fn
+  - !le [!get [!ref v, min], !get [!ref v, max]]
+own_constraints_kept: !len [!get [!t.redeclare [!ref base, []], constraints]]
+t: !import ["std:types"]
+wrong_parent: !try
+  - !t.redeclare [!ref mid, []]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
+      - !get [!ref e, kind]

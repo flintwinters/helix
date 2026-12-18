@@ -1,23 +1,20 @@
 # Retained machine branches carry their actual promise sets through strengthening.
-t: !call [import, "std:test"]
-x: !call [import, "std:transform"]
-restricted: !call [promise, restricted, [{effects: []}]]
-additional: !call [promise, reviewed, [{effects: [time]}]]
-original: !call [with_promise, !call [vm, !call [fn, [], 42]], !ref restricted]
-transition: !call [x.strengthen, !ref original, !ref additional]
-advance: !call [fn, [machine], !call [step, !ref machine]]
-finished: !call [fn, [machine], !call [eq, !call [get, !call [inspect, !ref machine], status], finished]]
-finish: !call [fn, [machine], !call [until, !ref finished, !ref advance, !ref machine]]
-report: !call
-  - t.suite
+t: !import ["std:test"]
+x: !import ["std:transform"]
+restricted: !promise [restricted, [{effects: []}]]
+additional: !promise [reviewed, [{effects: [time]}]]
+original: !with_promise [!vm [!fn [[], 42]], !ref restricted]
+transition: !x.strengthen [!ref original, !ref additional]
+advance: !fn [[machine], !step [!ref machine]]
+finished: !fn [[machine], !eq [!get [!inspect [!ref machine], status], finished]]
+finish: !fn [[machine], !until [!ref finished, !ref advance, !ref machine]]
+report: !t.suite
   -
     - name: strengthening retains both promises and original branch
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [assert, !call [and, !call [eq, !call [get, !ref transition, status], accepted], !call [and, !call [is, !call [get, !ref transition, after], !ref restricted], !call [is, !call [get, !ref transition, after], !ref additional]]]]
+        - !assert [!and [!eq [!get [!ref transition, status], accepted], !and [!is [!get [!ref transition, after], !ref restricted], !is [!get [!ref transition, after], !ref additional]]]]
     - name: both retained versions finish independently
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [list, !call [get, !call [inspect, !call [finish, !call [get, !ref transition, before]]], outcome], !call [get, !call [inspect, !call [finish, !call [get, !ref transition, after]]], outcome], !call [get, !call [inspect, !ref original], status]], [42, 42, ready]]
+        - !t.equal [!list [!get [!inspect [!finish [!get [!ref transition, before]]], outcome], !get [!inspect [!finish [!get [!ref transition, after]]], outcome], !get [!inspect [!ref original], status]], [42, 42, ready]]

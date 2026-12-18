@@ -2,46 +2,35 @@
 # Passing functions inside collections must preserve the declaration's lexical environment.
 cases:
   - name: fails
-    run: !call
-      - fn
+    run: !fn
       - []
-      - !call [check, 1, 2]
+      - !check [1, 2]
   - name: passes
-    run: !call
-      - fn
+    run: !fn
       - []
-      - !call [check, 2, 2]
-check: !call
-  - fn
+      - !check [2, 2]
+check: !fn
   - [actual, expected]
-  - !call [assert, !call [eq, !ref actual, !ref expected], values differ]
-m: !call [import, "std:math"]
-nested: !call
-  - list
-  - callback: !call
-      - fn
+  - !assert [!eq [!ref actual, !ref expected], values differ]
+m: !import ["std:math"]
+nested: !list
+  - callback: !fn
       - ["n"]
-      - !call [m.square, !ref "n"]
-results: !call
-  - map
-  - !call
-      - fn
+      - !m.square [!ref "n"]
+results: !map
+  - !fn
       - [spec]
-      - !call
-          - try
-          - !call [run, !ref spec]
-          - !call
-              - fn
+      - !try
+          - !run [!ref spec]
+          - !fn
               - [error]
-              - !call [get, !ref error, kind]
+              - !get [!ref error, kind]
   - !ref cases
-run: !call
-  - fn
+run: !fn
   - [spec]
-  - !call [call, !call [get, !ref spec, run]]
-value: !call [call, !call [get, !call [get, !ref nested, 0], callback], 4]
-verified_value: !call [assert, !call [eq, !ref value, 16]]
-verify: !call
-  - assert
-  - !call [eq, !ref results, !call [list, assertion, ~]]
+  - !call [call, !get [!ref spec, run]]
+value: !call [call, !get [!get [!ref nested, 0], callback], 4]
+verified_value: !assert [!eq [!ref value, 16]]
+verify: !assert
+  - !eq [!ref results, !list [assertion, ~]]
   - record callbacks lost lexical scope

@@ -1,15 +1,11 @@
-solve: !call
-  - fn
+solve: !fn
   - [input]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [total, item]
-      - !call
-        - let
-        - cost: !call [mul, !call [get, !ref item, price_cents], !call [get, !ref item, qty]]
-          percent: !call [get, !call [get, !ref input, discounts], !call [get, !ref item, sku], 0]
-        - !call [add, !ref total, !call [sub, !ref cost, !call [div, !call [mul, !ref cost, !ref percent], 100]]]
+      - !let
+        - cost: !mul [!get [!ref item, price_cents], !get [!ref item, qty]]
+          percent: !get [!get [!ref input, discounts], !get [!ref item, sku], 0]
+        - !add [!ref total, !sub [!ref cost, !div [!mul [!ref cost, !ref percent], 100]]]
     - 0
-    - !call [get, !ref input, items]
+    - !get [!ref input, items]

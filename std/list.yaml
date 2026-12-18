@@ -1,363 +1,271 @@
-# List helpers over plain data. Import with `l: !call [import, std:list]`, call as `!call [l.sum, !ref xs]`.
-all: !call
-  - fn
+# List helpers over plain data. Import with `l: !import [std:list]`, call as `!l.sum [!ref xs]`.
+all: !fn
   - [[xs, !ref list], [predicate, !ref function]]
-  - !call
-      - lt
-      - !call
-          - find_index
+  - !lt
+      - !find_index
           - !ref xs
-          - !call
-              - fn
+          - !fn
               - [x]
-              - !call [not, !call [predicate, !ref x]]
+              - !not [!predicate [!ref x]]
       - 0
   - !ref boolean
-any: !call
-  - fn
+any: !fn
   - [[xs, !ref list], [predicate, !ref function]]
-  - !call [ge, !call [find_index, !ref xs, !ref predicate], 0]
+  - !ge [!find_index [!ref xs, !ref predicate], 0]
   - !ref boolean
-count: !call
-  - fn
+count: !fn
   - [[xs, !ref list], [predicate, !ref function]]
-  - !call [len, !call [filter, !ref predicate, !ref xs]]
+  - !len [!filter [!ref predicate, !ref xs]]
   - !ref integer
-drop: !call
-  - fn
+drop: !fn
   - [[xs, !ref list], ["n", !ref integer]]
-  - !call
-      - if
-      - !call [lt, !ref "n", 0]
-      - !call [raise, range, drop count must be non-negative]
-      - !call
-          - slice
+  - !if
+      - !lt [!ref "n", 0]
+      - !raise [range, drop count must be non-negative]
+      - !slice
           - !ref xs
-          - !call [math.min, !ref "n", !call [len, !ref xs]]
-          - !call [len, !ref xs]
+          - !math.min [!ref "n", !len [!ref xs]]
+          - !len [!ref xs]
   - !ref list
 # Return each repeated member once, in first-repetition order.
-duplicates: !call
-  - fn
+duplicates: !fn
   - [[xs, !ref list]]
-  - !call
-      - get
-      - !call
-          - fold
-          - !call
-              - fn
+  - !get
+      - !fold
+          - !fn
               - [state, item]
-              - !call
-                  - if
-                  - !call [has, !call [get, !ref state, seen], !ref item]
-                  - !call
-                      - if
-                      - !call [has, !call [get, !ref state, repeated], !ref item]
+              - !if
+                  - !has [!get [!ref state, seen], !ref item]
+                  - !if
+                      - !has [!get [!ref state, repeated], !ref item]
                       - !ref state
-                      - !call
-                          - set
+                      - !set
                           - !ref state
                           - repeated
-                          - !call [append, !call [get, !ref state, repeated], !ref item]
-                  - !call
-                      - set
+                          - !append [!get [!ref state, repeated], !ref item]
+                  - !set
                       - !ref state
                       - seen
-                      - !call [append, !call [get, !ref state, seen], !ref item]
+                      - !append [!get [!ref state, seen], !ref item]
           - {repeated: [], seen: []}
           - !ref xs
       - repeated
   - !ref list
-enumerate: !call
-  - fn
+enumerate: !fn
   - [[xs, !ref list]]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [i]
-          - !call [list, !ref i, !call [get, !ref xs, !ref i]]
-      - !call [range, !call [len, !ref xs]]
+          - !list [!ref i, !get [!ref xs, !ref i]]
+      - !range [!len [!ref xs]]
   - !ref list
 # Linear scan. For many lookups, build a key map once with std:map.index_by, then use get.
-find: !call
-  - fn
+find: !fn
   - [[xs, !ref list], [predicate, !ref function], fallback]
-  - !call
-      - let
-      - {i: !call [find_index, !ref xs, !ref predicate]}
-      - !call
-          - if
-          - !call [lt, !ref i, 0]
+  - !let
+      - {i: !find_index [!ref xs, !ref predicate]}
+      - !if
+          - !lt [!ref i, 0]
           - !ref fallback
-          - !call [get, !ref xs, !ref i]
+          - !get [!ref xs, !ref i]
 # Linear scan. For repeated keyed lookup, build a map before traversing the queries.
-find_index: !call
-  - fn
+find_index: !fn
   - [[xs, !ref list], [predicate, !ref function]]
-  - !call
-      - let
-      - position: !call
-          - until
-          - !call
-              - fn
+  - !let
+      - position: !until
+          - !fn
               - [i]
-              - !call
-                  - or
-                  - !call [ge, !ref i, !call [len, !ref xs]]
-                  - !call [predicate, !call [get, !ref xs, !ref i]]
-          - !call
-              - fn
+              - !or
+                  - !ge [!ref i, !len [!ref xs]]
+                  - !predicate [!get [!ref xs, !ref i]]
+          - !fn
               - [i]
-              - !call [add, !ref i, 1]
+              - !add [!ref i, 1]
           - 0
-      - !call
-          - if
-          - !call [lt, !ref position, !call [len, !ref xs]]
+      - !if
+          - !lt [!ref position, !len [!ref xs]]
           - !ref position
           - -1
   - !ref integer
-first: !call
-  - fn
+first: !fn
   - [[xs, !ref list], fallback]
-  - !call [get, !ref xs, 0, !ref fallback]
-flat_map: !call
-  - fn
+  - !get [!ref xs, 0, !ref fallback]
+flat_map: !fn
   - [[xs, !ref list], [transform, !ref function]]
-  - !call [flatten, !call [map, !ref transform, !ref xs]]
+  - !flatten [!map [!ref transform, !ref xs]]
   - !ref list
-flatten: !call
-  - fn
-  - [[xss, !call [list_of, !ref list]]]
-  - !call
-      - if
-      - !call [lt, !call [len, !ref xss], 2]
-      - !call [get, !ref xss, 0, []]
-      - !call
-          - let
-          - {middle: !call [div, !call [len, !ref xss], 2]}
-          - !call
-              - concat
-              - !call [flatten, !call [slice, !ref xss, 0, !ref middle]]
-              - !call [flatten, !call [slice, !ref xss, !ref middle, !call [len, !ref xss]]]
+flatten: !fn
+  - [[xss, !list_of [!ref list]]]
+  - !if
+      - !lt [!len [!ref xss], 2]
+      - !get [!ref xss, 0, []]
+      - !let
+          - {middle: !div [!len [!ref xss], 2]}
+          - !concat
+              - !flatten [!slice [!ref xss, 0, !ref middle]]
+              - !flatten [!slice [!ref xss, !ref middle, !len [!ref xss]]]
   - !ref list
-frequencies: !call
-  - fn
-  - [[xs, !call [list_of, !ref string]]]
-  - !call
-      - fold
-      - !call
-          - fn
+frequencies: !fn
+  - [[xs, !list_of [!ref string]]]
+  - !fold
+      - !fn
           - [counts, x]
-          - !call [set, !ref counts, !ref x, !call [add, !call [get, !ref counts, !ref x, 0], 1]]
+          - !set [!ref counts, !ref x, !add [!get [!ref counts, !ref x, 0], 1]]
       - {}
       - !ref xs
   - !ref map
-group_by: !call
-  - fn
+group_by: !fn
   - [[xs, !ref list], [key_for, !ref function]]
-  - !call [grouping.by, !ref xs, !ref key_for]
+  - !grouping.by [!ref xs, !ref key_for]
   - !ref map
-grouping: !call [import, "std:group"]
-last: !call
-  - fn
+grouping: !import ["std:group"]
+last: !fn
   - [[xs, !ref list], fallback]
-  - !call
-      - if
-      - !call [eq, !call [len, !ref xs], 0]
+  - !if
+      - !eq [!len [!ref xs], 0]
       - !ref fallback
-      - !call [get, !ref xs, !call [sub, !call [len, !ref xs], 1]]
-math: !call [import, "std:math"]
-numbers: !call [list_of, !ref math.number]
-partition: !call
-  - fn
+      - !get [!ref xs, !sub [!len [!ref xs], 1]]
+math: !import ["std:math"]
+numbers: !list_of [!ref math.number]
+partition: !fn
   - [[xs, !ref list], [predicate, !ref function]]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [parts, x]
-          - !call
-              - let
-              - side: !call
-                  - if
-                  - !call [predicate, !ref x]
+          - !let
+              - side: !if
+                  - !predicate [!ref x]
                   - 0
                   - 1
-              - !call
-                  - set
+              - !set
                   - !ref parts
                   - !ref side
-                  - !call [append, !call [get, !ref parts, !ref side], !ref x]
+                  - !append [!get [!ref parts, !ref side], !ref x]
       - [[], []]
       - !ref xs
   - !ref list
-product: !call
-  - fn
+product: !fn
   - [[xs, !ref numbers]]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, x]
-          - !call [mul, !ref acc, !ref x]
+          - !mul [!ref acc, !ref x]
       - 1
       - !ref xs
   - !ref math.number
 # Bindings inside a function body re-evaluate at each use, so values that per-item
 # callbacks need are passed as parameters of a called function instead of `let`.
-range: !call
-  - fn
+range: !fn
   - [["n", !ref integer]]
-  - !call
-      - slice
-      - !call
-          - until
-          - !call
-              - fn
+  - !slice
+      - !until
+          - !fn
               - [xs]
-              - !call [ge, !call [len, !ref xs], !ref "n"]
-          - !call
-              - fn
+              - !ge [!len [!ref xs], !ref "n"]
+          - !fn
               - [xs]
               - !call
                   - call
-                  - !call
-                      - fn
+                  - !fn
                       - [size]
-                      - !call
-                          - concat
+                      - !concat
                           - !ref xs
-                          - !call
-                              - map
-                              - !call
-                                  - fn
+                          - !map
+                              - !fn
                                   - [x]
-                                  - !call [add, !ref x, !ref size]
+                                  - !add [!ref x, !ref size]
                               - !ref xs
-                  - !call [len, !ref xs]
+                  - !len [!ref xs]
           - [0]
       - 0
-      - !call [math.max, !ref "n", 0]
-  - !call [list_of, !ref integer]
-reverse: !call
-  - fn
+      - !math.max [!ref "n", 0]
+  - !list_of [!ref integer]
+reverse: !fn
   - [[xs, !ref list]]
-  - !call
-      - if
-      - !call [lt, !call [len, !ref xs], 2]
+  - !if
+      - !lt [!len [!ref xs], 2]
       - !ref xs
-      - !call
-          - let
-          - {middle: !call [div, !call [len, !ref xs], 2]}
-          - !call
-              - concat
-              - !call [reverse, !call [slice, !ref xs, !ref middle, !call [len, !ref xs]]]
-              - !call [reverse, !call [slice, !ref xs, 0, !ref middle]]
+      - !let
+          - {middle: !div [!len [!ref xs], 2]}
+          - !concat
+              - !reverse [!slice [!ref xs, !ref middle, !len [!ref xs]]]
+              - !reverse [!slice [!ref xs, 0, !ref middle]]
   - !ref list
-sort: !call
-  - fn
+sort: !fn
   - [[xs, !ref list]]
-  - !call
-      - sort_by
+  - !sort_by
       - !ref xs
-      - !call
-          - fn
+      - !fn
           - [a, b]
-          - !call [lt, !ref a, !ref b]
+          - !lt [!ref a, !ref b]
   - !ref list
-sort_by: !call
-  - fn
+sort_by: !fn
   - [[xs, !ref list], [before, !ref function]]
-  - !call
-      - if
-      - !call [lt, !call [len, !ref xs], 2]
+  - !if
+      - !lt [!len [!ref xs], 2]
       - !ref xs
       - !call
           - call
-          - !call
-              - fn
+          - !fn
               - [pivot]
-              - !call
-                  - concat
-                  - !call
-                      - sort_by
-                      - !call
-                          - filter
-                          - !call
-                              - fn
+              - !concat
+                  - !sort_by
+                      - !filter
+                          - !fn
                               - [x]
-                              - !call [before, !ref x, !ref pivot]
+                              - !before [!ref x, !ref pivot]
                           - !ref xs
                       - !ref before
-                  - !call
-                      - filter
-                      - !call
-                          - fn
+                  - !filter
+                      - !fn
                           - [x]
-                          - !call
-                              - and
-                              - !call [not, !call [before, !ref x, !ref pivot]]
-                              - !call [not, !call [before, !ref pivot, !ref x]]
+                          - !and
+                              - !not [!before [!ref x, !ref pivot]]
+                              - !not [!before [!ref pivot, !ref x]]
                       - !ref xs
-                  - !call
-                      - sort_by
-                      - !call
-                          - filter
-                          - !call
-                              - fn
+                  - !sort_by
+                      - !filter
+                          - !fn
                               - [x]
-                              - !call [before, !ref pivot, !ref x]
+                              - !before [!ref pivot, !ref x]
                           - !ref xs
                       - !ref before
-          - !call [get, !ref xs, !call [div, !call [len, !ref xs], 2]]
+          - !get [!ref xs, !div [!len [!ref xs], 2]]
   - !ref list
-sum: !call
-  - fn
+sum: !fn
   - [[xs, !ref numbers]]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, x]
-          - !call [add, !ref acc, !ref x]
+          - !add [!ref acc, !ref x]
       - 0
       - !ref xs
   - !ref math.number
 # Take the first n elements as a prefix, clamping to the list length.
-take: !call
-  - fn
+take: !fn
   - [[xs, !ref list], ["n", !ref integer]]
-  - !call
-      - if
-      - !call [lt, !ref "n", 0]
-      - !call [raise, range, take count must be non-negative]
-      - !call [slice, !ref xs, 0, !call [math.min, !ref "n", !call [len, !ref xs]]]
+  - !if
+      - !lt [!ref "n", 0]
+      - !raise [range, take count must be non-negative]
+      - !slice [!ref xs, 0, !math.min [!ref "n", !len [!ref xs]]]
   - !ref list
-unique: !call
-  - fn
+unique: !fn
   - [[xs, !ref list]]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [seen, item]
-          - !call
-              - if
-              - !call [has, !ref seen, !ref item]
+          - !if
+              - !has [!ref seen, !ref item]
               - !ref seen
-              - !call [append, !ref seen, !ref item]
+              - !append [!ref seen, !ref item]
       - []
       - !ref xs
   - !ref list
-zip: !call
-  - fn
+zip: !fn
   - [[xs, !ref list], [ys, !ref list]]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [i]
-          - !call [list, !call [get, !ref xs, !ref i], !call [get, !ref ys, !ref i]]
-      - !call [range, !call [math.min, !call [len, !ref xs], !call [len, !ref ys]]]
+          - !list [!get [!ref xs, !ref i], !get [!ref ys, !ref i]]
+      - !range [!math.min [!len [!ref xs], !len [!ref ys]]]
   - !ref list

@@ -1,26 +1,21 @@
 # Defaults are declarations, not parent-order precedence. Explicit child values
 # replace defaults; different inherited defaults require a child declaration.
-!call
-  - let
-  - first: !call [shape, first, !call [record, port, !call [default, !ref integer, 80]], {}]
-    second: !call [shape, second, !call [record, port, !call [default, !ref integer, 8080]], {}]
-  - conflict: !call
-      - try
-      - !call [from_parents, child, !call [list, !ref first, !ref second], {}]
-      - !call
-          - fn
+!let
+  - first: !shape [first, !record [port, !default [!ref integer, 80]], {}]
+    second: !shape [second, !record [port, !default [!ref integer, 8080]], {}]
+  - conflict: !try
+      - !from_parents [child, !list [!ref first, !ref second], {}]
+      - !fn
           - [error]
           - !ref error
-    inherited: !call [realize, !call [from_parents, child, !call [list, !ref first], {}]]
-    membership_absent: !call [is, {}, !ref first]
-    membership_different: !call [is, {port: 443}, !ref first]
-    membership_wrong_type: !call [is, {port: wrong}, !ref first]
-    overridden: !call [realize, !call [from_parents, child, !call [list, !ref first], {port: 443}]]
-    resolved: !call
-      - realize
-      - !call
-          - extend
+    inherited: !realize [!from_parents [child, !list [!ref first], {}]]
+    membership_absent: !is [{}, !ref first]
+    membership_different: !is [{port: 443}, !ref first]
+    membership_wrong_type: !is [{port: wrong}, !ref first]
+    overridden: !realize [!from_parents [child, !list [!ref first], {port: 443}]]
+    resolved: !realize
+      - !extend
           - child
-          - !call [list, !ref first, !ref second]
-          - !call [record, port, !ref integer]
+          - !list [!ref first, !ref second]
+          - !record [port, !ref integer]
           - {port: 443}

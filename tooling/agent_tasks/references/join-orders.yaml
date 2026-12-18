@@ -1,13 +1,10 @@
-l: !call [import, std:list]
-names_by_id: !call [fn, [customers], !call [fold, !call [fn, [acc, customer], !call [set, !ref acc, !call [get, !ref customer, id], !call [get, !ref customer, name]]], {}, !ref customers]]
-join: !call
-  - fn
+l: !import [std:list]
+names_by_id: !fn [[customers], !fold [!fn [[acc, customer], !set [!ref acc, !get [!ref customer, id], !get [!ref customer, name]]], {}, !ref customers]]
+join: !fn
   - [names, orders]
-  - !call
-    - map
-    - !call
-      - fn
+  - !map
+    - !fn
       - [row]
-      - !call [dict, order, !call [get, !ref row, id], name, !call [get, !ref names, !call [get, !ref row, customer], null], total, !call [l.sum, !call [get, !ref row, amounts]]]
+      - !dict [order, !get [!ref row, id], name, !get [!ref names, !get [!ref row, customer], null], total, !l.sum [!get [!ref row, amounts]]]
     - !ref orders
-solve: !call [fn, [input], !call [join, !call [names_by_id, !call [get, !ref input, customers]], !call [get, !ref input, orders]]]
+solve: !fn [[input], !join [!names_by_id [!get [!ref input, customers]], !get [!ref input, orders]]]

@@ -1,8 +1,7 @@
 # Helix explicit syntax; migrated from legacy source.
-here: !call [scale, 5]
-inner: {rate: 10, there: !call [scale, 5]}
+here: !scale [5]
+inner: {rate: 10, there: !scale [5]}
 rate: 3
-scale: !call
-  - fn
+scale: !fn
   - ["n"]
-  - !call [mul, !ref "n", !ref rate]
+  - !mul [!ref "n", !ref rate]

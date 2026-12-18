@@ -1,28 +1,21 @@
 # Helix explicit syntax; migrated from legacy source.
 # Validation reports every bad record, not just the first.
-check: !call
-  - fn
+check: !fn
   - [row]
-  - !call
-      - try
-      - !call
-          - let
-          - {ok: !call [assert, !call [gt, !call [get, !ref row, qty], 0], qty must be positive]}
-          - !call
-              - if
-              - !call [eq, !call [get, !ref row, name], ""]
-              - !call [raise, invalid, name is empty]
+  - !try
+      - !let
+          - {ok: !assert [!gt [!get [!ref row, qty], 0], qty must be positive]}
+          - !if
+              - !eq [!get [!ref row, name], ""]
+              - !raise [invalid, name is empty]
               - !ref ok
-      - !call
-          - fn
+      - !fn
           - [e]
-          - !call [get, !ref e, message]
-problems: !call
-  - filter
-  - !call
-      - fn
+          - !get [!ref e, message]
+problems: !filter
+  - !fn
       - [r]
-      - !call [ne, !ref r, ~]
+      - !ne [!ref r, ~]
   - !ref results
-results: !call [map, !ref check, !ref rows]
+results: !map [!ref check, !ref rows]
 rows: [{name: a, qty: 1}, {name: "", qty: 2}, {name: c, qty: 0}, {name: d, qty: 4}]

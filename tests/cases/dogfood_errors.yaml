@@ -1,195 +1,145 @@
 # Keep helpers local; this fixture tests results, not module inspection.
-!call
-  - let
+!let
   # Helix explicit syntax; migrated from legacy source.
   # Batch rows are independent YAML documents; keep source and index with each error.
-  - allocate: !call
-      - fn
+  - allocate: !fn
       - [count]
-      - !call
-          - if
-          - !call
-              - eq
-              - !call
-                  - assert
-                  - !call [gt, !ref count, 0]
+      - !if
+          - !eq
+              - !assert
+                  - !gt [!ref count, 0]
                   - "allocate count must be positive; pass at least 1"
               - ~
-          - !call [mul, !ref count, 2]
+          - !mul [!ref count, 2]
           - ~
-    attempt: !call
-      - fn
+    attempt: !fn
       - [kinds, index]
-      - !call
-          - let
-          - {kind: !call [get, !ref kinds, !ref index]}
-          - !call
-              - if
-              - !call [eq, !ref kind, ok]
+      - !let
+          - {kind: !get [!ref kinds, !ref index]}
+          - !if
+              - !eq [!ref kind, ok]
               - 42
-              - !call [raise, !ref kind, step failed, !ref index]
-    batch: !call
-      - validation.batch
+              - !raise [!ref kind, step failed, !ref index]
+    batch: !validation.batch
       - !ref rows
-      - !call
-          - fn
+      - !fn
           - [source]
-          - !call [validate, !call [yaml.parse, !ref source]]
-    calculate: !call
-      - fn
+          - !validate [!yaml.parse [!ref source]]
+    calculate: !fn
       - [source]
-      - !call
-          - let
-          - {form: !call [yaml.parse, !ref source]}
-          - !call
-              - if
-              - !call [ne, !call [type, !ref form], list]
-              - !call [raise, syntax, "expected [operator, left, right]", !ref form]
-              - !call
-                  - if
-                  - !call [ne, !call [len, !ref form], 3]
-                  - !call [raise, arity, calculator needs exactly two operands, !ref form]
-                  - !call
-                      - let
-                      - left: !call [get, !ref form, 1]
-                        op: !call [get, !ref form, 0]
-                        right: !call [get, !ref form, 2]
-                      - !call
-                          - cond
-                          - !call [eq, !ref op, "+"]
-                          - !call [add, !ref left, !ref right]
-                          - !call [eq, !ref op, /]
-                          - !call [div, !ref left, !ref right]
-                          - !call [raise, syntax, unknown calculator operator, !ref op]
-    calculations: !call
-      - map
-      - !call
-          - fn
+      - !let
+          - {form: !yaml.parse [!ref source]}
+          - !if
+              - !ne [!type [!ref form], list]
+              - !raise [syntax, "expected [operator, left, right]", !ref form]
+              - !if
+                  - !ne [!len [!ref form], 3]
+                  - !raise [arity, calculator needs exactly two operands, !ref form]
+                  - !let
+                      - left: !get [!ref form, 1]
+                        op: !get [!ref form, 0]
+                        right: !get [!ref form, 2]
+                      - !cond
+                          - !eq [!ref op, "+"]
+                          - !add [!ref left, !ref right]
+                          - !eq [!ref op, /]
+                          - !div [!ref left, !ref right]
+                          - !raise [syntax, unknown calculator operator, !ref op]
+    calculations: !map
+      - !fn
           - [source]
-          - !call
-              - try
-              - !call [calculate, !ref source]
-              - !call
-                  - fn
+          - !try
+              - !calculate [!ref source]
+              - !fn
                   - [error]
                   - !ref error
       - ["[+, 6, 2]", "[+, 1]", "[wat, 1, 2]", "42", "[/, 1, 0]", "[+, 8, 1]"]
-    cleanup_after_middle_failure: !call
-      - try
-      - !call [job, 0]
-      - !call
-          - fn
+    cleanup_after_middle_failure: !try
+      - !job [0]
+      - !fn
           - [error]
           - !ref error
-    cleanup_after_success: !call
-      - try
-      - !call [job, 1]
-      - !call
-          - fn
+    cleanup_after_success: !try
+      - !job [1]
+      - !fn
           - [error]
           - !ref error
-    exhausted: !call [retry, [transient, transient], 0, []]
-    fatal: !call [retry, [fatal, ok], 0, []]
-    fixed_call: !call [allocate, 1]
-    job: !call
-      - fn
+    exhausted: !retry [[transient, transient], 0, []]
+    fatal: !retry [[fatal, ok], 0, []]
+    fixed_call: !allocate [1]
+    job: !fn
       - [divisor]
-      - !call
-          - let
-          - {prepared: !call [add, 1, 1]}
-          - !call
-              - finally
-              - !call
-                  - let
-                  - {middle: !call [div, !ref prepared, !ref divisor]}
-                  - !call [add, !ref middle, 1]
-              - !call [raise, cleanup, release job lease]
-    load_config: !call
-      - fn
+      - !let
+          - {prepared: !add [1, 1]}
+          - !finally
+              - !let
+                  - {middle: !div [!ref prepared, !ref divisor]}
+                  - !add [!ref middle, 1]
+              - !raise [cleanup, release job lease]
+    load_config: !fn
       - []
-      - !call
-          - try
-          - !call [yaml.parse, "{broken"]
-          - !call
-              - fn
+      - !try
+          - !yaml.parse ["{broken"]
+          - !fn
               - [error]
-              - !call
-                  - raise
-                  - !call
-                      - dict
+              - !raise
+                  - !dict
                       - kind
                       - configuration
                       - message
                       - cannot load deployment configuration
                       - cause
                       - !ref error
-    preserved: !call
-      - try
-      - !call [finally, !call [div, 2, 0], !call [assert, true]]
-      - !call
-          - fn
+    preserved: !try
+      - !finally [!div [2, 0], !assert [true]]
+      - !fn
           - [error]
           - !ref error
-    retried: !call [retry, [transient, transient, ok], 0, []]
-    retry: !call
-      - fn
+    retried: !retry [[transient, transient, ok], 0, []]
+    retry: !fn
       - [kinds, index, history]
-      - !call
-          - let
-          - outcome: !call
-              - try
-              - !call [set, {}, value, !call [attempt, !ref kinds, !ref index]]
-              - !call
-                  - fn
+      - !let
+          - outcome: !try
+              - !set [{}, value, !attempt [!ref kinds, !ref index]]
+              - !fn
                   - [error]
-                  - !call [set, {}, error, !ref error]
-          - !call
-              - let
-              - {next: !call [concat, !ref history, !call [list, !ref outcome]]}
-              - !call
-                  - if
-                  - !call
-                      - and
-                      - !call [has, !ref outcome, error]
-                      - !call [eq, !call [get, !call [get, !ref outcome, error], kind], transient]
-                      - !call [lt, !call [add, !ref index, 1], !call [len, !ref kinds]]
-                  - !call [retry, !ref kinds, !call [add, !ref index, 1], !ref next]
-                  - !call [set, !call [set, {}, outcome, !ref outcome], history, !ref next]
+                  - !set [{}, error, !ref error]
+          - !let
+              - {next: !concat [!ref history, !list [!ref outcome]]}
+              - !if
+                  - !and
+                      - !has [!ref outcome, error]
+                      - !eq [!get [!get [!ref outcome, error], kind], transient]
+                      - !lt [!add [!ref index, 1], !len [!ref kinds]]
+                  - !retry [!ref kinds, !add [!ref index, 1], !ref next]
+                  - !set [!set [{}, outcome, !ref outcome], history, !ref next]
     rows:
       - "{name: core, stock: 3}"
       - "{name: broken"
       - "{name: debt, stock: -2}"
       - "{stock: 1}"
       - "{name: cli, stock: 2}"
-    validate: !call
-      - fn
+    validate: !fn
       - [row]
-      - !call
-          - let
-          - {name: !call [get, !ref row, name], stock: !call [get, !ref row, stock]}
-          - !call
-              - if
-              - !call [eq, !call [assert, !call [ge, !ref stock, 0], stock must be nonnegative], ~]
+      - !let
+          - {name: !get [!ref row, name], stock: !get [!ref row, stock]}
+          - !if
+              - !eq [!assert [!ge [!ref stock, 0], stock must be nonnegative], ~]
               - !ref name
               - ~
-    validation: !call [import, "std:validation"]
-    wrapped: !call
-      - try
-      - !call [load_config]
-      - !call
-          - fn
+    validation: !import ["std:validation"]
+    wrapped: !try
+      - !load_config []
+      - !fn
           - [error]
           - !ref error
-    wrong_call: !call
-      - try
-      - !call [allocate, 0]
-      - !call
-          - fn
+    wrong_call: !try
+      - !allocate [0]
+      - !fn
           - [error]
           - !ref error
-    yaml: !call [import, "std:yaml"]
-  - !call
-      - dict
+    yaml: !import ["std:yaml"]
+  - !dict
       - batch
       - !ref batch
       - calculations

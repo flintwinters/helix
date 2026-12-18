@@ -1,49 +1,37 @@
 # Helix explicit syntax; migrated from legacy source.
 # Dogfood: reshape a list of records into a summary report.
 report:
-  big_orders: !call
-    - map
-    - !call
-        - fn
+  big_orders: !map
+    - !fn
         - [s]
-        - !call [get, !ref s, item]
-    - !call
-        - filter
-        - !call
-            - fn
+        - !get [!ref s, item]
+    - !filter
+        - !fn
             - [s]
-            - !call [ge, !call [get, !ref s, qty], 5]
+            - !ge [!get [!ref s, qty], 5]
         - !ref sales
-  orders: !call [len, !ref sales]
-  revenue: !call
-    - fold
-    - !call
-        - fn
+  orders: !len [!ref sales]
+  revenue: !fold
+    - !fn
         - [t, s]
-        - !call [add, !ref t, !call [mul, !call [get, !ref s, qty], !call [get, !ref s, price]]]
+        - !add [!ref t, !mul [!get [!ref s, qty], !get [!ref s, price]]]
     - 0
     - !ref sales
-  units: !call
-    - fold
-    - !call
-        - fn
+  units: !fold
+    - !fn
         - [t, s]
-        - !call [add, !ref t, !call [get, !ref s, qty]]
+        - !add [!ref t, !get [!ref s, qty]]
     - 0
     - !ref sales
-  units_by_region: !call
-    - fold
-    - !call
-        - fn
+  units_by_region: !fold
+    - !fn
         - [acc, s]
-        - !call
-            - let
-            - {r: !call [get, !ref s, region]}
-            - !call
-                - set
+        - !let
+            - {r: !get [!ref s, region]}
+            - !set
                 - !ref acc
                 - !ref r
-                - !call [add, !call [get, !ref acc, !ref r, 0], !call [get, !ref s, qty]]
+                - !add [!get [!ref acc, !ref r, 0], !get [!ref s, qty]]
     - {}
     - !ref sales
 sales:

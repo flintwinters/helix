@@ -1,82 +1,61 @@
 # Helix explicit syntax; migrated from legacy source.
-captures: !call
-  - t.property
+captures: !t.property
   - escaping callbacks retain independent captures
   - [-1, 0, 4]
-  - !call
-      - fn
+  - !fn
       - [x]
-      - !call
-          - eq
-          - !call
-              - map
-              - !call
-                  - fn
+      - !eq
+          - !map
+              - !fn
                   - [f]
                   - !call [call, !ref f, !ref x]
               - !ref closures
-          - !call
-              - map
-              - !call
-                  - fn
+          - !map
+              - !fn
                   - [offset]
-                  - !call [add, !ref offset, !ref x]
+                  - !add [!ref offset, !ref x]
               - !ref offsets
-closures: !call [map, !ref factory, !ref offsets]
-d: !call [import, "std:types"]
-derivation: !call
-  - t.property
+closures: !map [!ref factory, !ref offsets]
+d: !import ["std:types"]
+derivation: !t.property
   - reflection rebuild and optionalization preserve declarations
   - !ref records
-  - !call
-      - fn
+  - !fn
       - [spec]
-      - !call
-          - let
-          - {opt: !call [d.optional_fields, !ref spec]}
-          - !call
-              - and
-              - !call [eq, !call [d.from_fields, !call [fields, !ref spec]], !ref spec]
-              - !call [eq, !call [d.without_field, !ref spec, absent], !ref spec]
-              - !call [eq, !call [d.optional_fields, !ref opt], !ref opt]
-              - !call [is, {}, !ref opt]
-factory: !call
-  - fn
+      - !let
+          - {opt: !d.optional_fields [!ref spec]}
+          - !and
+              - !eq [!d.from_fields [!fields [!ref spec]], !ref spec]
+              - !eq [!d.without_field [!ref spec, absent], !ref spec]
+              - !eq [!d.optional_fields [!ref opt], !ref opt]
+              - !is [{}, !ref opt]
+factory: !fn
   - [offset]
-  - !call
-      - fn
+  - !fn
       - [x]
-      - !call [add, !ref offset, !ref x]
+      - !add [!ref offset, !ref x]
 offsets: [-2, 0, 3]
-records: !call
-  - list
-  - !call [record]
-  - !call [record, x, !ref integer]
-  - !call [record, x, !call [optional, !ref string]]
-  - !call [record, x, !call [default, !ref integer, 2], "y", !ref boolean]
-report: !call
-  - t.combine
-  - !call [list, !ref validation, !ref unions, !ref derivation, !ref captures]
-rows: !call
-  - fold
-  - !call
-      - fn
+records: !list
+  - !record []
+  - !record [x, !ref integer]
+  - !record [x, !optional [!ref string]]
+  - !record [x, !default [!ref integer, 2], "y", !ref boolean]
+report: !t.combine
+  - !list [!ref validation, !ref unions, !ref derivation, !ref captures]
+rows: !fold
+  - !fn
       - [acc, spec]
-      - !call
-          - concat
+      - !concat
           - !ref acc
-          - !call
-              - map
-              - !call
-                  - fn
+          - !map
+              - !fn
                   - [value]
-                  - !call [list, !ref spec, !ref value]
+                  - !list [!ref spec, !ref value]
               - !ref values
   - []
   - !ref types
-t: !call [import, "std:test"]
-types: !call
-  - list
+t: !import ["std:test"]
+types: !list
   - !ref any
   - "null"
   - !ref boolean
@@ -85,41 +64,32 @@ types: !call
   - !ref string
   - !ref list
   - !ref map
-  - !call [list_of, !ref integer]
-  - !call [map_of, !ref integer]
-  - !call [record, x, !ref integer]
-  - !call [union, !ref integer, !ref string]
+  - !list_of [!ref integer]
+  - !map_of [!ref integer]
+  - !record [x, !ref integer]
+  - !union [!ref integer, !ref string]
   - !call [literal, 1]
-unions: !call
-  - t.property
+unions: !t.property
   - union membership is disjunction
   - !ref rows
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - let
-          - {spec: !call [get, !ref row, 0], value: !call [get, !ref row, 1]}
-          - !call
-              - eq
-              - !call [is, !ref value, !call [union, !ref spec, !ref string]]
-              - !call [or, !call [is, !ref value, !ref spec], !call [is, !ref value, !ref string]]
-validation: !call
-  - t.property
+      - !let
+          - {spec: !get [!ref row, 0], value: !get [!ref row, 1]}
+          - !eq
+              - !is [!ref value, !union [!ref spec, !ref string]]
+              - !or [!is [!ref value, !ref spec], !is [!ref value, !ref string]]
+validation: !t.property
   - membership agrees with complete violations
   - !ref rows
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - let
-          - {spec: !call [get, !ref row, 0], value: !call [get, !ref row, 1]}
-          - !call
-              - eq
-              - !call [is, !ref value, !ref spec]
-              - !call [eq, !call [len, !call [violations, !ref value, !ref spec]], 0]
-values: !call
-  - list
+      - !let
+          - {spec: !get [!ref row, 0], value: !get [!ref row, 1]}
+          - !eq
+              - !is [!ref value, !ref spec]
+              - !eq [!len [!violations [!ref value, !ref spec]], 0]
+values: !list
   - ~
   - false
   - -1
@@ -129,8 +99,8 @@ values: !call
   - ""
   - x
   - []
-  - !call [list, 1]
-  - !call [list, x]
+  - !list [1]
+  - !list [x]
   - {}
   - {x: 1}
   - {x: bad}

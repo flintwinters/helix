@@ -1,27 +1,23 @@
 # Helix explicit syntax; migrated from legacy source.
-base: !call
-  - shape
+base: !shape
   - base
-  - !call
-      - record
+  - !record
       - required
       - !ref integer
       - fixed
       - !ref string
       - optional
-      - !call [optional, !ref boolean]
+      - !optional [!ref boolean]
       - defaulted
-      - !call [default, !ref integer, 7]
+      - !default [!ref integer, 7]
   - {fixed: "yes"}
-child: !call [extend, child, !call [list, !ref base], !call [record, extra, !ref string], {}]
-closed: !call [open_fields, !call [realize, !ref filled]]
-filled: !call [extend, filled, !call [list, !ref child], !call [record], {extra: done, required: 1}]
-invalid: !call
-  - try
-  - !call [open_fields, !call [record]]
-  - !call
-      - fn
+child: !extend [child, !list [!ref base], !record [extra, !ref string], {}]
+closed: !open_fields [!realize [!ref filled]]
+filled: !extend [filled, !list [!ref child], !record [], {extra: done, required: 1}]
+invalid: !try
+  - !open_fields [!record []]
+  - !fn
       - [e]
       - !ref e
-open: !call [open_fields, !ref child]
-parents_of: !call [get, !ref child, parents]
+open: !open_fields [!ref child]
+parents_of: !get [!ref child, parents]

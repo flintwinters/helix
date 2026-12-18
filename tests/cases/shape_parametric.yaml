@@ -1,19 +1,15 @@
 # Helix explicit syntax; migrated from legacy source.
-both: !call
-  - try
-  - !call [from_parents, both, !call [list, !ref w80, !ref w8080], {}]
-  - !call
-      - fn
+both: !try
+  - !from_parents [both, !list [!ref w80, !ref w8080], {}]
+  - !fn
       - [e]
-      - !call [get, !ref e, data]
-front: !call [from_parents, front, !call [list, !ref w80], {}]
-w80: !call [web_server, 80]
-w8080: !call [web_server, 8080]
-web_server: !call
-  - fn
+      - !get [!ref e, data]
+front: !from_parents [front, !list [!ref w80], {}]
+w80: !web_server [80]
+w8080: !web_server [8080]
+web_server: !fn
   - [[p, !ref integer]]
-  - !call
-      - shape
-      - !call [concat, web_, !call [str, !ref p]]
-      - !call [record, listen, !ref integer]
-      - !call [dict, listen, !ref p]
+  - !shape
+      - !concat [web_, !str [!ref p]]
+      - !record [listen, !ref integer]
+      - !dict [listen, !ref p]

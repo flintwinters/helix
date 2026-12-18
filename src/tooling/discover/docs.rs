@@ -338,7 +338,7 @@ fn families(json: bool) -> ExitCode {
         crate::tooling::stream::print_report(&J::Array(rows));
         return ExitCode::SUCCESS;
     }
-    println!("builtin actors by family, as `!call [NAME, parameters]`; `[, x]` is optional and `x...` repeats");
+    println!("builtin actors by family, as `!NAME [parameters]`; `[, x]` is optional and `x...` repeats");
     for family in builtins::FAMILIES {
         println!("\n{family}:");
         for d in builtins::members(family) {
@@ -349,7 +349,7 @@ fn families(json: bool) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// The call a builtin's signature describes, as source: `!call [get, x, key[, default]]`.
+/// The call a builtin's signature describes, as source: `!get [x, key[, default]]`.
 fn call_form(found: &builtins::Descriptor) -> String {
     format!("!call [{}, {}]", found.name, found.signature)
 }
@@ -385,12 +385,12 @@ pub(crate) fn builtin_example(name: &str) -> Option<&'static str> {
     match name {
         "regex_find" => Some(r#"# One match: {span: [2, 5], captures: [{text: "<x>", span: [2, 5]}, {text: x, span: [3, 4]}]}
 # Spans are UTF-8 byte offsets, while text slice indices count characters.
-matches: !call [regex_find, '<(\w+)>', 'é<x>']
-match: !call [get, !ref matches, 0]
-whole: !call [get, !call [get, !ref match.captures, 0], text]
-group: !call [get, !call [get, !ref match.captures, 1], text]"#),
-        "concat" => Some("# Output: [1, 2, 3]\nitems: !call [concat, [1], [2, 3]]"),
-        "append" => Some("# Output: [1, [2, 3]]\nitems: !call [append, [1], [2, 3]]"),
+matches: !regex_find ['<(\w+)>', 'é<x>']
+match: !get [!ref matches, 0]
+whole: !get [!get [!ref match.captures, 0], text]
+group: !get [!get [!ref match.captures, 1], text]"#),
+        "concat" => Some("# Output: [1, 2, 3]\nitems: !concat [[1], [2, 3]]"),
+        "append" => Some("# Output: [1, [2, 3]]\nitems: !append [[1], [2, 3]]"),
         _ => None,
     }
 }

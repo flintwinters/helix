@@ -1,13 +1,9 @@
-solve: !call
-  - fn
+solve: !fn
   - [input]
-  - !call
-    - let
-    - columns: !call [get, !ref input, columns]
-      csv: !call [import, "std:csv"]
-    - !call
-      - csv.dump
-      - !call
-        - concat
-        - !call [list, !ref columns]
-        - !call [map, !call [fn, [row], !call [map, !call [fn, [column], !call [get, !ref row, !ref column, ""]], !ref columns]], !call [get, !ref input, rows]]
+  - !let
+    - columns: !get [!ref input, columns]
+      csv: !import ["std:csv"]
+    - !csv.dump
+      - !concat
+        - !list [!ref columns]
+        - !map [!fn [[row], !map [!fn [[column], !get [!ref row, !ref column, ""]], !ref columns]], !get [!ref input, rows]]

@@ -1,29 +1,23 @@
 # Helix explicit syntax; migrated from legacy source.
 # Dogfood: FizzBuzz over 1..15.
-fizzbuzz: !call
-  - fn
+fizzbuzz: !fn
   - ["n"]
-  - !call
-      - cond
-      - !call [eq, !call [mod, !ref "n", 15], 0]
+  - !cond
+      - !eq [!mod [!ref "n", 15], 0]
       - FizzBuzz
-      - !call [eq, !call [mod, !ref "n", 3], 0]
+      - !eq [!mod [!ref "n", 3], 0]
       - Fizz
-      - !call [eq, !call [mod, !ref "n", 5], 0]
+      - !eq [!mod [!ref "n", 5], 0]
       - Buzz
       - !ref "n"
-out: !call [map, !ref fizzbuzz, !call [range, 1, 16]]
-range: !call
-  - fn
+out: !map [!ref fizzbuzz, !range [1, 16]]
+range: !fn
   - [lo, hi]
-  - !call
-      - until
-      - !call
-          - fn
+  - !until
+      - !fn
           - [xs]
-          - !call [eq, !call [len, !ref xs], !call [sub, !ref hi, !ref lo]]
-      - !call
-          - fn
+          - !eq [!len [!ref xs], !sub [!ref hi, !ref lo]]
+      - !fn
           - [xs]
-          - !call [append, !ref xs, !call [add, !ref lo, !call [len, !ref xs]]]
+          - !append [!ref xs, !add [!ref lo, !len [!ref xs]]]
       - []

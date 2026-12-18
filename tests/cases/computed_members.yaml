@@ -1,56 +1,43 @@
-!call
-  - let
-  - box: !call [make, 40]
+!let
+  - box: !make [40]
     box.value: 99
-    factory: !call
-      - fn
+    factory: !fn
       - ["n"]
-      - !call
-          - let
-          - {computed: !call [dict, answer, !ref "n"]}
-          - !call
-              - fn
+      - !let
+          - {computed: !dict [answer, !ref "n"]}
+          - !fn
               - []
               - !ref computed.answer
-    make: !call
-      - fn
+    make: !fn
       - ["n"]
-      - !call
-          - dict
+      - !dict
           - value
           - !ref "n"
           - add_to
-          - !call
-              - fn
+          - !fn
               - [x]
-              - !call [add, !ref "n", !ref x]
+              - !add [!ref "n", !ref x]
           - nested
-          - !call [dict, answer, !ref "n"]
+          - !dict [answer, !ref "n"]
     quoted: !literal {value: 7}
-    static: {good: 42, unused: !call [raise, should_not_run, Unselected static member ran]}
-  - actor: !call [box.add_to, 2]
-    different_captures: !call [eq, !call [factory, 1], !call [factory, 2]]
-    equal_captures: !call [eq, !call [factory, 1], !call [factory, 1]]
+    static: {good: 42, unused: !raise [should_not_run, Unselected static member ran]}
+  - actor: !box.add_to [2]
+    different_captures: !eq [!factory [1], !factory [2]]
+    equal_captures: !eq [!factory [1], !factory [1]]
     exact_dotted_binding: !ref box.value
-    missing_actor: !call
-      - try
-      - !call [box.missing]
-      - !call
-          - fn
+    missing_actor: !try
+      - !box.missing []
+      - !fn
           - [error]
           - !ref error.kind
-    missing_computed: !call
-      - try
+    missing_computed: !try
       - !ref box.missing
-      - !call
-          - fn
+      - !fn
           - [error]
           - !ref error.kind
-    missing_static: !call
-      - try
+    missing_static: !try
       - !ref static.missing
-      - !call
-          - fn
+      - !fn
           - [error]
           - !ref error.kind
     nested: !ref box.nested.answer

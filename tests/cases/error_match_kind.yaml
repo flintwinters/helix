@@ -1,30 +1,23 @@
 # Helix explicit syntax; migrated from legacy source.
 # Handle only the kinds you expect; re-raise anything else so it is not swallowed.
-builtin: !call
-  - try
-  - !call [div, 1, 0]
+builtin: !try
+  - !div [1, 0]
   - !ref handle
-handle: !call
-  - fn
+handle: !fn
   - [e]
-  - !call
-      - cond
-      - !call [eq, !call [get, !ref e, kind], transient]
+  - !cond
+      - !eq [!get [!ref e, kind], transient]
       - retry
-      - !call [eq, !call [get, !ref e, kind], divide_by_zero]
+      - !eq [!get [!ref e, kind], divide_by_zero]
       - zero
-      - !call [raise, !ref e]
-reraised: !call
-  - try
-  - !call
-      - try
-      - !call [raise, fatal, disk gone]
+      - !raise [!ref e]
+reraised: !try
+  - !try
+      - !raise [fatal, disk gone]
       - !ref handle
-  - !call
-      - fn
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-transient: !call
-  - try
-  - !call [raise, transient, try again]
+      - !get [!ref e, kind]
+transient: !try
+  - !raise [transient, try again]
   - !ref handle

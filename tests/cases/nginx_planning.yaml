@@ -1,5 +1,4 @@
-!call
-  - let
+!let
   - config:
       content: "Hello\n"
       package_version: pinned-test-version
@@ -15,7 +14,7 @@
       response: ~
       service: {activation: ~, running: false}
       target: fixture-one
-    nginx: !call [import, "std:nginx"]
+    nginx: !import ["std:nginx"]
     settled:
       files:
         /etc/helix-nginx/nginx.conf:
@@ -33,71 +32,52 @@
       response: {body: "Hello\n", status: 200}
       service: {activation: "1:helix.local:8080", running: true}
       target: fixture-one
-    step_names: !call
-      - fn
+    step_names: !fn
       - [report]
-      - !call
-          - if
-          - !call [has, [changed, unchanged], !ref report.status]
-          - !call
-              - map
-              - !call
-                  - fn
+      - !if
+          - !has [[changed, unchanged], !ref report.status]
+          - !map
+              - !fn
                   - [step]
                   - !ref step.field
               - !ref report.steps
           - !ref report
-  - absent_no_op: !call
-      - step_names
-      - !call [nginx.plan, !call [set, !ref config, state, absent], !ref empty]
-    configuration: !call
-      - step_names
-      - !call [nginx.plan, !call [set, !ref config, server_name, other.local], !ref settled]
-    content_only: !call
-      - step_names
-      - !call [nginx.plan, !call [set, !ref config, content, "Changed\n"], !ref settled]
-    dependencies: !call [get, !call [nginx.plan, !ref config, !ref empty], dependencies]
-    initial: !call [step_names, !call [nginx.plan, !ref config, !ref empty]]
-    invalid_port: !call
-      - try
-      - !call [nginx.resolve, !call [set, !ref config, port, 0]]
-      - !call
-          - fn
+  - absent_no_op: !step_names
+      - !nginx.plan [!set [!ref config, state, absent], !ref empty]
+    configuration: !step_names
+      - !nginx.plan [!set [!ref config, server_name, other.local], !ref settled]
+    content_only: !step_names
+      - !nginx.plan [!set [!ref config, content, "Changed\n"], !ref settled]
+    dependencies: !get [!nginx.plan [!ref config, !ref empty], dependencies]
+    initial: !step_names [!nginx.plan [!ref config, !ref empty]]
+    invalid_port: !try
+      - !nginx.resolve [!set [!ref config, port, 0]]
+      - !fn
           - [error]
           - !ref error.kind
-    invalid_server_name: !call
-      - try
-      - !call [nginx.resolve, !call [set, !ref config, server_name, "bad; injected"]]
-      - !call
-          - fn
+    invalid_server_name: !try
+      - !nginx.resolve [!set [!ref config, server_name, "bad; injected"]]
+      - !fn
           - [error]
           - !ref error.kind
-    missing_dependencies: !call
-      - get
-      - !call [get, !call [nginx.apply, !ref config, {}], error]
+    missing_dependencies: !get
+      - !get [!nginx.apply [!ref config, {}], error]
       - kind
-    no_op: !call [step_names, !call [nginx.plan, !ref config, !ref settled]]
-    public_exports: !call [keys, !ref nginx]
-    removal: !call
-      - step_names
-      - !call [nginx.plan, !call [set, !ref config, state, absent], !ref settled]
-    stopped: !call
-      - step_names
-      - !call
-          - nginx.plan
+    no_op: !step_names [!nginx.plan [!ref config, !ref settled]]
+    public_exports: !keys [!ref nginx]
+    removal: !step_names
+      - !nginx.plan [!set [!ref config, state, absent], !ref settled]
+    stopped: !step_names
+      - !nginx.plan
           - !ref config
-          - !call
-              - set
-              - !call [set, !ref settled, service, {activation: ~, running: false}]
+          - !set
+              - !set [!ref settled, service, {activation: ~, running: false}]
               - response
               - ~
-    tampered_dependencies: !call
-      - get
-      - !call
-          - get
-          - !call
-              - nginx.apply
+    tampered_dependencies: !get
+      - !get
+          - !nginx.apply
               - !ref config
-              - !call [set, !call [nginx.plan, !ref config, !ref empty], dependencies, {}]
+              - !set [!nginx.plan [!ref config, !ref empty], dependencies, {}]
           - error
       - kind

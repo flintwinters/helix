@@ -2,51 +2,44 @@
 # File and service change requests share audit metadata and partial-update policy.
 # Keep that policy in one function; their independently evolving resource fields
 # stay separate. These are validated proposals, not effects or an apply engine.
-audited_change: !call
-  - fn
+audited_change: !fn
   - [resource_type]
-  - !call
-      - record
+  - !record
       - ticket
       - !ref string
       - revision
       - !ref integer
       - changes
-      - !call [types.optional_fields, !ref resource_type]
-empty_patch: !call [expect, {changes: {}, revision: 0, ticket: OPS-43}, !ref file_change]
-file_change: !call [type_time, !call [audited_change, !ref file_resource]]
+      - !types.optional_fields [!ref resource_type]
+empty_patch: !expect [{changes: {}, revision: 0, ticket: OPS-43}, !ref file_change]
+file_change: !type_time [!audited_change [!ref file_resource]]
 file_proposal: {changes: {content: "listen: 8080\n", mode: 420}, revision: 3, ticket: OPS-42}
-file_resource: !call [record, path, !ref string, content, !ref string, mode, !ref integer]
-file_valid: !call [expect, !ref file_proposal, !ref file_change]
-foreign_field: !call
-  - violations
+file_resource: !record [path, !ref string, content, !ref string, mode, !ref integer]
+file_valid: !expect [!ref file_proposal, !ref file_change]
+foreign_field: !violations
   - {changes: {mode: 420}, revision: 9, ticket: OPS-45}
   - !ref service_change
-invalid_type: !call
-  - try
-  - !call [type_time, !call [audited_change, !ref integer]]
-  - !call
-      - fn
+invalid_type: !try
+  - !type_time [!audited_change [!ref integer]]
+  - !fn
       - [e]
       - !ref e
-missing_audit: !call [violations, {changes: {}, revision: 3}, !ref file_change]
-null_patch: !call [violations, {changes: ~, revision: 10, ticket: OPS-46}, !ref service_change]
-service_change: !call [type_time, !call [audited_change, !ref service_resource]]
+missing_audit: !violations [{changes: {}, revision: 3}, !ref file_change]
+null_patch: !violations [{changes: ~, revision: 10, ticket: OPS-46}, !ref service_change]
+service_change: !type_time [!audited_change [!ref service_resource]]
 service_proposal: {changes: {arguments: ["--reload"], enabled: true}, revision: 8, ticket: OPS-42}
-service_resource: !call
-  - record
+service_resource: !record
   - name
   - !ref string
   - enabled
   - !ref boolean
   - arguments
-  - !call [list_of, !ref string]
-service_source_unchanged: !call [assert, !call [not, !call [is, {}, !ref service_resource]]]
-service_valid: !call [expect, !ref service_proposal, !ref service_change]
-source_unchanged: !call [assert, !call [not, !call [is, {}, !ref file_resource]]]
-types: !call [import, "std:types"]
-wrong_audit: !call [violations, {changes: {}, revision: next, ticket: 42}, !ref file_change]
-wrong_nested: !call
-  - violations
+  - !list_of [!ref string]
+service_source_unchanged: !assert [!not [!is [{}, !ref service_resource]]]
+service_valid: !expect [!ref service_proposal, !ref service_change]
+source_unchanged: !assert [!not [!is [{}, !ref file_resource]]]
+types: !import ["std:types"]
+wrong_audit: !violations [{changes: {}, revision: next, ticket: 42}, !ref file_change]
+wrong_nested: !violations
   - {changes: {content: false, mode: "0644"}, revision: 4, ticket: OPS-44}
   - !ref file_change

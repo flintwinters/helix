@@ -16,7 +16,7 @@ before:
   nullable: ~
   port: 8000
   workers: 2
-diff: !call [import, "std:diff"]
-empty: !call [diff.compare, {}, {}]
-report: !call [diff.compare, !ref before, !ref after]
-unchanged: !call [diff.compare, !ref before, !ref before]
+diff: !import ["std:diff"]
+empty: !diff.compare [{}, {}]
+report: !diff.compare [!ref before, !ref after]
+unchanged: !diff.compare [!ref before, !ref before]

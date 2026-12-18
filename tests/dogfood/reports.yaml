@@ -1,40 +1,31 @@
 # Helix explicit syntax; migrated from legacy source.
-bad: !call
-  - t.suite
+bad: !t.suite
   -
     - input: ~
       name: bad
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [raise, probe, expected, {detail: 7}]
-combined: !call [t.combine, !call [list, !ref good, !ref bad, !ref good]]
-good: !call
-  - t.suite
+        - !raise [probe, expected, {detail: 7}]
+combined: !t.combine [!list [!ref good, !ref bad, !ref good]]
+good: !t.suite
   -
     - input: {x: false}
       name: ok
-      run: !call
-        - fn
+      run: !fn
         - []
         - 42
-report: !call
-  - t.suite
+report: !t.suite
   -
     - name: empty_combination
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [t.combine, []], {failed: 0, passed: 0, results: [], total: 0}]
+        - !t.equal [!t.combine [[]], {failed: 0, passed: 0, results: [], total: 0}]
     - name: combined_counts_and_results
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
+        - !t.equal
             - !ref combined
-            - !call
-                - dict
+            - !dict
                 - total
                 - 3
                 - passed
@@ -42,26 +33,20 @@ report: !call
                 - failed
                 - 1
                 - results
-                - !call
-                    - concat
-                    - !call [get, !ref good, results]
-                    - !call [get, !ref bad, results]
-                    - !call [get, !ref good, results]
+                - !concat
+                    - !get [!ref good, results]
+                    - !get [!ref bad, results]
+                    - !get [!ref good, results]
     - name: combined_failure_payload
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - get
-                - !call
-                    - t.throws
-                    - !call
-                        - fn
+        - !t.equal
+            - !get
+                - !t.throws
+                    - !fn
                         - []
-                        - !call [t.require_pass, !ref combined]
+                        - !t.require_pass [!ref combined]
                     - test_failure
                 - data
             - !ref combined
-t: !call [import, "std:test"]
+t: !import ["std:test"]

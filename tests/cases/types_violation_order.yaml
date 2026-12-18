@@ -1,21 +1,18 @@
 # Records visit declared fields before extras, recursively; maps use key order
 # and lists use index order. Source presentation order is intentionally reversed.
-!call
-  - let
-  - schema: !call
-      - record
+!let
+  - schema: !record
       - z
-      - !call [map_of, !ref integer]
+      - !map_of [!ref integer]
       - b
-      - !call [list_of, !call [record, "y", !ref boolean, x, !ref integer]]
+      - !list_of [!record ["y", !ref boolean, x, !ref integer]]
       - a
       - !ref string
-  - nested: !call
-      - violations
+  - nested: !violations
       - a_extra: ~
         b: [{a_extra: 0, x: false, "y": 1}, {"y": 1}]
         z: {a: false, z: false}
         z_extra: ~
       - !ref schema
-    root: !call [violations, [], !ref schema]
-    union: !call [violations, ~, !call [union, !ref string, !ref integer]]
+    root: !violations [[], !ref schema]
+    union: !violations [~, !union [!ref string, !ref integer]]

@@ -1,9 +1,7 @@
 # Deterministic charter contract; host acceptance lives in the corresponding suite.
-!call
-  - let
-  - {orchestration: !call [import, "std:orchestration"]}
-  - coalesced: !call
-      - orchestration.run
+!let
+  - {orchestration: !import ["std:orchestration"]}
+  - coalesced: !orchestration.run
       - !literal
           handlers: {reload: {requires: [package]}}
           resources:
@@ -11,18 +9,15 @@
             file_b: {notify: [reload], requires: [package]}
             package: {notify: [], requires: []}
           version: 1
-      - !call
-          - fn
+      - !fn
           - [kind, id]
           - {status: changed}
-    cycle: !call
-      - orchestration.plan
+    cycle: !orchestration.plan
       - !literal
           handlers: {}
           resources: {a: {notify: [], requires: [b]}, b: {notify: [], requires: [a]}}
           version: 1
-    failed_prerequisite: !call
-      - orchestration.run
+    failed_prerequisite: !orchestration.run
       - !literal
           handlers: {reload: {requires: [package]}}
           resources:
@@ -30,26 +25,21 @@
             file_b: {notify: [reload], requires: [package]}
             package: {notify: [], requires: []}
           version: 1
-      - !call
-          - fn
+      - !fn
           - [kind, id]
-          - !call
-              - if
-              - !call [eq, !ref id, package]
-              - !call [raise, package_failed, Package failed]
+          - !if
+              - !eq [!ref id, package]
+              - !raise [package_failed, Package failed]
               - {status: changed}
-    missing: !call
-      - orchestration.run
+    missing: !orchestration.run
       - !literal
           handlers: {reload: {requires: [package]}}
           resources: {file: {notify: [], requires: [missing]}}
           version: 1
-      - !call
-          - fn
+      - !fn
           - [kind, id]
-          - !call [raise, unexpected_callback, Validation must precede callbacks]
-    plan: !call
-      - orchestration.plan
+          - !raise [unexpected_callback, Validation must precede callbacks]
+    plan: !orchestration.plan
       - !literal
           handlers: {reload: {requires: [package]}}
           resources:
@@ -57,8 +47,7 @@
             file_b: {notify: [reload], requires: [package]}
             package: {notify: [], requires: []}
           version: 1
-    unchanged: !call
-      - orchestration.run
+    unchanged: !orchestration.run
       - !literal
           handlers: {reload: {requires: [package]}}
           resources:
@@ -66,7 +55,6 @@
             file_b: {notify: [reload], requires: [package]}
             package: {notify: [], requires: []}
           version: 1
-      - !call
-          - fn
+      - !fn
           - [kind, id]
           - {status: unchanged}

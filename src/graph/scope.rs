@@ -33,7 +33,7 @@ impl Graph {
         let Kind::Seq(params) = self.kind(items[1]) else {
             return Err(self
                 .error(items[1], "type", "`fn` parameters must be a list of names or `[name, type]` pairs".into())
-                .with_hint(Some("write the parameters as a list, even for one: `!call [fn, [x], body]`".into())));
+                .with_hint(Some("write the parameters as a list, even for one: `!fn [[x], body]`".into())));
         };
         let malformed = |i: usize, p: NodeId| {
             self.error(p, "type", format!("`fn` parameter {} must be a name or a `[name, type]` pair", i + 1))

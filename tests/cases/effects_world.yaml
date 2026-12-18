@@ -1,20 +1,18 @@
 # Helix explicit syntax; migrated from legacy source.
-arguments: !call [effect, args, ~]
-command: !call [effect, command, {args: !call [list, captured], program: /bin/echo}]
-environment: !call [effect, env, HELIX_EFFECT_TEST]
-exit: !call [effect, exit, 7]
-file: !call [get, !ref arguments, 0]
-input: !call [effect, stdin, ~]
-output: !call [effect, stdout, hello from Helix]
-random: !call [effect, random, ~]
-random_next: !call [effect, random, ~]
-response: !call [effect, http, !ref url]
-text: !call
-  - get
-  - !call
-      - list
-      - !call [effect, file_write, !call [dict, path, !ref file, text, "hello, world"]]
-      - !call [effect, file_read, !ref file]
+arguments: !effect [args, ~]
+command: !effect [command, {args: !list [captured], program: /bin/echo}]
+environment: !effect [env, HELIX_EFFECT_TEST]
+exit: !effect [exit, 7]
+file: !get [!ref arguments, 0]
+input: !effect [stdin, ~]
+output: !effect [stdout, hello from Helix]
+random: !effect [random, ~]
+random_next: !effect [random, ~]
+response: !effect [http, !ref url]
+text: !get
+  - !list
+      - !effect [file_write, !dict [path, !ref file, text, "hello, world"]]
+      - !effect [file_read, !ref file]
   - 1
-time: !call [effect, time, ~]
-url: !call [get, !ref arguments, 1]
+time: !effect [time, ~]
+url: !get [!ref arguments, 1]

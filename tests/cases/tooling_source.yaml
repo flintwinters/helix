@@ -1,10 +1,9 @@
 # Helix explicit syntax; migrated from legacy source.
 # This program is also the source-formatting and editor-services fixture.
-answer: !call [add, 20, 22]
-function: !call
-  - fn
+answer: !add [20, 22]
+function: !fn
   - [add]
-  - !call [add, 20, 22]
+  - !add [20, 22]
 literal_head: [add, 1, 2]
 plain_multiline: "first\nsecond\n\nfourth"
 quoted_number: "42"

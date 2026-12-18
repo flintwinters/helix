@@ -2,178 +2,136 @@
 # Unicode scalar offsets; all Python splitlines boundaries, with CRLF kept together.
 # Duplicates and order are intentional; each variant is a list of source slice spans.
 # Scan 256-scalar chunks with one-scalar lookahead for CRLF at the seam.
-chunk: !call
-  - fn
+chunk: !fn
   - [source, size, base]
-  - !call
-      - dict
+  - !dict
       - text
-      - !call
-          - slice
+      - !slice
           - !ref source
           - !ref base
-          - !call
-              - if
-              - !call [lt, !call [add, !ref base, 257], !ref size]
-              - !call [add, !ref base, 257]
+          - !if
+              - !lt [!add [!ref base, 257], !ref size]
+              - !add [!ref base, 257]
               - !ref size
       - base
       - !ref base
       - limit
-      - !call
-          - if
-          - !call [lt, !call [add, !ref base, 256], !ref size]
-          - !call [add, !ref base, 256]
+      - !if
+          - !lt [!add [!ref base, 256], !ref size]
+          - !add [!ref base, 256]
           - !ref size
-finish: !call
-  - fn
+finish: !fn
   - [size, scan]
-  - !call
-      - render
+  - !render
       - !ref size
-      - !call
-          - if
-          - !call [lt, !call [get, !ref scan, start], !ref size]
-          - !call
-              - append
-              - !call [get, !ref scan, bounds]
-              - !call [list, !call [get, !ref scan, start], !ref size]
-          - !call [get, !ref scan, bounds]
-generate: !call
-  - fn
+      - !if
+          - !lt [!get [!ref scan, start], !ref size]
+          - !append
+              - !get [!ref scan, bounds]
+              - !list [!get [!ref scan, start], !ref size]
+          - !get [!ref scan, bounds]
+generate: !fn
   - [source, size]
-  - !call
-      - let
-      - scan: !call
-          - fold
+  - !let
+      - scan: !fold
           - !ref scan_part
           - {bounds: [], index: 0, start: 0}
-          - !call
-              - map
-              - !call
-                  - fn
+          - !map
+              - !fn
                   - [index]
-                  - !call [chunk, !ref source, !ref size, !call [mul, !ref index, 256]]
-              - !call [l.range, !call [div, !call [add, !ref size, 255], 256]]
-      - !call [finish, !ref size, !ref scan]
+                  - !chunk [!ref source, !ref size, !mul [!ref index, 256]]
+              - !l.range [!div [!add [!ref size, 255], 256]]
+      - !finish [!ref size, !ref scan]
   - !ref list
-l: !call [import, "std:list"]
-merge_chunk: !call
-  - fn
+l: !import ["std:list"]
+merge_chunk: !fn
   - [previous, next]
-  - !call
-      - dict
+  - !dict
       - index
-      - !call [get, !ref next, index]
+      - !get [!ref next, index]
       - start
-      - !call [get, !ref next, start]
+      - !get [!ref next, start]
       - bounds
-      - !call [concat, !call [get, !ref previous, bounds], !call [get, !ref next, bounds]]
-plan: !call
-  - fn
+      - !concat [!get [!ref previous, bounds], !get [!ref next, bounds]]
+plan: !fn
   - [[source, !ref string]]
-  - !call [generate, !ref source, !call [len, !ref source]]
+  - !generate [!ref source, !len [!ref source]]
   - !ref list
-render: !call
-  - fn
+render: !fn
   - [size, bounds]
-  - !call
-      - let
-      - lines: !call
-          - map
-          - !call
-              - fn
+  - !let
+      - lines: !map
+          - !fn
               - [index]
-              - !call
-                  - let
-                  - pair: !call [get, !ref bounds, !call [div, !ref index, 2]]
-                    prefix: !call [list, 0, !call [get, !ref pair, 0]]
-                  - !call
-                      - if
-                      - !call [eq, !call [mod, !ref index, 2], 0]
-                      - !call [list, !ref prefix]
-                      - !call
-                          - list
+              - !let
+                  - pair: !get [!ref bounds, !div [!ref index, 2]]
+                    prefix: !list [0, !get [!ref pair, 0]]
+                  - !if
+                      - !eq [!mod [!ref index, 2], 0]
+                      - !list [!ref prefix]
+                      - !list
                           - !ref prefix
-                          - !call [list, !call [get, !ref pair, 1], !ref size]
-          - !call [l.range, !call [mul, !call [len, !ref bounds], 2]]
-        prefixes: !call
-          - map
-          - !call
-              - fn
+                          - !list [!get [!ref pair, 1], !ref size]
+          - !l.range [!mul [!len [!ref bounds], 2]]
+        prefixes: !map
+          - !fn
               - [index]
-              - !call [list, !call [list, 0, !call [mul, !ref index, 5]]]
-          - !call [l.range, !call [div, !call [add, !ref size, 4], 5]]
-      - !call [concat, !ref lines, !ref prefixes]
-scan_end: !call
-  - fn
+              - !list [!list [0, !mul [!ref index, 5]]]
+          - !l.range [!div [!add [!ref size, 4], 5]]
+      - !concat [!ref lines, !ref prefixes]
+scan_end: !fn
   - [state, end]
-  - !call
-      - dict
+  - !dict
       - index
       - !ref end
       - start
       - !ref end
       - bounds
-      - !call
-          - append
-          - !call [get, !ref state, bounds]
-          - !call [list, !call [get, !ref state, start], !ref end]
-scan_part: !call
-  - fn
+      - !append
+          - !get [!ref state, bounds]
+          - !list [!get [!ref state, start], !ref end]
+scan_part: !fn
   - [state, chunk]
-  - !call
-      - let
-      - base: !call [get, !ref chunk, base]
+  - !let
+      - base: !get [!ref chunk, base]
         # Consume lookahead only when it completes a CRLF. The next chunk
         # starts after that LF. A final chunk has no lookahead.
-        end: !call
-          - if
-          - !call
-              - eq
-              - !call [slice, !ref text, !call [sub, !ref width, 1], !call [len, !ref text]]
+        end: !if
+          - !eq
+              - !slice [!ref text, !sub [!ref width, 1], !len [!ref text]]
               - "\r\n"
-          - !call [add, !ref limit, 1]
+          - !add [!ref limit, 1]
           - !ref limit
-        index: !call [get, !ref state, index]
-        limit: !call [get, !ref chunk, limit]
-        text: !call [get, !ref chunk, text]
-        width: !call [sub, !ref limit, !ref base]
-      - !call
-          - merge_chunk
+        index: !get [!ref state, index]
+        limit: !get [!ref chunk, limit]
+        text: !get [!ref chunk, text]
+        width: !sub [!ref limit, !ref base]
+      - !merge_chunk
           - !ref state
-          - !call
-              - set
-              - !call
-                  - fold
+          - !set
+              - !fold
                   - !ref scan_segment
-                  - !call
-                      - dict
+                  - !dict
                       - index
                       - !ref index
                       - start
-                      - !call [get, !ref state, start]
+                      - !get [!ref state, start]
                       - bounds
                       - []
-                  - !call
-                      - regex_find
+                  - !regex_find
                       - "(?s:.*?)(?:\\r\\n|[\\r\\n\\x0B\\x0C\\x1C-\\x1E\\x{85}\\x{2028}\\x{2029}])"
-                      - !call
-                          - slice
+                      - !slice
                           - !ref text
-                          - !call [sub, !ref index, !ref base]
-                          - !call [sub, !ref end, !ref base]
+                          - !sub [!ref index, !ref base]
+                          - !sub [!ref end, !ref base]
               - index
               - !ref end
 # Match through the first line terminator. Counting the matched text keeps
 # offsets in Unicode scalars even though regex_find reports byte spans.
-scan_segment: !call
-  - fn
+scan_segment: !fn
   - [state, match]
-  - !call
-      - scan_end
+  - !scan_end
       - !ref state
-      - !call
-          - add
-          - !call [get, !ref state, index]
-          - !call [len, !call [get, !call [get, !call [get, !ref match, captures], 0], text]]
+      - !add
+          - !get [!ref state, index]
+          - !len [!get [!get [!get [!ref match, captures], 0], text]]

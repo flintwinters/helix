@@ -1,98 +1,70 @@
 # Helix explicit syntax; migrated from legacy source.
-callback_error: !call
-  - try
-  - !call
-      - g.by
+callback_error: !try
+  - !g.by
       - [1]
-      - !call
-          - fn
+      - !fn
           - [x]
-          - !call [raise, group_key, failed]
-  - !call
-      - fn
+          - !raise [group_key, failed]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-closure: !call
-  - let
+      - !get [!ref e, kind]
+closure: !let
   - {prefix: "team:"}
-  - !call
-      - g.by
+  - !g.by
       - !ref items
-      - !call
-          - fn
+      - !fn
           - [item]
-          - !call [concat, !ref prefix, !call [get, !ref item, team]]
-constant: !call
-  - g.by
+          - !concat [!ref prefix, !get [!ref item, team]]
+constant: !g.by
   - [~, false, [1, 2], {x: 1}]
-  - !call
-      - fn
+  - !fn
       - [item]
       - all
-empty: !call
-  - g.by
+empty: !g.by
   - []
-  - !call
-      - fn
+  - !fn
       - [item]
-      - !call [raise, unused, must not run]
-g: !call [import, "std:group"]
-groups: !call
-  - g.by
+      - !raise [unused, must not run]
+g: !import ["std:group"]
+groups: !g.by
   - !ref items
-  - !call
-      - fn
+  - !fn
       - [item]
-      - !call [get, !ref item, team]
+      - !get [!ref item, team]
 items: [{"n": 1, team: b}, {"n": 2, team: a}, {"n": 3, team: b}]
-items_ok: !call
-  - assert
-  - !call [eq, !call [get, !ref groups, b], [{"n": 1, team: b}, {"n": 3, team: b}]]
-keys: !call
-  - g.by
+items_ok: !assert
+  - !eq [!get [!ref groups, b], [{"n": 1, team: b}, {"n": 3, team: b}]]
+keys: !g.by
   - ["", "é", "", "🙂", "é"]
-  - !call
-      - fn
+  - !fn
       - [item]
       - !ref item
-order_ok: !call [assert, !call [eq, !call [keys, !ref groups], [a, b]]]
-wrong_arity: !call
-  - try
-  - !call [g.by, []]
-  - !call
-      - fn
+order_ok: !assert [!eq [!keys [!ref groups], [a, b]]]
+wrong_arity: !try
+  - !g.by [[]]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_callback: !call
-  - try
-  - !call [g.by, [], 1]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_callback: !try
+  - !g.by [[], 1]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_key: !call
-  - try
-  - !call
-      - g.by
+      - !get [!ref e, kind]
+wrong_key: !try
+  - !g.by
       - [1]
-      - !call
-          - fn
+      - !fn
           - [x]
           - !ref x
-  - !call
-      - fn
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_list: !call
-  - try
-  - !call
-      - g.by
+      - !get [!ref e, kind]
+wrong_list: !try
+  - !g.by
       - 1
-      - !call
-          - fn
+      - !fn
           - [x]
           - x
-  - !call
-      - fn
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
+      - !get [!ref e, kind]

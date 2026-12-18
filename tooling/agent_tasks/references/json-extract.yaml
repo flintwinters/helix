@@ -1,17 +1,13 @@
-solve: !call
-  - fn
+solve: !fn
   - [input]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [value, step]
-      - !call
-        - cond
-        - !call [and, !call [eq, !call [type, !ref step], string], !call [eq, !call [type, !ref value], map]]
-        - !call [get, !ref value, !ref step, null]
-        - !call [and, !call [eq, !call [type, !ref step], integer], !call [eq, !call [type, !ref value], list]]
-        - !call [get, !ref value, !ref step, null]
+      - !cond
+        - !and [!eq [!type [!ref step], string], !eq [!type [!ref value], map]]
+        - !get [!ref value, !ref step, null]
+        - !and [!eq [!type [!ref step], integer], !eq [!type [!ref value], list]]
+        - !get [!ref value, !ref step, null]
         - null
-    - !call [json_parse, !call [get, !ref input, document]]
-    - !call [get, !ref input, path]
+    - !json_parse [!get [!ref input, document]]
+    - !get [!ref input, path]

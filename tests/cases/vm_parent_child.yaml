@@ -1,54 +1,45 @@
 # Helix explicit syntax; migrated from legacy source.
 # A parent retains a ready child while two independent versions finish.
 # Observe status and outcome, never an implementation-specific transition count.
-!call
-  - let
-  - advance: !call
-      - fn
+!let
+  - advance: !fn
       - [child]
-      - !call [step, !ref child]
-    advanced: !call [step, !ref original]
-    done: !call
-      - fn
+      - !step [!ref child]
+    advanced: !step [!ref original]
+    done: !fn
       - [child]
-      - !call [eq, !call [get, !call [inspect, !ref child], status], finished]
-    finish: !call
-      - fn
+      - !eq [!get [!inspect [!ref child], status], finished]
+    finish: !fn
       - [child]
-      - !call
-          - until
+      - !until
           - !ref done
           - !ref advance
           - !ref child
-    left: !call [finish, !ref original]
-    make: !call
-      - fn
+    left: !finish [!ref original]
+    make: !fn
       - [captured]
-      - !call
-          - vm
-          - !call
-              - fn
+      - !vm
+          - !fn
               - []
-              - !call [add, !ref captured, 2]
-    original: !call [make, 40]
-    right: !call [finish, !ref advanced]
-  - !call
-      - dict
+              - !add [!ref captured, 2]
+    original: !make [40]
+    right: !finish [!ref advanced]
+  - !dict
       - original_status
-      - !call [get, !call [inspect, !ref original], status]
+      - !get [!inspect [!ref original], status]
       - advanced_status
-      - !call [get, !call [inspect, !ref advanced], status]
+      - !get [!inspect [!ref advanced], status]
       - versions_differ
-      - !call [ne, !ref original, !ref advanced]
+      - !ne [!ref original, !ref advanced]
       - left_status
-      - !call [get, !call [inspect, !ref left], status]
+      - !get [!inspect [!ref left], status]
       - left_result
-      - !call [get, !call [inspect, !ref left], outcome]
+      - !get [!inspect [!ref left], outcome]
       - right_status
-      - !call [get, !call [inspect, !ref right], status]
+      - !get [!inspect [!ref right], status]
       - right_result
-      - !call [get, !call [inspect, !ref right], outcome]
+      - !get [!inspect [!ref right], outcome]
       - branches_equal
-      - !call [eq, !ref left, !ref right]
+      - !eq [!ref left, !ref right]
       - original_still_ready
-      - !call [eq, !call [get, !call [inspect, !ref original], status], ready]
+      - !eq [!get [!inspect [!ref original], status], ready]

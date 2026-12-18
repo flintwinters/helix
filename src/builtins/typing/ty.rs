@@ -10,7 +10,7 @@ use crate::model::string as s;
 
 /// Work only the engine can do for a pure check; its answer is retained and replayed.
 pub enum Ask<'a> {
-    /// Run a predicate's `!call [fn, [value], body]` source on a value: answers a boolean.
+    /// Run a predicate's `!fn [[value], body]` source on a value: answers a boolean.
     Predicate(&'a Value, &'a Value),
     /// Evaluate a function's declared parameter and result annotations: answers its signature type.
     /// The flag also asks whether the function is provably free of effects.
@@ -323,7 +323,7 @@ impl Ty {
     /// other `rec`s (`rec t. t | integer` has no values to find and is rejected). Linear in the type.
     pub(crate) fn close(&self, bound: &mut Vec<String>, unguarded: &mut Vec<String>) -> Result<(), String> {
         match self {
-            Ty::Var(name) if !bound.contains(name) => Err(format!("type variable `{name}` is not bound by an enclosing `rec`; use the name of an enclosing binder or wrap the descriptor in `!call [rec, {name}, body]`")),
+            Ty::Var(name) if !bound.contains(name) => Err(format!("type variable `{name}` is not bound by an enclosing `rec`; use the name of an enclosing binder or wrap the descriptor in `!rec [{name}, body]`")),
             Ty::Var(name) if unguarded.contains(name) => Err(format!("type variable `{name}` is unguarded: it must sit under a list, map, tuple, record or function")),
             Ty::Rec(name, body) => {
                 bound.push(name.clone());

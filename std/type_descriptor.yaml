@@ -2,95 +2,77 @@
 # The runtime validates arguments with the authoritative type checker before build.
 # This module uses only primitive values/collections: constructor calls here would
 # recursively request this same policy. Record construction copies growing maps.
-build: !call
-  - fn
+build: !fn
   - [actor, args]
-  - !call
-      - cond
-      - !call [eq, !ref actor, list_of]
-      - !call [descriptor, list, {of: !call [get, !ref args, 0]}]
-      - !call [eq, !ref actor, map_of]
-      - !call
-          - if
-          - !call [gt, !call [len, !ref args], 1]
-          - !call
-              - descriptor
+  - !cond
+      - !eq [!ref actor, list_of]
+      - !descriptor [list, {of: !get [!ref args, 0]}]
+      - !eq [!ref actor, map_of]
+      - !if
+          - !gt [!len [!ref args], 1]
+          - !descriptor
               - map
-              - {keys: !call [get, !ref args, 1], of: !call [get, !ref args, 0]}
-          - !call [descriptor, map, {of: !call [get, !ref args, 0]}]
-      - !call [eq, !ref actor, function_of]
-      - !call
-          - descriptor
+              - {keys: !get [!ref args, 1], of: !get [!ref args, 0]}
+          - !descriptor [map, {of: !get [!ref args, 0]}]
+      - !eq [!ref actor, function_of]
+      - !descriptor
           - function
-          - {params: !call [get, !ref args, 0], result: !call [get, !ref args, 1]}
-      - !call [eq, !ref actor, pure_function_of]
-      - !call
-          - descriptor
+          - {params: !get [!ref args, 0], result: !get [!ref args, 1]}
+      - !eq [!ref actor, pure_function_of]
+      - !descriptor
           - function
-          - {params: !call [get, !ref args, 0], pure: true, result: !call [get, !ref args, 1]}
-      - !call [eq, !ref actor, optional]
-      - !call [descriptor, optional, {of: !call [get, !ref args, 0]}]
-      - !call [eq, !ref actor, default]
-      - !call
-          - descriptor
+          - {params: !get [!ref args, 0], pure: true, result: !get [!ref args, 1]}
+      - !eq [!ref actor, optional]
+      - !descriptor [optional, {of: !get [!ref args, 0]}]
+      - !eq [!ref actor, default]
+      - !descriptor
           - default
-          - {default: !call [get, !ref args, 1], of: !call [get, !ref args, 0]}
-      - !call [eq, !ref actor, union]
-      - !call [descriptor, union, {of: !ref args}]
-      - !call [eq, !ref actor, intersection]
-      - !call [descriptor, intersection, {of: !ref args}]
-      - !call [eq, !ref actor, tuple_of]
-      - !call [descriptor, tuple, {of: !ref args}]
-      - !call [eq, !ref actor, rec]
-      - !call [descriptor, rec, {name: !call [get, !ref args, 0], of: !call [get, !ref args, 1]}]
-      - !call [eq, !ref actor, var]
-      - !call [descriptor, var, {name: !call [get, !ref args, 0]}]
-      - !call [eq, !ref actor, enum]
-      - !call [descriptor, enum, {values: !ref args}]
-      - !call [eq, !ref actor, literal]
-      - !call [descriptor, literal, {value: !call [get, !ref args, 0]}]
-      - !call [eq, !ref actor, secret]
-      - !call [descriptor, secret, {ref: !call [get, !ref args, 0]}]
-      - !call [eq, !ref actor, record]
-      - !call [descriptor, record, {fields: !call [record_fields, !ref args]}]
-      - !call [eq, !ref actor, with_field]
-      - !call
-          - descriptor
+          - {default: !get [!ref args, 1], of: !get [!ref args, 0]}
+      - !eq [!ref actor, union]
+      - !descriptor [union, {of: !ref args}]
+      - !eq [!ref actor, intersection]
+      - !descriptor [intersection, {of: !ref args}]
+      - !eq [!ref actor, tuple_of]
+      - !descriptor [tuple, {of: !ref args}]
+      - !eq [!ref actor, rec]
+      - !descriptor [rec, {name: !get [!ref args, 0], of: !get [!ref args, 1]}]
+      - !eq [!ref actor, var]
+      - !descriptor [var, {name: !get [!ref args, 0]}]
+      - !eq [!ref actor, enum]
+      - !descriptor [enum, {values: !ref args}]
+      - !eq [!ref actor, literal]
+      - !descriptor [literal, {value: !get [!ref args, 0]}]
+      - !eq [!ref actor, secret]
+      - !descriptor [secret, {ref: !get [!ref args, 0]}]
+      - !eq [!ref actor, record]
+      - !descriptor [record, {fields: !record_fields [!ref args]}]
+      - !eq [!ref actor, with_field]
+      - !descriptor
           - record
-          - fields: !call
-              - set
-              - !call [get, !call [get, !ref args, 0], fields]
-              - !call [get, !ref args, 1]
-              - !call [get, !ref args, 2]
-      - !call [raise, type, unknown descriptor constructor]
-descriptor: !call
-  - fn
+          - fields: !set
+              - !get [!get [!ref args, 0], fields]
+              - !get [!ref args, 1]
+              - !get [!ref args, 2]
+      - !raise [type, unknown descriptor constructor]
+descriptor: !fn
   - [kind, entries]
-  - !call [set, !ref entries, type, !ref kind]
-record_fields: !call
-  - fn
+  - !set [!ref entries, type, !ref kind]
+record_fields: !fn
   - [args]
-  - !call
-      - get
-      - !call
-          - until
-          - !call
-              - fn
+  - !get
+      - !until
+          - !fn
               - [state]
-              - !call [ge, !call [get, !ref state, 0], !call [len, !ref args]]
-          - !call
-              - fn
+              - !ge [!get [!ref state, 0], !len [!ref args]]
+          - !fn
               - [state]
-              - !call
-                  - let
-                  - {fields: !call [get, !ref state, 1], index: !call [get, !ref state, 0]}
-                  - !call
-                      - list
-                      - !call [add, !ref index, 2]
-                      - !call
-                          - set
+              - !let
+                  - {fields: !get [!ref state, 1], index: !get [!ref state, 0]}
+                  - !list
+                      - !add [!ref index, 2]
+                      - !set
                           - !ref fields
-                          - !call [get, !ref args, !ref index]
-                          - !call [get, !ref args, !call [add, !ref index, 1]]
+                          - !get [!ref args, !ref index]
+                          - !get [!ref args, !add [!ref index, 1]]
           - [0, {}]
       - 1

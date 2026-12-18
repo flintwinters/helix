@@ -31,7 +31,7 @@ def check(ctx):
     assert "codec.dump" in csv["results"][0]["example"]
     compact = ctx.helix("find", "split", "zzzzqqq", "--in", "text", "--compact")
     assert compact.returncode == 0 and "No full matches." in compact.stdout, compact
-    assert "text.split(" in compact.stdout and "text: !call [import, 'std:text']" in compact.stdout, compact
+    assert "text.split(" in compact.stdout and "text: !import ['std:text']" in compact.stdout, compact
     equal("compact keeps results", find(ctx, "split", "--compact")["results"], report["results"])
     args = ("find", "take", "--in", "list", "--limit", "1", "--examples")
     compact = ctx.helix(*args, "--compact")

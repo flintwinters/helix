@@ -1,24 +1,18 @@
 # The selector occurs only in a computed call head; it still makes the region open.
-!call
-  - let
-  - choose: !call
-      - fn
+!let
+  - choose: !fn
       - [forward]
-      - !call
-          - type_time
+      - !type_time
           - !call
-              - !call
-                  - if
+              - !if
                   - !ref forward
                   - !ref increment
                   - !ref decrement
               - 41
-    decrement: !call
-      - fn
+    decrement: !fn
       - ["n"]
-      - !call [sub, !ref "n", 1]
-    increment: !call
-      - fn
+      - !sub [!ref "n", 1]
+    increment: !fn
       - ["n"]
-      - !call [add, !ref "n", 1]
-  - !call [list, !call [choose, true], !call [choose, false]]
+      - !add [!ref "n", 1]
+  - !list [!choose [true], !choose [false]]

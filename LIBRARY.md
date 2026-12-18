@@ -63,7 +63,7 @@ Build it once before performing repeated searches, then use `get`.
 
 ## List helpers
 
-Import `{l: !call [import, 'std:list']}`. Helpers take the list first; predicates and transforms are ordinary functions. All helpers are pure and preserve input order unless sorting explicitly changes it.
+Import `{l: !import ['std:list']}`. Helpers take the list first; predicates and transforms are ordinary functions. All helpers are pure and preserve input order unless sorting explicitly changes it.
 
 | Helpers | Contract |
 |---------|----------|
@@ -116,13 +116,13 @@ environment changes.
 
 ## Testing in Helix
 
-Import `{t: !call [import, 'std:test']}`. Testing policy runs as ordinary Helix; reports are
+Import `{t: !import ['std:test']}`. Testing policy runs as ordinary Helix; reports are
 serializable values and failed cases do not abort the remaining cases.
 
 ```yaml
-t: !call [import, 'std:test']
-report: !call [t.suite, [{name: arithmetic, run: !call [fn, [], !call [t.equal, !call [add, 2, 3], 5]]}, {name: expected_failure, run: !call [fn, [], !call [t.throws, !call [fn, [], !call [div, 1, 0]], divide_by_zero]]}]]
-checked: !call [t.require_pass, !ref report]
+t: !import ['std:test']
+report: !t.suite [[{name: arithmetic, run: !fn [[], !t.equal [!add [2, 3], 5]]}, {name: expected_failure, run: !fn [[], !t.throws [!fn [[], !div [1, 0]], divide_by_zero]]}]]
+checked: !t.require_pass [!ref report]
 ```
 
 | Function | Contract |
@@ -147,9 +147,9 @@ checked: !call [t.require_pass, !ref report]
 | `product(axes)` | Enumerate a finite Cartesian product in axis order, retaining duplicates. No axes yields `[[]]`; an empty axis yields `[]`. |
 | `lists(alphabet, max_length)` | Enumerate every list of length zero through the nonnegative bound, in length then alphabet order. Negative bounds raise `range`. |
 
-Use `!call [t.product, !call [list, !ref xs, !ref ys]]` for bounded pairs and `!call [t.lists, [-1, 0, 1], 3]`
-for exhaustive short lists. Use `!call [t.suite, !call [t.tagged, !ref cases, fast]]` to run a tag,
-then `!call [t.rerun, !ref cases, !ref report]` to retry failed names. `combine` retains leaf failures
+Use `!t.product [!list [!ref xs, !ref ys]]` for bounded pairs and `!t.lists [[-1, 0, 1], 3]`
+for exhaustive short lists. Use `!t.suite [!t.tagged [!ref cases, fast]]` to run a tag,
+then `!t.rerun [!ref cases, !ref report]` to retry failed names. `combine` retains leaf failures
 without wrapping entire reports in captured callbacks. Supply
 fixture factories as functions so each case gets its own immutable environment.
 Expected states are ordinary table data compared with `equal`; this is semantic
@@ -361,11 +361,10 @@ workstation's Ansible configuration.
 owns the listener grant, transport ceilings and promise/grant interaction.
 
 ```yaml
-http: !call [import, 'std:http']
-main: !call
-  - http.serve
+http: !import ['std:http']
+main: !http.serve
   - {bind: '127.0.0.1:8080'}
-  - !call [fn, [request], !call [http.text, 200, Hello]]
+  - !fn [[request], !http.text [200, Hello]]
 ```
 
 `http.serve(options, handler)` accepts `bind`, optional positive `requests`, named
@@ -529,31 +528,25 @@ helix search index std --no-std \
 [examples/search/functions.yaml](examples/search/functions.yaml):
 
 ```yaml
-!call
-  - let
-  - {search: !call [import, "std:search"]}
-  - !call
-      - fn
+!let
+  - {search: !import ["std:search"]}
+  - !fn
       - [record]
-      - !call [search.keep, !ref record, !ref search.functions]
+      - !search.keep [!ref record, !ref search.functions]
 ```
 
 [examples/search/named.yaml](examples/search/named.yaml):
 
 ```yaml
-!call
-  - let
-  - {search: !call [import, "std:search"]}
-  - !call
-      - fn
+!let
+  - {search: !import ["std:search"]}
+  - !fn
       - [record]
-      - !call
-          - search.keep
+      - !search.keep
           - !ref record
-          - !call
-              - fn
+          - !fn
               - [candidate]
-              - !call [search.name_matches, !ref candidate, "map|filter"]
+              - !search.name_matches [!ref candidate, "map|filter"]
 ```
 
 `helix search probe --cases examples.yaml [--harness harness.yaml] [--root PATH]`

@@ -1,10 +1,8 @@
 # Data-only JSON conversion.
-dump: !call
-  - fn
+dump: !fn
   - [value]
-  - !call [json_dump, !ref value]
+  - !json_dump [!ref value]
   - !ref string
-parse: !call
-  - fn
+parse: !fn
   - [[source, !ref string]]
-  - !call [json_parse, !ref source]
+  - !json_parse [!ref source]

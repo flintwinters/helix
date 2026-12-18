@@ -1,115 +1,87 @@
 # Helix explicit syntax; migrated from legacy source.
 # Classic pure-core examples, including empty inputs and boundary values.
-fizzbuzz: !call
-  - fn
+fizzbuzz: !fn
   - ["n"]
-  - !call
-      - cond
-      - !call [eq, !call [mod, !ref "n", 15], 0]
+  - !cond
+      - !eq [!mod [!ref "n", 15], 0]
       - FizzBuzz
-      - !call [eq, !call [mod, !ref "n", 3], 0]
+      - !eq [!mod [!ref "n", 3], 0]
       - Fizz
-      - !call [eq, !call [mod, !ref "n", 5], 0]
+      - !eq [!mod [!ref "n", 5], 0]
       - Buzz
-      - !call [str, !ref "n"]
-fizzbuzz_1_to_20: !call
-  - map
+      - !str [!ref "n"]
+fizzbuzz_1_to_20: !map
   - !ref fizzbuzz
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - ["n"]
-          - !call [add, !ref "n", 1]
-      - !call [l.range, 20]
-fizzbuzz_empty: !call [map, !ref fizzbuzz, []]
-frequency: !call
-  - fn
+          - !add [!ref "n", 1]
+      - !l.range [20]
+fizzbuzz_empty: !map [!ref fizzbuzz, []]
+frequency: !fn
   - [text]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [counts, word]
-          - !call
-              - set
+          - !set
               - !ref counts
               - !ref word
-              - !call [add, !call [get, !ref counts, !ref word, 0], 1]
-      - !call [dict]
-      - !call [words, !call [concat, !ref text, " "]]
-l: !call [import, "std:list"]
-prime: !call
-  - fn
+              - !add [!get [!ref counts, !ref word, 0], 1]
+      - !dict []
+      - !words [!concat [!ref text, " "]]
+l: !import ["std:list"]
+prime: !fn
   - ["n"]
-  - !call
-      - and
-      - !call [ge, !ref "n", 2]
-      - !call
-          - eq
-          - !call
-              - len
-              - !call
-                  - filter
-                  - !call
-                      - fn
+  - !and
+      - !ge [!ref "n", 2]
+      - !eq
+          - !len
+              - !filter
+                  - !fn
                       - [d]
-                      - !call [eq, !call [mod, !ref "n", !ref d], 0]
-                  - !call
-                      - filter
-                      - !call
-                          - fn
+                      - !eq [!mod [!ref "n", !ref d], 0]
+                  - !filter
+                      - !fn
                           - [d]
-                          - !call [ge, !ref d, 2]
-                      - !call
-                          - l.range
-                          - !call
-                              - if
-                              - !call [ge, !ref "n", 0]
+                          - !ge [!ref d, 2]
+                      - !l.range
+                          - !if
+                              - !ge [!ref "n", 0]
                               - !ref "n"
                               - 0
           - 0
-prime_boundaries: !call [map, !ref prime, [-3, 0, 1, 2, 3, 4]]
-primes_empty: !call [filter, !ref prime, []]
-primes_under_30: !call [filter, !ref prime, !call [l.range, 30]]
-word_frequency: !call [frequency, "  red blue red  green blue red "]
-word_frequency_empty: !call [frequency, ""]
-word_frequency_spaces: !call [frequency, "   "]
-word_frequency_unicode: !call [frequency, "猫 café 猫"]
-words: !call
-  - fn
+prime_boundaries: !map [!ref prime, [-3, 0, 1, 2, 3, 4]]
+primes_empty: !filter [!ref prime, []]
+primes_under_30: !filter [!ref prime, !l.range [30]]
+word_frequency: !frequency ["  red blue red  green blue red "]
+word_frequency_empty: !frequency [""]
+word_frequency_spaces: !frequency ["   "]
+word_frequency_unicode: !frequency ["猫 café 猫"]
+words: !fn
   - [text]
-  - !call
-      - get
-      - !call
-          - fold
-          - !call
-              - fn
+  - !get
+      - !fold
+          - !fn
               - [state, i]
-              - !call
-                  - let
-                  - char: !call [slice, !ref text, !ref i, !call [add, !ref i, 1]]
-                    found: !call [get, !ref state, words]
-                    token: !call [get, !ref state, token]
-                  - !call
-                      - if
-                      - !call [eq, !ref char, " "]
-                      - !call
-                          - dict
+              - !let
+                  - char: !slice [!ref text, !ref i, !add [!ref i, 1]]
+                    found: !get [!ref state, words]
+                    token: !get [!ref state, token]
+                  - !if
+                      - !eq [!ref char, " "]
+                      - !dict
                           - token
                           - ""
                           - words
-                          - !call
-                              - if
-                              - !call [eq, !ref token, ""]
+                          - !if
+                              - !eq [!ref token, ""]
                               - !ref found
-                              - !call [append, !ref found, !ref token]
-                      - !call
-                          - dict
+                              - !append [!ref found, !ref token]
+                      - !dict
                           - token
-                          - !call [concat, !ref token, !ref char]
+                          - !concat [!ref token, !ref char]
                           - words
                           - !ref found
-          - !call [dict, token, "", words, !call [list]]
-          - !call [l.range, !call [len, !ref text]]
+          - !dict [token, "", words, !list []]
+          - !l.range [!len [!ref text]]
       - words

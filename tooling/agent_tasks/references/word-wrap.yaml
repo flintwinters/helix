@@ -1,19 +1,14 @@
-l: !call [import, std:list]
-solve: !call
-  - fn
+l: !import [std:list]
+solve: !fn
   - [input]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [lines, word]
-      - !call
-        - let
-        - last: !call [l.last, !ref lines, null]
-        - !call
-          - if
-          - !call [and, !call [ne, !ref last, null], !call [le, !call [add, !call [len, !ref last], 1, !call [len, !ref word]], !call [get, !ref input, width]]]
-          - !call [set, !ref lines, !call [sub, !call [len, !ref lines], 1], !call [concat, !ref last, " ", !ref word]]
-          - !call [append, !ref lines, !ref word]
+      - !let
+        - last: !l.last [!ref lines, null]
+        - !if
+          - !and [!ne [!ref last, null], !le [!add [!len [!ref last], 1, !len [!ref word]], !get [!ref input, width]]]
+          - !set [!ref lines, !sub [!len [!ref lines], 1], !concat [!ref last, " ", !ref word]]
+          - !append [!ref lines, !ref word]
     - []
-    - !call [map, !call [fn, [m], !call [get, !call [get, !call [get, !ref m, captures], 0], text]], !call [regex_find, "[^ ]+", !call [get, !ref input, text]]]
+    - !map [!fn [[m], !get [!get [!get [!ref m, captures], 0], text]], !regex_find ["[^ ]+", !get [!ref input, text]]]

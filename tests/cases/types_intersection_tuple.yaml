@@ -1,101 +1,82 @@
 # Literal [1, a] is not below the pair: the literal 1 also denotes the float 1.0.
 # Intersection (greatest lower bound) and fixed-length tuples: membership, subtyping, violations, round trip.
-bad_keys: !call
-  - try
-  - !call [map_of, integer, 3]
-  - !call
-      - fn
+bad_keys: !try
+  - !map_of [integer, 3]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-bad_member: !call
-  - try
-  - !call [tuple_of, integer, 3]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+bad_member: !try
+  - !tuple_of [integer, 3]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-band: !call [intersection, !ref positive, !ref small]
-below_glb: !call
-  - list
-  - !call [subtype, !ref band, !ref band]
-  - !call [subtype, integer, !ref band]
-  - !call [subtype, !ref positive, !ref band]
-disjoint_has_no_member: !call [is, 1, !call [intersection, integer, string]]
-disjoint_is_bottom: !call [subtype, !call [intersection, integer, string], !ref unit]
-equivalence: !call
-  - list
-  - !call [and, !call [subtype, !call [union, integer, string], !call [union, string, integer]], !call [subtype, !call [union, string, integer], !call [union, integer, string]]]
-  - !call [and, !call [subtype, !call [intersection, integer, any], integer], !call [subtype, integer, !call [intersection, integer, any]]]
-  - !call [and, !call [subtype, integer, float], !call [subtype, float, integer]]
-  - !call [eq, !call [union, integer, string], !call [union, string, integer]]
-glb_below_each: !call
-  - list
-  - !call [subtype, !ref band, !ref positive]
-  - !call [subtype, !ref band, !ref small]
-  - !call [subtype, !ref band, integer]
-glb_of_supertypes: !call [subtype, integer, !call [intersection, any, !ref number]]
-intersection_membership: !call
-  - map
-  - !call
-      - fn
+      - !get [!ref e, kind]
+band: !intersection [!ref positive, !ref small]
+below_glb: !list
+  - !subtype [!ref band, !ref band]
+  - !subtype [integer, !ref band]
+  - !subtype [!ref positive, !ref band]
+disjoint_has_no_member: !is [1, !intersection [integer, string]]
+disjoint_is_bottom: !subtype [!intersection [integer, string], !ref unit]
+equivalence: !list
+  - !and [!subtype [!union [integer, string], !union [string, integer]], !subtype [!union [string, integer], !union [integer, string]]]
+  - !and [!subtype [!intersection [integer, any], integer], !subtype [integer, !intersection [integer, any]]]
+  - !and [!subtype [integer, float], !subtype [float, integer]]
+  - !eq [!union [integer, string], !union [string, integer]]
+glb_below_each: !list
+  - !subtype [!ref band, !ref positive]
+  - !subtype [!ref band, !ref small]
+  - !subtype [!ref band, integer]
+glb_of_supertypes: !subtype [integer, !intersection [any, !ref number]]
+intersection_membership: !map
+  - !fn
       - [v]
-      - !call [is, !ref v, !ref band]
-  - !call [list, 5, 0, 10, x]
-intersection_violations: !call [violations, 10, !ref band]
-keyed: !call [map_of, integer, !call [enum, a, b]]
-keyed_membership: !call
-  - map
-  - !call
-      - fn
+      - !is [!ref v, !ref band]
+  - !list [5, 0, 10, x]
+intersection_violations: !violations [10, !ref band]
+keyed: !map_of [integer, !enum [a, b]]
+keyed_membership: !map
+  - !fn
       - [v]
-      - !call [is, !ref v, !ref keyed]
-  - !call [list, {}, {a: 1}, {a: 1, b: 2}, {c: 1}, {a: x}]
+      - !is [!ref v, !ref keyed]
+  - !list [{}, {a: 1}, {a: 1, b: 2}, {c: 1}, {a: x}]
 keyed_reflection: !ref keyed
-keyed_subtyping: !call
-  - list
-  - !call [subtype, !ref keyed, !call [map_of, integer]]
-  - !call [subtype, !call [map_of, integer], !ref keyed]
-  - !call [subtype, !ref keyed, !call [map_of, integer, string]]
-  - !call [subtype, !call [literal, !literal {a: x}], !call [map_of, string, !call [literal, a]]]
-  - !call [subtype, !call [literal, !literal {a: x}], !call [map_of, string, !call [literal, b]]]
-keyed_violations: !call [violations, {c: 1}, !ref keyed]
-nested: !call [is, {x: !call [list, 1, a]}, !call [record, x, !ref pair]]
-number: !call [union, integer, float]
-pair: !call [tuple_of, integer, string]
-positive: !call
-  - refine
+keyed_subtyping: !list
+  - !subtype [!ref keyed, !map_of [integer]]
+  - !subtype [!map_of [integer], !ref keyed]
+  - !subtype [!ref keyed, !map_of [integer, string]]
+  - !subtype [!call [literal, !literal {a: x}], !map_of [string, !call [literal, a]]]
+  - !subtype [!call [literal, !literal {a: x}], !map_of [string, !call [literal, b]]]
+keyed_violations: !violations [{c: 1}, !ref keyed]
+nested: !is [{x: !list [1, a]}, !record [x, !ref pair]]
+number: !union [integer, float]
+pair: !tuple_of [integer, string]
+positive: !refine
   - integer
-  - !call
-      - fn
+  - !fn
       - ["n"]
-      - !call [gt, !ref "n", 0]
-reflection: !call [list, !ref pair, !ref band]
-small: !call
-  - refine
+      - !gt [!ref "n", 0]
+reflection: !list [!ref pair, !ref band]
+small: !refine
   - integer
-  - !call
-      - fn
+  - !fn
       - ["n"]
-      - !call [lt, !ref "n", 10]
-tuple_length_violation: !call [violations, !call [list, 1], !ref pair]
-tuple_membership: !call
-  - map
-  - !call
-      - fn
+      - !lt [!ref "n", 10]
+tuple_length_violation: !violations [!list [1], !ref pair]
+tuple_membership: !map
+  - !fn
       - [v]
-      - !call [is, !ref v, !ref pair]
-  - !call [list, !call [list, 1, a], !call [list, a, 1], !call [list, 1], !call [list, 1, a, 2], {}]
-tuple_position_violation: !call [violations, !call [list, 1, 2], !ref pair]
-tuple_subtyping: !call
-  - list
-  - !call [subtype, !call [tuple_of, integer, integer], !call [tuple_of, !ref number, !ref number]]
-  - !call [subtype, !call [tuple_of, !ref number], !call [tuple_of, integer]]
-  - !call [subtype, !call [tuple_of, integer], !call [tuple_of, integer, integer]]
-  - !call [subtype, !call [tuple_of, integer, integer], !call [list_of, !ref number]]
-  - !call [subtype, !call [list_of, integer], !call [tuple_of, integer]]
-  - !call [subtype, !ref unit, !call [list_of, never]]
-  - !call [subtype, !call [literal, !literal [1, a]], !ref pair]
-  - !call [subtype, !call [literal, !literal [a, b]], !call [tuple_of, string, string]]
-  - !call [subtype, !call [literal, !literal [a]], !call [tuple_of, string, string]]
-unit: !call [tuple_of]
-unit_membership: !call [list, !call [is, [], !ref unit], !call [is, !call [list, 1], !ref unit]]
+      - !is [!ref v, !ref pair]
+  - !list [!list [1, a], !list [a, 1], !list [1], !list [1, a, 2], {}]
+tuple_position_violation: !violations [!list [1, 2], !ref pair]
+tuple_subtyping: !list
+  - !subtype [!tuple_of [integer, integer], !tuple_of [!ref number, !ref number]]
+  - !subtype [!tuple_of [!ref number], !tuple_of [integer]]
+  - !subtype [!tuple_of [integer], !tuple_of [integer, integer]]
+  - !subtype [!tuple_of [integer, integer], !list_of [!ref number]]
+  - !subtype [!list_of [integer], !tuple_of [integer]]
+  - !subtype [!ref unit, !list_of [never]]
+  - !subtype [!call [literal, !literal [1, a]], !ref pair]
+  - !subtype [!call [literal, !literal [a, b]], !tuple_of [string, string]]
+  - !subtype [!call [literal, !literal [a]], !tuple_of [string, string]]
+unit: !tuple_of []
+unit_membership: !list [!is [[], !ref unit], !is [!list [1], !ref unit]]

@@ -1,5 +1,4 @@
-contract: !call
-  - dict
+contract: !dict
   - id
   - multiplier
   - revision
@@ -11,119 +10,101 @@ contract: !call
   - output
   - !ref map
   - preconditions
-  - !call [list, !call [dict, name, positive, predicate, !call [fn, [before, args], !call [gt, !ref args, 0]]]]
+  - !list [!dict [name, positive, predicate, !fn [[before, args], !gt [!ref args, 0]]]]
   - postconditions
-  - !call [list, !call [dict, name, changed, predicate, !call [fn, [before, args, after], !call [eq, !call [get, !ref after, multiplier], !ref args]]]]
+  - !list [!dict [name, changed, predicate, !fn [[before, args, after], !eq [!get [!ref after, multiplier], !ref args]]]]
   - frame
-  - !call [fn, [before, args, after], !call [eq, !call [get, !ref before, completed], !call [get, !ref after, completed]]]
-t: !call [import, "std:test"]
-x: !call [import, "std:transform"]
-yaml: !call [import, "std:yaml"]
+  - !fn [[before, args, after], !eq [!get [!ref before, completed], !get [!ref after, completed]]]
+t: !import ["std:test"]
+x: !import ["std:transform"]
+yaml: !import ["std:yaml"]
 base: {completed: [1], multiplier: 1}
-change: !call [fn, [before, args], !call [set, !ref before, multiplier, !ref args]]
-proposal: !call [x.propose, !ref contract, !ref base, 2, !ref change]
-application: !call [x.apply, !ref contract, !ref base, 2, !ref proposal]
-report: !call
-  - t.suite
+change: !fn [[before, args], !set [!ref before, multiplier, !ref args]]
+proposal: !x.propose [!ref contract, !ref base, 2, !ref change]
+application: !x.apply [!ref contract, !ref base, 2, !ref proposal]
+report: !t.suite
   -
     - name: permitted change accepted
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref contract, {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], accepted]]
+      run: !fn [[], !t.equal [!get [!x.check [!ref contract, {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], accepted]]
     - name: frame rejects unrelated change
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref contract, {completed: [1], multiplier: 1}, 2, {completed: [9], multiplier: 2}], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.check [!ref contract, {completed: [1], multiplier: 1}, 2, {completed: [9], multiplier: 2}], status], rejected]]
     - name: failed input rejects
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.check, !ref contract, {completed: [1], multiplier: 1}, wrong, {}], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.check [!ref contract, {completed: [1], multiplier: 1}, wrong, {}], status], rejected]]
     - name: callback exception is unknown
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+        - !t.equal [!get [!x.check [!set [!ref contract, frame, !fn [[a, b, c], !raise [deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
     - name: callback error is retained
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-          - let
-          - {checked: !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}]}
-          - !call [t.equal, !call [get, !call [get, !call [get, !call [get, !ref checked, checks], 5], error], kind], deliberate]
+        - !let
+          - {checked: !x.check [!set [!ref contract, frame, !fn [[a, b, c], !raise [deliberate, failure]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}]}
+          - !t.equal [!get [!get [!get [!get [!ref checked, checks], 5], error], kind], deliberate]
     - name: nonboolean callback is unknown
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], 1]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+        - !t.equal [!get [!x.check [!set [!ref contract, frame, !fn [[a, b, c], 1]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
     - name: failed precondition gates frame
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], {completed: [1], multiplier: 1}, 0, {completed: [1], multiplier: 0}], status], rejected]
+        - !t.equal [!get [!x.check [!set [!ref contract, frame, !fn [[a, b, c], !raise [unexpected, called]]], {completed: [1], multiplier: 1}, 0, {completed: [1], multiplier: 0}], status], rejected]
     - name: effect attempt is unknown
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [get, !call [x.check, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [effect, stdout, forbidden]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
+        - !t.equal [!get [!x.check [!set [!ref contract, frame, !fn [[a, b, c], !effect [stdout, forbidden]]], {completed: [1], multiplier: 1}, 2, {completed: [1], multiplier: 2}], status], unknown]
     - name: proposal applies and receipt revalidates
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 2, !call [yaml.parse, !call [yaml.dump, !call [get, !ref application, receipt]]]], value], {completed: [1], multiplier: 2}]
+        - !t.equal [!get [!x.apply [!ref contract, !ref base, 2, !yaml.parse [!yaml.dump [!get [!ref application, receipt]]]], value], {completed: [1], multiplier: 2}]
     - name: proposal refuses effectful change
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.propose, !ref contract, !ref base, 2, !call [fn, [before, args], !call [effect, stdout, forbidden]]], status], unknown]]
+      run: !fn [[], !t.equal [!get [!x.propose [!ref contract, !ref base, 2, !fn [[before, args], !effect [stdout, forbidden]]], status], unknown]]
     - name: changed base rejects
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [2], multiplier: 1}, 2, !ref proposal], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!ref contract, {completed: [2], multiplier: 1}, 2, !ref proposal], status], rejected]]
     - name: changed arguments reject
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 3, !ref proposal], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!ref contract, !ref base, 3, !ref proposal], status], rejected]]
     - name: changed identity and revision reject
-      run: !call [fn, [], !call [t.equal, !call [list, !call [get, !call [x.apply, !call [set, !ref contract, id, other], !ref base, 2, !ref proposal], status], !call [get, !call [x.apply, !call [set, !ref contract, revision, v2], !ref base, 2, !ref proposal], status]], [rejected, rejected]]]
+      run: !fn [[], !t.equal [!list [!get [!x.apply [!set [!ref contract, id, other], !ref base, 2, !ref proposal], status], !get [!x.apply [!set [!ref contract, revision, v2], !ref base, 2, !ref proposal], status]], [rejected, rejected]]]
     - name: numeric representation cannot change review base
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [1.0], multiplier: 1}, 2, !ref proposal], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!ref contract, {completed: [1.0], multiplier: 1}, 2, !ref proposal], status], rejected]]
     - name: signed zero cannot change review base
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-          - let
+        - !let
           - {zero: {completed: [0.0], multiplier: 1}}
-          - !call [t.equal, !call [get, !call [x.apply, !ref contract, {completed: [-0.0], multiplier: 1}, 2, !call [x.propose, !ref contract, !ref zero, 2, !ref change]], status], rejected]
+          - !t.equal [!get [!x.apply [!ref contract, {completed: [-0.0], multiplier: 1}, 2, !x.propose [!ref contract, !ref zero, 2, !ref change]], status], rejected]
     - name: altered candidate rejects
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 2, !call [set, !ref proposal, binding, !call [set, !call [get, !ref proposal, binding], after, {completed: [1], multiplier: 3}]]], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!ref contract, !ref base, 2, !set [!ref proposal, binding, !set [!get [!ref proposal, binding], after, {completed: [1], multiplier: 3}]]], status], rejected]]
     - name: forged status rejects
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !ref contract, !ref base, 2, !call [set, !ref proposal, status, rejected]], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!ref contract, !ref base, 2, !set [!ref proposal, status, rejected]], status], rejected]]
     - name: forged acceptance rejects
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-          - let
-          - {bad: !call [set, !ref contract, frame, !call [fn, [a, b, c], false]]}
-          - !call [t.equal, !call [get, !call [x.apply, !ref bad, !ref base, 2, !call [set, !call [x.propose, !ref bad, !ref base, 2, !ref change], status, accepted]], status], rejected]
+        - !let
+          - {bad: !set [!ref contract, frame, !fn [[a, b, c], false]]}
+          - !t.equal [!get [!x.apply [!ref bad, !ref base, 2, !set [!x.propose [!ref bad, !ref base, 2, !ref change], status, accepted]], status], rejected]
     - name: malformed acceptance report rejects before callbacks
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], !ref base, 2, {status: accepted}], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!set [!ref contract, frame, !fn [[a, b, c], !raise [unexpected, called]]], !ref base, 2, {status: accepted}], status], rejected]]
     - name: malformed current contract rejects
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, {}, !ref base, 2, !ref proposal], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [{}, !ref base, 2, !ref proposal], status], rejected]]
     - name: changed callbacks are rerun
-      run: !call [fn, [], !call [t.equal, !call [get, !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], false]], !ref base, 2, !ref proposal], status], rejected]]
+      run: !fn [[], !t.equal [!get [!x.apply [!set [!ref contract, frame, !fn [[a, b, c], false]], !ref base, 2, !ref proposal], status], rejected]]
     - name: changed callback error remains unknown
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-          - let
-          - {result: !call [x.apply, !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]], !ref base, 2, !ref proposal]}
-          - !call [t.equal, !call [list, !call [get, !ref result, status], !call [get, !call [get, !call [get, !call [get, !ref result, checks], 5], error], kind]], [unknown, deliberate]]
+        - !let
+          - {result: !x.apply [!set [!ref contract, frame, !fn [[a, b, c], !raise [deliberate, failure]]], !ref base, 2, !ref proposal]}
+          - !t.equal [!list [!get [!ref result, status], !get [!get [!get [!get [!ref result, checks], 5], error], kind]], [unknown, deliberate]]
     - name: stale candidate gates current callback
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-          - let
-          - {changed: !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, unexpected, called]]], altered: !call [set, !ref proposal, binding, !call [set, !call [get, !ref proposal, binding], after, {completed: [1], multiplier: 3}]]}
-          - !call [t.equal, !call [get, !call [x.apply, !ref changed, !ref base, 2, !ref altered], status], rejected]
+        - !let
+          - {changed: !set [!ref contract, frame, !fn [[a, b, c], !raise [unexpected, called]]], altered: !set [!ref proposal, binding, !set [!get [!ref proposal, binding], after, {completed: [1], multiplier: 3}]]}
+          - !t.equal [!get [!x.apply [!ref changed, !ref base, 2, !ref altered], status], rejected]
     - name: a false obligation dominates an unrelated callback error
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-          - let
-          - {changed: !call [set, !ref contract, frame, !call [fn, [a, b, c], !call [raise, deliberate, failure]]]}
-          - !call [t.equal, !call [get, !call [x.check, !ref changed, !ref base, 2, {completed: [1], multiplier: 3}], status], rejected]
+        - !let
+          - {changed: !set [!ref contract, frame, !fn [[a, b, c], !raise [deliberate, failure]]]}
+          - !t.equal [!get [!x.check [!ref changed, !ref base, 2, {completed: [1], multiplier: 3}], status], rejected]
     - name: numeric representations differ
-      run: !call [fn, [], !call [assert, !call [and, !call [not, !call [yaml.same, 1, 1.0]], !call [not, !call [yaml.same, 0.0, -0.0]]]]]
+      run: !fn [[], !assert [!and [!not [!yaml.same [1, 1.0]], !not [!yaml.same [0.0, -0.0]]]]]

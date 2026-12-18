@@ -1,1 +1,1 @@
-solve: !call [fn, [xs], !call [fold, !call [fn, [acc, x], !call [if, !call [gt, !ref x, 0], !call [add, !ref acc, !call [mul, !ref x, !ref x]], !ref acc]], 0, !ref xs]]
+solve: !fn [[xs], !fold [!fn [[acc, x], !if [!gt [!ref x, 0], !add [!ref acc, !mul [!ref x, !ref x]], !ref acc]], 0, !ref xs]]

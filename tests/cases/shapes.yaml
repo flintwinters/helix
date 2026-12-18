@@ -1,68 +1,53 @@
 # Helix explicit syntax; migrated from legacy source.
-abstract_stays: !call [get, !ref server, concrete]
-has_ssh: !call [shape, has_ssh, !call [record, ssh_port, !call [default, !ref port, 22]]]
-in_port: !call
-  - fn
+abstract_stays: !get [!ref server, concrete]
+has_ssh: !shape [has_ssh, !record [ssh_port, !default [!ref port, 22]]]
+in_port: !fn
   - ["n"]
-  - !call [and, !call [ge, !ref "n", 1], !call [le, !ref "n", 65535]]
-machine: !call [shape, machine, !call [record, hostname, !ref string]]
-not_yet: !call
-  - try
-  - !call [from_parents, bare, !call [list, !ref server], {hostname: bare}]
-  - !call
-      - fn
+  - !and [!ge [!ref "n", 1], !le [!ref "n", 65535]]
+machine: !shape [machine, !record [hostname, !ref string]]
+not_yet: !try
+  - !from_parents [bare, !list [!ref server], {hostname: bare}]
+  - !fn
       - [e]
       - !ref e
 # Redeclaring a field more narrowly than an inherited value allows blames the redeclaration
 # and names the parent that supplied the value.
-narrowed_inherited: !call
-  - try
-  - !call
-      - extend
+narrowed_inherited: !try
+  - !extend
       - strict
-      - !call
-          - list
-          - !call [extend, fixed_host, !call [list, !ref machine], !call [record], {hostname: db01}]
-      - !call
-          - record
+      - !list
+          - !extend [fixed_host, !list [!ref machine], !record [], {hostname: db01}]
+      - !record
           - hostname
-          - !call [refine, !ref string, !call [fn, [h], !call [eq, !ref h, web01]]]
+          - !refine [!ref string, !fn [[h], !eq [!ref h, web01]]]
       - {}
-  - !call
-      - fn
+  - !fn
       - [e]
       - !ref e
-parents_of: !call [get, !ref web01, parents]
-port: !call [refine, !ref integer, !ref in_port]
-realized_twice: !call [eq, !call [realize, !ref web01], !ref web01]
-server: !call
-  - extend
+parents_of: !get [!ref web01, parents]
+port: !refine [!ref integer, !ref in_port]
+realized_twice: !eq [!realize [!ref web01], !ref web01]
+server: !extend
   - server
-  - !call [list, !ref machine]
-  - !call [record, packages, !call [list_of, !ref string]]
+  - !list [!ref machine]
+  - !record [packages, !list_of [!ref string]]
   - {}
-server_fields: !call [fields, !ref server]
-undeclared: !call
-  - try
-  - !call [from_parents, typo, !call [list, !ref machine], {hostnam: x}]
-  - !call
-      - fn
+server_fields: !fields [!ref server]
+undeclared: !try
+  - !from_parents [typo, !list [!ref machine], {hostnam: x}]
+  - !fn
       - [e]
-      - !call [get, !ref e, message]
-web01: !call
-  - from_parents
+      - !get [!ref e, message]
+web01: !from_parents
   - web01
-  - !call [list, !ref server, !ref has_ssh]
+  - !list [!ref server, !ref has_ssh]
   - {hostname: web01, packages: [nginx]}
-web02: !call
-  - from_parents
+web02: !from_parents
   - web02
-  - !call [list, !ref server, !ref has_ssh]
+  - !list [!ref server, !ref has_ssh]
   - {hostname: web02, packages: [], ssh_port: 2222}
-wrong_value: !call
-  - try
-  - !call [from_parents, bad, !call [list, !ref machine], {hostname: 5}]
-  - !call
-      - fn
+wrong_value: !try
+  - !from_parents [bad, !list [!ref machine], {hostname: 5}]
+  - !fn
       - [e]
       - !ref e

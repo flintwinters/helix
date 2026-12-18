@@ -30,26 +30,25 @@ is a boundary. A checkpoint taken by either function resumes under the other.
 
 ```yaml
 # program.yaml
-test: !call [import, 'std:test']
-twice: !call
-  - fn
+test: !import ['std:test']
+twice: !fn
   - [x]
-  - !call
-    - let
-    - {result: !call [mul, !ref x, 2]}
-    - !call [if, !call [lt, !ref result, 0], 0, !ref result]
-answer: !call [map, !ref twice, [-1, 2, 3]]
-verify: !call [test.equal, !ref answer, [0, 4, 6]]
+  - !let
+    - {result: !mul [!ref x, 2]}
+    - !if [!lt [!ref result, 0], 0, !ref result]
+answer: !map [!ref twice, [-1, 2, 3]]
+verify: !test.equal [!ref answer, [0, 4, 6]]
 ```
 
 - `!ref name` reads a binding or parameter. Bare scalar names in argument
-  positions are data. `!call [actor, arg, ...]` invokes an actor. Use `fn`,
-  `let` and `if` as actors inside `!call`.
+  positions are data. `!name [arg, ...]` calls the actor `name`, such as
+  `!add [1, 2]` or `!math.square [6]`; `fn`, `let` and `if` are actors too.
+  `!call [!ref f, arg, ...]` calls a computed function.
 - Use bracketed collections for short expressions and indented block
   collections for nested expressions. Inside brackets or braces, use flow
   syntax for every nested collection.
 - `append([1], [2, 3])` produces `[1, [2, 3]]`. Use `concat([1], [2, 3])`
-  for `[1, 2, 3]`. Call a named function with `!call [twice, 2]` and
+  for `[1, 2, 3]`. Call a named function with `!twice [2]` and
   pass it as a value with `!ref twice`.
 - Run `helix check program.yaml` for static diagnostics and
   `helix run program.yaml` to evaluate it. A failed `std:test.equal`
@@ -79,17 +78,20 @@ On failure `status: error` and an `error:` block replaces `root:` with `kind`, `
 | null    | `null`, `~`                | |
 | list    | `[1, 2, 3]`, block `- x`   | elements are evaluated |
 | map     | `{a: 1}`, block `k: v`     | string keys; values are evaluated in canonical key order |
-| function | `!call [fn, [x], !call [add, !ref x, 1]]` | direct code and lexical environment; distinct from list data |
-| vm | `!call [vm, !call [fn, [], 42]]` | immutable execution state; created ready without running its body |
+| function | `!fn [[x], !add [!ref x, 1]]` | direct code and lexical environment; distinct from list data |
+| vm | `!vm [!fn [[], 42]]` | immutable execution state; created ready without running its body |
 
 ## Expressions
 
-Calls, references and literal boundaries use explicit YAML local tags. Equivalent
-singleton maps remain supported, including in JSON source:
+Calls, references and literal boundaries use explicit YAML local tags. A call is
+tagged with its actor's name: `!add [!ref x, 1]` is the same expression as
+`!call [add, !ref x, 1]`. `!call` remains for computed actors and for names that
+cannot be tags (`call`, `ref`, `literal`, YAML keywords). Untagged sequences are
+always data. Equivalent singleton maps remain supported, including in JSON source:
 
 ```yaml
 x: 2
-answer: !call [add, !ref x, 1]
+answer: !add [!ref x, 1]
 names: [add, x, 1]
 reserved_data: !literal {"!call": [add, 1, 2]}
 ```
@@ -103,10 +105,10 @@ carry tags, so JSON source writes these maps; the older spellings `$call`, `$ref
 a literal payload normalizes to the `!` key; inside a literal payload it is data and keeps
 its spelling. `!ref` treats its scalar
 text as a string regardless of quoting; tagged mapping keys are rejected.
-Unknown application tags are rejected. Functions use `!call [fn, ...]`; there
-is no separate function syntax.
+An actor tag requires a sequence (`!now []` takes no arguments); an unknown actor
+name is an `unbound` error. Functions use `!fn [...]`; there is no separate function syntax.
 
-`!call` contains a nonempty sequence: an actor name or computed function expression followed by arguments. `!ref` contains a nonempty lexical name; it resolves through enclosing maps and function environments, with dotted names selecting members. `!literal` returns its complete payload as data, including any nested reserved maps. Only singleton maps with these keys select syntax. Malformed reserved forms fail explicitly. Other maps evaluate their values; sequences evaluate their elements as data sequences, never implicit calls. Scalars are literal regardless of quoting style. All runtime maps, including constructed maps and codec results, use lexicographic Unicode string-key order. Canonical mapping traversal makes source field order irrelevant; use a sequence or explicit control flow when ordering matters.
+`!call` contains a nonempty sequence: an actor name or computed function expression followed by arguments; an actor tag supplies the leading name itself. `!ref` contains a nonempty lexical name; it resolves through enclosing maps and function environments, with dotted names selecting members. `!literal` returns its complete payload as data, including any nested reserved maps. Only singleton maps with these keys select syntax. Malformed reserved forms fail explicitly. Other maps evaluate their values; sequences evaluate their elements as data sequences, never implicit calls. Scalars are literal regardless of quoting style. All runtime maps, including constructed maps and codec results, use lexicographic Unicode string-key order. Canonical mapping traversal makes source field order irrelevant; use a sequence or explicit control flow when ordering matters.
 
 `./manage.py runtime fmt FILE` emits width-aware source YAML without execution,
 using local tags and block layouts for functions, bindings, branches and iteration bodies. Short
@@ -129,17 +131,17 @@ Values are immutable: `set` and `append` return new values.
 
 ## Functions and local names
 
-`!call [fn, [params], !ref body]` declares a function; give it a name by putting it in a map: `{double: !call [fn, [n], !call [mul, !ref n, 2]]}`. A `!call` whose actor resolves to such a function invokes it: `!call [double, 4]`. Arguments are evaluated first (left to right) and bound to the parameters; a wrong argument count is an `arity` error blamed on the call. A function evaluates to a dedicated function value; inspecting or printing it does not turn its code into a data list.
+`!fn [[params], !ref body]` declares a function; give it a name by putting it in a map: `{double: !fn [[n], !mul [!ref n, 2]]}`. A `!call` whose actor resolves to such a function invokes it: `!double [4]`. Arguments are evaluated first (left to right) and bound to the parameters; a wrong argument count is an `arity` error blamed on the call. A function evaluates to a dedicated function value; inspecting or printing it does not turn its code into a data list.
 
-Scope is **lexical**, through parent links: a body sees its parameters, then the maps enclosing the *definition* (not the caller), so a function closes over the object graph it is written in. Recursion works through the function's own name. Calls nested deeper than 200 fail with a `depth` error blamed on the call. Functions are values: pass or return them, bind them with `let`, and store them in lists and maps. `!call [call, !ref function_expression, !ref arg, ...]` calls any computed function; a named binding holding a computed function can also head a call. Iteration and `try` accept computed functions too. `!call [type, !ref f]` reports `function`, and `function` is a primitive type usable in annotations. A data list beginning with `fn` is still a list, regardless of quoting.
+Scope is **lexical**, through parent links: a body sees its parameters, then the maps enclosing the *definition* (not the caller), so a function closes over the object graph it is written in. Recursion works through the function's own name. Calls nested deeper than 200 fail with a `depth` error blamed on the call. Functions are values: pass or return them, bind them with `let`, and store them in lists and maps. `!call [call, !ref function_expression, !ref arg, ...]` calls any computed function; a named binding holding a computed function can also head a call. Iteration and `try` accept computed functions too. `!type [!ref f]` reports `function`, and `function` is a primitive type usable in annotations. A data list beginning with `fn` is still a list, regardless of quoting.
 
 Functions retain their original immutable code and lexical environment, including lazy source bindings. Passing a function never emits or reparses source, and creating one does not execute its free bindings. Different constructor calls retain independent environments. Functions compare structurally by original code and captured lexical bindings (code retains scalar kinds and sequence order; scalar style and mapping presentation order do not participate); recursive bindings are compared with cycle detection. This is not a proof that two functions compute the same result. Function errors retain their original source spans and module identity.
 
-`!call [try, !ref expr, !ref handler]` evaluates `expr`; if that fails, `handler` (a function name or inline `fn`) is called with the error as a map (`kind`, `message`, `reference`, `line`, `column`, as in saved error state) and its result replaces the failure. Without a failure the handler never runs. `!call [assert, !ref cond]` / `!call [assert, !ref cond, message]` returns `null` when `cond` is `true`, otherwise fails with an `assertion` error carrying the message. `!call [raise, !ref kind, !ref message]` / `!call [raise, !ref kind, !ref message, !ref data]` fails with a user-chosen `kind` string (a non-empty string), message and optional plain-value `data` payload, blamed on the `raise` expression; it has the same shape as a builtin error and `data` appears in the error map. `!call [raise, !ref error]` re-raises a caught error map (so a handler can match the kinds it expects with `cond` and re-raise the rest rather than swallow them).
+`!try [!ref expr, !ref handler]` evaluates `expr`; if that fails, `handler` (a function name or inline `fn`) is called with the error as a map (`kind`, `message`, `reference`, `line`, `column`, as in saved error state) and its result replaces the failure. Without a failure the handler never runs. `!assert [!ref cond]` / `!assert [!ref cond, message]` returns `null` when `cond` is `true`, otherwise fails with an `assertion` error carrying the message. `!raise [!ref kind, !ref message]` / `!raise [!ref kind, !ref message, !ref data]` fails with a user-chosen `kind` string (a non-empty string), message and optional plain-value `data` payload, blamed on the `raise` expression; it has the same shape as a builtin error and `data` appears in the error map. `!raise [!ref error]` re-raises a caught error map (so a handler can match the kinds it expects with `cond` and re-raise the rest rather than swallow them).
 
-`!call [let, {name: value}, !ref body]` evaluates `body` with the bindings in scope. Bindings see each other (mutually, as in a map) and are evaluated only when used; a self-dependent binding is a `cycle`.
+`!let [{name: value}, !ref body]` evaluates `body` with the bindings in scope. Bindings see each other (mutually, as in a map) and are evaluated only when used; a self-dependent binding is a `cycle`.
 
-**Iteration** takes a function (a name or inline `fn`) first, like every actor: `!call [map, !ref f, !ref list]`, `!call [filter, !ref f, !ref list]` (`f` must return a boolean), `!call [fold, !ref f, !ref init, !ref list]` (`f` takes accumulator then element); `map` also serves ordered effects. `!call [until, !ref done, !ref step, !ref init]` repeats `state = step(state)` until `done(state)` is `true` and returns the state; more than 100000 steps is a `limit` error.
+**Iteration** takes a function (a name or inline `fn`) first, like every actor: `!map [!ref f, !ref list]`, `!filter [!ref f, !ref list]` (`f` must return a boolean), `!fold [!ref f, !ref init, !ref list]` (`f` takes accumulator then element); `map` also serves ordered effects. `!until [!ref done, !ref step, !ref init]` repeats `state = step(state)` until `done(state)` is `true` and returns the state; more than 100000 steps is a `limit` error.
 
 **Evaluation order**: map fields by canonical string-key order, sequence elements and arguments left to right, all of them, except the forms that choose: `if`, `cond`, `and`, `or` (lazy), `fn` (body not run until called), `let` (bindings on use). Outside functions, memoization is per node. During an active function call,
 a computed `let` binding can share its ordinary-data result across reads,
@@ -148,7 +150,7 @@ lazily. Sharing ends when the owning call returns. An evaluation that requests
 an effect, advances a child machine, enters type time, or encounters an error
 does not populate the cache. Functions and machines are not cached here.
 
-`!call [finally, !ref expr, !ref cleanup]` evaluates `expr`, then evaluates `cleanup` whether `expr` succeeds or fails. A successful cleanup discards its own value and preserves the original result or error. A failing cleanup replaces the original result or error. Cleanup is an expression, not a callback; use a function call when needed. This applies to evaluation errors; parse and import failures happen before evaluation.
+`!finally [!ref expr, !ref cleanup]` evaluates `expr`, then evaluates `cleanup` whether `expr` succeeds or fails. A successful cleanup discards its own value and preserves the original result or error. A failing cleanup replaces the original result or error. Cleanup is an expression, not a callback; use a function call when needed. This applies to evaluation errors; parse and import failures happen before evaluation.
 
 ## Type rules
 
@@ -162,22 +164,22 @@ No implicit conversion, with one exception: **numeric promotion**. `int` op `int
 
 **Comparison**: `eq`, `ne` work on any values structurally (numbers compare by value, so `1` equals `1.0`). `lt`, `le`, `gt`, `ge` compare two numbers or two strings.
 
-**Logic** (booleans only): `not`; `and`, `or` take 2 or more args, are *lazy* (stop at the first `false` / `true`, never evaluating the rest) and return a boolean. `!call [if, !ref cond, !ref then, !ref else]` evaluates only the chosen branch. `!call [cond, !ref c1, !ref v1, !ref c2, !ref v2, ..., !ref default]` tests the conditions in order and evaluates only the value of the first `true` one, else the default (a missing default is an `arity` error).
+**Logic** (booleans only): `not`; `and`, `or` take 2 or more args, are *lazy* (stop at the first `false` / `true`, never evaluating the rest) and return a boolean. `!if [!ref cond, !ref then, !ref else]` evaluates only the chosen branch. `!cond [!ref c1, !ref v1, !ref c2, !ref v2, ..., !ref default]` tests the conditions in order and evaluates only the value of the first `true` one, else the default (a missing default is an `arity` error).
 
 **Collections** (strings index by character):
 
 | Form | Result |
 |------|--------|
-| `!call [len, !ref x]` | length of a string, list or map |
-| `!call [concat, !ref a, !ref b, ...]` | all strings, or all lists |
-| `!call [slice, !ref x, !ref start, !ref end]` | half-open range of a string or list; requires `0 <= start <= end <= len(x)` |
-| `!call [get, !ref x, !ref key]` / `!call [get, !ref x, !ref key, !ref default]` | list index or map key; `missing` error without a default |
-| `!call [set, !ref x, !ref key, !ref value]` | replaces an existing list index, or inserts/replaces a map key |
-| `!call [append, !ref list, !ref v, ...]` | list with values added at the end |
-| `!call [keys, !ref map]` | list of keys |
-| `!call [has, !ref x, !ref y]` | map: key present; list: element present (by `eq`); string: substring present |
+| `!len [!ref x]` | length of a string, list or map |
+| `!concat [!ref a, !ref b, ...]` | all strings, or all lists |
+| `!slice [!ref x, !ref start, !ref end]` | half-open range of a string or list; requires `0 <= start <= end <= len(x)` |
+| `!get [!ref x, !ref key]` / `!get [!ref x, !ref key, !ref default]` | list index or map key; `missing` error without a default |
+| `!set [!ref x, !ref key, !ref value]` | replaces an existing list index, or inserts/replaces a map key |
+| `!append [!ref list, !ref v, ...]` | list with values added at the end |
+| `!keys [!ref map]` | list of keys |
+| `!has [!ref x, !ref y]` | map: key present; list: element present (by `eq`); string: substring present |
 
-**Conversion and inspection**: `!call [str, !ref scalar]`, `!call [int, !ref x]` (floats truncate toward zero; strings must parse), `!call [float, !ref x]`, `!call [type, !ref x]` (`integer`, `float`, `string`, `boolean`, `null`, `list`, `map`, `function`, `vm`). A type is a value: a primitive name or a declaration map. `!call [is, !ref x, !ref t]` tests `x` against any declared type (or `any`); an unknown name is a `type` error.
+**Conversion and inspection**: `!str [!ref scalar]`, `!int [!ref x]` (floats truncate toward zero; strings must parse), `!float [!ref x]`, `!type [!ref x]` (`integer`, `float`, `string`, `boolean`, `null`, `list`, `map`, `function`, `vm`). A type is a value: a primitive name or a declaration map. `!is [!ref x, !ref t]` tests `x` against any declared type (or `any`); an unknown name is a `type` error.
 
 ## First-class types
 
@@ -208,14 +210,14 @@ Repeated extensions also reparse growing field sets; they do not certify or cach
 the validity of arbitrary descriptor data.
 
 ```yaml
-list_type: !call [fn, [t], !call [list_of, !ref t]]
-strings: !call [list_type, !ref string]
-at_least: !call [fn, [minimum], !call [refine, !ref integer, !call [fn, [n], !call [ge, !ref n, !ref minimum]]]]
-positive: !call [at_least, 1]
-valid: !call [is, 5, !ref positive]
+list_type: !fn [[t], !list_of [!ref t]]
+strings: !list_type [!ref string]
+at_least: !fn [[minimum], !refine [!ref integer, !fn [[n], !ge [!ref n, !ref minimum]]]]
+positive: !at_least [1]
+valid: !is [5, !ref positive]
 ```
 
-The pure type constructors are `list_of`, `map_of`, `record` (alternating field names and specs), `optional`, `default`, `union`, `intersection`, `tuple_of`, `enum`, `literal`, `refine`, `function_of` and `pure_function_of`. Records are closed. `fields` returns a record or shape's field specs as a map, including optional/default wrappers; `with_field` adds or replaces a record field. The `std:types` module derives records using ordinary functions: `from_fields(specs)` reconstructs a record from reflection, `without_field(t, name)` drops a field (an absent name is unchanged), and `optional_fields(t)` makes required fields optional while retaining existing optional fields and defaults. These functions use canonical field order and return fresh records; projecting a shape's fields does not copy its parents, fixed values or provenance; `redeclare(shape, parents)` recovers a shape instead: it re-runs `extend` with the fields and values that provenance attributes to the shape itself and preserves the complete original constraint list, using the existing subtype proof to reject loss of merged requirements (then `realize` if it was realized), so constructor-produced descriptors are recovered `eq` to the original when given the original parent shapes and raises the usual `type` or `conflict` error otherwise. They fold over the existing checked constructors, with no separate type evaluator. `!call [subtype, !ref a, !ref b]` checks the existing structural type algebra conservatively: arbitrary predicates are not proved equivalent. `!call [violations, !ref value, !ref t]` returns every nested violation; `!call [expect, !ref value, !ref t]` returns the value or raises a structured type error containing those violations.
+The pure type constructors are `list_of`, `map_of`, `record` (alternating field names and specs), `optional`, `default`, `union`, `intersection`, `tuple_of`, `enum`, `literal`, `refine`, `function_of` and `pure_function_of`. Records are closed. `fields` returns a record or shape's field specs as a map, including optional/default wrappers; `with_field` adds or replaces a record field. The `std:types` module derives records using ordinary functions: `from_fields(specs)` reconstructs a record from reflection, `without_field(t, name)` drops a field (an absent name is unchanged), and `optional_fields(t)` makes required fields optional while retaining existing optional fields and defaults. These functions use canonical field order and return fresh records; projecting a shape's fields does not copy its parents, fixed values or provenance; `redeclare(shape, parents)` recovers a shape instead: it re-runs `extend` with the fields and values that provenance attributes to the shape itself and preserves the complete original constraint list, using the existing subtype proof to reject loss of merged requirements (then `realize` if it was realized), so constructor-produced descriptors are recovered `eq` to the original when given the original parent shapes and raises the usual `type` or `conflict` error otherwise. They fold over the existing checked constructors, with no separate type evaluator. `!subtype [!ref a, !ref b]` checks the existing structural type algebra conservatively: arbitrary predicates are not proved equivalent. `!violations [!ref value, !ref t]` returns every nested violation; `!expect [!ref value, !ref t]` returns the value or raises a structured type error containing those violations.
 
 Subtyping uses conservative internal type identity and `any` as the top type. Predicate identity requires the same retained source and exact captured values, including numeric representations; independently written but equivalent predicates may remain unproved. Bind and reuse a predicate when it is intended to represent the same obligation. Lists and maps are covariant in their element type. A union is below a type when every alternative is below it; a type is below a union when one alternative covers it. Enums and literals accept values by structural equality, including exact mixed integer/float equality. Subtyping must cover every representation equal to each listed value, rather than checking only the representation written in the declaration. Scalar alternatives and structural collection checks are bounded; proofs involving arbitrary predicates over representation-varying collections may be declined. A refinement is below its base; proving a value belongs to a refinement still runs its predicate. Closed records admit no fields outside the target record, each source field must have a subtype of the corresponding target field, and every required target field must be required in the source. Defaults do not change membership. Unproved relationships return `false`; no theorem prover runs for arbitrary predicates.
 
@@ -229,7 +231,7 @@ Equivalence is mutual subtyping, `subtype` in both directions; like `subtype`, `
 
 For example, `literal(1)` accepts both `1` and `1.0`, so it is below `integer | float` but not below `integer` alone. The same rule applies inside lists and maps. Code that previously used an integral numeric literal to narrow an integer field should use `refine(integer, predicate)` with an equality predicate when the integer representation is required, or permit both numeric types. This corrects subtype proofs; literal membership and numeric equality are unchanged.
 
-`!call [function_of, [param_types...], result_type]` describes a function: `{type: function, params: [...], result: T}`, and the bare `function` is the type of every function. Parameter and result types may be function types, so higher-order signatures nest. A function inhabits a function type when its declared annotations prove it: the same number of parameters, each target parameter type a subtype of the declared one (contravariant), and the declared result a subtype of the target result (covariant). An unannotated parameter is `any` and accepts every argument; an unannotated result is `any` and promises nothing, so it only satisfies a result of `any`. Membership evaluates the annotations in the function's own lexical environment without calling it, through the same predicate-aware engine requests; a failing annotation is a violation, not a crash. Subtyping between function types follows the same variance, and every function type is below `function`. Violations name both signatures, for example `expected function (integer) -> integer, got function (any) -> any`. Annotated parameters and results therefore check callbacks when a function is called (`types_function_signatures`). `!call [pure_function_of, [param_types...], result_type]` is the same type with an effect contract, `{..., pure: true}`: the function must also be provably free of effect requests, judged from its source without calling it. The analysis scans everything the function can reach by name (its body and annotations, the functions and bindings it mentions, imported modules it names; called or not, so the answer is conservative). It is not provable when the scan finds `effect` or `step`, or a call whose callee it cannot see: a parameter not annotated with a `pure_function_of` type, or a computed callee. Recursion and iteration over visible pure functions are provable. Predicates a value carries into `is`/`expect` run when the check does and are not tracked. A pure function type is below the same type without the contract, never the reverse, and violations say `(not provably pure)` when purity alone was missing (`types_function_purity`). Annotate callback parameters with a `pure_function_of` type to write higher-order functions that stay provably pure, such as those required in `type_time`.
+`!function_of [[param_types...], result_type]` describes a function: `{type: function, params: [...], result: T}`, and the bare `function` is the type of every function. Parameter and result types may be function types, so higher-order signatures nest. A function inhabits a function type when its declared annotations prove it: the same number of parameters, each target parameter type a subtype of the declared one (contravariant), and the declared result a subtype of the target result (covariant). An unannotated parameter is `any` and accepts every argument; an unannotated result is `any` and promises nothing, so it only satisfies a result of `any`. Membership evaluates the annotations in the function's own lexical environment without calling it, through the same predicate-aware engine requests; a failing annotation is a violation, not a crash. Subtyping between function types follows the same variance, and every function type is below `function`. Violations name both signatures, for example `expected function (integer) -> integer, got function (any) -> any`. Annotated parameters and results therefore check callbacks when a function is called (`types_function_signatures`). `!pure_function_of [[param_types...], result_type]` is the same type with an effect contract, `{..., pure: true}`: the function must also be provably free of effect requests, judged from its source without calling it. The analysis scans everything the function can reach by name (its body and annotations, the functions and bindings it mentions, imported modules it names; called or not, so the answer is conservative). It is not provable when the scan finds `effect` or `step`, or a call whose callee it cannot see: a parameter not annotated with a `pure_function_of` type, or a computed callee. Recursion and iteration over visible pure functions are provable. Predicates a value carries into `is`/`expect` run when the check does and are not tracked. A pure function type is below the same type without the contract, never the reverse, and violations say `(not provably pure)` when purity alone was missing (`types_function_purity`). Annotate callback parameters with a `pure_function_of` type to write higher-order functions that stay provably pure, such as those required in `type_time`.
 
 Violation lists use depth-first traversal. Lists visit increasing indices; maps
 visit canonical string-key order. Records visit declared fields in canonical key
@@ -302,13 +304,13 @@ claimed or pursued.
 
 ### Type-time evaluation
 
-`!call [type_time, !ref expression]` marks an explicit pure region in ordinary evaluation. It can compute a type or any intermediate value with the same lexical bindings, functions, iteration and errors as other code. Both `run` and `check --evaluate` use this form identically. The command selects scheduling and error collection; only `type_time` enters the purity boundary. Preflight discovers selected closed body regions as described below; it does not validate every uncalled function body.
+`!type_time [!ref expression]` marks an explicit pure region in ordinary evaluation. It can compute a type or any intermediate value with the same lexical bindings, functions, iteration and errors as other code. Both `run` and `check --evaluate` use this form identically. The command selects scheduling and error collection; only `type_time` enters the purity boundary. Preflight discovers selected closed body regions as described below; it does not validate every uncalled function body.
 
 | Mechanism | Evaluation | File inputs | State metadata |
 | --- | --- | --- | --- |
 | `run` | Stops at the first uncaught failure | Permitted by the loader policy | A single `error`; type-time failures also put `phase: type` on the state |
 | `check --evaluate` | Collects independent failures | Same loader policy as `run` | `mode: check`; each entry in `errors` retains its own phase |
-| `!call [type_time, !ref expr]` | Evaluates an explicit pure region under either command | Uses immutable linked modules admitted by the loader policy | Errors raised in the region carry `phase: type` |
+| `!type_time [!ref expr]` | Evaluates an explicit pure region under either command | Uses immutable linked modules admitted by the loader policy | Errors raised in the region carry `phase: type` |
 
 The region shares the caller's recursion, iteration, node-visit and produced-value budgets; nesting never resets them. It recomputes dependencies in a phase-local cache, so an earlier caught run-time error cannot masquerade as a type-time diagnostic. Errors raised inside carry `phase: type` alongside their usual kind, message, location, payload and call sites. `try` can catch them inside or outside the region. Under `run`, an uncaught failure also puts `phase: type` on the saved VM state and stops evaluation. Under `check --evaluate`, it retains that phase in the `errors` list while independent entries are evaluated; the state has no aggregate phase. Leaving the region, including after a caught error, restores the caller's phase.
 
@@ -332,21 +334,21 @@ Determinism: a region's result is determined by the complete linked source graph
 
 File and embedded `std:` imports use the same pure evaluation boundary. The loader reads, authorizes and links module source before evaluation; evaluating an import reads the retained graph, not the filesystem. Missing files, import cycles and confinement failures remain load errors outside `try`. Reproducibility across fresh loads requires preserving every transitive module source as well as the main program; a path alone does not pin its contents. Existing machines retain their loaded graph when files change. Explicit effect requests for clock, randomness, environment, network and other host operations are rejected before yielding in type time, including requests in imported functions. Import roots are not scanned merely because they are imported. As with local functions, closed regions in a statically reached imported function can be preflighted; other module regions run when reached. Migration: pure regions formerly rejected solely because a file import existed now evaluate normally; callers must not rely on that former `effect` error as an import authorization check. Use loader confinement for that policy.
 
-A shape descriptor is ordinary data: `!call [get, !ref shape, parents]` gives immediate parent names in declaration order. `!call [open_fields, !ref shape]` returns a map of required field names to their declared specs that still need values. Fixed, defaulted and optional fields are omitted; a realized shape has no open fields. This uses the same field interpretation as realization. It and `fields` return ordinary data suitable for further type construction.
+A shape descriptor is ordinary data: `!get [!ref shape, parents]` gives immediate parent names in declaration order. `!open_fields [!ref shape]` returns a map of required field names to their declared specs that still need values. Fixed, defaulted and optional fields are omitted; a realized shape has no open fields. This uses the same field interpretation as realization. It and `fields` return ordinary data suitable for further type construction.
 
 ## Libraries and imports
 
-`!call [import, helpers.yaml]` loads a Helix document. Relative paths resolve from the importing file's directory; stdin resolves from the working directory. All imports are linked at load time, including imports inside functions and unchosen branches. The specifier is a literal string, quoted or plain, never an evaluated expression. Missing files, unknown standard modules and circular dependencies fail before execution, outside `try` handlers.
+`!import [helpers.yaml]` loads a Helix document. Relative paths resolve from the importing file's directory; stdin resolves from the working directory. All imports are linked at load time, including imports inside functions and unchosen branches. The specifier is a literal string, quoted or plain, never an evaluated expression. Missing files, unknown standard modules and circular dependencies fail before execution, outside `try` handlers.
 
 A library normally exports a map. Every key is public; its definitions resolve lexically inside the library and cannot see the importing program's names. A directory import loads its `main.yaml`; imports inside it resolve relative to that directory. Single-file libraries remain ordinary YAML files; directory entrypoints are optional for multi-file libraries and hierarchies. Standard modules are imported as `std:name`. Files are identified by canonical path and linked once per program. Imports can themselves import other libraries. There is no package registry, version resolver or implicit search path.
 
 ```yaml
-math: !call [import, 'std:math']
-helpers: !call [import, helpers.yaml]
-answer: !call [math.square, 6]
+math: !import ['std:math']
+helpers: !import [helpers.yaml]
+answer: !math.square [6]
 ```
 
-Dotted references select map members (`helpers.constant`, `helpers.nested.function`); an exact lexical binding containing dots takes precedence. Use imported functions as call heads or iteration callbacks, such as `!call [map, !ref math.square, [1, 2, 3]]`. Missing members in argument position are `unbound` errors; an unresolved call actor is an `unbound` error. Module errors include `file`; their `reference`, `line`, and `column` refer to that file.
+Dotted references select map members (`helpers.constant`, `helpers.nested.function`); an exact lexical binding containing dots takes precedence. Use imported functions as call heads or iteration callbacks, such as `!map [!ref math.square, [1, 2, 3]]`. Missing members in argument position are `unbound` errors; an unresolved call actor is an `unbound` error. Module errors include `file`; their `reference`, `line`, and `column` refer to that file.
 
 Exact-name precedence searches the entire lexical chain before trying a namespace
 base, including for parameter names containing dots. Static call checking, purity
@@ -370,7 +372,7 @@ Standard libraries are Helix source embedded in the executable. See the
 The minimal package model is **vendored paths pinned by the consuming repository**.
 Copy a dependency's Helix sources into `vendor/NAME/` and commit them with the
 program. Import its entry file directly, for example
-`{helpers: !call [import, vendor/helpers/main.yaml]}`. Internal imports remain relative
+`{helpers: !import [vendor/helpers/main.yaml]}`. Internal imports remain relative
 to that entry file, so preserve the dependency's directory layout and vendor its
 transitive dependencies too. Two dependencies may keep different versions in
 separate directories; canonical file paths determine module identity.
@@ -439,9 +441,9 @@ these forms are data, and the warning does not change status or imply an error.
 
 ## Shapes, machines and drift
 
-A shape is a type that can be extended. It is an ordinary type value: functions, collections, every type constructor, `rec`, annotations, membership, subtyping and `eq` accept it and keep its fixed values and constraints (`types_shape_first_class`). `with_field` is record-only because a shape grows with `extend`, and `std:proof` answers `unknown` for shapes, which the type core excludes. `!call [shape, name, record_type, values?]` declares one; `!call [extend, !ref name, !ref parents, !ref own_record, !ref values]` and `!call [from_parents, !ref name, !ref parents, !ref values]` build children. Parents contribute fields and fixed values in order. Where parents disagree on a field declaration or fixed value, the merge raises a `conflict` error naming both sources unless the child resolves it. A redeclared field must be a subtype of every parent's declaration. One merge reports every conflict at once: `data.conflicts` lists each as `{field, sources, message}` in field order, and the error message is the first entry's plus a count of the rest. A value that does not fit its field's type is a `type` error whose violations carry `declared_by` and `supplied_by`; the message names whichever of them is another shape, and the error blames the child's own value or redeclaration that caused the misfit. Lists and maps are never merged: a child takes them whole or conflicts. `!call [constrain, !ref shape, !ref fn]` adds a whole-record predicate (cross-field invariants); constraints are unioned across parents, the descriptor's `constraint_sources` names the shape that added each one, and a failure is a `type` violation at `/` whose `added_by` names that shape. Adding a constraint is declaration-only and marks the returned shape unfilled until `realize` checks it, even when the input was concrete or the new predicate would pass. The original shape remains unchanged. Use `realize(constrain(shape, predicate))` before planning with the new shape. `constrain` requires a function immediately. A shape descriptor may omit `constraints` or provide a list of functions with one `constraint_sources` name per function (omitted, the shape itself is the source); a malformed list or non-function item is a declaration error, including during `subtype(t, any)` and membership of an empty collection. Valid predicate bodies remain deferred until membership or realization reaches them. Rebuild malformed descriptors with `constrain`; use an empty list or omit the field when there are no constraints.
+A shape is a type that can be extended. It is an ordinary type value: functions, collections, every type constructor, `rec`, annotations, membership, subtyping and `eq` accept it and keep its fixed values and constraints (`types_shape_first_class`). `with_field` is record-only because a shape grows with `extend`, and `std:proof` answers `unknown` for shapes, which the type core excludes. `!shape [name, record_type, values?]` declares one; `!extend [!ref name, !ref parents, !ref own_record, !ref values]` and `!from_parents [!ref name, !ref parents, !ref values]` build children. Parents contribute fields and fixed values in order. Where parents disagree on a field declaration or fixed value, the merge raises a `conflict` error naming both sources unless the child resolves it. A redeclared field must be a subtype of every parent's declaration. One merge reports every conflict at once: `data.conflicts` lists each as `{field, sources, message}` in field order, and the error message is the first entry's plus a count of the rest. A value that does not fit its field's type is a `type` error whose violations carry `declared_by` and `supplied_by`; the message names whichever of them is another shape, and the error blames the child's own value or redeclaration that caused the misfit. Lists and maps are never merged: a child takes them whole or conflicts. `!constrain [!ref shape, !ref fn]` adds a whole-record predicate (cross-field invariants); constraints are unioned across parents, the descriptor's `constraint_sources` names the shape that added each one, and a failure is a `type` violation at `/` whose `added_by` names that shape. Adding a constraint is declaration-only and marks the returned shape unfilled until `realize` checks it, even when the input was concrete or the new predicate would pass. The original shape remains unchanged. Use `realize(constrain(shape, predicate))` before planning with the new shape. `constrain` requires a function immediately. A shape descriptor may omit `constraints` or provide a list of functions with one `constraint_sources` name per function (omitted, the shape itself is the source); a malformed list or non-function item is a declaration error, including during `subtype(t, any)` and membership of an empty collection. Valid predicate bodies remain deferred until membership or realization reaches them. Rebuild malformed descriptors with `constrain`; use an empty list or omit the field when there are no constraints.
 
-`!call [realize, !ref shape]` fills defaults and checks fixed values against the declared types. A shape with required fields still unfilled is `unfilled`: realizing it raises an `unfilled` error whose `data.missing` lists each field and `required_by`. Every shape records provenance: for each field, the declaring shape (`type`) and where the value came from (`value`, e.g. `default of X`), so "who set this" is answered from state. Each valued field also carries `value_kind: explicit` or `value_kind: default`; this discriminator determines fixed-value semantics, independently of shape names and display labels. Older valued descriptors without this discriminator must be rebuilt from their declarations; the runtime rejects ambiguous or malformed kinds instead of inferring them from labels.
+`!realize [!ref shape]` fills defaults and checks fixed values against the declared types. A shape with required fields still unfilled is `unfilled`: realizing it raises an `unfilled` error whose `data.missing` lists each field and `required_by`. Every shape records provenance: for each field, the declaring shape (`type`) and where the value came from (`value`, e.g. `default of X`), so "who set this" is answered from state. Each valued field also carries `value_kind: explicit` or `value_kind: default`; this discriminator determines fixed-value semantics, independently of shape names and display labels. Older valued descriptors without this discriminator must be rebuilt from their declarations; the runtime rejects ambiguous or malformed kinds instead of inferring them from labels.
 
 A child's explicit value wins over an merged default. Equal merged values retain an explicit fixed-value obligation if any parent supplies one, regardless of parent order. Merged declarations must agree exactly, including defaults and captured predicates. Among competing explicit values (or defaults when none is explicit), the selected representation must also agree exactly: `1` versus `1.0`, signed zero, nested differences and distinct captures can change a predicate's result despite language equality. Such ambiguity raises `conflict` in either parent order. Resolve value ambiguity with an explicit child value; resolve declaration/default ambiguity by redeclaring the field. An explicit value still takes precedence over a language-equal realized default without requiring matching representations. Fixed-value membership continues to use language equality. Different merged
 defaults are conflicting field declarations; resolve them by explicitly
@@ -465,10 +467,10 @@ These operations answer distinct questions over the same shape:
 
 A realized default `x: 7` can admit `{}` or `{x: 8}` while planning a change to `7`. Conversely, `{x: 7, extra: keep}` fails closed membership but produces an empty convergence plan. These distinctions are intentional; realization and membership share field/predicate checking, while planning shares the existing data-comparison policy.
 
-Machine state is compared as data. `!call [drift, !ref shape, !ref actual]` returns `{missing, changed, extra}`; `!call [converge, !ref shape, !ref actual]` returns ordered `set` steps and is empty when all configured values match. Extra observed fields are reported in `drift.extra` but never produce removal steps. An empty plan is therefore not equivalent to membership in the closed record schema. Neither acts: applying a plan is a separate effectful step. The
+Machine state is compared as data. `!drift [!ref shape, !ref actual]` returns `{missing, changed, extra}`; `!converge [!ref shape, !ref actual]` returns ordered `set` steps and is empty when all configured values match. Extra observed fields are reported in `drift.extra` but never produce removal steps. An empty plan is therefore not equivalent to membership in the closed record schema. Neither acts: applying a plan is a separate effectful step. The
 [`std:provider` contract](HOST.md#resource-provider-contract) supplies an explicit reviewed
 application lifecycle for provider callbacks; complete declarative machine
-application remains future work. A `!call [secret, !ref ref]` handle (`{type: secret, ref}`) is the only value a `secret`-typed field accepts; inline strings are rejected.
+application remains future work. A `!secret [!ref ref]` handle (`{type: secret, ref}`) is the only value a `secret`-typed field accepts; inline strings are rejected.
 Secret propagation rule: execution never holds secret plaintext. The handle is the only
 representation inside a machine, so snapshots, journals, inspection and diagnostics can
 contain only it. The host resolves a handle outside the VM at dispatch, from caller
@@ -476,7 +478,7 @@ authority supplied again on every run or restoration, and replaces the captured 
 secret-consuming effect with empty strings. No builtin dereferences a handle, so no
 secret-derived value exists in execution data. Contract details: [HOST.md](HOST.md#opaque-secret-inputs).
 
-Collection helpers used to build such data: `!call [list, ...]` and `!call [dict, !ref k, !ref v, ...]` evaluate their arguments (plain strings in literal lists and maps are data, not symbols), `values` returns a map's values; `std:list.duplicates` returns repeated list members.
+Collection helpers used to build such data: `!list [...]` and `!dict [!ref k, !ref v, ...]` evaluate their arguments (plain strings in literal lists and maps are data, not symbols), `values` returns a map's values; `std:list.duplicates` returns repeated list members.
 
 `std:convergence.compare(wanted, observed)` and `plan(wanted, observed)` own the
 pure comparison and plan policy over maps. The public `drift` and `converge`
@@ -520,7 +522,7 @@ in the main program can invoke a function declared in an imported module. Missin
 file fields refer to the main program; coordinates are 1-indexed. Use these fields
 for navigation rather than parsing `message`. This includes callback, parameter-contract,
 and result-contract failures. Errors caught with `try` have the same diagnostic fields.
-Re-raising with `!call [raise, !ref error]` records the complete supplied error map under `cause`;
+Re-raising with `!raise [!ref error]` records the complete supplied error map under `cause`;
 the new error blames the re-raise site and accumulates its own call chain. Repeating this
 preserves each earlier cause, payload and location.
 
@@ -562,11 +564,10 @@ receives a precomputed lookup map and its inner callback reuses that value.
 
 ```yaml
 !call
-  - !call
-      - fn
+  - !fn
       - [lookup, keys]
-      - !call [map, !call [fn, [key], !call [get, !ref lookup, !ref key, ~]], !ref keys]
-  - !call [build_lookup, !ref records]
+      - !map [!fn [[key], !get [!ref lookup, !ref key, ~]], !ref keys]
+  - !build_lookup [!ref records]
   - !ref wanted_keys
 ```
 
@@ -578,9 +579,9 @@ Retained functions and machines can form deep object graphs even with shallow so
 
 ## Immutable machines and inspection
 
-`!call [vm, !ref function]` requires a zero-argument function and returns a **ready** child without executing its body. The child retains the function's lexical environment and has independent memoization, limits and cycle guards. `!call [step, !ref child]` returns a new version after one engine transition. Retaining `child` preserves its original meaning; advancing two branches is independent. Stepping a finished, failed or signaled machine returns the same logical state. `!call [type, !ref child]` reports `vm`, also a primitive type for annotations and membership checks.
+`!vm [!ref function]` requires a zero-argument function and returns a **ready** child without executing its body. The child retains the function's lexical environment and has independent memoization, limits and cycle guards. `!step [!ref child]` returns a new version after one engine transition. Retaining `child` preserves its original meaning; advancing two branches is independent. Stepping a finished, failed or signaled machine returns the same logical state. `!type [!ref child]` reports `vm`, also a primitive type for annotations and membership checks.
 
-`!call [inspect, !ref child]` returns ordinary read-only data with `status`, current `location`, `continuations`, `environments`, `intermediate`, `active` cycle guards, `memoized` results, `limits`, `outcome` and a named `objects` table for code, functions and child machines. Source references contain `source` and a `path` list whose segments are string keys or integer indices. `[]`, `[""]`, `["a/b"]`, `["0"]` and `[0]` are distinct paths. Inspection performs no child execution. The named program object includes immutable source code with explicit call and reference forms; scalar quoting has no language meaning.
+`!inspect [!ref child]` returns ordinary read-only data with `status`, current `location`, `continuations`, `environments`, `intermediate`, `active` cycle guards, `memoized` results, `limits`, `outcome` and a named `objects` table for code, functions and child machines. Source references contain `source` and a `path` list whose segments are string keys or integer indices. `[]`, `[""]`, `["a/b"]`, `["0"]` and `[0]` are distinct paths. Inspection performs no child execution. The named program object includes immutable source code with explicit call and reference forms; scalar quoting has no language meaning.
 
 A result containing functions or machines is printed as an inspection graph:
 
@@ -637,7 +638,7 @@ migrate with empty evidence because it was not recorded by that runtime.
 
 ## Machine promises
 
-`!call [promise, durable, [reversible]]` constructs a first-class promise type.
+`!promise [durable, [reversible]]` constructs a first-class promise type.
 Its ordinary-data descriptor is `{type: promise, name: durable, requires: [reversible]}`.
 Requirements may include other promise descriptors, composing their named
 obligations. Requirements also accept `{effects: [operation, ...]}`. Every list
@@ -647,7 +648,7 @@ and transitions reject prohibited requests before host dispatch. Effect permissi
 never grant authority to a target. Unknown behavioral requirements are rejected.
 Names alone do not establish membership.
 
-`!call [with_promise, machine, promise_type]` returns an independent machine version
+`!with_promise [machine, promise_type]` returns an independent machine version
 with that promise attached. For `reversible`, admission checks complete snapshot
 representability. Every subsequent transition preserves representability or stops with a bounded
 promise error and the previous continuation. The original machine remains usable.
@@ -672,8 +673,8 @@ receipts. The complete system is the restoration boundary: both participants and
 communication history rewind together. Restoring just a client cannot rewind a
 server that continues outside that snapshot.
 
-A sender yields `!call [effect, peer_send, {to: server, value: DATA}]` and the
-receiver yields `!call [effect, peer_receive, {from: client}]`. Their explicit
+A sender yields `!effect [peer_send, {to: server, value: DATA}]` and the
+receiver yields `!effect [peer_receive, {from: client}]`. Their explicit
 participant names must match. A rendezvous resolves the sender with `null` and
 the receiver with the sent ordinary value, recording both request identities.
 Both new machine states and the receipt are checked for serializability before

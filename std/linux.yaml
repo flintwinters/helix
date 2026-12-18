@@ -4,167 +4,123 @@
 # operation and never plans.
 # Every public operation shares pure resolution (types, required fields, dependency graph)
 # before any effect. Removal requires an explicit `state: absent`; omission never deletes.
-!call
-  - let
-  - absent_entry: !call
-      - fn
+!let
+  - absent_entry: !fn
       - [entries, id]
-      - !call
-          - eq
-          - !call [get, !call [get, !call [get, !ref entries, !ref id], spec], state]
+      - !eq
+          - !get [!get [!get [!ref entries, !ref id], spec], state]
           - absent
-    account_name: !call
-      - refine
-      - !call [charset, abcdefghijklmnopqrstuvwxyz0123456789_-, 32]
-      - !call
-          - fn
+    account_name: !refine
+      - !charset [abcdefghijklmnopqrstuvwxyz0123456789_-, 32]
+      - !fn
           - [name]
-          - !call [not, !call [has, "0123456789-", !call [slice, !ref name, 0, 1]]]
+          - !not [!has ["0123456789-", !slice [!ref name, 0, 1]]]
     # Prerequisites: explicit `after`, a user's group, an owner and group, and declared ancestor directories.
-    ancestors: !call
-      - fn
+    ancestors: !fn
       - [config, path]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [directory]
-              - !call [concat, "directory:", !ref directory]
-          - !call
-              - filter
-              - !call
-                  - fn
+              - !concat ["directory:", !ref directory]
+          - !filter
+              - !fn
                   - [directory]
-                  - !call [is_ancestor, !ref directory, !ref path]
-              - !call [keys, !call [get, !ref config, directories]]
-    apply: !call
-      - fn
+                  - !is_ancestor [!ref directory, !ref path]
+              - !keys [!get [!ref config, directories]]
+    apply: !fn
       - [config, review]
-      - !call
-          - try
-          - !call
-              - with_dependencies
+      - !try
+          - !with_dependencies
               - !ref config
-              - !call
-                  - provider.apply
-                  - !call [descriptor_for, !ref config]
+              - !provider.apply
+                  - !descriptor_for [!ref config]
                   - !ref config
-                  - !call [context, !ref config]
-                  - !call [provider_review, !ref config, !ref review]
-          - !call
-              - fn
+                  - !context [!ref config]
+                  - !provider_review [!ref config, !ref review]
+          - !fn
               - [error]
-              - !call
-                  - with_dependencies
+              - !with_dependencies
                   - !ref config
-                  - !call [provider.failure_report, preflight, !ref error]
+                  - !provider.failure_report [preflight, !ref error]
     # A resource needs a step when its observation differs from its desired value or an identity it references changed.
-    changed: !call
-      - fn
+    changed: !fn
       - [declared, before, id]
-      - !call
-          - or
-          - !call
-              - ne
-              - !call [get, !ref before.resources, !ref id]
-              - !call [desired_value, !call [get, !ref declared, !ref id]]
-          - !call
-              - and
-              - !call [not, !call [absent_entry, !ref declared, !ref id]]
-              - !call
-                  - lists.any
-                  - !call [identity_references, !call [get, !ref declared, !ref id]]
-                  - !call
-                      - fn
+      - !or
+          - !ne
+              - !get [!ref before.resources, !ref id]
+              - !desired_value [!get [!ref declared, !ref id]]
+          - !and
+              - !not [!absent_entry [!ref declared, !ref id]]
+              - !lists.any
+                  - !identity_references [!get [!ref declared, !ref id]]
+                  - !fn
                       - [other]
-                      - !call [identity_changed, !ref declared, !ref before, !ref other]
+                      - !identity_changed [!ref declared, !ref before, !ref other]
     # Closed character sets keep identities literal; values never reach a shell.
-    charset: !call
-      - fn
+    charset: !fn
       - [allowed, limit]
-      - !call
-          - refine
+      - !refine
           - !ref provider.name
-          - !call
-              - fn
+          - !fn
               - [value]
-              - !call
-                  - and
-                  - !call [le, !call [len, !ref value], !ref limit]
-                  - !call
-                      - lists.all
-                      - !call [lists.range, !call [len, !ref value]]
-                      - !call
-                          - fn
+              - !and
+                  - !le [!len [!ref value], !ref limit]
+                  - !lists.all
+                      - !lists.range [!len [!ref value]]
+                      - !fn
                           - [index]
-                          - !call
-                              - has
+                          - !has
                               - !ref allowed
-                              - !call [slice, !ref value, !ref index, !call [add, !ref index, 1]]
-    check: !call
-      - fn
+                              - !slice [!ref value, !ref index, !add [!ref index, 1]]
+    check: !fn
       - [config]
-      - !call
-          - with_dependencies
+      - !with_dependencies
           - !ref config
-          - !call
-              - provider.check
-              - !call [descriptor_for, !ref config]
+          - !provider.check
+              - !descriptor_for [!ref config]
               - !ref config
-              - !call [context, !ref config]
+              - !context [!ref config]
     # Types validate keys at resolution; then check paths and prerequisites, rejecting cycles before any effect.
-    checked: !call
-      - fn
+    checked: !fn
       - [values]
-      - !call
-          - get
-          - !call
-              - list
-              - !call [validated_paths, !ref values]
-              - !call [validated_graph, !ref values]
+      - !get
+          - !list
+              - !validated_paths [!ref values]
+              - !validated_graph [!ref values]
               - !ref values
           - 2
     common_defaults: {after: [], state: present}
     # Each section defaults to empty, so a configuration declares only the kinds it manages.
-    configuration: !call
-      - shape
+    configuration: !shape
       - linux
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [type, kind]
-              - !call
-                  - with_field
+              - !with_field
                   - !ref type
-                  - !call [get, !ref sections, !ref kind]
-                  - !call [default, !call [section_type, !ref kind], {}]
+                  - !get [!ref sections, !ref kind]
+                  - !default [!section_type [!ref kind], {}]
           - !ref input
           - !ref kinds
-    context: !call
-      - fn
+    context: !fn
       - [config]
-      - !call [context_metadata, !call [metadata_config, !ref config]]
-    context_metadata: !call
-      - fn
+      - !context_metadata [!metadata_config [!ref config]]
+    context_metadata: !fn
       - [config]
-      - !call
-          - let
-          - {declared: !call [entries, !ref config]}
-          - allow_remove: !call
-              - lists.any
-              - !call [keys, !ref declared]
-              - !call
-                  - fn
+      - !let
+          - {declared: !entries [!ref config]}
+          - allow_remove: !lists.any
+              - !keys [!ref declared]
+              - !fn
                   - [id]
-                  - !call [absent_entry, !ref declared, !ref id]
-            capabilities: [!call [helper.capability, !call [get, !ref config, ssh_target, ~]]]
+                  - !absent_entry [!ref declared, !ref id]
+            capabilities: [!helper.capability [!get [!ref config, ssh_target, ~]]]
             managed: true
             platform: debian-container
     # Declared but never observed: they constrain application, not the desired value.
     # `validate` is an argv run on the staged file (its path replaces "%s"); a nonzero
     # exit refuses installation, so the live file stays as it was.
-    control_types: {file: {validate: !call [list_of, !ref string]}}
+    control_types: {file: {validate: !list_of [!ref string]}}
     descriptor:
       apply: !ref execute
       arguments: !ref input
@@ -180,135 +136,101 @@
       result: !ref map
       revision: !ref provider_revision
       version: 1
-    descriptor_for: !call
-      - fn
+    descriptor_for: !fn
       - [config]
-      - !call
-          - if
-          - !call [eq, !call [get, !ref config, ssh_target, ~], ~]
+      - !if
+          - !eq [!get [!ref config, ssh_target, ~], ~]
           - !ref descriptor
-          - !call
-              - set
-              - !call [set, !ref descriptor, id, ssh.debian.linux]
+          - !set
+              - !set [!ref descriptor, id, ssh.debian.linux]
               - capabilities
               - [ssh_command]
-    desired_value: !call
-      - fn
+    desired_value: !fn
       - [entry]
-      - !call
-          - if
-          - !call [eq, !ref entry.spec.state, absent]
+      - !if
+          - !eq [!ref entry.spec.state, absent]
           - ~
-          - !call
-              - maps.select
+          - !maps.select
               - !ref entry.spec
-              - !call [keys, !call [get, !ref field_types, !ref entry.kind]]
-    entries: !call
-      - fn
+              - !keys [!get [!ref field_types, !ref entry.kind]]
+    entries: !fn
       - [config]
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [all, kind]
-              - !call
-                  - let
-                  - {declared: !call [section, !ref config, !ref kind]}
-                  - !call
-                      - fold
-                      - !call
-                          - fn
+              - !let
+                  - {declared: !section [!ref config, !ref kind]}
+                  - !fold
+                      - !fn
                           - [acc, key]
-                          - !call
-                              - set
+                          - !set
                               - !ref acc
-                              - !call [concat, !ref kind, ":", !ref key]
-                              - !call
-                                  - entry
+                              - !concat [!ref kind, ":", !ref key]
+                              - !entry
                                   - !ref kind
                                   - !ref key
-                                  - !call [get, !ref declared, !ref key]
+                                  - !get [!ref declared, !ref key]
                       - !ref all
-                      - !call [keys, !ref declared]
+                      - !keys [!ref declared]
           - {}
           - !ref kinds
     # Resources keyed `kind:key`, each with normalized defaults. Present entries must supply required fields.
     # A map's own keys are lexical names inside it, so parameters never share a name with a result field.
-    entry: !call
-      - fn
+    entry: !fn
       - [family, identity, spec]
-      - !call
-          - let
-          - lacking: !call
-              - filter
-              - !call
-                  - fn
+      - !let
+          - lacking: !filter
+              - !fn
                   - [field]
-                  - !call [not, !call [has, !ref normalized, !ref field]]
-              - !call [get, !ref required_fields, !ref family]
-            normalized: !call
-              - maps.merge
-              - !call
-                  - maps.merge
+                  - !not [!has [!ref normalized, !ref field]]
+              - !get [!ref required_fields, !ref family]
+            normalized: !maps.merge
+              - !maps.merge
                   - !ref common_defaults
-                  - !call [get, !ref kind_defaults, !ref family]
+                  - !get [!ref kind_defaults, !ref family]
               - !ref spec
-          - !call
-              - cond
-              - !call
-                  - and
-                  - !call [eq, !ref normalized.state, present]
-                  - !call [ne, !ref lacking, []]
-              - !call
-                  - raise
+          - !cond
+              - !and
+                  - !eq [!ref normalized.state, present]
+                  - !ne [!ref lacking, []]
+              - !raise
                   - linux_invalid_spec
                   - A present resource omits required fields
                   - missing: !ref lacking
-                    resource: !call [concat, !ref family, ":", !ref identity]
+                    resource: !concat [!ref family, ":", !ref identity]
               # A validator that never sees the candidate would vouch for nothing.
-              - !call
-                  - and
-                  - !call [ne, !call [get, !ref normalized, validate, []], []]
-                  - !call [not, !call [has, !call [get, !ref normalized, validate, []], "%s"]]
-              - !call
-                  - raise
+              - !and
+                  - !ne [!get [!ref normalized, validate, []], []]
+                  - !not [!has [!get [!ref normalized, validate, []], "%s"]]
+              - !raise
                   - linux_invalid_spec
                   - "A file validate command must pass the candidate as an argument exactly \"%s\""
-                  - resource: !call [concat, !ref family, ":", !ref identity]
+                  - resource: !concat [!ref family, ":", !ref identity]
                     validate: !ref normalized.validate
               - {key: !ref identity, kind: !ref family, spec: !ref normalized}
-    execute: !call
-      - fn
+    execute: !fn
       - [config, changes]
-      - !call
-          - let
-          - {declared: !call [entries, !ref config]}
-          - !call
-              - executed
-              - !call
-                  - orchestration.run
-                  - !call [graph, !ref config]
-                  - !call
-                      - fn
+      - !let
+          - {declared: !entries [!ref config]}
+          - !executed
+              - !orchestration.run
+                  - !graph [!ref config]
+                  - !fn
                       - [kind, id]
-                      - !call [resource, !ref config, !ref declared, !ref changes, !ref id]
-    executed: !call
-      - fn
+                      - !resource [!ref config, !ref declared, !ref changes, !ref id]
+    executed: !fn
       - [report]
-      - !call
-          - if
-          - !call [eq, !ref report.status, finished]
+      - !if
+          - !eq [!ref report.status, finished]
           - !ref report
-          - !call [raise, linux_application, Resource application failed, !ref report]
-    explain: !call
-      - fn
+          - !raise [linux_application, Resource application failed, !ref report]
+    explain: !fn
       - [config]
-      - !call
-          - let
-          - {realized: !call [realize_config, !ref config]}
+      - !let
+          - {realized: !realize_config [!ref config]}
           - format: helix.linux.configuration.v1
             provenance: !ref realized.provenance
-            values: !call [checked, !call [expect, !ref realized.values, !ref input]]
+            values: !checked [!expect [!ref realized.values, !ref input]]
     # The observable fields of each kind. The same names are planned, observed and applied.
     field_types:
       directory: {group: !ref account_name, mode: !ref mode_type, owner: !ref account_name}
@@ -324,122 +246,94 @@
       service: {active: !ref boolean, enabled: !ref boolean}
       symlink: {target: !ref link_target}
       user: {group: !ref account_name, home: !ref path, shell: !ref path, uid: !ref numeric_id}
-    graph: !call
-      - fn
+    graph: !fn
       - [config]
-      - !call [graph_metadata, !call [metadata_config, !ref config]]
-    graph_metadata: !call
-      - fn
+      - !graph_metadata [!metadata_config [!ref config]]
+    graph_metadata: !fn
       - [config]
-      - !call
-          - let
-          - {declared: !call [entries, !ref config]}
+      - !let
+          - {declared: !entries [!ref config]}
           - handlers: {}
-            resources: !call
-              - fold
-              - !call
-                  - fn
+            resources: !fold
+              - !fn
                   - [acc, id]
-                  - !call
-                      - set
+                  - !set
                       - !ref acc
                       - !ref id
                       - notify: []
-                        requires: !call [node_requires, !ref config, !ref declared, !ref id]
+                        requires: !node_requires [!ref config, !ref declared, !ref id]
               - {}
-              - !call [keys, !ref declared]
+              - !keys [!ref declared]
             version: 1
-    helper: !call [import, "std:helper"]
-    helper_call: !call
-      - fn
+    helper: !import ["std:helper"]
+    helper_call: !fn
       - [config, operation, payload]
-      - !call
-          - helper.call
+      - !helper.call
           - linux_host
-          - !call [get, !ref config, ssh_target, ~]
+          - !get [!ref config, ssh_target, ~]
           - !ref helper_path
           - !ref operation
           - !ref payload
     helper_path: /usr/local/bin/helix-linux-host
     id_type: !ref provider.name
     # Symbolic ownership can look unchanged while its declared numeric binding changes.
-    identity_changed: !call
-      - fn
+    identity_changed: !fn
       - [declared, before, id]
-      - !call
-          - if
-          - !call
-              - and
-              - !call [has, !ref declared, !ref id]
-              - !call [ne, !call [get, !ref before.resources, !ref id, ~], ~]
-              - !call [not, !call [absent_entry, !ref declared, !ref id]]
-          - !call
-              - let
-              - entry: !call [get, !ref declared, !ref id]
-                field: !call
-                  - if
-                  - !call [eq, !ref entry.kind, user]
+      - !if
+          - !and
+              - !has [!ref declared, !ref id]
+              - !ne [!get [!ref before.resources, !ref id, ~], ~]
+              - !not [!absent_entry [!ref declared, !ref id]]
+          - !let
+              - entry: !get [!ref declared, !ref id]
+                field: !if
+                  - !eq [!ref entry.kind, user]
                   - uid
                   - gid
-              - !call
-                  - ne
-                  - !call [get, !call [get, !ref before.resources, !ref id], !ref field]
-                  - !call [get, !ref entry.spec, !ref field]
+              - !ne
+                  - !get [!get [!ref before.resources, !ref id], !ref field]
+                  - !get [!ref entry.spec, !ref field]
           - false
-    identity_references: !call
-      - fn
+    identity_references: !fn
       - [entry]
-      - !call
-          - cond
-          - !call [eq, !ref entry.kind, user]
-          - !call
-              - if
-              - !call [has, !ref entry.spec, group]
-              - !call [list, !call [concat, "group:", !ref entry.spec.group]]
+      - !cond
+          - !eq [!ref entry.kind, user]
+          - !if
+              - !has [!ref entry.spec, group]
+              - !list [!concat ["group:", !ref entry.spec.group]]
               - []
-          - !call [has, [directory, file], !ref entry.kind]
-          - !call
-              - list
-              - !call [concat, "user:", !ref entry.spec.owner]
-              - !call [concat, "group:", !ref entry.spec.group]
+          - !has [[directory, file], !ref entry.kind]
+          - !list
+              - !concat ["user:", !ref entry.spec.owner]
+              - !concat ["group:", !ref entry.spec.group]
           - []
-    implied: !call
-      - fn
+    implied: !fn
       - [config, entry]
-      - !call
-          - concat
-          - !call [identity_references, !ref entry]
-          - !call
-              - if
-              - !call [has, [directory, file, symlink], !ref entry.kind]
-              - !call [ancestors, !ref config, !ref entry.key]
+      - !concat
+          - !identity_references [!ref entry]
+          - !if
+              - !has [[directory, file, symlink], !ref entry.kind]
+              - !ancestors [!ref config, !ref entry.key]
               - []
-    input: !call
-      - with_field
-      - !call
-          - fold
-          - !call
-              - fn
+    input: !with_field
+      - !fold
+          - !fn
               - [type, kind]
-              - !call
-                  - with_field
+              - !with_field
                   - !ref type
-                  - !call [get, !ref sections, !ref kind]
-                  - !call [section_type, !ref kind]
-          - !call [record]
+                  - !get [!ref sections, !ref kind]
+                  - !section_type [!ref kind]
+          - !record []
           - !ref kinds
       - ssh_target
-      - !call [optional, !ref id_type]
-    is_ancestor: !call
-      - fn
+      - !optional [!ref id_type]
+    is_ancestor: !fn
       - [parent, child]
-      - !call
-          - and
-          - !call [lt, !call [len, !ref parent], !call [len, !ref child]]
-          - !call
-              - eq
-              - !call [slice, !ref child, 0, !call [add, !call [len, !ref parent], 1]]
-              - !call [concat, !ref parent, /]
+      - !and
+          - !lt [!len [!ref parent], !len [!ref child]]
+          - !eq
+              - !slice [!ref child, 0, !add [!len [!ref parent], 1]]
+              - !concat [!ref parent, /]
     key_types:
       directory: !ref path
       file: !ref path
@@ -456,239 +350,181 @@
       symlink: {}
       user: {shell: /usr/sbin/nologin}
     kinds: [group, user, package, directory, file, service, symlink]
-    link_target: !call [charset, !ref path_characters, 4096]
-    lists: !call [import, "std:list"]
-    maps: !call [import, "std:map"]
+    link_target: !charset [!ref path_characters, 4096]
+    lists: !import ["std:list"]
+    maps: !import ["std:map"]
     # File bodies cannot affect topology or capability/removal context. Keep them
     # out of metadata traversals and their produced-value budget. Preserve field
     # presence so the shared entry validator still rejects missing content.
-    metadata_config: !call
-      - fn
+    metadata_config: !fn
       - [config]
-      - !call
-          - set
+      - !set
           - !ref config
           - files
-          - !call
-              - fold
-              - !call
-                  - fn
+          - !fold
+              - !fn
                   - [acc, key]
-                  - !call
-                      - let
-                      - {spec: !call [get, !ref config.files, !ref key]}
-                      - !call
-                          - set
+                  - !let
+                      - {spec: !get [!ref config.files, !ref key]}
+                      - !set
                           - !ref acc
                           - !ref key
-                          - !call
-                              - if
-                              - !call [has, !ref spec, content]
-                              - !call [set, !ref spec, content, ""]
+                          - !if
+                              - !has [!ref spec, content]
+                              - !set [!ref spec, content, ""]
                               - !ref spec
               - {}
-              - !call [keys, !ref config.files]
-    mode_type: !call
-      - refine
+              - !keys [!ref config.files]
+    mode_type: !refine
       - !ref integer
-      - !call
-          - fn
+      - !fn
           - [mode]
-          - !call [and, !call [ge, !ref mode, 0], !call [le, !ref mode, 511]]
-    mutate: !call
-      - fn
+          - !and [!ge [!ref mode, 0], !le [!ref mode, 511]]
+    mutate: !fn
       - [config, entry, step]
-      - !call
-          - helper_call
+      - !helper_call
           - !ref config
           - apply
           - key: !ref entry.key
             kind: !ref entry.kind
-            validate: !call [get, !ref entry.spec, validate, []]
+            validate: !get [!ref entry.spec, validate, []]
             value: !ref step.to
     # Creation follows prerequisites; explicit removal runs in reverse. A present resource cannot need an absent one.
-    node_requires: !call
-      - fn
+    node_requires: !fn
       - [config, entries, id]
-      - !call
-          - if
-          - !call [absent_entry, !ref entries, !ref id]
-          - !call
-              - filter
-              - !call
-                  - fn
+      - !if
+          - !absent_entry [!ref entries, !ref id]
+          - !filter
+              - !fn
                   - [other]
-                  - !call
-                      - and
-                      - !call [absent_entry, !ref entries, !ref other]
-                      - !call
-                          - has
-                          - !call [requirements, !ref config, !ref entries, !ref other]
+                  - !and
+                      - !absent_entry [!ref entries, !ref other]
+                      - !has
+                          - !requirements [!ref config, !ref entries, !ref other]
                           - !ref id
-              - !call [keys, !ref entries]
-          - !call
-              - let
-              - needed: !call [requirements, !ref config, !ref entries, !ref id]
-                removed: !call
-                  - filter
-                  - !call
-                      - fn
+              - !keys [!ref entries]
+          - !let
+              - needed: !requirements [!ref config, !ref entries, !ref id]
+                removed: !filter
+                  - !fn
                       - [other]
-                      - !call [absent_entry, !ref entries, !ref other]
+                      - !absent_entry [!ref entries, !ref other]
                   - !ref needed
-              - !call
-                  - if
-                  - !call [eq, !ref removed, []]
+              - !if
+                  - !eq [!ref removed, []]
                   - !ref needed
-                  - !call
-                      - raise
+                  - !raise
                       - linux_dependency
                       - A present resource requires a resource declared absent
                       - {absent: !ref removed, resource: !ref id}
     null_type: !call [literal, ~]
-    numeric_id: !call
-      - refine
+    numeric_id: !refine
       - !ref integer
-      - !call
-          - fn
+      - !fn
           - [value]
-          - !call [and, !call [ge, !ref value, 0], !call [lt, !ref value, 2147483648]]
-    observation_type: !call
-      - record
+          - !and [!ge [!ref value, 0], !lt [!ref value, 2147483648]]
+    observation_type: !record
       - target
       - !ref id_type
       - resources
-      - !call [map_of, !call [union, !ref map, !ref null_type], !ref id_type]
-    observe_declared: !call
-      - fn
+      - !map_of [!union [!ref map, !ref null_type], !ref id_type]
+    observe_declared: !fn
       - [config, declared]
-      - !call
-          - observed
+      - !observed
           - !ref declared
-          - !call
-              - expect
-              - !call
-                  - helper_call
+          - !expect
+              - !helper_call
                   - !ref config
                   - observe
-                  - {subjects: !call [subject_list, !ref config]}
+                  - {subjects: !subject_list [!ref config]}
               - !ref observation_type
-    observe_state: !call
-      - fn
+    observe_state: !fn
       - [config]
-      - !call [observe_declared, !ref config, !call [entries, !ref config]]
+      - !observe_declared [!ref config, !entries [!ref config]]
     # A host that omits or invents a resource has not observed the declared set.
-    observed: !call
-      - fn
+    observed: !fn
       - [declared, observation]
-      - !call
-          - if
-          - !call [eq, !call [keys, !ref observation.resources], !call [keys, !ref declared]]
+      - !if
+          - !eq [!keys [!ref observation.resources], !keys [!ref declared]]
           - !ref observation
-          - !call
-              - raise
+          - !raise
               - linux_observation
               - The host did not observe exactly the declared resources
-              - expected: !call [keys, !ref declared]
-                observed: !call [keys, !ref observation.resources]
-    orchestration: !call [import, "std:orchestration"]
+              - expected: !keys [!ref declared]
+                observed: !keys [!ref observation.resources]
+    orchestration: !import ["std:orchestration"]
     # The package installer layer: a package is an exact version of a name within one
     # manager, declared `packages: {MANAGER: {NAME: spec}}` and identified
     # `package:MANAGER:NAME`, so identities never cross managers. Each manager types its
     # own names and versions; the helper supplies that manager's native mechanism.
     package_managers:
       apt:
-        name: !call
-          - refine
-          - !call [charset, abcdefghijklmnopqrstuvwxyz0123456789+.-, 100]
-          - !call
-              - fn
+        name: !refine
+          - !charset [abcdefghijklmnopqrstuvwxyz0123456789+.-, 100]
+          - !fn
               - [name]
-              - !call [has, abcdefghijklmnopqrstuvwxyz0123456789, !call [slice, !ref name, 0, 1]]
-        version: !call
-          - charset
+              - !has [abcdefghijklmnopqrstuvwxyz0123456789, !slice [!ref name, 0, 1]]
+        version: !charset
           - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.+~:_-"
           - 100
     # Unlisted managers are closed-record type errors; each listed one may be omitted.
-    packages_type: !call
-      - fold
-      - !call
-          - fn
+    packages_type: !fold
+      - !fn
           - [type, manager]
-          - !call
-              - let
-              - {declared: !call [get, !ref package_managers, !ref manager]}
-              - !call
-                  - with_field
+          - !let
+              - {declared: !get [!ref package_managers, !ref manager]}
+              - !with_field
                   - !ref type
                   - !ref manager
-                  - !call
-                      - optional
-                      - !call
-                          - map_of
-                          - !call [spec_of, {version: !ref declared.version}]
+                  - !optional
+                      - !map_of
+                          - !spec_of [{version: !ref declared.version}]
                           - !ref declared.name
-      - !call [record]
-      - !call [keys, !ref package_managers]
+      - !record []
+      - !keys [!ref package_managers]
     # Absolute, normalized and never the root: no empty, `.` or `..` segments.
-    path: !call
-      - refine
-      - !call [charset, !ref path_characters, 4096]
-      - !call
-          - fn
+    path: !refine
+      - !charset [!ref path_characters, 4096]
+      - !fn
           - [value]
-          - !call
-              - and
-              - !call [eq, !call [slice, !ref value, 0, 1], /]
-              - !call
-                  - lists.all
-                  - !call [lists.drop, !call [text.split, !ref value, /], 1]
-                  - !call
-                      - fn
+          - !and
+              - !eq [!slice [!ref value, 0, 1], /]
+              - !lists.all
+                  - !lists.drop [!text.split [!ref value, /], 1]
+                  - !fn
                       - [segment]
-                      - !call
-                          - and
-                          - !call [ne, !ref segment, ""]
-                          - !call [ne, !ref segment, "."]
-                          - !call [ne, !ref segment, ".."]
+                      - !and
+                          - !ne [!ref segment, ""]
+                          - !ne [!ref segment, "."]
+                          - !ne [!ref segment, ".."]
     path_characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/+@=,:-"
-    plan: !call
-      - fn
+    plan: !fn
       - [config, before]
-      - !call
-          - with_dependencies
+      - !with_dependencies
           - !ref config
-          - !call
-              - provider.plan
-              - !call [descriptor_for, !ref config]
+          - !provider.plan
+              - !descriptor_for [!ref config]
               - !ref config
               - !ref before
-              - !call [context, !ref config]
-    provider: !call [import, "std:provider"]
-    provider_review: !call
-      - fn
+              - !context [!ref config]
+    provider: !import ["std:provider"]
+    provider_review: !fn
       - [config, review]
-      - !call
-          - if
-          - !call [eq, !call [get, !ref review, dependencies, ~], !call [graph, !ref config]]
-          - !call [maps.remove, !ref review, dependencies]
-          - !call
-              - raise
+      - !if
+          - !eq [!get [!ref review, dependencies, ~], !graph [!ref config]]
+          - !maps.remove [!ref review, dependencies]
+          - !raise
               - linux_review_dependencies
               - The reviewed dependency graph does not match this configuration
     provider_revision: "4"
-    realize_config: !call
-      - fn
+    realize_config: !fn
       - [config]
-      - !call
-          - type_time
-          - !call
-              - realize
-              - !call
-                  - if
-                  - !call [eq, !call [get, !ref config, type, ~], shape]
+      - !type_time
+          - !realize
+              - !if
+                  - !eq [!get [!ref config, type, ~], shape]
                   - !ref config
-                  - !call [from_parents, linux input, [!ref configuration], !ref config]
+                  - !from_parents [linux input, [!ref configuration], !ref config]
     required_fields:
       directory: []
       file: [content]
@@ -697,153 +533,113 @@
       service: [active, enabled]
       symlink: [target]
       user: [uid, group, home]
-    requirements: !call
-      - fn
+    requirements: !fn
       - [config, entries, id]
-      - !call
-          - let
-          - {entry: !call [get, !ref entries, !ref id]}
-          - !call
-              - if
-              - !call
-                  - lists.all
+      - !let
+          - {entry: !get [!ref entries, !ref id]}
+          - !if
+              - !lists.all
                   - !ref entry.spec.after
-                  - !call
-                      - fn
+                  - !fn
                       - [other]
-                      - !call [has, !ref entries, !ref other]
-              - !call
-                  - lists.unique
-                  - !call
-                      - filter
-                      - !call
-                          - fn
+                      - !has [!ref entries, !ref other]
+              - !lists.unique
+                  - !filter
+                      - !fn
                           - [other]
-                          - !call [has, !ref entries, !ref other]
-                      - !call
-                          - concat
+                          - !has [!ref entries, !ref other]
+                      - !concat
                           - !ref entry.spec.after
-                          - !call [implied, !ref config, !ref entry]
-              - !call
-                  - raise
+                          - !implied [!ref config, !ref entry]
+              - !raise
                   - linux_dependency
                   - A resource requires an undeclared resource
                   - {after: !ref entry.spec.after, resource: !ref id}
-    resolve: !call
-      - fn
+    resolve: !fn
       - [config]
-      - !call [get, !call [explain, !ref config], values]
-    resource: !call
-      - fn
+      - !get [!explain [!ref config], values]
+    resource: !fn
       - [config, declared, changes, id]
-      - !call
-          - let
-          - selected: !call
-              - filter
-              - !call
-                  - fn
+      - !let
+          - selected: !filter
+              - !fn
                   - [step]
-                  - !call [eq, !ref step.field, !ref id]
+                  - !eq [!ref step.field, !ref id]
               - !ref changes
-          - !call
-              - if
-              - !call [eq, !ref selected, []]
+          - !if
+              - !eq [!ref selected, []]
               - {status: unchanged}
-              - !call
-                  - resource_selected
+              - !resource_selected
                   - !ref config
                   - !ref declared
                   - !ref id
-                  - !call [get, !ref selected, 0]
-    resource_selected: !call
-      - fn
+                  - !get [!ref selected, 0]
+    resource_selected: !fn
       - [config, declared, id, step]
-      - !call
-          - if
+      - !if
           # Equal projections represent a reviewed numeric-identity rebinding. A
           # prerequisite's OS tool may already have rebound this resource; skip it
           # only after fresh observation, rather than blindly rewriting its inode.
-          - !call
-              - and
-              - !call [eq, !ref step.from, !ref step.to]
-              - !call
-                  - eq
-                  - !call
-                      - get
-                      - !call [get, !call [observe_declared, !ref config, !ref declared], resources]
+          - !and
+              - !eq [!ref step.from, !ref step.to]
+              - !eq
+                  - !get
+                      - !get [!observe_declared [!ref config, !ref declared], resources]
                       - !ref id
                   - !ref step.to
           - {status: unchanged}
-          - !call
-              - resource_verified
+          - !resource_verified
               - !ref declared
               - !ref id
-              - !call [mutate, !ref config, !call [get, !ref declared, !ref id], !ref step]
-              - !call [observe_declared, !ref config, !ref declared]
+              - !mutate [!ref config, !get [!ref declared, !ref id], !ref step]
+              - !observe_declared [!ref config, !ref declared]
     # A command that claims success does not satisfy the resource; a fresh observation does.
-    resource_verified: !call
-      - fn
+    resource_verified: !fn
       - [declared, id, reply, after]
-      - !call
-          - if
-          - !call [changed, !ref declared, !ref after, !ref id]
-          - !call
-              - raise
+      - !if
+          - !changed [!ref declared, !ref after, !ref id]
+          - !raise
               - linux_resource_postcondition
               - Fresh observation did not satisfy the resource
-              - observation: !call [get, !ref after.resources, !ref id]
+              - observation: !get [!ref after.resources, !ref id]
                 resource: !ref id
                 result: !ref reply
-          - details: !call
-              - json_dump
-              - {observation: !call [get, !ref after.resources, !ref id], result: !ref reply}
+          - details: !json_dump
+              - {observation: !get [!ref after.resources, !ref id], result: !ref reply}
             status: changed
     # A kind's declared resources keyed as in their ids; packages flatten to `MANAGER:NAME`.
-    section: !call
-      - fn
+    section: !fn
       - [config, kind]
-      - !call
-          - let
-          - {declared: !call [get, !ref config, !call [get, !ref sections, !ref kind]]}
-          - !call
-              - if
-              - !call [eq, !ref kind, package]
-              - !call
-                  - fold
-                  - !call
-                      - fn
+      - !let
+          - {declared: !get [!ref config, !get [!ref sections, !ref kind]]}
+          - !if
+              - !eq [!ref kind, package]
+              - !fold
+                  - !fn
                       - [all, manager]
-                      - !call
-                          - fold
-                          - !call
-                              - fn
+                      - !fold
+                          - !fn
                               - [acc, name]
-                              - !call
-                                  - set
+                              - !set
                                   - !ref acc
-                                  - !call [concat, !ref manager, ":", !ref name]
-                                  - !call [get, !call [get, !ref declared, !ref manager], !ref name]
+                                  - !concat [!ref manager, ":", !ref name]
+                                  - !get [!get [!ref declared, !ref manager], !ref name]
                           - !ref all
-                          - !call [keys, !call [get, !ref declared, !ref manager]]
+                          - !keys [!get [!ref declared, !ref manager]]
                   - {}
-                  - !call [keys, !ref declared]
+                  - !keys [!ref declared]
               - !ref declared
-    section_type: !call
-      - fn
+    section_type: !fn
       - [kind]
-      - !call
-          - if
-          - !call [eq, !ref kind, package]
+      - !if
+          - !eq [!ref kind, package]
           - !ref packages_type
-          - !call
-              - map_of
-              - !call
-                  - spec_of
-                  - !call
-                      - maps.merge
-                      - !call [get, !ref field_types, !ref kind]
-                      - !call [get, !ref control_types, !ref kind, {}]
-              - !call [get, !ref key_types, !ref kind]
+          - !map_of
+              - !spec_of
+                  - !maps.merge
+                      - !get [!ref field_types, !ref kind]
+                      - !get [!ref control_types, !ref kind, {}]
+              - !get [!ref key_types, !ref kind]
     sections:
       directory: directories
       file: files
@@ -853,182 +649,139 @@
       symlink: symlinks
       user: users
     # Optional observable fields plus the shared `state` and `after` controls.
-    spec_of: !call
-      - fn
+    spec_of: !fn
       - [fields]
-      - !call
-          - with_field
-          - !call
-              - with_field
-              - !call
-                  - fold
-                  - !call
-                      - fn
+      - !with_field
+          - !with_field
+              - !fold
+                  - !fn
                       - [type, field]
-                      - !call
-                          - with_field
+                      - !with_field
                           - !ref type
                           - !ref field
-                          - !call [optional, !call [get, !ref fields, !ref field]]
-                  - !call [record]
-                  - !call [keys, !ref fields]
+                          - !optional [!get [!ref fields, !ref field]]
+                  - !record []
+                  - !keys [!ref fields]
               - state
-              - !call [optional, !ref state_type]
+              - !optional [!ref state_type]
           - after
-          - !call [optional, !call [list_of, !ref id_type]]
-    state_type: !call [enum, present, absent]
-    steps: !call
-      - fn
+          - !optional [!list_of [!ref id_type]]
+    state_type: !enum [present, absent]
+    steps: !fn
       - [config, before]
-      - !call
-          - let
-          - {declared: !call [entries, !ref config]}
-          - !call
-              - map
-              - !call
-                  - fn
+      - !let
+          - {declared: !entries [!ref config]}
+          - !map
+              - !fn
                   - [id]
-                  - !call
-                      - let
-                      - {wanted: !call [desired_value, !call [get, !ref declared, !ref id]]}
+                  - !let
+                      - {wanted: !desired_value [!get [!ref declared, !ref id]]}
                       - field: !ref id
-                        from: !call [get, !ref before.resources, !ref id]
-                        op: !call
-                          - if
-                          - !call [eq, !ref wanted, ~]
+                        from: !get [!ref before.resources, !ref id]
+                        op: !if
+                          - !eq [!ref wanted, ~]
                           - remove
                           - set
                         to: !ref wanted
-              - !call
-                  - filter
-                  - !call
-                      - fn
+              - !filter
+                  - !fn
                       - [id]
-                      - !call [changed, !ref declared, !ref before, !ref id]
-                  - !call [keys, !ref declared]
+                      - !changed [!ref declared, !ref before, !ref id]
+                  - !keys [!ref declared]
     # Observation names every declared resource, including those declared absent.
-    subject_list: !call
-      - fn
+    subject_list: !fn
       - [config]
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [acc, kind]
-              - !call
-                  - set
+              - !set
                   - !ref acc
                   - !ref kind
-                  - !call [keys, !call [section, !ref config, !ref kind]]
+                  - !keys [!section [!ref config, !ref kind]]
           - {}
           - !ref kinds
-    text: !call [import, "std:text"]
+    text: !import ["std:text"]
     # The reviewed dependency graph is part of the review; compare it, then hand the provider its own report.
     # Orchestration rejects cycles and unknown references; a preview must fail as an apply would.
-    unit_name: !call [charset, !ref path_characters, 256]
-    validated_graph: !call
-      - fn
+    unit_name: !charset [!ref path_characters, 256]
+    validated_graph: !fn
       - [config]
-      - !call
-          - let
-          - declared: !call [graph, !ref config]
-            scheduled: !call [orchestration.plan, !ref declared]
-          - !call
-              - if
-              - !call [eq, !ref scheduled.status, ready]
+      - !let
+          - declared: !graph [!ref config]
+            scheduled: !orchestration.plan [!ref declared]
+          - !if
+              - !eq [!ref scheduled.status, ready]
               - !ref declared
-              - !call
-                  - raise
+              - !raise
                   - linux_dependency
                   - Resource prerequisites cannot be scheduled
                   - {diagnostics: !ref scheduled.diagnostics}
     # Each filesystem identity has one kind; non-directories cannot contain managed children.
-    validated_paths: !call
-      - fn
+    validated_paths: !fn
       - [config]
-      - !call
-          - let
-          - leaves: !call
-              - concat
-              - !call [keys, !ref config.files]
-              - !call [keys, !ref config.symlinks]
-            paths: !call
-              - concat
-              - !call [keys, !ref config.directories]
-              - !call [keys, !ref config.files]
-              - !call [keys, !ref config.symlinks]
-          - !call
-              - if
-              - !call
-                  - and
-                  - !call
-                      - eq
-                      - !call [len, !ref paths]
-                      - !call [len, !call [lists.unique, !ref paths]]
-                  - !call
-                      - lists.all
+      - !let
+          - leaves: !concat
+              - !keys [!ref config.files]
+              - !keys [!ref config.symlinks]
+            paths: !concat
+              - !keys [!ref config.directories]
+              - !keys [!ref config.files]
+              - !keys [!ref config.symlinks]
+          - !if
+              - !and
+                  - !eq
+                      - !len [!ref paths]
+                      - !len [!lists.unique [!ref paths]]
+                  - !lists.all
                       - !ref leaves
-                      - !call
-                          - fn
+                      - !fn
                           - [leaf]
-                          - !call
-                              - lists.all
+                          - !lists.all
                               - !ref paths
-                              - !call
-                                  - fn
+                              - !fn
                                   - [path]
-                                  - !call [not, !call [is_ancestor, !ref leaf, !ref path]]
+                                  - !not [!is_ancestor [!ref leaf, !ref path]]
               - true
-              - !call
-                  - raise
+              - !raise
                   - linux_path_conflict
                   - Managed filesystem paths have incompatible kinds or ancestors
-    verified: !call
-      - fn
+    verified: !fn
       - [report]
-      - !call
-          - if
-          - !call [eq, !ref report.status, unchanged]
+      - !if
+          - !eq [!ref report.status, unchanged]
           - !ref report
-          - !call [raise, linux_postcondition, The host has not converged, !ref report]
-    verify: !call
-      - fn
+          - !raise [linux_postcondition, The host has not converged, !ref report]
+    verify: !fn
       - [config]
-      - !call [verified, !call [check, !ref config]]
-    with_config: !call
-      - fn
+      - !verified [!check [!ref config]]
+    with_config: !fn
       - [operation]
-      - !call
-          - fn
+      - !fn
           - [config]
-          - !call [operation, !call [resolve, !ref config]]
-    with_config_argument: !call
-      - fn
+          - !operation [!resolve [!ref config]]
+    with_config_argument: !fn
       - [operation]
-      - !call
-          - fn
+      - !fn
           - [config, argument]
-          - !call [operation, !call [resolve, !ref config], !ref argument]
-    with_dependencies: !call
-      - fn
+          - !operation [!resolve [!ref config], !ref argument]
+    with_dependencies: !fn
       - [config, report]
-      - !call [set, !ref report, dependencies, !call [validated_graph, !ref config]]
-  - !call
-      - dict
+      - !set [!ref report, dependencies, !validated_graph [!ref config]]
+  - !dict
       - resolve
       - !ref resolve
       - explain
       - !ref explain
       - observe
-      - !call [with_config, !ref observe_state]
+      - !with_config [!ref observe_state]
       - plan
-      - !call [with_config_argument, !ref plan]
+      - !with_config_argument [!ref plan]
       - check
-      - !call [with_config, !ref check]
+      - !with_config [!ref check]
       - apply
-      - !call [with_config_argument, !ref apply]
+      - !with_config_argument [!ref apply]
       - verify
-      - !call [with_config, !ref verify]
+      - !with_config [!ref verify]
       - input
       - !ref input
       - observation_type
@@ -1036,4 +789,4 @@
       - configuration
       - !ref configuration
       - graph
-      - !call [with_config, !ref graph]
+      - !with_config [!ref graph]

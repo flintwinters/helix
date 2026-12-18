@@ -1,3 +1,3 @@
 # Helix explicit syntax; migrated from legacy source.
-h: !call [import, modules/hermetic.yaml]
+h: !import [modules/hermetic.yaml]
 secret: 41

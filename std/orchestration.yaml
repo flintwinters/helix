@@ -3,67 +3,52 @@
 # have resource-only prerequisites and run once after all resources, if notified.
 # Notifications imply prerequisites on every potential notifier, not only changed
 # ones. Callback success means changed/unchanged; this is not a provider contract.
-checked_resource: !call
-  - fn
+checked_resource: !fn
   - [graph, id, requires, notifications]
-  - !call [set, !ref graph, !ref id, !ref requires]
-dependencies: !call [import, "std:dependency"]
-document: !call
-  - record
+  - !set [!ref graph, !ref id, !ref requires]
+dependencies: !import ["std:dependency"]
+document: !record
   - version
   - !call [literal, 1]
   - resources
-  - !call [map_of, !ref resource, !ref name]
+  - !map_of [!ref resource, !ref name]
   - handlers
-  - !call [map_of, !ref handler, !ref name]
-handler: !call [record, requires, !ref names]
-handler_ok: !call
-  - fn
+  - !map_of [!ref handler, !ref name]
+handler: !record [requires, !ref names]
+handler_ok: !fn
   - [result]
-  - !call
-      - or
-      - !call [succeeded, !ref result]
-      - !call [eq, !call [get, !ref result, reason, ""], not_notified]
-invoke: !call
-  - fn
+  - !or
+      - !succeeded [!ref result]
+      - !eq [!get [!ref result, reason, ""], not_notified]
+invoke: !fn
   - [execute, kind, id]
-  - !call
-      - try
-      - !call [expect, !call [call, !ref execute, !ref kind, !ref id], !ref outcome]
-      - !call
-          - fn
+  - !try
+      - !expect [!call [call, !ref execute, !ref kind, !ref id], !ref outcome]
+      - !fn
           - [error]
-          - !call [dict, status, failed, error, !ref error]
-lists: !call [import, "std:list"]
+          - !dict [status, failed, error, !ref error]
+lists: !import ["std:list"]
 name: !ref provider.name
-names: !call [list_of, !ref name]
-notifiers: !call
-  - fn
+names: !list_of [!ref name]
+notifiers: !fn
   - [resources, handler_id]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [id]
-          - !call [has, !call [get, !call [get, !ref resources, !ref id], notify], !ref handler_id]
-      - !call [keys, !ref resources]
-outcome: !call
-  - record
+          - !has [!get [!get [!ref resources, !ref id], notify], !ref handler_id]
+      - !keys [!ref resources]
+outcome: !record
   - status
-  - !call [enum, changed, unchanged, failed, skipped]
+  - !enum [changed, unchanged, failed, skipped]
   - details
-  - !call [optional, !ref string]
-plan: !call
-  - fn
+  - !optional [!ref string]
+plan: !fn
   - [input]
-  - !call
-      - try
-      - !call [plan_checked, !call [expect, !ref input, !ref document]]
-      - !call
-          - fn
+  - !try
+      - !plan_checked [!expect [!ref input, !ref document]]
+      - !fn
           - [error]
-          - !call
-              - dict
+          - !dict
               - version
               - 1
               - status
@@ -73,80 +58,64 @@ plan: !call
               - handlers
               - []
               - diagnostics
-              - !call [list, !ref error]
-plan_checked: !call
-  - fn
+              - !list [!ref error]
+plan_checked: !fn
   - [input]
-  - !call
-      - let
-      - handler_ids: !call [validate_names, !ref handlers]
-        handlers: !call [get, !ref input, handlers]
-        resource_ids: !call [validate_names, !ref resources]
-        resources: !call [get, !ref input, resources]
-      - !call
-          - planned
-          - !call [resource_graph, !ref resources, !ref handlers, !ref resource_ids]
+  - !let
+      - handler_ids: !validate_names [!ref handlers]
+        handlers: !get [!ref input, handlers]
+        resource_ids: !validate_names [!ref resources]
+        resources: !get [!ref input, resources]
+      - !planned
+          - !resource_graph [!ref resources, !ref handlers, !ref resource_ids]
           - !ref handler_ids
-          - !call [validate_handlers, !ref resources, !ref handlers, !ref handler_ids]
-planned: !call
-  - fn
+          - !validate_handlers [!ref resources, !ref handlers, !ref handler_ids]
+planned: !fn
   - [graph, handlers, checked_handlers]
-  - !call
-      - let
-      - {schedule: !call [dependencies.plan, !ref graph]}
-      - !call
-          - require
-          - !call [eq, !call [get, !ref schedule, status], finished]
+  - !let
+      - {schedule: !dependencies.plan [!ref graph]}
+      - !require
+          - !eq [!get [!ref schedule, status], finished]
           - orchestration_dependency_cycle
           - Resource prerequisites contain a cycle
           - !ref schedule
-          - !call
-              - dict
+          - !dict
               - version
               - 1
               - status
               - ready
               - order
-              - !call [get, !ref schedule, order]
+              - !get [!ref schedule, order]
               - handlers
               - !ref handlers
               - diagnostics
               - []
-prerequisites_succeeded: !call
-  - fn
+prerequisites_succeeded: !fn
   - [ids, results]
-  - !call
-      - lists.all
+  - !lists.all
       - !ref ids
-      - !call
-          - fn
+      - !fn
           - [id]
-          - !call [succeeded, !call [get, !ref results, !ref id]]
-provider: !call [import, "std:provider"]
-report: !call
-  - fn
+          - !succeeded [!get [!ref results, !ref id]]
+provider: !import ["std:provider"]
+report: !fn
   - [resources, handlers]
-  - !call
-      - let
-      - handler_values: !call [values, !ref handlers]
-        resource_values: !call [values, !ref resources]
-      - !call
-          - dict
+  - !let
+      - handler_values: !values [!ref handlers]
+        resource_values: !values [!ref resources]
+      - !dict
           - version
           - 1
           - status
-          - !call
-              - if
-              - !call
-                  - and
-                  - !call [lists.all, !ref resource_values, !ref succeeded]
-                  - !call [lists.all, !ref handler_values, !ref handler_ok]
+          - !if
+              - !and
+                  - !lists.all [!ref resource_values, !ref succeeded]
+                  - !lists.all [!ref handler_values, !ref handler_ok]
               - finished
               - failed
           - changed
-          - !call
-              - lists.any
-              - !call [concat, !ref resource_values, !ref handler_values]
+          - !lists.any
+              - !concat [!ref resource_values, !ref handler_values]
               - !ref was_changed
           - resources
           - !ref resources
@@ -154,63 +123,49 @@ report: !call
           - !ref handlers
           - diagnostics
           - []
-require: !call
-  - fn
+require: !fn
   - [ok, kind, message, data, value]
-  - !call
-      - if
+  - !if
       - !ref ok
       - !ref value
-      - !call [raise, !ref kind, !ref message, !ref data]
-resource: !call [record, requires, !ref names, notify, !ref names]
-resource_graph: !call
-  - fn
+      - !raise [!ref kind, !ref message, !ref data]
+resource: !record [requires, !ref names, notify, !ref names]
+resource_graph: !fn
   - [resources, handlers, ids]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [graph, id]
-          - !call
-              - checked_resource
+          - !checked_resource
               - !ref graph
               - !ref id
-              - !call
-                  - validate_references
+              - !validate_references
                   - !ref id
                   - requires
-                  - !call [get, !call [get, !ref resources, !ref id], requires]
+                  - !get [!get [!ref resources, !ref id], requires]
                   - !ref resources
-              - !call
-                  - validate_references
+              - !validate_references
                   - !ref id
                   - notify
-                  - !call [get, !call [get, !ref resources, !ref id], notify]
+                  - !get [!get [!ref resources, !ref id], notify]
                   - !ref handlers
       - {}
       - !ref ids
-run: !call
-  - fn
+run: !fn
   - [input, [execute, !ref function]]
-  - !call [run_checked, !ref input, !ref execute, !call [plan, !ref input]]
+  - !run_checked [!ref input, !ref execute, !plan [!ref input]]
 # Keep effectful results in an eager parameter: a reused lazy let expression
 # inside a function would execute the resource callbacks again for handlers.
-run_after_resources: !call
-  - fn
+run_after_resources: !fn
   - [resources, handlers, order, execute, results]
-  - !call
-      - report
+  - !report
       - !ref results
-      - !call [run_handlers, !ref resources, !ref handlers, !ref order, !ref results, !ref execute]
-run_checked: !call
-  - fn
+      - !run_handlers [!ref resources, !ref handlers, !ref order, !ref results, !ref execute]
+run_checked: !fn
   - [input, execute, schedule]
-  - !call
-      - if
-      - !call [eq, !call [get, !ref schedule, status], ready]
-      - !call [run_ready, !ref input, !ref execute, !ref schedule]
-      - !call
-          - dict
+  - !if
+      - !eq [!get [!ref schedule, status], ready]
+      - !run_ready [!ref input, !ref execute, !ref schedule]
+      - !dict
           - version
           - 1
           - status
@@ -222,125 +177,94 @@ run_checked: !call
           - handlers
           - {}
           - diagnostics
-          - !call [get, !ref schedule, diagnostics]
-run_handler: !call
-  - fn
+          - !get [!ref schedule, diagnostics]
+run_handler: !fn
   - [id, sources, requires, results, execute]
-  - !call
-      - if
-      - !call
-          - lists.any
+  - !if
+      - !lists.any
           - !ref sources
-          - !call
-              - fn
+          - !fn
               - [source]
-              - !call [was_changed, !call [get, !ref results, !ref source]]
-      - !call
-          - if
-          - !call
-              - prerequisites_succeeded
-              - !call [concat, !ref sources, !ref requires]
+              - !was_changed [!get [!ref results, !ref source]]
+      - !if
+          - !prerequisites_succeeded
+              - !concat [!ref sources, !ref requires]
               - !ref results
-          - !call [invoke, !ref execute, handler, !ref id]
-          - !call [dict, status, skipped, reason, prerequisite_failed]
-      - !call [dict, status, skipped, reason, not_notified]
-run_handlers: !call
-  - fn
+          - !invoke [!ref execute, handler, !ref id]
+          - !dict [status, skipped, reason, prerequisite_failed]
+      - !dict [status, skipped, reason, not_notified]
+run_handlers: !fn
   - [resources, handlers, order, results, execute]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, id]
-          - !call
-              - set
+          - !set
               - !ref acc
               - !ref id
-              - !call
-                  - run_handler
+              - !run_handler
                   - !ref id
-                  - !call [notifiers, !ref resources, !ref id]
-                  - !call [get, !call [get, !ref handlers, !ref id], requires]
+                  - !notifiers [!ref resources, !ref id]
+                  - !get [!get [!ref handlers, !ref id], requires]
                   - !ref results
                   - !ref execute
       - {}
       - !ref order
-run_ready: !call
-  - fn
+run_ready: !fn
   - [input, execute, schedule]
-  - !call
-      - let
-      - {handlers: !call [get, !ref input, handlers], resources: !call [get, !ref input, resources]}
-      - !call
-          - run_after_resources
+  - !let
+      - {handlers: !get [!ref input, handlers], resources: !get [!ref input, resources]}
+      - !run_after_resources
           - !ref resources
           - !ref handlers
-          - !call [get, !ref schedule, handlers]
+          - !get [!ref schedule, handlers]
           - !ref execute
-          - !call [run_resources, !ref resources, !call [get, !ref schedule, order], !ref execute]
-run_resources: !call
-  - fn
+          - !run_resources [!ref resources, !get [!ref schedule, order], !ref execute]
+run_resources: !fn
   - [resources, order, execute]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [results, id]
-          - !call
-              - set
+          - !set
               - !ref results
               - !ref id
-              - !call
-                  - if
-                  - !call
-                      - prerequisites_succeeded
-                      - !call [get, !call [get, !ref resources, !ref id], requires]
+              - !if
+                  - !prerequisites_succeeded
+                      - !get [!get [!ref resources, !ref id], requires]
                       - !ref results
-                  - !call [invoke, !ref execute, resource, !ref id]
-                  - !call [dict, status, skipped, reason, prerequisite_failed]
+                  - !invoke [!ref execute, resource, !ref id]
+                  - !dict [status, skipped, reason, prerequisite_failed]
       - {}
       - !ref order
-succeeded: !call
-  - fn
+succeeded: !fn
   - [result]
-  - !call [has, [changed, unchanged], !call [get, !ref result, status]]
-validate_handlers: !call
-  - fn
+  - !has [[changed, unchanged], !get [!ref result, status]]
+validate_handlers: !fn
   - [resources, handlers, ids]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [id]
-          - !call
-              - validate_references
+          - !validate_references
               - !ref id
               - requires
-              - !call [get, !call [get, !ref handlers, !ref id], requires]
+              - !get [!get [!ref handlers, !ref id], requires]
               - !ref resources
       - !ref ids
-validate_names: !call
-  - fn
+validate_names: !fn
   - [entries]
-  - !call [expect, !call [keys, !ref entries], !ref names]
-validate_references: !call
-  - fn
+  - !expect [!keys [!ref entries], !ref names]
+validate_references: !fn
   - [owner, field, ids, catalog]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, id]
-          - !call
-              - require
-              - !call [has, !ref catalog, !ref id]
+          - !require
+              - !has [!ref catalog, !ref id]
               - orchestration_missing_reference
               - Resource composition references an unknown prerequisite or handler
-              - !call [dict, owner, !ref owner, field, !ref field, target, !ref id]
-              - !call [append, !ref acc, !ref id]
+              - !dict [owner, !ref owner, field, !ref field, target, !ref id]
+              - !append [!ref acc, !ref id]
       - []
       - !ref ids
-was_changed: !call
-  - fn
+was_changed: !fn
   - [result]
-  - !call [eq, !call [get, !ref result, status], changed]
+  - !eq [!get [!ref result, status], changed]

@@ -1,12 +1,9 @@
 # Helix explicit syntax; migrated from legacy source.
-!call
-  - until
-  - !call
-      - fn
+!until
+  - !fn
       - [s]
       - false
-  - !call
-      - fn
+  - !fn
       - [s]
-      - !call [list, !ref s]
+      - !list [!ref s]
   - 0

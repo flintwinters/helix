@@ -1,6 +1,5 @@
 # Helix explicit syntax; migrated from legacy source.
-apply: !call
-  - fn
+apply: !fn
   - [x]
-  - !call [add, !ref x, !ref constants.offset]
-constants: !call [import, constants.yaml]
+  - !add [!ref x, !ref constants.offset]
+constants: !import [constants.yaml]

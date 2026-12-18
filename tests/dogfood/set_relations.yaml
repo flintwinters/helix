@@ -1,129 +1,93 @@
 # Helix explicit syntax; migrated from legacy source.
-l: !call [import, "std:list"]
-report: !call
-  - let
-  - examples: !call
-      - t.suite
+l: !import ["std:list"]
+report: !let
+  - examples: !t.suite
       -
         - name: stable_encounter_order
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.equal
-                - !call [s.symmetric_difference, [3, 1, 3, 2, 5], [4, 2, 4, 6, 1]]
+            - !t.equal
+                - !s.symmetric_difference [[3, 1, 3, 2, 5], [4, 2, 4, 6, 1]]
                 - [3, 5, 4, 6]
         - name: structural_numeric_equality
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.equal
-                - !call [s.equals, [{a: 1}, [2], ~, false], [false, [2.0], {a: 1.0}, ~, ~]]
+            - !t.equal
+                - !s.equals [[{a: 1}, [2], ~, false], [false, [2.0], {a: 1.0}, ~, ~]]
                 - true
         - name: numeric_overlap
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call [t.equal, !call [s.is_disjoint, [1], [1.0]], false]
+            - !t.equal [!s.is_disjoint [[1], [1.0]], false]
         - name: structural_unique_difference
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.equal
-                - !call [s.symmetric_difference, [{a: 1}, [2], {a: 1}, ~], [[2.0], false, false]]
+            - !t.equal
+                - !s.symmetric_difference [[{a: 1}, [2], {a: 1}, ~], [[2.0], false, false]]
                 - [{a: 1}, ~, false]
         - name: empty_left_validation
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
-                    - !call [s.equals, [], 1]
+                    - !s.equals [[], 1]
                 - type
         - name: empty_right_validation
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
-                    - !call [s.is_disjoint, [], false]
+                    - !s.is_disjoint [[], false]
                 - type
         - name: difference_validation
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
-                    - !call [s.symmetric_difference, {}, []]
+                    - !s.symmetric_difference [{}, []]
                 - type
-    relations: !call
-      - t.property
+    relations: !t.property
       - set relations match finite membership truth tables
       - !ref samples
-      - !call
-          - fn
+      - !fn
           - [left]
-          - !call
-              - l.all
+          - !l.all
               - !ref samples
-              - !call
-                  - fn
+              - !fn
                   - [right]
-                  - !call
-                      - and
-                      - !call
-                          - eq
-                          - !call [s.is_disjoint, !ref left, !ref right]
-                          - !call
-                              - l.all
+                  - !and
+                      - !eq
+                          - !s.is_disjoint [!ref left, !ref right]
+                          - !l.all
                               - [0, 1]
-                              - !call
-                                  - fn
+                              - !fn
                                   - [x]
-                                  - !call
-                                      - not
-                                      - !call
-                                          - and
-                                          - !call [has, !ref left, !ref x]
-                                          - !call [has, !ref right, !ref x]
-                      - !call
-                          - eq
-                          - !call [s.equals, !ref left, !ref right]
-                          - !call
-                              - l.all
+                                  - !not
+                                      - !and
+                                          - !has [!ref left, !ref x]
+                                          - !has [!ref right, !ref x]
+                      - !eq
+                          - !s.equals [!ref left, !ref right]
+                          - !l.all
                               - [0, 1]
-                              - !call
-                                  - fn
+                              - !fn
                                   - [x]
-                                  - !call
-                                      - eq
-                                      - !call [has, !ref left, !ref x]
-                                      - !call [has, !ref right, !ref x]
-                      - !call
-                          - s.equals
-                          - !call [s.symmetric_difference, !ref left, !ref right]
-                          - !call
-                              - filter
-                              - !call
-                                  - fn
+                                  - !eq
+                                      - !has [!ref left, !ref x]
+                                      - !has [!ref right, !ref x]
+                      - !s.equals
+                          - !s.symmetric_difference [!ref left, !ref right]
+                          - !filter
+                              - !fn
                                   - [x]
-                                  - !call
-                                      - ne
-                                      - !call [has, !ref left, !ref x]
-                                      - !call [has, !ref right, !ref x]
+                                  - !ne
+                                      - !has [!ref left, !ref x]
+                                      - !has [!ref right, !ref x]
                               - [0, 1]
-    samples: !call [t.lists, [0, 1], 2]
-  - !call [t.combine, !call [list, !ref relations, !ref examples]]
-s: !call [import, "std:set"]
-t: !call [import, "std:test"]
+    samples: !t.lists [[0, 1], 2]
+  - !t.combine [!list [!ref relations, !ref examples]]
+s: !import ["std:set"]
+t: !import ["std:test"]

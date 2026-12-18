@@ -1,11 +1,8 @@
 # Deterministic charter contract; host acceptance lives in the corresponding suite.
-!call
-  - let
-  - {inventory: !call [import, "std:inventory"]}
-  - !call
-      - type_time
-      - all: !call
-          - inventory.resolve
+!let
+  - {inventory: !import ["std:inventory"]}
+  - !type_time
+      - all: !inventory.resolve
           - !literal
               groups: {production: [web, db]}
               hosts:
@@ -19,8 +16,7 @@
               - hosts: [{connection: {address: db.example, transport: ssh}, id: db}]
                 source: supplied-discovery
           - !literal {all: true}
-        duplicate: !call
-          - inventory.resolve
+        duplicate: !inventory.resolve
           - !literal
               groups: {production: [web, db]}
               hosts:
@@ -32,13 +28,11 @@
               version: 1
           - !literal [{hosts: [{connection: {transport: local}, id: local}], source: duplicate}]
           - !literal {all: true}
-        empty: !call
-          - inventory.resolve
+        empty: !inventory.resolve
           - !literal {groups: {}, hosts: [], overrides: [], version: 1}
           - !literal []
           - !literal {all: true}
-        invalid_connection: !call
-          - inventory.resolve
+        invalid_connection: !inventory.resolve
           - !literal
               groups: {}
               hosts: [{connection: {transport: ssh}, id: bad}]
@@ -46,8 +40,7 @@
               version: 1
           - !literal []
           - !literal {}
-        missing: !call
-          - inventory.resolve
+        missing: !inventory.resolve
           - !literal
               groups: {production: [web, db]}
               hosts:
@@ -61,8 +54,7 @@
               - hosts: [{connection: {address: db.example, transport: ssh}, id: db}]
                 source: supplied-discovery
           - !literal {hosts: [missing]}
-        no_implicit_all: !call
-          - inventory.resolve
+        no_implicit_all: !inventory.resolve
           - !literal
               groups: {production: [web, db]}
               hosts:
@@ -76,8 +68,7 @@
               - hosts: [{connection: {address: db.example, transport: ssh}, id: db}]
                 source: supplied-discovery
           - !literal {}
-        selected: !call
-          - inventory.resolve
+        selected: !inventory.resolve
           - !literal
               groups: {production: [web, db]}
               hosts:

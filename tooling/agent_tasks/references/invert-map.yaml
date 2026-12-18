@@ -1,15 +1,11 @@
-solve: !call
-  - fn
+solve: !fn
   - [mapping]
-  - !call
-    - fold
+  - !fold
     # keys arrive in Unicode order, so every appended list stays sorted
-    - !call
-      - fn
+    - !fn
       - [result, key]
-      - !call
-        - let
-        - value: !call [get, !ref mapping, !ref key]
-        - !call [set, !ref result, !ref value, !call [append, !call [get, !ref result, !ref value, []], !ref key]]
+      - !let
+        - value: !get [!ref mapping, !ref key]
+        - !set [!ref result, !ref value, !append [!get [!ref result, !ref value, []], !ref key]]
     - {}
-    - !call [keys, !ref mapping]
+    - !keys [!ref mapping]

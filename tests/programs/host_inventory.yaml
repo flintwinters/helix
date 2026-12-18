@@ -1,12 +1,9 @@
 # Review targets without contacting any host. Dynamic discovery has already run
 # outside Helix; its ordinary-data result is supplied explicitly below.
-!call
-  - let
-  - {inventory: !call [import, "std:inventory"]}
-  - !call
-      - type_time
-      - !call
-          - inventory.resolve
+!let
+  - {inventory: !import ["std:inventory"]}
+  - !type_time
+      - !inventory.resolve
           - !literal
               groups: {production: [web, database]}
               hosts:

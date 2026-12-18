@@ -1,3 +1,3 @@
-fib: !call [fn, [n], !call [if, !call [lt, !ref n, 2], !ref n, !call [add, !call [fib, !call [sub, !ref n, 1]], !call [fib, !call [sub, !ref n, 2]]]]]
-answer: !call [fib, 12]
-again: !call [fib, 12]
+fib: !fn [[n], !if [!lt [!ref n, 2], !ref n, !add [!fib [!sub [!ref n, 1]], !fib [!sub [!ref n, 2]]]]]
+answer: !fib [12]
+again: !fib [12]

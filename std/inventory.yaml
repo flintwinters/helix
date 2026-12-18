@@ -4,208 +4,166 @@
 # retains the base and every applicable patch. Empty selectors select no hosts.
 # Invalid input returns the first structured error and no targets. Runtime budgets
 # apply; immutable scans/copies target small inventories, not unbounded fleet scale.
-add_hosts: !call
-  - fn
+add_hosts: !fn
   - [catalog, source, hosts]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, item]
-          - !call
-              - let
-              - {id: !call [get, !ref item, id]}
-              - !call
-                  - require
-                  - !call [not, !call [has, !ref acc, !ref id]]
+          - !let
+              - {id: !get [!ref item, id]}
+              - !require
+                  - !not [!has [!ref acc, !ref id]]
                   - inventory_duplicate_host
                   - Host identities must be unique across all inventory inputs
-                  - !call [dict, host, !ref id, source, !ref source]
-                  - !call
-                      - set
+                  - !dict [host, !ref id, source, !ref source]
+                  - !set
                       - !ref acc
                       - !ref id
-                      - !call
-                          - dict
+                      - !dict
                           - id
                           - !ref id
                           - connection
-                          - !call [get, !ref item, connection]
+                          - !get [!ref item, connection]
                           - provenance
-                          - !call
-                              - list
-                              - !call
-                                  - dict
+                          - !list
+                              - !dict
                                   - source
                                   - !ref source
                                   - connection
-                                  - !call [get, !ref item, connection]
+                                  - !get [!ref item, connection]
       - !ref catalog
       - !ref hosts
-apply_override: !call
-  - fn
+apply_override: !fn
   - [catalog, groups, override, index]
-  - !call
-      - let
-      - ids: !call
-          - requested
-          - !call [get, !ref override, hosts]
-          - !call [get, !ref override, groups]
+  - !let
+      - ids: !requested
+          - !get [!ref override, hosts]
+          - !get [!ref override, groups]
           - !ref catalog
           - !ref groups
-        patch: !call [get, !ref override, connection]
-      - !call
-          - apply_override_checked
+        patch: !get [!ref override, connection]
+      - !apply_override_checked
           - !ref catalog
           - !ref override
           - !ref ids
           - !ref patch
           - !ref index
-apply_override_checked: !call
-  - fn
+apply_override_checked: !fn
   - [catalog, override, ids, patch, index]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, id]
-          - !call
-              - if
-              - !call [has, !ref ids, !ref id]
-              - !call
-                  - let
-                  - old: !call [get, !ref acc, !ref id]
-                    resolved_connection: !call
-                      - expect
-                      - !call [maps.merge, !call [get, !ref old, connection], !ref patch]
+          - !if
+              - !has [!ref ids, !ref id]
+              - !let
+                  - old: !get [!ref acc, !ref id]
+                    resolved_connection: !expect
+                      - !maps.merge [!get [!ref old, connection], !ref patch]
                       - !ref connection
-                  - !call
-                      - set
+                  - !set
                       - !ref acc
                       - !ref id
-                      - !call
-                          - dict
+                      - !dict
                           - id
                           - !ref id
                           - connection
                           - !ref resolved_connection
                           - provenance
-                          - !call
-                              - append
-                              - !call [get, !ref old, provenance]
-                              - !call
-                                  - dict
+                          - !append
+                              - !get [!ref old, provenance]
+                              - !dict
                                   - source
-                                  - !call [get, !ref override, source]
+                                  - !get [!ref override, source]
                                   - connection
                                   - !ref patch
                                   - index
                                   - !ref index
               - !ref acc
       - !ref catalog
-      - !call [keys, !ref catalog]
-connection: !call
-  - union
-  - !call [record, transport, !call [literal, local]]
-  - !call
-      - record
+      - !keys [!ref catalog]
+connection: !union
+  - !record [transport, !call [literal, local]]
+  - !record
       - transport
       - !call [literal, ssh]
       - address
       - !ref name
       - port
-      - !call [optional, !ref machine.port]
+      - !optional [!ref machine.port]
       - user
-      - !call [optional, !ref name]
+      - !optional [!ref name]
       - jump_host
-      - !call [optional, !ref name]
-connection_patch: !call
-  - record
+      - !optional [!ref name]
+connection_patch: !record
   - transport
-  - !call [optional, !call [enum, local, ssh]]
+  - !optional [!enum [local, ssh]]
   - address
-  - !call [optional, !ref name]
+  - !optional [!ref name]
   - port
-  - !call [optional, !ref machine.port]
+  - !optional [!ref machine.port]
   - user
-  - !call [optional, !ref name]
+  - !optional [!ref name]
   - jump_host
-  - !call [optional, !ref name]
-document: !call
-  - record
+  - !optional [!ref name]
+document: !record
   - version
   - !call [literal, 1]
   - hosts
-  - !call [list_of, !ref host]
+  - !list_of [!ref host]
   - groups
-  - !call [map_of, !call [list_of, !ref name], !ref name]
+  - !map_of [!list_of [!ref name], !ref name]
   - overrides
-  - !call [list_of, !ref override]
-dynamic_input: !call [list_of, !call [record, source, !ref name, hosts, !call [list_of, !ref host]]]
-group_hosts: !call
-  - fn
+  - !list_of [!ref override]
+dynamic_input: !list_of [!record [source, !ref name, hosts, !list_of [!ref host]]]
+group_hosts: !fn
   - [names, groups]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, group]
-          - !call
-              - if
-              - !call [has, !ref groups, !ref group]
-              - !call [concat, !ref acc, !call [get, !ref groups, !ref group]]
-              - !call
-                  - raise
+          - !if
+              - !has [!ref groups, !ref group]
+              - !concat [!ref acc, !get [!ref groups, !ref group]]
+              - !raise
                   - inventory_missing_group
                   - Inventory references an unknown group
-                  - !call [dict, group, !ref group]
+                  - !dict [group, !ref group]
       - []
       - !ref names
-host: !call [record, id, !ref name, connection, !ref connection]
-machine: !call [import, "std:machine"]
-maps: !call [import, "std:map"]
+host: !record [id, !ref name, connection, !ref connection]
+machine: !import ["std:machine"]
+maps: !import ["std:map"]
 name: !ref provider.name
-override: !call
-  - record
+override: !record
   - source
   - !ref name
   - hosts
-  - !call [list_of, !ref name]
+  - !list_of [!ref name]
   - groups
-  - !call [list_of, !ref name]
+  - !list_of [!ref name]
   - connection
   - !ref connection_patch
-provider: !call [import, "std:provider"]
-requested: !call
-  - fn
+provider: !import ["std:provider"]
+requested: !fn
   - [hosts, names, catalog, groups]
-  - !call
-      - concat
-      - !call [validate_hosts, !ref hosts, !ref catalog]
-      - !call [group_hosts, !ref names, !ref groups]
-require: !call
-  - fn
+  - !concat
+      - !validate_hosts [!ref hosts, !ref catalog]
+      - !group_hosts [!ref names, !ref groups]
+require: !fn
   - [ok, kind, message, details, value]
-  - !call
-      - if
+  - !if
       - !ref ok
       - !ref value
-      - !call [raise, !ref kind, !ref message, !ref details]
-resolve: !call
-  - fn
+      - !raise [!ref kind, !ref message, !ref details]
+resolve: !fn
   - [input, dynamic, selectors]
-  - !call
-      - try
-      - !call
-          - resolve_checked
-          - !call [expect, !ref input, !ref document]
-          - !call [expect, !ref dynamic, !ref dynamic_input]
-          - !call [expect, !ref selectors, !ref selection]
-      - !call
-          - fn
+  - !try
+      - !resolve_checked
+          - !expect [!ref input, !ref document]
+          - !expect [!ref dynamic, !ref dynamic_input]
+          - !expect [!ref selectors, !ref selection]
+      - !fn
           - [error]
-          - !call
-              - dict
+          - !dict
               - version
               - 1
               - status
@@ -213,175 +171,136 @@ resolve: !call
               - targets
               - []
               - diagnostics
-              - !call [list, !ref error]
-resolve_checked: !call
-  - fn
+              - !list [!ref error]
+resolve_checked: !fn
   - [document, dynamic, selection]
-  - !call
-      - let
-      - catalog: !call
-          - fold
-          - !call
-              - fn
+  - !let
+      - catalog: !fold
+          - !fn
               - [acc, entry]
-              - !call
-                  - add_hosts
+              - !add_hosts
                   - !ref acc
-                  - !call [get, !ref entry, source]
-                  - !call [get, !ref entry, hosts]
+                  - !get [!ref entry, source]
+                  - !get [!ref entry, hosts]
           - !ref initial
-          - !call [validate_sources, !ref dynamic]
-        groups: !call [validate_groups, !call [get, !ref document, groups], !ref catalog]
-        initial: !call [add_hosts, {}, static, !call [get, !ref document, hosts]]
-        patched: !call
-          - fold
-          - !call
-              - fn
+          - !validate_sources [!ref dynamic]
+        groups: !validate_groups [!get [!ref document, groups], !ref catalog]
+        initial: !add_hosts [{}, static, !get [!ref document, hosts]]
+        patched: !fold
+          - !fn
               - [acc, pair]
-              - !call
-                  - apply_override
+              - !apply_override
                   - !ref acc
                   - !ref groups
-                  - !call [get, !ref pair, 1]
-                  - !call [get, !ref pair, 0]
+                  - !get [!ref pair, 1]
+                  - !get [!ref pair, 0]
           - !ref catalog
-          - !call [sequences.enumerate, !call [get, !ref document, overrides]]
-      - !call
-          - dict
+          - !sequences.enumerate [!get [!ref document, overrides]]
+      - !dict
           - version
           - 1
           - status
           - ready
           - targets
-          - !call [select_targets, !ref patched, !ref groups, !ref selection]
+          - !select_targets [!ref patched, !ref groups, !ref selection]
           - diagnostics
           - []
-select_checked: !call
-  - fn
+select_checked: !fn
   - [catalog, groups, all, included, excluded]
-  - !call
-      - map
-      - !call
-          - fn
+  - !map
+      - !fn
           - [id]
-          - !call
-              - set
-              - !call [get, !ref catalog, !ref id]
+          - !set
+              - !get [!ref catalog, !ref id]
               - groups
-              - !call
-                  - filter
-                  - !call
-                      - fn
+              - !filter
+                  - !fn
                       - [group]
-                      - !call [has, !call [get, !ref groups, !ref group], !ref id]
-                  - !call [keys, !ref groups]
-      - !call
-          - filter
-          - !call
-              - fn
+                      - !has [!get [!ref groups, !ref group], !ref id]
+                  - !keys [!ref groups]
+      - !filter
+          - !fn
               - [id]
-              - !call
-                  - and
-                  - !call [or, !ref all, !call [has, !ref included, !ref id]]
-                  - !call [not, !call [has, !ref excluded, !ref id]]
-          - !call [keys, !ref catalog]
-select_targets: !call
-  - fn
+              - !and
+                  - !or [!ref all, !has [!ref included, !ref id]]
+                  - !not [!has [!ref excluded, !ref id]]
+          - !keys [!ref catalog]
+select_targets: !fn
   - [catalog, groups, selection]
-  - !call
-      - let
-      - excluded: !call
-          - requested
-          - !call [get, !ref selection, exclude_hosts, []]
-          - !call [get, !ref selection, exclude_groups, []]
+  - !let
+      - excluded: !requested
+          - !get [!ref selection, exclude_hosts, []]
+          - !get [!ref selection, exclude_groups, []]
           - !ref catalog
           - !ref groups
-        included: !call
-          - requested
-          - !call [get, !ref selection, hosts, []]
-          - !call [get, !ref selection, groups, []]
+        included: !requested
+          - !get [!ref selection, hosts, []]
+          - !get [!ref selection, groups, []]
           - !ref catalog
           - !ref groups
-      - !call
-          - select_checked
+      - !select_checked
           - !ref catalog
           - !ref groups
-          - !call [get, !ref selection, all, false]
+          - !get [!ref selection, all, false]
           - !ref included
           - !ref excluded
-selection: !call
-  - record
+selection: !record
   - all
-  - !call [optional, !ref boolean]
+  - !optional [!ref boolean]
   - hosts
-  - !call [optional, !call [list_of, !ref name]]
+  - !optional [!list_of [!ref name]]
   - groups
-  - !call [optional, !call [list_of, !ref name]]
+  - !optional [!list_of [!ref name]]
   - exclude_hosts
-  - !call [optional, !call [list_of, !ref name]]
+  - !optional [!list_of [!ref name]]
   - exclude_groups
-  - !call [optional, !call [list_of, !ref name]]
-sequences: !call [import, "std:list"]
-validate_groups: !call
-  - fn
+  - !optional [!list_of [!ref name]]
+sequences: !import ["std:list"]
+validate_groups: !fn
   - [groups, catalog]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, group]
-          - !call
-              - require
-              - !call [gt, !call [len, !ref group], 0]
+          - !require
+              - !gt [!len [!ref group], 0]
               - inventory_invalid_group
               - Group names must not be empty
-              - !call [dict, group, !ref group]
-              - !call
-                  - set
+              - !dict [group, !ref group]
+              - !set
                   - !ref acc
                   - !ref group
-                  - !call [validate_hosts, !call [get, !ref groups, !ref group], !ref catalog]
+                  - !validate_hosts [!get [!ref groups, !ref group], !ref catalog]
       - {}
-      - !call [keys, !ref groups]
-validate_hosts: !call
-  - fn
+      - !keys [!ref groups]
+validate_hosts: !fn
   - [ids, catalog]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, id]
-          - !call
-              - require
-              - !call [has, !ref catalog, !ref id]
+          - !require
+              - !has [!ref catalog, !ref id]
               - inventory_missing_host
               - Inventory references an unknown host
-              - !call [dict, host, !ref id]
-              - !call [append, !ref acc, !ref id]
+              - !dict [host, !ref id]
+              - !append [!ref acc, !ref id]
       - []
       - !ref ids
-validate_sources: !call
-  - fn
+validate_sources: !fn
   - [dynamic]
-  - !call
-      - let
-      - sources: !call
-          - map
-          - !call
-              - fn
+  - !let
+      - sources: !map
+          - !fn
               - [entry]
-              - !call [get, !ref entry, source]
+              - !get [!ref entry, source]
           - !ref dynamic
-      - !call
-          - require
-          - !call [not, !call [has, !ref sources, static]]
+      - !require
+          - !not [!has [!ref sources, static]]
           - inventory_invalid_source
           - Dynamic source labels must not use the reserved static label
-          - !call [dict, source, static]
-          - !call
-              - require
-              - !call [eq, !call [sequences.duplicates, !ref sources], []]
+          - !dict [source, static]
+          - !require
+              - !eq [!sequences.duplicates [!ref sources], []]
               - inventory_duplicate_source
               - Dynamic source labels must be unique
-              - !call [dict, sources, !call [sequences.duplicates, !ref sources]]
+              - !dict [sources, !sequences.duplicates [!ref sources]]
               - !ref dynamic

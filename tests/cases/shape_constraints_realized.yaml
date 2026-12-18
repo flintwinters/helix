@@ -1,57 +1,44 @@
 # New constraints invalidate realization; values and the original shape are retained.
-!call
-  - let
-  - accepted: !call
-      - constrain
+!let
+  - accepted: !constrain
       - !ref base
-      - !call
-          - fn
+      - !fn
           - [values]
-          - !call [gt, !ref values.port, 0]
-    base: !call
-      - realize
-      - !call
-          - shape
+          - !gt [!ref values.port, 0]
+    base: !realize
+      - !shape
           - service
-          - !call [record, port, !call [default, !ref integer, 8080], enabled, !ref boolean]
+          - !record [port, !default [!ref integer, 8080], enabled, !ref boolean]
           - {enabled: true}
-    catch_error: !call
-      - fn
+    catch_error: !fn
       - [error]
       - !ref error
-    rejected: !call
-      - constrain
+    rejected: !constrain
       - !ref base
-      - !call
-          - fn
+      - !fn
           - [values]
           - false
   - accepted_concrete: !ref accepted.concrete
-    accepted_pending_converge: !call
-      - try
-      - !call [converge, !ref accepted, {}]
+    accepted_pending_converge: !try
+      - !converge [!ref accepted, {}]
       - !ref catch_error
-    open_fields: !call [open_fields, !ref rejected]
+    open_fields: !open_fields [!ref rejected]
     original_concrete: !ref base.concrete
-    original_plan: !call [converge, !ref base, {enabled: true, port: 8080, unmanaged: keep}]
-    pending_converge: !call
-      - try
-      - !call [converge, !ref rejected, {enabled: true, port: 80}]
+    original_plan: !converge [!ref base, {enabled: true, port: 8080, unmanaged: keep}]
+    pending_converge: !try
+      - !converge [!ref rejected, {enabled: true, port: 80}]
       - !ref catch_error
-    pending_drift: !call
-      - try
-      - !call [drift, !ref rejected, {enabled: true, port: 8080}]
+    pending_drift: !try
+      - !drift [!ref rejected, {enabled: true, port: 8080}]
       - !ref catch_error
-    provenance_retained: !call [eq, !ref rejected.provenance, !ref base.provenance]
+    provenance_retained: !eq [!ref rejected.provenance, !ref base.provenance]
     rejected_concrete: !ref rejected.concrete
-    rejected_membership: !call [is, {enabled: true, port: 8080}, !ref rejected]
-    rejected_realization: !call
-      - try
-      - !call [realize, !ref rejected]
+    rejected_membership: !is [{enabled: true, port: 8080}, !ref rejected]
+    rejected_realization: !try
+      - !realize [!ref rejected]
       - !ref catch_error
-    revalidated_concrete: !call [get, !call [realize, !ref accepted], concrete]
-    revalidated_plan: !call
-      - converge
-      - !call [realize, !ref accepted]
+    revalidated_concrete: !get [!realize [!ref accepted], concrete]
+    revalidated_plan: !converge
+      - !realize [!ref accepted]
       - {enabled: true, port: 80, unmanaged: keep}
-    values_retained: !call [eq, !ref rejected.values, !ref base.values]
+    values_retained: !eq [!ref rejected.values, !ref base.values]

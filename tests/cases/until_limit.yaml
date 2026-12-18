@@ -1,12 +1,9 @@
 # Helix explicit syntax; migrated from legacy source.
-r: !call
-  - until
-  - !call
-      - fn
+r: !until
+  - !fn
       - ["n"]
       - false
-  - !call
-      - fn
+  - !fn
       - ["n"]
       - !ref "n"
   - 0

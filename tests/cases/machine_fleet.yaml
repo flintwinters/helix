@@ -1,69 +1,55 @@
 # Helix explicit syntax; migrated from legacy source.
-db1: !call
-  - from_parents
+db1: !from_parents
   - db1
-  - !call [list, !ref machine]
-  - {hostname: db1, role: db, token: !call [secret, vault/db]}
-drift_web1: !call [drift, !ref web1, !ref observed]
-fleet: !call [list, !ref web1, !ref web2, !ref db1]
-hostnames: !call
-  - map
-  - !call
-      - fn
+  - !list [!ref machine]
+  - {hostname: db1, role: db, token: !secret [vault/db]}
+drift_web1: !drift [!ref web1, !ref observed]
+fleet: !list [!ref web1, !ref web2, !ref db1]
+hostnames: !map
+  - !fn
       - [m]
-      - !call [get, !call [get, !ref m, values], hostname]
+      - !get [!get [!ref m, values], hostname]
   - !ref fleet
-hostnames_unique: !call [eq, !call [lists.duplicates, !ref hostnames], []]
-inhabits: !call
-  - is
-  - {hostname: w1, port: 22, role: web, token: !call [secret, vault/web]}
+hostnames_unique: !eq [!lists.duplicates [!ref hostnames], []]
+inhabits: !is
+  - {hostname: w1, port: 22, role: web, token: !secret [vault/web]}
   - !ref web1
-inline_secret: !call
-  - try
-  - !call [from_parents, leak, !call [list, !ref machine], {hostname: x, role: db, token: hunter2}]
-  - !call
-      - fn
+inline_secret: !try
+  - !from_parents [leak, !list [!ref machine], {hostname: x, role: db, token: hunter2}]
+  - !fn
       - [e]
-      - !call [get, !ref e, data]
-lists: !call [import, "std:list"]
-machine: !call
-  - shape
+      - !get [!ref e, data]
+lists: !import ["std:list"]
+machine: !shape
   - machine
-  - !call
-      - record
+  - !record
       - hostname
       - !ref string
       - role
-      - !call [enum, web, db]
+      - !enum [web, db]
       - port
-      - !call [default, !ref integer, 22]
+      - !default [!ref integer, 22]
       - token
       - !ref secret
-no_plan_for_abstract: !call
-  - try
-  - !call [drift, !ref machine, !ref observed]
-  - !call
-      - fn
+no_plan_for_abstract: !try
+  - !drift [!ref machine, !ref observed]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
+      - !get [!ref e, kind]
 observed: {hostname: w1, port: 2222, role: web, uptime: 5}
-plan_web1: !call [converge, !ref web1, !ref observed]
-plan_when_converged: !call [converge, !ref web1, !call [get, !ref web1, values]]
-ports: !call
-  - map
-  - !call
-      - fn
+plan_web1: !converge [!ref web1, !ref observed]
+plan_when_converged: !converge [!ref web1, !get [!ref web1, values]]
+ports: !map
+  - !fn
       - [m]
-      - !call [get, !call [get, !ref m, values], port]
+      - !get [!get [!ref m, values], port]
   - !ref fleet
-ports_clash: !call [lists.duplicates, !ref ports]
-web1: !call
-  - from_parents
+ports_clash: !lists.duplicates [!ref ports]
+web1: !from_parents
   - web1
-  - !call [list, !ref machine]
-  - {hostname: w1, role: web, token: !call [secret, vault/web]}
-web2: !call
-  - from_parents
+  - !list [!ref machine]
+  - {hostname: w1, role: web, token: !secret [vault/web]}
+web2: !from_parents
   - web2
-  - !call [list, !ref machine]
-  - {hostname: w2, port: 2200, role: web, token: !call [secret, vault/web]}
+  - !list [!ref machine]
+  - {hostname: w2, port: 2200, role: web, token: !secret [vault/web]}

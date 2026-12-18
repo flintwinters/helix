@@ -1,5 +1,4 @@
 # Helix explicit syntax; migrated from legacy source.
-broken: !call
-  - fn
+broken: !fn
   - [1, 2]
   - 3

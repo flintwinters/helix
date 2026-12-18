@@ -1,34 +1,26 @@
-!call
-  - let
-  - policy: !call [import, "../../tooling/test_policy.yaml"]
-    rejected: !call
-      - fn
+!let
+  - policy: !import ["../../tooling/test_policy.yaml"]
+    rejected: !fn
       - [error]
       - {kind: !ref error.kind, violations: !ref error.data.violations}
-  - bad_catalog: !call
-      - try
-      - !call [policy.plan, [first, 7], [], false]
+  - bad_catalog: !try
+      - !policy.plan [[first, 7], [], false]
       - !ref rejected
-    bad_observation: !call
-      - try
-      - !call [policy.result, {failures: [], stdout: 7, suite: first}]
+    bad_observation: !try
+      - !policy.result [{failures: [], stdout: 7, suite: first}]
       - !ref rejected
-    bad_report: !call
-      - try
-      - !call [policy.report, [{failures: [~], suite: first}]]
+    bad_report: !try
+      - !policy.report [[{failures: [~], suite: first}]]
       - !ref rejected
-    bad_selection: !call
-      - try
-      - !call [policy.rerun, [first], {results: [{status: unknown, suite: first}]}]
+    bad_selection: !try
+      - !policy.rerun [[first], {results: [{status: unknown, suite: first}]}]
       - !ref rejected
-    blessing: !call [policy.plan, [golden, robustness], [robustness, golden], true]
-    default: !call [policy.plan, [first, golden, second, robustness], [], false]
-    empty: !call [policy.plan, [], [], false]
-    failed: !call
-      - policy.report
+    blessing: !policy.plan [[golden, robustness], [robustness, golden], true]
+    default: !policy.plan [[first, golden, second, robustness], [], false]
+    empty: !policy.plan [[], [], false]
+    failed: !policy.report
       - [{failures: [one, two], suite: first}, {failures: [], suite: second}]
-    metadata: !call
-      - policy.result
+    metadata: !policy.result
       - blessed: true
         cases: 3
         failures: []
@@ -36,28 +28,24 @@
         stderr: "warning\n"
         stdout: "saved output\n"
         suite: golden
-    ordinary: !call
-      - policy.plan
+    ordinary: !policy.plan
       - [first, golden, second, robustness]
       - [second, first, first]
       - false
-    passed: !call [policy.report, [{failures: [], suite: first}]]
-    rerun_empty: !call [policy.rerun, [first, golden], {results: []}]
-    rerun_mixed: !call
-      - policy.rerun
+    passed: !policy.report [[{failures: [], suite: first}]]
+    rerun_empty: !policy.rerun [[first, golden], {results: []}]
+    rerun_mixed: !policy.rerun
       - [first, golden, second, robustness]
       - results:
           - {status: failed, suite: second}
           - {status: failed, suite: first}
           - {status: passed, suite: golden}
           - {status: skipped, suite: robustness}
-    rerun_prerequisite: !call
-      - policy.rerun
+    rerun_prerequisite: !policy.rerun
       - [first, golden, second, robustness]
       - results:
           - {status: failed, suite: standard_library}
           - {status: passed, suite: golden}
           - {status: skipped, suite: robustness}
-    skipped: !call
-      - policy.report
+    skipped: !policy.report
       - [{failures: [], reason: disabled while blessing expectations, suite: robustness}]

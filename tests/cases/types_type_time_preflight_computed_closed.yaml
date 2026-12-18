@@ -1,9 +1,7 @@
 # An inline computed head reaches its closed region before the earlier effect.
-!call
-  - list
-  - !call [effect, time, ~]
+!list
+  - !effect [time, ~]
   - !call
-      - !call
-          - fn
+      - !fn
           - []
-          - !call [type_time, !call [div, 1, 0]]
+          - !type_time [!div [1, 0]]

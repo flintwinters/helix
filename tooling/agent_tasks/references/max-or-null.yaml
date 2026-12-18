@@ -1,8 +1,6 @@
-solve: !call
-  - fn
+solve: !fn
   - [xs]
-  - !call
-    - if
-    - !call [eq, !call [len, !ref xs], 0]
+  - !if
+    - !eq [!len [!ref xs], 0]
     - null
-    - !call [fold, !call [fn, [best, x], !call [if, !call [gt, !ref x, !ref best], !ref x, !ref best]], !call [get, !ref xs, 0], !ref xs]
+    - !fold [!fn [[best, x], !if [!gt [!ref x, !ref best], !ref x, !ref best]], !get [!ref xs, 0], !ref xs]

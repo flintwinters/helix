@@ -1,18 +1,14 @@
 # Helix explicit syntax; migrated from legacy source.
 # A runner report becomes a structured VM failure when the caller requires success.
-result: !call
-  - t.require_pass
-  - !call
-      - t.suite
+result: !t.require_pass
+  - !t.suite
       -
         - name: deliberate_mismatch
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call [t.equal, !call [list, 1, 2], !call [list, 1, 3]]
+            - !t.equal [!list [1, 2], !list [1, 3]]
         - name: still_runs
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call [assert, true]
-t: !call [import, "std:test"]
+            - !assert [true]
+t: !import ["std:test"]

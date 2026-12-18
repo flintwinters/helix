@@ -1,27 +1,20 @@
 # std contracts now type map keys and header pairs: empty group/resource names and malformed headers are rejected.
-!call
-  - let
-  - http: !call [import, "std:http"]
-    inventory: !call [import, "std:inventory"]
-    orchestration: !call [import, "std:orchestration"]
-  - group_keys: !call
-      - list
-      - !call
-          - is
+!let
+  - http: !import ["std:http"]
+    inventory: !import ["std:inventory"]
+    orchestration: !import ["std:orchestration"]
+  - group_keys: !list
+      - !is
           - {groups: {web: []}, hosts: [], overrides: [], version: 1}
           - !ref inventory.document
-      - !call
-          - is
+      - !is
           - {groups: {"": []}, hosts: [], overrides: [], version: 1}
           - !ref inventory.document
-    header_pairs: !call
-      - list
-      - !call [is, {body: "", headers: [[a, b]], status: 200}, !ref http.response]
-      - !call [is, {body: "", headers: [[a]], status: 200}, !ref http.response]
-      - !call [is, {body: "", headers: [[a, b, c]], status: 200}, !ref http.response]
-    resource_keys: !call
-      - list
-      - !call
-          - is
+    header_pairs: !list
+      - !is [{body: "", headers: [[a, b]], status: 200}, !ref http.response]
+      - !is [{body: "", headers: [[a]], status: 200}, !ref http.response]
+      - !is [{body: "", headers: [[a, b, c]], status: 200}, !ref http.response]
+    resource_keys: !list
+      - !is
           - {handlers: {"": {requires: []}}, resources: {}, version: 1}
           - !ref orchestration.document

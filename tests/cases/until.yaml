@@ -1,24 +1,18 @@
 # Helix explicit syntax; migrated from legacy source.
-countdown: !call
-  - until
-  - !call
-      - fn
+countdown: !until
+  - !fn
       - ["n"]
-      - !call [le, !ref "n", 0]
-  - !call
-      - fn
+      - !le [!ref "n", 0]
+  - !fn
       - ["n"]
-      - !call [sub, !ref "n", 3]
+      - !sub [!ref "n", 3]
   - 10
-double: !call
-  - fn
+double: !fn
   - ["n"]
-  - !call [mul, !ref "n", 2]
-reached: !call
-  - until
-  - !call
-      - fn
+  - !mul [!ref "n", 2]
+reached: !until
+  - !fn
       - ["n"]
-      - !call [gt, !ref "n", 1000]
+      - !gt [!ref "n", 1000]
   - !ref double
   - 1

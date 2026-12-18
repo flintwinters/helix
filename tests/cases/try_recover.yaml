@@ -1,54 +1,39 @@
 # Helix explicit syntax; migrated from legacy source.
-checked: !call
-  - try
-  - !call [assert, !call [eq, 1, 2], one is not two]
-  - !call
-      - fn
+checked: !try
+  - !assert [!eq [1, 2], one is not two]
+  - !fn
       - [e]
-      - !call [get, !ref e, message]
-detail: !call
-  - try
-  - !call [get, [1, 2], 9]
-  - !call
-      - fn
+      - !get [!ref e, message]
+detail: !try
+  - !get [[1, 2], 9]
+  - !fn
       - [e]
-      - !call [get, !ref e, message]
-first_kind: !call
-  - try
-  - !call [div, 1, 0]
-  - !call
-      - fn
+      - !get [!ref e, message]
+first_kind: !try
+  - !div [1, 0]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-nested: !call
-  - try
-  - !call
-      - try
-      - !call [div, 1, 0]
-      - !call
-          - fn
+      - !get [!ref e, kind]
+nested: !try
+  - !try
+      - !div [1, 0]
+      - !fn
           - [e]
-          - !call [get, [], 0]
-  - !call
-      - fn
+          - !get [[], 0]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-ok: !call [safe_div, 10, 2]
-recovered: !call [safe_div, 10, 0]
-safe_div: !call
-  - fn
+      - !get [!ref e, kind]
+ok: !safe_div [10, 2]
+recovered: !safe_div [10, 0]
+safe_div: !fn
   - [a, b]
-  - !call
-      - try
-      - !call [div, !ref a, !ref b]
-      - !call
-          - fn
+  - !try
+      - !div [!ref a, !ref b]
+      - !fn
           - [e]
           - 0
-unhandled_branch: !call
-  - try
+unhandled_branch: !try
   - 5
-  - !call
-      - fn
+  - !fn
       - [e]
-      - !call [div, 1, 0]
+      - !div [1, 0]

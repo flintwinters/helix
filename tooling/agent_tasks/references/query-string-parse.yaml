@@ -1,27 +1,21 @@
-t: !call [import, std:text]
-words: !call [fn, [pattern, text], !call [map, !call [fn, [m], !call [get, !call [get, !call [get, !ref m, captures], 0], text]], !call [regex_find, !ref pattern, !ref text]]]
-spaces: !call [fn, [text], !call [t.join, !call [map, !call [fn, [piece], !call [if, !call [eq, !ref piece, "+"], " ", !ref piece]], !call [words, '\+|[^+]+', !ref text]], ""]]
-add_pair: !call
-  - fn
+t: !import [std:text]
+words: !fn [[pattern, text], !map [!fn [[m], !get [!get [!get [!ref m, captures], 0], text]], !regex_find [!ref pattern, !ref text]]]
+spaces: !fn [[text], !t.join [!map [!fn [[piece], !if [!eq [!ref piece, "+"], " ", !ref piece]], !words ['\+|[^+]+', !ref text]], ""]]
+add_pair: !fn
   - [params, key, value]
-  - !call [set, !ref params, !ref key, !call [append, !call [get, !ref params, !ref key, []], !ref value]]
-solve: !call
-  - fn
+  - !set [!ref params, !ref key, !append [!get [!ref params, !ref key, []], !ref value]]
+solve: !fn
   - [source]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [params, segment]
       - !call
-        - !call
-          - fn
+        - !fn
           - [captures]
-          - !call
-            - add_pair
+          - !add_pair
             - !ref params
-            - !call [spaces, !call [get, !call [get, !ref captures, 1], text]]
-            - !call [if, !call [eq, !call [get, !ref captures, 3], null], "", !call [spaces, !call [get, !call [get, !ref captures, 3], text]]]
-        - !call [get, !call [get, !call [regex_find, '^([^=]*)(=(.*))?$', !ref segment], 0], captures]
+            - !spaces [!get [!get [!ref captures, 1], text]]
+            - !if [!eq [!get [!ref captures, 3], null], "", !spaces [!get [!get [!ref captures, 3], text]]]
+        - !get [!get [!regex_find ['^([^=]*)(=(.*))?$', !ref segment], 0], captures]
     - {}
-    - !call [words, "[^&]+", !ref source]
+    - !words ["[^&]+", !ref source]

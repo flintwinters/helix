@@ -1,32 +1,27 @@
 # Public constructors delegate assembly to Helix after runtime validation.
 collections:
-  enum: !call [enum, red, blue, red]
-  list: !call [list_of, !ref integer]
+  enum: !enum [red, blue, red]
+  list: !list_of [!ref integer]
   literal: !call [literal, {nested: [1, ~]}]
-  map: !call [map_of, !ref string]
-  secret: !call [secret, credentials/test]
-  union: !call [union, !ref integer, !ref "null"]
+  map: !map_of [!ref string]
+  secret: !secret [credentials/test]
+  union: !union [!ref integer, !ref "null"]
 fields:
-  add: !call [with_field, !ref fields.record, b, !ref boolean]
-  default: !call [default, !ref integer, 3]
-  empty: !call [record]
-  optional: !call [optional, !ref boolean]
-  record: !call [record, z, !ref string, a, !call [default, !ref integer, 2]]
-  replace: !call [with_field, !ref fields.record, z, !call [optional, !ref string]]
-pure: !call [type_time, !call [record, value, !call [list_of, !ref integer]]]
-refined_default: !call
-  - is
+  add: !with_field [!ref fields.record, b, !ref boolean]
+  default: !default [!ref integer, 3]
+  empty: !record []
+  optional: !optional [!ref boolean]
+  record: !record [z, !ref string, a, !default [!ref integer, 2]]
+  replace: !with_field [!ref fields.record, z, !optional [!ref string]]
+pure: !type_time [!record [value, !list_of [!ref integer]]]
+refined_default: !is
   - {value: 7}
-  - !call
-      - record
+  - !record
       - value
-      - !call
-          - default
-          - !call
-              - refine
+      - !default
+          - !refine
               - !ref integer
-              - !call
-                  - fn
+              - !fn
                   - [value]
-                  - !call [ge, !ref value, 0]
+                  - !ge [!ref value, 0]
           - 7

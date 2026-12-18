@@ -518,8 +518,8 @@ mod proof_budget_tests {
     #[test]
     fn exhaustion_does_not_certify_properties_or_subtypes() {
         let sources = [
-            "!call [let, {t: !call [import, 'std:test']}, !call [type_time, !call [t.require_pass, !call [t.property, law, !call [t.finite_values, !call [tuple_of, !ref boolean, !ref boolean]], !call [fn, [x], true]]]]]",
-            "!call [let, {p: !call [import, 'std:proof'], c: !call [p.derive, integer, !call [union, !ref integer, !ref string]]}, !call [p.verify, !ref c, integer, !call [union, !ref integer, !ref string]]]",
+            "!let [{t: !import ['std:test']}, !type_time [!t.require_pass [!t.property [law, !t.finite_values [!tuple_of [!ref boolean, !ref boolean]], !fn [[x], true]]]]]",
+            "!let [{p: !import ['std:proof'], c: !p.derive [integer, !union [!ref integer, !ref string]]}, !p.verify [!ref c, integer, !union [!ref integer, !ref string]]]",
         ];
         for (index, source) in sources.into_iter().enumerate() {
             let mut complete = Vm::load(source);

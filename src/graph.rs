@@ -474,7 +474,7 @@ impl MarkedEventReceiver for Builder<'_> {
             (tag.handle == "!" && matches!(tag.suffix.as_str(), "call" | "ref" | "literal"))
                 .then_some(tag.suffix.as_str())
         });
-        // `!name [args...]` is `!call [name, args...]`: the tag supplies the actor scalar.
+        // `!name [args...]` is `!name [args...]`: the tag supplies the actor scalar.
         let actor = tagged.and_then(|(tag, _)| {
             (tag.handle == "!" && syntax::actor_tag(&tag.suffix)).then(|| tag.suffix.clone())
         });
@@ -498,7 +498,7 @@ impl MarkedEventReceiver for Builder<'_> {
                     None => "a scalar",
                 };
                 if local == Some("call") && container != Some("seq") {
-                    return self.fail("parse", format!("`!call` requires a sequence such as `!call [add, 1, 2]`, got {shape}"), at);
+                    return self.fail("parse", format!("`!call` requires a sequence such as `!add [1, 2]`, got {shape}"), at);
                 }
                 if local == Some("ref") && container.is_some() {
                     return self.fail("parse", format!("`!ref` requires a scalar name such as `!ref x`, got {shape}"), at);

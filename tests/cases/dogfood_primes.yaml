@@ -1,32 +1,25 @@
 # Helix explicit syntax; migrated from legacy source.
 # Dogfood: primes below 50 by trial division up to the square root.
-count: !call [len, !ref primes]
-divisible: !call
-  - fn
+count: !len [!ref primes]
+divisible: !fn
   - ["n", d]
-  - !call
-      - cond
-      - !call [gt, !call [mul, !ref d, !ref d], !ref "n"]
+  - !cond
+      - !gt [!mul [!ref d, !ref d], !ref "n"]
       - false
-      - !call [eq, !call [mod, !ref "n", !ref d], 0]
+      - !eq [!mod [!ref "n", !ref d], 0]
       - true
-      - !call [divisible, !ref "n", !call [add, !ref d, 1]]
-prime: !call
-  - fn
+      - !divisible [!ref "n", !add [!ref d, 1]]
+prime: !fn
   - ["n"]
-  - !call [not, !call [divisible, !ref "n", 2]]
-primes: !call [filter, !ref prime, !call [range, 2, 50]]
-range: !call
-  - fn
+  - !not [!divisible [!ref "n", 2]]
+primes: !filter [!ref prime, !range [2, 50]]
+range: !fn
   - [lo, hi]
-  - !call
-      - until
-      - !call
-          - fn
+  - !until
+      - !fn
           - [xs]
-          - !call [eq, !call [len, !ref xs], !call [sub, !ref hi, !ref lo]]
-      - !call
-          - fn
+          - !eq [!len [!ref xs], !sub [!ref hi, !ref lo]]
+      - !fn
           - [xs]
-          - !call [append, !ref xs, !call [add, !ref lo, !call [len, !ref xs]]]
+          - !append [!ref xs, !add [!ref lo, !len [!ref xs]]]
       - []

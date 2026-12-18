@@ -1,88 +1,66 @@
 # Helix explicit syntax; migrated from legacy source.
 # Deterministic Cartesian domains, generated in Helix. Keep inputs small enough for VM budgets.
-atoms: !call [list, ~, false, true, 0, -1, 1.25, "", add, "true"]
-container_report: !call
-  - t.property
+atoms: !list [~, false, true, 0, -1, 1.25, "", add, "true"]
+container_report: !t.property
   - nested data round trip
   - !ref containers
-  - !call
-      - fn
+  - !fn
       - [value]
-      - !call [eq, !call [y.parse, !call [y.dump, !ref value]], !ref value]
-containers: !call
-  - map
-  - !call
-      - fn
+      - !eq [!y.parse [!y.dump [!ref value]], !ref value]
+containers: !map
+  - !fn
       - [pair]
-      - !call [dict, left, !ref pair, right, !call [list, !ref pair, [], {}]]
+      - !dict [left, !ref pair, right, !list [!ref pair, [], {}]]
   - !ref pairs
-key_report: !call
-  - t.table
+key_report: !t.table
   -
-    - {input: !call [list, z, "", "1", "true", a/b, "雪"], name: forward_keys}
-    - {input: !call [list, "雪", a/b, "true", "1", "", z], name: reverse_keys}
-  - !call
-      - fn
+    - {input: !list [z, "", "1", "true", a/b, "雪"], name: forward_keys}
+    - {input: !list ["雪", a/b, "true", "1", "", z], name: reverse_keys}
+  - !fn
       - [names]
-      - !call
-          - let
-          - value: !call
-              - fold
-              - !call
-                  - fn
+      - !let
+          - value: !fold
+              - !fn
                   - [acc, name]
-                  - !call [set, !ref acc, !ref name, false]
+                  - !set [!ref acc, !ref name, false]
               - {}
               - !ref names
-          - !call
-              - t.equal
-              - !call [keys, !call [y.parse, !call [y.dump, !ref value]]]
-              - !call [l.sort, !ref names]
-l: !call [import, "std:list"]
-pairs: !call
-  - l.flat_map
+          - !t.equal
+              - !keys [!y.parse [!y.dump [!ref value]]]
+              - !l.sort [!ref names]
+l: !import ["std:list"]
+pairs: !l.flat_map
   - !ref atoms
-  - !call
-      - fn
+  - !fn
       - [a]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [b]
-              - !call [list, !ref a, !ref b]
+              - !list [!ref a, !ref b]
           - !ref atoms
-report: !call [t.combine, !call [list, !ref text_report, !ref container_report, !ref key_report]]
-t: !call [import, "std:test"]
-text_report: !call
-  - t.table
+report: !t.combine [!list [!ref text_report, !ref container_report, !ref key_report]]
+t: !import ["std:test"]
+text_report: !t.table
   - !ref text_rows
-  - !call
-      - fn
+  - !fn
       - [text]
-      - !call
-          - let
-          - dumped: !call [y.dump, !ref value]
-            parsed: !call [y.parse, !ref dumped]
-            value: !call
-              - dict
+      - !let
+          - dumped: !y.dump [!ref value]
+            parsed: !y.parse [!ref dumped]
+            value: !dict
               - !ref text
-              - !call [list, !ref text, !call [dict, !ref text, !ref text]]
+              - !list [!ref text, !dict [!ref text, !ref text]]
               - nested
-              - !call [list, [], {}]
-          - !call
-              - finally
-              - !call [t.equal, !ref parsed, !ref value]
-              - !call [t.equal, !call [y.dump, !ref parsed], !ref dumped]
-text_rows: !call
-  - map
-  - !call
-      - fn
+              - !list [[], {}]
+          - !finally
+              - !t.equal [!ref parsed, !ref value]
+              - !t.equal [!y.dump [!ref parsed], !ref dumped]
+text_rows: !map
+  - !fn
       - [text]
-      - !call [dict, name, text as scalar key and list element, input, !ref text]
+      - !dict [name, text as scalar key and list element, input, !ref text]
   - !ref texts
-texts: !call
-  - list
+texts: !list
   - ""
   - "null"
   - "NULL"
@@ -131,4 +109,4 @@ texts: !call
   - "\u0085"
   - "\u2028"
   - "\u2029"
-"y": !call [import, "std:yaml"]
+"y": !import ["std:yaml"]

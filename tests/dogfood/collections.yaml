@@ -1,98 +1,72 @@
 # Helix explicit syntax; migrated from legacy source.
 # Export a std:test report. The host discovers modules; all test policy stays here.
-edges: !call
-  - t.suite
+edges: !t.suite
   -
     - name: negative_take
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [l.take, [], -1]
+                - !l.take [[], -1]
             - range
     - name: negative_drop
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [l.drop, [], -1]
+                - !l.drop [[], -1]
             - range
     - name: find_stops
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - l.find
-                - !call [list, 1, 0]
-                - !call
-                    - fn
+        - !t.equal
+            - !l.find
+                - !list [1, 0]
+                - !fn
                     - ["n"]
-                    - !call [eq, !call [div, 1, !ref "n"], 1]
+                    - !eq [!div [1, !ref "n"], 1]
                 - ~
             - 1
     - name: stable_sort
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - l.sort_by
-                - !call [list, {id: first, key: 1}, {id: middle, key: 0}, {id: last, key: 1}]
-                - !call
-                    - fn
+        - !t.equal
+            - !l.sort_by
+                - !list [{id: first, key: 1}, {id: middle, key: 0}, {id: last, key: 1}]
+                - !fn
                     - [a, b]
-                    - !call [lt, !call [get, !ref a, key], !call [get, !ref b, key]]
-            - !call [list, {id: middle, key: 0}, {id: first, key: 1}, {id: last, key: 1}]
-flattening: !call
-  - t.suite
+                    - !lt [!get [!ref a, key], !get [!ref b, key]]
+            - !list [{id: middle, key: 0}, {id: first, key: 1}, {id: last, key: 1}]
+flattening: !t.suite
   -
     - name: flatten_ragged
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - l.flatten
-                - !call
-                    - list
+        - !t.equal
+            - !l.flatten
+                - !list
                     - []
-                    - !call [list, 1, 2]
+                    - !list [1, 2]
                     - []
-                    - !call [list, !call [list, 3]]
-                    - !call [list, 4]
-            - !call [list, 1, 2, !call [list, 3], 4]
+                    - !list [!list [3]]
+                    - !list [4]
+            - !list [1, 2, !list [3], 4]
     - name: flat_map_transform
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - l.flat_map
-                - !call [list, 0, 2, 1]
-                - !call
-                    - fn
+        - !t.equal
+            - !l.flat_map
+                - !list [0, 2, 1]
+                - !fn
                     - ["n"]
-                    - !call
-                        - map
-                        - !call
-                            - fn
+                    - !map
+                        - !fn
                             - [i]
                             - !ref "n"
-                        - !call [l.range, !ref "n"]
-            - !call [list, 2, 2, 1]
-l: !call [import, "std:list"]
-report: !call [t.combine, !call [list, !ref edges, !ref flattening]]
-t: !call [import, "std:test"]
+                        - !l.range [!ref "n"]
+            - !list [2, 2, 1]
+l: !import ["std:list"]
+report: !t.combine [!list [!ref edges, !ref flattening]]
+t: !import ["std:test"]

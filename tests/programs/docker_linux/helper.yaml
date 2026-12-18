@@ -1,16 +1,13 @@
 # Mechanism-framing acceptance only. No provider planning or review is implied.
-!call
-  - let
-  - helper: !call [import, "std:helper"]
-    request: !call [json_parse, !call [effect, stdin, ~]]
-    result: !call
-      - helper.call
+!let
+  - helper: !import ["std:helper"]
+    request: !json_parse [!effect [stdin, ~]]
+    result: !helper.call
       - linux_host
       - ~
       - /usr/local/bin/helix-linux-host
       - !ref request.operation
       - !ref request.payload
-  - !call
-      - get
-      - !call [list, !call [effect, stdout, !call [json_dump, !ref result]], !ref result]
+  - !get
+      - !list [!effect [stdout, !json_dump [!ref result]], !ref result]
       - 1

@@ -1,2 +1,2 @@
-pick: !call [fn, [c], !call [if, !ref c, 1, 2]]
-answer: !call [try, !call [pick, 5], !call [fn, [e], -1]]
+pick: !fn [[c], !if [!ref c, 1, 2]]
+answer: !try [!pick [5], !fn [[e], -1]]

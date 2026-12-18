@@ -1,45 +1,36 @@
 # Helix explicit syntax; migrated from legacy source.
-unfilled: !call [get, !ref m.machine, concrete]
-bad_file: !call
-  - try
-  - !call [from_parents, bad, !call [list, !ref m.machine], {files: {/etc/motd: 5}, hostname: x}]
-  - !call
-      - fn
+unfilled: !get [!ref m.machine, concrete]
+bad_file: !try
+  - !from_parents [bad, !list [!ref m.machine], {files: {/etc/motd: 5}, hostname: x}]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-bad_service: !call
-  - try
-  - !call [from_parents, bad, !call [list, !ref m.machine], {hostname: x, services: {nginx: flapping}}]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+bad_service: !try
+  - !from_parents [bad, !list [!ref m.machine], {hostname: x, services: {nginx: flapping}}]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-clashing: !call [m.unique_hostnames, !call [list, !ref web1, !ref dup]]
-dup: !call [from_parents, dup, !call [list, !ref m.machine], {hostname: w1}]
-fleet: !call [list, !ref web1, !ref web2]
-m: !call [import, "std:machine"]
-missing_hostname: !call
-  - try
-  - !call [from_parents, bare, !call [list, !ref m.machine], {}]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+clashing: !m.unique_hostnames [!list [!ref web1, !ref dup]]
+dup: !from_parents [dup, !list [!ref m.machine], {hostname: w1}]
+fleet: !list [!ref web1, !ref web2]
+m: !import ["std:machine"]
+missing_hostname: !try
+  - !from_parents [bare, !list [!ref m.machine], {}]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-partial: !call
-  - from_parents
+      - !get [!ref e, kind]
+partial: !from_parents
   - partial
-  - !call [list, !ref m.host, !ref m.packages]
+  - !list [!ref m.host, !ref m.packages]
   - {hostname: p, packages: []}
-partial_fields: !call [keys, !call [fields, !ref partial]]
-ports: !call
-  - list
-  - !call [is, 22, !ref m.port]
-  - !call [is, 0, !ref m.port]
-  - !call [is, 65536, !ref m.port]
-unique: !call [m.unique_hostnames, !ref fleet]
-web1: !call
-  - from_parents
+partial_fields: !keys [!fields [!ref partial]]
+ports: !list
+  - !is [22, !ref m.port]
+  - !is [0, !ref m.port]
+  - !is [65536, !ref m.port]
+unique: !m.unique_hostnames [!ref fleet]
+web1: !from_parents
   - web1
-  - !call [list, !ref m.machine]
+  - !list [!ref m.machine]
   - {hostname: w1, packages: [nginx], services: {nginx: running}, users: [deploy]}
-web2: !call [from_parents, web2, !call [list, !ref m.machine], {hostname: w2}]
+web2: !from_parents [web2, !list [!ref m.machine], {hostname: w2}]

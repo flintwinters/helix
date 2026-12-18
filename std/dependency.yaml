@@ -5,85 +5,63 @@
 # A blocked result without missing references indicates cycles (and dependents).
 # Repeated scans and immutable copies can be cubic on long chains; runtime
 # work/data budgets and until/fold iteration limits apply. No recursive calls.
-done: !call
-  - fn
+done: !fn
   - [state]
-  - !call
-      - eq
-      - !call [len, !call [ready, !call [get, !ref state, pending], !call [get, !ref state, order]]]
+  - !eq
+      - !len [!ready [!get [!ref state, pending], !get [!ref state, order]]]
       - 0
-maps: !call [import, "std:map"]
-plan: !call
-  - fn
-  - [[tasks, !call [map_of, !call [list_of, !ref string], !ref provider.name]]]
-  - !call
-      - let
-      - final: !call
-          - until
+maps: !import ["std:map"]
+plan: !fn
+  - [[tasks, !map_of [!list_of [!ref string], !ref provider.name]]]
+  - !let
+      - final: !until
           - !ref done
           - !ref step
           - !ref initial
-        initial: !call [set, !call [set, {}, pending, !ref tasks], order, []]
-        missing: !call
-          - fold
-          - !call
-              - fn
+        initial: !set [!set [{}, pending, !ref tasks], order, []]
+        missing: !fold
+          - !fn
               - [acc, task]
-              - !call
-                  - concat
+              - !concat
                   - !ref acc
-                  - !call
-                      - map
-                      - !call
-                          - fn
+                  - !map
+                      - !fn
                           - [dep]
-                          - !call [set, !call [set, {}, task, !ref task], dependency, !ref dep]
-                      - !call
-                          - filter
-                          - !call
-                              - fn
+                          - !set [!set [{}, task, !ref task], dependency, !ref dep]
+                      - !filter
+                          - !fn
                               - [dep]
-                              - !call [not, !call [has, !ref tasks, !ref dep]]
-                          - !call [get, !ref tasks, !ref task]
+                              - !not [!has [!ref tasks, !ref dep]]
+                          - !get [!ref tasks, !ref task]
           - []
-          - !call [keys, !ref tasks]
-      - !call
-          - set
-          - !call [set, !ref final, missing, !ref missing]
+          - !keys [!ref tasks]
+      - !set
+          - !set [!ref final, missing, !ref missing]
           - status
-          - !call
-              - if
-              - !call [eq, !call [len, !call [get, !ref final, pending]], 0]
+          - !if
+              - !eq [!len [!get [!ref final, pending]], 0]
               - finished
               - blocked
-provider: !call [import, "std:provider"]
-ready: !call
-  - fn
+provider: !import ["std:provider"]
+ready: !fn
   - [pending, order]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [task]
-          - !call
-              - fold
-              - !call
-                  - fn
+          - !fold
+              - !fn
                   - [ok, dep]
-                  - !call [and, !ref ok, !call [has, !ref order, !ref dep]]
+                  - !and [!ref ok, !has [!ref order, !ref dep]]
               - true
-              - !call [get, !ref pending, !ref task]
-      - !call [keys, !ref pending]
-step: !call
-  - fn
+              - !get [!ref pending, !ref task]
+      - !keys [!ref pending]
+step: !fn
   - [state]
-  - !call
-      - let
-      - batch: !call [ready, !ref pending, !ref order]
-        order: !call [get, !ref state, order]
-        pending: !call [get, !ref state, pending]
-      - !call
-          - set
-          - !call [set, {}, order, !call [concat, !ref order, !ref batch]]
+  - !let
+      - batch: !ready [!ref pending, !ref order]
+        order: !get [!ref state, order]
+        pending: !get [!ref state, pending]
+      - !set
+          - !set [{}, order, !concat [!ref order, !ref batch]]
           - pending
-          - !call [maps.omit, !ref pending, !ref batch]
+          - !maps.omit [!ref pending, !ref batch]

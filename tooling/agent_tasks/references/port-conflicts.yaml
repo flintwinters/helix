@@ -1,34 +1,26 @@
-l: !call [import, std:list]
+l: !import [std:list]
 # host -> port text -> service -> true
-index: !call
-  - fn
+index: !fn
   - [rows]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [acc, row]
-      - !call
-        - let
-        - host: !call [get, !ref row, host]
-          port: !call [str, !call [get, !ref row, port]]
-          ports: !call [get, !ref acc, !ref host, {}]
-        - !call [set, !ref acc, !ref host, !call [set, !ref ports, !ref port, !call [set, !call [get, !ref ports, !ref port, {}], !call [get, !ref row, service], true]]]
+      - !let
+        - host: !get [!ref row, host]
+          port: !str [!get [!ref row, port]]
+          ports: !get [!ref acc, !ref host, {}]
+        - !set [!ref acc, !ref host, !set [!ref ports, !ref port, !set [!get [!ref ports, !ref port, {}], !get [!ref row, service], true]]]
     - {}
     - !ref rows
-conflicts: !call
-  - fn
+conflicts: !fn
   - [host, ports]
-  - !call
-    - filter
-    - !call [fn, [conflict], !call [gt, !call [len, !call [get, !ref conflict, services]], 1]]
-    - !call
-      - map
-      - !call [fn, [port], !call [dict, host, !ref host, port, !ref port, services, !call [keys, !call [get, !ref ports, !call [str, !ref port]]]]]
-      - !call [l.sort, !call [map, !call [fn, [port], !call [int, !ref port]], !call [keys, !ref ports]]]
-solve: !call
-  - fn
+  - !filter
+    - !fn [[conflict], !gt [!len [!get [!ref conflict, services]], 1]]
+    - !map
+      - !fn [[port], !dict [host, !ref host, port, !ref port, services, !keys [!get [!ref ports, !str [!ref port]]]]]
+      - !l.sort [!map [!fn [[port], !int [!ref port]], !keys [!ref ports]]]
+solve: !fn
   - [rows]
   - !call
-    - !call [fn, [bindings], !call [l.flat_map, !call [keys, !ref bindings], !call [fn, [host], !call [conflicts, !ref host, !call [get, !ref bindings, !ref host]]]]]
-    - !call [index, !ref rows]
+    - !fn [[bindings], !l.flat_map [!keys [!ref bindings], !fn [[host], !conflicts [!ref host, !get [!ref bindings, !ref host]]]]]
+    - !index [!ref rows]

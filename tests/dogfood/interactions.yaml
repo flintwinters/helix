@@ -1,126 +1,94 @@
 # Helix explicit syntax; migrated from legacy source.
-cleanup: !call
-  - t.equal
-  - !call
-      - try
-      - !call [finally, !call [div, 1, 0], !call [assert, true]]
-      - !call
-          - fn
+cleanup: !t.equal
+  - !try
+      - !finally [!div [1, 0], !assert [true]]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
+          - !get [!ref e, kind]
   - divide_by_zero
-closures: !call [map, !ref factory, [-2, 0, 3]]
-composed: !call
-  - t.property
+closures: !map [!ref factory, [-2, 0, 3]]
+composed: !t.property
   - captures + lazy recovery + nested folds stay independent
   - [0, 1, 2]
-  - !call
-      - fn
+  - !fn
       - [i]
-      - !call
-          - let
-          - {f: !call [get, !ref closures, !ref i], offset: !call [get, [-2, 0, 3], !ref i]}
-          - !call
-              - and
-              - !call
-                  - eq
+      - !let
+          - {f: !get [!ref closures, !ref i], offset: !get [[-2, 0, 3], !ref i]}
+          - !and
+              - !eq
                   - !call [call, !ref f, [-1, 0, 2]]
-                  - !call [add, 2, !call [mul, 3, !ref offset]]
-              - !call [eq, !call [call, !ref f, []], 0]
-              - !call [eq, !call [call, !ref f, [4]], !call [add, 4, !ref offset]]
-factorial: !call
-  - fn
+                  - !add [2, !mul [3, !ref offset]]
+              - !eq [!call [call, !ref f, []], 0]
+              - !eq [!call [call, !ref f, [4]], !add [4, !ref offset]]
+factorial: !fn
   - ["n"]
-  - !call
-      - if
-      - !call [le, !ref "n", 1]
+  - !if
+      - !le [!ref "n", 1]
       - 1
-      - !call [mul, !ref "n", !call [factorial, !call [sub, !ref "n", 1]]]
-factory: !call
-  - fn
+      - !mul [!ref "n", !factorial [!sub [!ref "n", 1]]]
+factory: !fn
   - [offset]
-  - !call
-      - fn
+  - !fn
       - [xs]
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [acc, "n"]
-              - !call
-                  - add
+              - !add
                   - !ref acc
-                  - !call
-                      - if
-                      - !call [lt, !ref "n", 0]
-                      - !call
-                          - try
-                          - !call [div, 1, 0]
-                          - !call
-                              - fn
+                  - !if
+                      - !lt [!ref "n", 0]
+                      - !try
+                          - !div [1, 0]
+                          - !fn
                               - [e]
                               - !ref offset
-                      - !call [add, !ref "n", !ref offset]
+                      - !add [!ref "n", !ref offset]
           - 0
           - !ref xs
-recursion: !call
-  - t.property
+recursion: !t.property
   - "recursive calls compose with callbacks, laziness and catch handlers"
   - [0, 1, 2, 3, 4, 5]
-  - !call
-      - fn
+  - !fn
       - ["n"]
-      - !call
-          - eq
-          - !call
-              - try
+      - !eq
+          - !try
               - !call
                   - call
-                  - !call
-                      - if
+                  - !if
                       - true
                       - !ref factorial
-                      - !call [div, 1, 0]
+                      - !div [1, 0]
                   - !ref "n"
-              - !call
-                  - fn
+              - !fn
                   - [e]
                   - -1
-          - !call [get, [1, 1, 2, 6, 24, 120], !ref "n"]
-report: !call
-  - t.suite
+          - !get [[1, 1, 2, 6, 24, 120], !ref "n"]
+report: !t.suite
   -
     - name: composed
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.require_pass, !ref composed]
+        - !t.require_pass [!ref composed]
     - name: recursion
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.require_pass, !ref recursion]
+        - !t.require_pass [!ref recursion]
     - name: shadowing
-      run: !call
-        - fn
+      run: !fn
         - []
         - !ref shadowing
     - name: cleanup
-      run: !call
-        - fn
+      run: !fn
         - []
         - !ref cleanup
 shadow:
-  f: !call
-    - fn
+  f: !fn
     - ["n"]
-    - !call
-        - let
-        - {shifted: !call [add, !ref "n", 1]}
-        - !call
-            - fn
+    - !let
+        - {shifted: !add [!ref "n", 1]}
+        - !fn
             - [x]
-            - !call [add, !ref shifted, !ref x]
+            - !add [!ref shifted, !ref x]
   "n": 100
-shadowing: !call [t.equal, !call [map, !call [call, !ref shadow.f, 2], [0, 1, 2]], [3, 4, 5]]
-t: !call [import, "std:test"]
+shadowing: !t.equal [!map [!call [call, !ref shadow.f, 2], [0, 1, 2]], [3, 4, 5]]
+t: !import ["std:test"]

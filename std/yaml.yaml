@@ -1,60 +1,45 @@
 # Data-only YAML I/O. No expression evaluation, symbol resolution or imports.
-dump: !call
-  - fn
+dump: !fn
   - [value]
-  - !call [yaml_dump, !ref value]
+  - !yaml_dump [!ref value]
   - !ref string
-get_in: !call
-  - fn
+get_in: !fn
   - [value, [path, !ref list]]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [current, key]
-          - !call [get, !ref current, !ref key]
+          - !get [!ref current, !ref key]
       - !ref value
       - !ref path
-parse: !call
-  - fn
+parse: !fn
   - [[source, !ref string]]
-  - !call [yaml_parse, !ref source]
-same: !call
-  - fn
+  - !yaml_parse [!ref source]
+same: !fn
   - [left, right]
-  - !call [eq, !call [yaml_dump, !ref left], !call [yaml_dump, !ref right]]
+  - !eq [!yaml_dump [!ref left], !yaml_dump [!ref right]]
   - !ref boolean
-set_in: !call
-  - fn
+set_in: !fn
   - [value, [path, !ref list], replacement]
-  - !call
-      - if
-      - !call [eq, !call [len, !ref path], 0]
+  - !if
+      - !eq [!len [!ref path], 0]
       - !ref replacement
-      - !call
-          - let
-          - key: !call [get, !ref path, 0]
-            tail: !call [slice, !ref path, 1, !call [len, !ref path]]
-          - !call
-              - set
+      - !let
+          - key: !get [!ref path, 0]
+            tail: !slice [!ref path, 1, !len [!ref path]]
+          - !set
               - !ref value
               - !ref key
-              - !call
-                  - if
-                  - !call [eq, !call [len, !ref tail], 0]
+              - !if
+                  - !eq [!len [!ref tail], 0]
                   - !ref replacement
-                  - !call [set_in, !call [get, !ref value, !ref key], !ref tail, !ref replacement]
-valid: !call
-  - fn
+                  - !set_in [!get [!ref value, !ref key], !ref tail, !ref replacement]
+valid: !fn
   - [[source, !ref string]]
-  - !call
-      - try
-      - !call
-          - let
-          - {value: !call [yaml_parse, !ref source]}
-          - !call [eq, !ref value, !ref value]
-      - !call
-          - fn
+  - !try
+      - !let
+          - {value: !yaml_parse [!ref source]}
+          - !eq [!ref value, !ref value]
+      - !fn
           - [error]
           - false
   - !ref boolean

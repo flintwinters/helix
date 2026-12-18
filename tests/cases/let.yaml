@@ -1,19 +1,15 @@
 # Helix explicit syntax; migrated from legacy source.
-area: !call
-  - let
-  - {h: 4, half: !call [div, !call [mul, !ref w, !ref h], 2], w: 3}
-  - !call [add, !ref half, !ref w]
-in_fn: !call
-  - fn
+area: !let
+  - {h: 4, half: !div [!mul [!ref w, !ref h], 2], w: 3}
+  - !add [!ref half, !ref w]
+in_fn: !fn
   - ["n"]
-  - !call
-      - let
-      - {sq: !call [mul, !ref "n", !ref "n"]}
-      - !call [add, !ref sq, 1]
-r: !call [in_fn, 5]
+  - !let
+      - {sq: !mul [!ref "n", !ref "n"]}
+      - !add [!ref sq, 1]
+r: !in_fn [5]
 shadow:
-  v: !call
-    - let
+  v: !let
     - {w: 1}
-    - !call [add, !ref w, 1]
+    - !add [!ref w, 1]
   w: 100

@@ -1,2 +1,2 @@
-big: !call [fn, [n], !call [mul, !ref n, 9223372036854775807]]
-answer: !call [try, !call [big, 3], !call [fn, [e], 0]]
+big: !fn [[n], !mul [!ref n, 9223372036854775807]]
+answer: !try [!big [3], !fn [[e], 0]]

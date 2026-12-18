@@ -1,5 +1,5 @@
 # Helix explicit syntax; migrated from legacy source.
-data: [!call [add, 1, 2], b]
+data: [!add [1, 2], b]
 list: [a, b, 3]
 text: add
 x: 10

@@ -1,2 +1,2 @@
-d: !call [import, std:dependency]
-solve: !call [fn, [tasks], !call [d.plan, !ref tasks]]
+d: !import [std:dependency]
+solve: !fn [[tasks], !d.plan [!ref tasks]]

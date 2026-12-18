@@ -1,100 +1,76 @@
 # Versioned resource lifecycle through ordinary callbacks and the existing effect engine.
 # Provider code and caller-supplied capability descriptions are not authority.
 # Every plan/type check is enforced in type_time; only observe/apply may request effects.
-apply: !call
-  - fn
+apply: !fn
   - [p, args, ctx, review]
-  - !call
-      - try
-      - !call
-          - apply_checked
+  - !try
+      - !apply_checked
           - !ref p
           - !ref args
           - !ref ctx
-          - !call [type_time, !call [data, !ref review]]
-          - !call [check, !ref p, !ref args, !ref ctx]
-      - !call
-          - fn
+          - !type_time [!data [!ref review]]
+          - !check [!ref p, !ref args, !ref ctx]
+      - !fn
           - [error]
-          - !call [failure_report, preflight, !ref error]
-apply_checked: !call
-  - fn
+          - !failure_report [preflight, !ref error]
+apply_checked: !fn
   - [p, args, ctx, review, current]
-  - !call
-      - if
-      - !call [has, [changed, unchanged], !call [get, !ref current, status]]
-      - !call
-          - if
+  - !if
+      - !has [[changed, unchanged], !get [!ref current, status]]
+      - !if
           # Public equality equates numeric representations that callbacks can distinguish.
           # Canonical data encoding preserves those representations and ignores map presentation.
-          - !call [yaml.same, !ref review, !ref current]
-          - !call
-              - if
-              - !call [eq, !call [get, !ref current, status], unchanged]
+          - !yaml.same [!ref review, !ref current]
+          - !if
+              - !eq [!get [!ref current, status], unchanged]
               - !ref current
-              - !call
-                  - mutate
+              - !mutate
                   - !ref p
                   - !ref args
                   - !ref ctx
-                  - !call [set, !ref current, attempted, true]
-          - !call
-              - raise
+                  - !set [!ref current, attempted, true]
+          - !raise
               - provider_stale_plan
               - The reviewed plan does not match fresh provider state and caller inputs
       - !ref current
-check: !call
-  - fn
+check: !fn
   - [p, args, ctx]
-  - !call
-      - try
-      - !call
-          - check_guarded
+  - !try
+      - !check_guarded
           - !ref p
           - !ref args
           - !ref ctx
-          - !call [type_time, !call [checked, !ref p, !ref args, !ref ctx]]
-      - !call
-          - fn
+          - !type_time [!checked [!ref p, !ref args, !ref ctx]]
+      - !fn
           - [error]
-          - !call [failure_report, preflight, !ref error]
-check_guarded: !call
-  - fn
+          - !failure_report [preflight, !ref error]
+check_guarded: !fn
   - [p, args, ctx, guard]
-  - !call
-      - if
-      - !call [eq, !call [get, !ref guard, status], ready]
-      - !call
-          - try
-          - !call
-              - plan
+  - !if
+      - !eq [!get [!ref guard, status], ready]
+      - !try
+          - !plan
               - !ref p
               - !ref args
-              - !call [call, !call [get, !ref p, observe], !ref args]
+              - !call [call, !get [!ref p, observe], !ref args]
               - !ref ctx
-          - !call
-              - fn
+          - !fn
               - [error]
-              - !call [failure_report, observe, !ref error]
+              - !failure_report [observe, !ref error]
       - !ref guard
-checked: !call
-  - fn
+checked: !fn
   - [p, args, ctx]
-  - !call
-      - checked_types
-      - !call [expect, !ref p, !ref descriptor]
-      - !call [data, !call [expect, !ref args, !call [get, !ref p, arguments]]]
-      - !call [data, !call [expect, !ref ctx, !ref context_type]]
-      - !call [subtype, !call [get, !ref p, observation], !ref any]
-      - !call [subtype, !call [get, !ref p, result], !ref any]
-checked_types: !call
-  - fn
+  - !checked_types
+      - !expect [!ref p, !ref descriptor]
+      - !data [!expect [!ref args, !get [!ref p, arguments]]]
+      - !data [!expect [!ref ctx, !ref context_type]]
+      - !subtype [!get [!ref p, observation], !ref any]
+      - !subtype [!get [!ref p, result], !ref any]
+checked_types: !fn
   - [p, args, ctx, observation_valid, result_valid]
-  - !call
-      - cond
-      - !call [not, !call [get, !ref ctx, managed]]
-      - !call
-          - dict
+  - !cond
+      - !not [!get [!ref ctx, managed]]
+      - !dict
           - version
           - 1
           - status
@@ -107,25 +83,21 @@ checked_types: !call
           - []
           - reason
           - unmanaged
-      - !call [not, !call [has, !call [get, !ref p, platforms], !call [get, !ref ctx, platform]]]
-      - !call [unsupported, platform]
-      - !call
-          - not
-          - !call
-              - lists.all
-              - !call [get, !ref p, capabilities]
-              - !call
-                  - fn
+      - !not [!has [!get [!ref p, platforms], !get [!ref ctx, platform]]]
+      - !unsupported [platform]
+      - !not
+          - !lists.all
+              - !get [!ref p, capabilities]
+              - !fn
                   - [cap]
-                  - !call [has, !call [get, !ref ctx, capabilities], !ref cap]
-      - !call [unsupported, capabilities]
-      - !call [not, !call [get, !ref p, check]]
-      - !call [unsupported, check]
-      - !call [not, !call [get, !ref p, diff]]
-      - !call [unsupported, diff]
-      - !call [dict, status, ready]
-context_type: !call
-  - record
+                  - !has [!get [!ref ctx, capabilities], !ref cap]
+      - !unsupported [capabilities]
+      - !not [!get [!ref p, check]]
+      - !unsupported [check]
+      - !not [!get [!ref p, diff]]
+      - !unsupported [diff]
+      - !dict [status, ready]
+context_type: !record
   - platform
   - !ref name
   - capabilities
@@ -135,12 +107,10 @@ context_type: !call
   - allow_remove
   - !ref boolean
 # Serializing is validation, not execution or reconstruction of runtime objects.
-data: !call
-  - fn
+data: !fn
   - [value]
-  - !call [validated_data, !ref value, !call [yaml_dump, !ref value]]
-descriptor: !call
-  - record
+  - !validated_data [!ref value, !yaml_dump [!ref value]]
+descriptor: !record
   - version
   - !call [literal, 1]
   - id
@@ -169,11 +139,9 @@ descriptor: !call
   - !ref function
   - apply
   - !ref function
-failure_report: !call
-  - fn
+failure_report: !fn
   - [phase, error]
-  - !call
-      - dict
+  - !dict
       - version
       - 1
       - status
@@ -186,133 +154,101 @@ failure_report: !call
       - []
       - error
       - !ref error
-lists: !call [import, "std:list"]
-mutate: !call
-  - fn
+lists: !import ["std:list"]
+mutate: !fn
   - [p, args, ctx, review]
-  - !call
-      - try
-      - !call
-          - mutated
+  - !try
+      - !mutated
           - !ref p
           - !ref args
           - !ref ctx
           - !ref review
-          - !call [call, !call [get, !ref p, apply], !ref args, !call [get, !ref review, steps]]
-      - !call
-          - fn
+          - !call [call, !get [!ref p, apply], !ref args, !get [!ref review, steps]]
+      - !fn
           - [error]
-          - !call
-              - set
-              - !call
-                  - set
-                  - !call [set, !call [set, !ref review, status, failed], phase, apply]
+          - !set
+              - !set
+                  - !set [!set [!ref review, status, failed], phase, apply]
                   - attempted
                   - true
               - error
               - !ref error
-mutated: !call
-  - fn
+mutated: !fn
   - [p, args, ctx, review, result]
-  - !call
-      - try
-      - !call
-          - verify_result
+  - !try
+      - !verify_result
           - !ref p
           - !ref args
           - !ref ctx
           - !ref review
-          - !call
-              - type_time
-              - !call [data, !call [expect, !ref result, !call [get, !ref p, result]]]
-      - !call
-          - fn
+          - !type_time
+              - !data [!expect [!ref result, !get [!ref p, result]]]
+      - !fn
           - [error]
-          - !call
-              - set
-              - !call
-                  - set
-                  - !call [set, !call [set, !ref review, status, failed], phase, verify]
+          - !set
+              - !set
+                  - !set [!set [!ref review, status, failed], phase, verify]
                   - applied
                   - true
               - error
               - !ref error
-name: !call
-  - refine
+name: !refine
   - !ref string
-  - !call
-      - fn
+  - !fn
       - [s]
-      - !call [gt, !call [len, !ref s], 0]
-names: !call [list_of, !ref name]
-plan: !call
-  - fn
+      - !gt [!len [!ref s], 0]
+names: !list_of [!ref name]
+plan: !fn
   - [p, args, before, ctx]
-  - !call
-      - try
-      - !call
-          - type_time
-          - !call
-              - plan_checked
+  - !try
+      - !type_time
+          - !plan_checked
               - !ref p
               - !ref args
               - !ref before
               - !ref ctx
-              - !call [checked, !ref p, !ref args, !ref ctx]
-      - !call
-          - fn
+              - !checked [!ref p, !ref args, !ref ctx]
+      - !fn
           - [error]
-          - !call [failure_report, plan, !ref error]
-plan_checked: !call
-  - fn
+          - !failure_report [plan, !ref error]
+plan_checked: !fn
   - [p, args, before, ctx, guard]
-  - !call
-      - if
-      - !call [eq, !call [get, !ref guard, status], ready]
-      - !call
-          - planned
+  - !if
+      - !eq [!get [!ref guard, status], ready]
+      - !planned
           - !ref p
           - !ref args
-          - !call [data, !call [expect, !ref before, !call [get, !ref p, observation]]]
+          - !data [!expect [!ref before, !get [!ref p, observation]]]
           - !ref ctx
       - !ref guard
-planned: !call
-  - fn
+planned: !fn
   - [p, args, before, ctx]
-  - !call
-      - reviewed
+  - !reviewed
       - !ref p
       - !ref args
       - !ref before
       - !ref ctx
-      - !call
-          - valid_steps
-          - !call
-              - data
-              - !call
-                  - expect
-                  - !call [call, !call [get, !ref p, plan], !ref args, !ref before]
+      - !valid_steps
+          - !data
+              - !expect
+                  - !call [call, !get [!ref p, plan], !ref args, !ref before]
                   - !ref steps_type
           - !ref ctx
-require: !call
-  - fn
+require: !fn
   - [ok, kind, message, value]
-  - !call
-      - if
+  - !if
       - !ref ok
       - !ref value
-      - !call [raise, !ref kind, !ref message]
-reviewed: !call
-  - fn
+      - !raise [!ref kind, !ref message]
+reviewed: !fn
   - [p, args, before, ctx, steps]
-  - !call
-      - dict
+  - !dict
       - version
       - 1
       - provider
-      - !call [get, !ref p, id]
+      - !get [!ref p, id]
       - revision
-      - !call [get, !ref p, revision]
+      - !get [!ref p, revision]
       - args
       - !ref args
       - context
@@ -322,31 +258,27 @@ reviewed: !call
       - steps
       - !ref steps
       - status
-      - !call
-          - if
-          - !call [eq, !ref steps, []]
+      - !if
+          - !eq [!ref steps, []]
           - unchanged
           - changed
       - phase
       - plan
       - applied
       - false
-step: !call
-  - record
+step: !record
   - field
   - !ref name
   - op
-  - !call [enum, set, remove]
+  - !enum [set, remove]
   - to
   - !ref any
   - from
-  - !call [optional, !ref any]
-steps_type: !call [list_of, !ref step]
-unsupported: !call
-  - fn
+  - !optional [!ref any]
+steps_type: !list_of [!ref step]
+unsupported: !fn
   - [reason]
-  - !call
-      - dict
+  - !dict
       - version
       - 1
       - status
@@ -359,74 +291,55 @@ unsupported: !call
       - []
       - reason
       - !ref reason
-valid_steps: !call
-  - fn
+valid_steps: !fn
   - [steps, ctx]
-  - !call
-      - require
-      - !call
-          - eq
-          - !call
-              - lists.duplicates
-              - !call
-                  - map
-                  - !call
-                      - fn
+  - !require
+      - !eq
+          - !lists.duplicates
+              - !map
+                  - !fn
                       - [s]
-                      - !call [get, !ref s, field]
+                      - !get [!ref s, field]
                   - !ref steps
           - []
       - provider_duplicate_field
       - A plan must name each managed field at most once
-      - !call
-          - require
-          - !call
-              - or
-              - !call [get, !ref ctx, allow_remove]
-              - !call
-                  - lists.all
+      - !require
+          - !or
+              - !get [!ref ctx, allow_remove]
+              - !lists.all
                   - !ref steps
-                  - !call
-                      - fn
+                  - !fn
                       - [s]
-                      - !call [ne, !call [get, !ref s, op], remove]
+                      - !ne [!get [!ref s, op], remove]
           - provider_removal_denied
           - Removal requires explicit caller consent in addition to managed ownership
           - !ref steps
-validated_data: !call
-  - fn
+validated_data: !fn
   - [value, encoded]
   - !ref value
-verified: !call
-  - fn
+verified: !fn
   - [review, result, after]
-  - !call
-      - let
-      - report: !call
-          - set
-          - !call
-              - set
-              - !call [set, !call [set, !ref review, phase, verify], applied, true]
+  - !let
+      - report: !set
+          - !set
+              - !set [!set [!ref review, phase, verify], applied, true]
               - result
               - !ref result
           - after
           - !ref after
-      - !call
-          - if
-          - !call [eq, !call [get, !ref after, status], unchanged]
+      - !if
+          - !eq [!get [!ref after, status], unchanged]
           - !ref report
-          - !call
-              - set
-              - !call [set, !ref report, status, failed]
+          - !set
+              - !set [!ref report, status, failed]
               - error
-              - !call
-                  - dict
+              - !dict
                   - kind
                   - provider_postcondition
                   - message
                   - Fresh observation does not produce an empty plan
-verify_result: !call
-  - fn
+verify_result: !fn
   - [p, args, ctx, review, result]
-  - !call [verified, !ref review, !ref result, !call [check, !ref p, !ref args, !ref ctx]]
-yaml: !call [import, "std:yaml"]
+  - !verified [!ref review, !ref result, !check [!ref p, !ref args, !ref ctx]]
+yaml: !import ["std:yaml"]

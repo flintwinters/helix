@@ -1,21 +1,16 @@
 # Helix explicit syntax; migrated from legacy source.
 # Rejected inputs must disagree with neither valid() nor parse(); parse errors are catchable.
-report: !call
-  - t.table
+report: !t.table
   - !ref rows
-  - !call
-      - fn
+  - !fn
       - [source]
-      - !call
-          - finally
-          - !call
-              - t.throws
-              - !call
-                  - fn
+      - !finally
+          - !t.throws
+              - !fn
                   - []
-                  - !call [y.parse, !ref source]
+                  - !y.parse [!ref source]
               - parse
-          - !call [t.equal, !call [y.valid, !ref source], false]
+          - !t.equal [!y.valid [!ref source], false]
 rows:
   - {input: "", name: empty}
   - {input: " \n\t\n", name: whitespace_only}
@@ -63,5 +58,5 @@ rows:
   - {input: ".inf", name: nonfinite_infinity}
   - {input: ".nan", name: nonfinite_nan}
   - {input: "1e999", name: overflowing_float}
-t: !call [import, "std:test"]
-"y": !call [import, "std:yaml"]
+t: !import ["std:test"]
+"y": !import ["std:yaml"]

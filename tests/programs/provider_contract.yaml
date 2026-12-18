@@ -1,13 +1,11 @@
 # Review a single managed content field without contacting a machine.
 # Real adapters implement observe/apply using caller-authorized effects; this
 # example supplies an observation directly to the same pure planning boundary.
-!call
-  - let
+!let
   - content:
-      apply: !call
-        - fn
+      apply: !fn
         - [args, steps]
-        - !call [raise, example_requires_host, Supply a real mutation adapter]
+        - !raise [example_requires_host, Supply a real mutation adapter]
       arguments: !ref string
       capabilities: [file_read, file_write]
       check: true
@@ -15,25 +13,21 @@
       failure: stop
       id: example.content
       observation: !ref string
-      observe: !call
-        - fn
+      observe: !fn
         - [args]
-        - !call [raise, example_requires_host, Supply a real observation adapter]
-      plan: !call
-        - fn
+        - !raise [example_requires_host, Supply a real observation adapter]
+      plan: !fn
         - [args, before]
-        - !call
-            - if
-            - !call [eq, !ref args, !ref before]
+        - !if
+            - !eq [!ref args, !ref before]
             - []
-            - !call [list, !call [dict, field, content, op, set, from, !ref before, to, !ref args]]
+            - !list [!dict [field, content, op, set, from, !ref before, to, !ref args]]
       platforms: [example-linux]
       result: !call [literal, ~]
       revision: "1.0.0"
       version: 1
-    provider: !call [import, "std:provider"]
-  - !call
-      - provider.plan
+    provider: !import ["std:provider"]
+  - !provider.plan
       - !ref content
       - desired text
       - observed text

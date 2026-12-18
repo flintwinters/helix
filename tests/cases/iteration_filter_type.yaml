@@ -1,8 +1,6 @@
 # Helix explicit syntax; migrated from legacy source.
-r: !call
-  - filter
-  - !call
-      - fn
+r: !filter
+  - !fn
       - ["n"]
       - !ref "n"
   - [1, 2]

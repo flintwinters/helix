@@ -1,22 +1,16 @@
-solve: !call
-  - fn
+solve: !fn
   - [rows]
-  - !call
-    - get
-    - !call
-      - fold
-      - !call
-        - fn
+  - !get
+    - !fold
+      - !fn
         - [state, row]
-        - !call
-          - let
-          - email: !call [get, !ref row, email]
-            seen: !call [get, !ref state, seen]
-          - !call
-            - if
-            - !call [has, !ref seen, !ref email]
+        - !let
+          - email: !get [!ref row, email]
+            seen: !get [!ref state, seen]
+          - !if
+            - !has [!ref seen, !ref email]
             - !ref state
-            - !call [dict, seen, !call [set, !ref seen, !ref email, true], rows, !call [append, !call [get, !ref state, rows], !ref row]]
+            - !dict [seen, !set [!ref seen, !ref email, true], rows, !append [!get [!ref state, rows], !ref row]]
       - {seen: {}, rows: []}
       - !ref rows
     - rows

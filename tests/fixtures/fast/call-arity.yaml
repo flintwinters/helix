@@ -1,2 +1,2 @@
-one: !call [fn, [x], !ref x]
-answer: !call [try, !call [one, 1, 2], !call [fn, [e], -1]]
+one: !fn [[x], !ref x]
+answer: !try [!one [1, 2], !fn [[e], -1]]

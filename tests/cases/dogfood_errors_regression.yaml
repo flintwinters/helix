@@ -1,18 +1,14 @@
 # Helix explicit syntax; migrated from legacy source.
 # Minimized from wrong_call in dogfood_errors: keep failure and corrected caller.
-allocate: !call
-  - fn
+allocate: !fn
   - [count]
-  - !call
-      - if
-      - !call
-          - eq
-          - !call
-              - assert
-              - !call [gt, !ref count, 0]
+  - !if
+      - !eq
+          - !assert
+              - !gt [!ref count, 0]
               - "allocate count must be positive; pass at least 1"
           - ~
-      - !call [mul, !ref count, 2]
+      - !mul [!ref count, 2]
       - ~
 count: 0
-result: !call [allocate, !ref count]
+result: !allocate [!ref count]

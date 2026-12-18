@@ -1,6 +1,5 @@
 # A field named like its parameter reads itself through the dotted root, not the parameter.
-f: !call
-  - fn
+f: !fn
   - [order]
   - {order: !ref order.id}
-r: !call [f, {id: 1}]
+r: !f [{id: 1}]

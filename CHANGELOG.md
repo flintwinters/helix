@@ -33,7 +33,7 @@ milestones, not stable releases; compatibility boundaries live in
   refused as unknown; sources must be rewritten.
 
 - Removed builtins `each`, `equivalent`, `parents` and `text_starts_with`: use
-  `map`, `subtype` in both directions, `!call [get, shape, parents]` and `slice`
+  `map`, `subtype` in both directions, `!get [shape, parents]` and `slice`
   with `eq`. `text_join`, `text_repeat` and `csv_dump` moved into `std:text.join`,
   `std:text.repeat` and `std:csv.dump`, written in Helix; `std:text.replace` is now
   `join(split(...))`, so it no longer needs the `regex` feature and its `from`

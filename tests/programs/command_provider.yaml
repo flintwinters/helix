@@ -1,34 +1,27 @@
 # Pure review only: explicit host observations and caller command grants are
 # required for check/apply. The guard is also the postcondition, not a claim
 # that arbitrary commands are inherently idempotent or reversible.
-!call
-  - let
-  - command: !call [import, "std:command"]
-    migration: !call
-      - command.make
+!let
+  - command: !import ["std:command"]
+    migration: !command.make
       - capabilities: [command]
-        changed: !call
-          - fn
+        changed: !fn
           - [args, reply]
-          - !call [eq, !call [get, !ref reply, stdout], "migrated\n"]
-        failed: !call
-          - fn
+          - !eq [!get [!ref reply, stdout], "migrated\n"]
+        failed: !fn
           - [args, reply]
-          - !call [ne, !call [get, !ref reply, code], 0]
-        guard: !call
-          - fn
+          - !ne [!get [!ref reply, code], 0]
+        guard: !fn
           - [args, before]
-          - !call [ne, !ref before, v2]
+          - !ne [!ref before, v2]
         id: example.schema-migration
         observation: !ref string
-        observe: !call
-          - fn
+        observe: !fn
           - [args]
-          - !call [raise, example_requires_host, Supply an authorized schema-version observer]
+          - !raise [example_requires_host, Supply an authorized schema-version observer]
         platforms: [example-linux]
         revision: "1.0.0"
-  - !call
-      - command.plan
+  - !command.plan
       - !ref migration
       - {args: ["--target", v2], program: /usr/local/bin/migrate-schema}
       - v1

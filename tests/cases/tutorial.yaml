@@ -1,16 +1,13 @@
 # Helix explicit syntax; migrated from legacy source.
-math: !call [import, "std:math"]
-prices: !call [list, 3, 5, 8]
-recovered: !call
-  - try
-  - !call [div, 1, 0]
-  - !call
-      - fn
+math: !import ["std:math"]
+prices: !list [3, 5, 8]
+recovered: !try
+  - !div [1, 0]
+  - !fn
       - [error]
-      - !call [get, !ref error, kind]
-square_price: !call
-  - fn
+      - !get [!ref error, kind]
+square_price: !fn
   - [price]
-  - !call [math.square, !ref price]
-squared: !call [map, !ref square_price, !ref prices]
-valid: !call [assert, !call [eq, !ref squared, !call [list, 9, 25, 64]], unexpected squared prices]
+  - !math.square [!ref price]
+squared: !map [!ref square_price, !ref prices]
+valid: !assert [!eq [!ref squared, !list [9, 25, 64]], unexpected squared prices]

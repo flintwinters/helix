@@ -1,16 +1,12 @@
-l: !call [import, std:list]
-before: !call
-  - fn
+l: !import [std:list]
+before: !fn
   - [a, b]
-  - !call
-    - let
-    - sa: !call [get, !ref a, score]
-      sb: !call [get, !ref b, score]
-    - !call [or, !call [gt, !ref sa, !ref sb], !call [and, !call [eq, !ref sa, !ref sb], !call [lt, !call [get, !ref a, name], !call [get, !ref b, name]]]]
-solve: !call
-  - fn
+  - !let
+    - sa: !get [!ref a, score]
+      sb: !get [!ref b, score]
+    - !or [!gt [!ref sa, !ref sb], !and [!eq [!ref sa, !ref sb], !lt [!get [!ref a, name], !get [!ref b, name]]]]
+solve: !fn
   - [input]
-  - !call
-    - map
-    - !call [fn, [row], !call [get, !ref row, name]]
-    - !call [l.take, !call [l.sort_by, !call [get, !ref input, records], !ref before], !call [get, !ref input, "n"]]
+  - !map
+    - !fn [[row], !get [!ref row, name]]
+    - !l.take [!l.sort_by [!get [!ref input, records], !ref before], !get [!ref input, "n"]]

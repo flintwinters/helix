@@ -25,14 +25,12 @@ def verify(h):
     # The two invocations own separate caches. A nested callback reads each
     # activation's first successful result without forcing the unused binding.
     shared = """
-solve: !call
-  - fn
+solve: !fn
   - [x]
-  - !call
-      - let
-      - {shared: !call [add, !ref x, 1], unused: !call [div, 1, 0]}
-      - !call [map, !call [fn, [x], !call [add, !ref shared, !ref x]], [0, 1, 2]]
-result: [!call [solve, 10], !call [solve, 20]]
+  - !let
+      - {shared: !add [!ref x, 1], unused: !div [1, 0]}
+      - !map [!fn [[x], !add [!ref shared, !ref x]], [0, 1, 2]]
+result: [!solve [10], !solve [20]]
 """
     _, unbroken = invoke('run', shared)
     assert unbroken['root']['result'] == [[11, 12, 13], [21, 22, 23]]
@@ -57,14 +55,12 @@ result: [!call [solve, 10], !call [solve, 20]]
     with tempfile.TemporaryDirectory(dir=h.root / 'runtime', prefix='shared-binding-') as directory:
         source = Path(directory) / 'effects.yaml'
         source.write_text("""
-run: !call
-  - fn
+run: !fn
   - []
-  - !call
-      - let
-      - {write: !call [effect, stdout, x]}
-      - !call [map, !call [fn, [unused], !ref write], [1, 2]]
-result: !call [run]
+  - !let
+      - {write: !effect [stdout, x]}
+      - !map [!fn [[unused], !ref write], [1, 2]]
+result: !run []
 """)
         performed = h.helix('perform', '--allow-stdout', str(source))
         assert performed.returncode == 0 and performed.stdout == 'xx', performed
@@ -164,7 +160,7 @@ result: !call [run]
         module = base / 'helper.yaml'
         module.write_text('value: 42\n')
         source = base / 'main.yaml'
-        source.write_text('helper: !call [import, "helper.yaml"]\nanswer: !ref helper.value\n')
+        source.write_text('helper: !import ["helper.yaml"]\nanswer: !ref helper.value\n')
         saved = h.helix('snapshot', str(source), '--steps', '3')
         assert saved.returncode == 0, saved
         module.unlink()

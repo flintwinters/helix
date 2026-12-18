@@ -1,45 +1,36 @@
 # Numeric contracts are ordinary Helix types, shared with std:list.
-# Import with `m: !call [import, std:math]`, call as `!call [m.max, 3, 9]`.
-abs: !call
-  - fn
+# Import with `m: !import [std:math]`, call as `!m.max [3, 9]`.
+abs: !fn
   - [["n", !ref number]]
-  - !call
-      - if
-      - !call [lt, !ref "n", 0]
-      - !call [neg, !ref "n"]
+  - !if
+      - !lt [!ref "n", 0]
+      - !neg [!ref "n"]
       - !ref "n"
   - !ref number
-clamp: !call
-  - fn
+clamp: !fn
   - [["n", !ref number], [lo, !ref number], [hi, !ref number]]
-  - !call [max, !ref lo, !call [min, !ref "n", !ref hi]]
+  - !max [!ref lo, !min [!ref "n", !ref hi]]
   - !ref number
-max: !call
-  - fn
+max: !fn
   - [[a, !ref number], [b, !ref number]]
-  - !call
-      - if
-      - !call [gt, !ref a, !ref b]
+  - !if
+      - !gt [!ref a, !ref b]
       - !ref a
       - !ref b
   - !ref number
-min: !call
-  - fn
+min: !fn
   - [[a, !ref number], [b, !ref number]]
-  - !call
-      - if
-      - !call [lt, !ref a, !ref b]
+  - !if
+      - !lt [!ref a, !ref b]
       - !ref a
       - !ref b
   - !ref number
-number: !call [union, !ref integer, !ref float]
-sign: !call
-  - fn
+number: !union [!ref integer, !ref float]
+sign: !fn
   - [["n", !ref number]]
-  - !call [cond, !call [lt, !ref "n", 0], -1, !call [gt, !ref "n", 0], 1, 0]
+  - !cond [!lt [!ref "n", 0], -1, !gt [!ref "n", 0], 1, 0]
   - !ref integer
-square: !call
-  - fn
+square: !fn
   - [["n", !ref number]]
-  - !call [mul, !ref "n", !ref "n"]
+  - !mul [!ref "n", !ref "n"]
   - !ref number

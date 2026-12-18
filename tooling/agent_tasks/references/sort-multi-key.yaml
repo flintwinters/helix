@@ -1,15 +1,12 @@
-l: !call [import, std:list]
-before: !call
-  - fn
+l: !import [std:list]
+before: !fn
   - [a, b]
-  - !call
-    - let
-    - field: !call [fn, [row, name], !call [get, !ref row, !ref name]]
-    - !call
-      - cond
-      - !call [ne, !call [field, !ref a, dept], !call [field, !ref b, dept]]
-      - !call [lt, !call [field, !ref a, dept], !call [field, !ref b, dept]]
-      - !call [ne, !call [field, !ref a, salary], !call [field, !ref b, salary]]
-      - !call [gt, !call [field, !ref a, salary], !call [field, !ref b, salary]]
-      - !call [lt, !call [field, !ref a, name], !call [field, !ref b, name]]
-solve: !call [fn, [rows], !call [map, !call [fn, [row], !call [get, !ref row, name]], !call [l.sort_by, !ref rows, !ref before]]]
+  - !let
+    - field: !fn [[row, name], !get [!ref row, !ref name]]
+    - !cond
+      - !ne [!field [!ref a, dept], !field [!ref b, dept]]
+      - !lt [!field [!ref a, dept], !field [!ref b, dept]]
+      - !ne [!field [!ref a, salary], !field [!ref b, salary]]
+      - !gt [!field [!ref a, salary], !field [!ref b, salary]]
+      - !lt [!field [!ref a, name], !field [!ref b, name]]
+solve: !fn [[rows], !map [!fn [[row], !get [!ref row, name]], !l.sort_by [!ref rows, !ref before]]]

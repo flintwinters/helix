@@ -2,11 +2,9 @@
 # managed files and a symlink. Resolution is pure; the same shape feeds linux.plan/check/apply.
 # Dependencies are derived (owners, parent directories, a user's group) or declared with `after`.
 # Modes are decimal here: 488 is 0750, 416 is 0640, 420 is 0644, 493 is 0755.
-!call
-  - let
-  - {linux: !call [import, "std:linux"]}
-  - !call
-      - linux.resolve
+!let
+  - {linux: !import ["std:linux"]}
+  - !linux.resolve
       - directories:
           /etc/helix-demo: {}
           /srv/helix: {}

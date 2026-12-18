@@ -35,7 +35,7 @@ _LOG_LOCK = threading.Lock()
 FILES = {
     'type': 'function', 'function': {
         'name': 'workspace',
-        'description': 'Read, write or list files in your working directory. Save your solve module as candidate.yaml using !call/!ref/!literal tags. LANGUAGE.md, LIBRARY.md and public_test.yaml are read-only. Read supports one-based start_line and line_count for progressive documentation discovery.',
+        'description': 'Read, write or list files in your working directory. Save your solve module as candidate.yaml, writing calls as !name [args] tags with !ref/!literal for references and data. LANGUAGE.md, LIBRARY.md and public_test.yaml are read-only. Read supports one-based start_line and line_count for progressive documentation discovery.',
         'parameters': {'type': 'object', 'properties': {
             'action': {'type': 'string', 'enum': ['read', 'write', 'list']},
             'path': {'type': 'string'}, 'content': {'type': 'string'},

@@ -1,14 +1,10 @@
-solve: !call
-  - fn
+solve: !fn
   - [rows]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [totals, row]
-      - !call
-        - let
-        - month: !call [slice, !call [get, !ref row, date], 0, 7]
-        - !call [set, !ref totals, !ref month, !call [add, !call [get, !ref totals, !ref month, 0], !call [get, !ref row, amount]]]
+      - !let
+        - month: !slice [!get [!ref row, date], 0, 7]
+        - !set [!ref totals, !ref month, !add [!get [!ref totals, !ref month, 0], !get [!ref row, amount]]]
     - {}
     - !ref rows

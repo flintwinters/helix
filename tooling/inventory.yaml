@@ -1,40 +1,30 @@
 # Helix explicit syntax; migrated from legacy source.
 # Pure repository-report policy; Python supplies file-system observations.
 # Keep grouping authoritative in std:group rather than duplicating it in Python.
-group: !call [import, "std:group"]
-report: !call
-  - fn
+group: !import ["std:group"]
+report: !fn
   - [[files, !ref list]]
-  - !call
-      - let
-      - groups: !call
-          - group.by
+  - !let
+      - groups: !group.by
           - !ref files
-          - !call
-              - fn
+          - !fn
               - [file]
-              - !call [get, !ref file, directory]
-      - !call
-          - map
-          - !call
-              - fn
+              - !get [!ref file, directory]
+      - !map
+          - !fn
               - [directory]
-              - !call
-                  - let
-                  - {members: !call [get, !ref groups, !ref directory]}
-                  - !call
-                      - dict
+              - !let
+                  - {members: !get [!ref groups, !ref directory]}
+                  - !dict
                       - directory
                       - !ref directory
                       - count
-                      - !call [len, !ref members]
+                      - !len [!ref members]
                       - files
-                      - !call
-                          - map
-                          - !call
-                              - fn
+                      - !map
+                          - !fn
                               - [file]
-                              - !call [get, !ref file, path]
+                              - !get [!ref file, path]
                           - !ref members
-          - !call [keys, !ref groups]
+          - !keys [!ref groups]
   - !ref list

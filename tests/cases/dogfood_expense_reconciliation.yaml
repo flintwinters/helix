@@ -1,8 +1,8 @@
 # Helix explicit syntax; migrated from legacy source.
 # Integer cents avoid floating-point money. Repeated accounts and refunds aggregate.
-balanced: !call [reconcile, !ref ledger, !ref ledger]
-discrepancies: !call [reconcile, !ref ledger, !ref statement]
-empty: !call [reconcile, [], []]
+balanced: !reconcile [!ref ledger, !ref ledger]
+discrepancies: !reconcile [!ref ledger, !ref statement]
+empty: !reconcile [[], []]
 ledger:
   - {account: hosting, cents: 1200}
   - {account: hosting, cents: 800}
@@ -10,90 +10,67 @@ ledger:
   - {account: travel, cents: -1000}
   - {account: domain, cents: 1500}
   - {account: placeholder, cents: 0}
-reconcile: !call
-  - fn
+reconcile: !fn
   - [expected_rows, actual_rows]
-  - !call
-      - let
-      - accounts: !call
-          - concat
-          - !call [keys, !ref expected]
-          - !call
-              - filter
-              - !call
-                  - fn
+  - !let
+      - accounts: !concat
+          - !keys [!ref expected]
+          - !filter
+              - !fn
                   - [account]
-                  - !call [not, !call [has, !ref expected, !ref account]]
-              - !call [keys, !ref actual]
-        actual: !call [total_by_account, !ref actual_rows]
-        differences: !call
-          - filter
-          - !call
-              - fn
+                  - !not [!has [!ref expected, !ref account]]
+              - !keys [!ref actual]
+        actual: !total_by_account [!ref actual_rows]
+        differences: !filter
+          - !fn
               - [account]
-              - !call
-                  - or
-                  - !call [not, !call [has, !ref expected, !ref account]]
-                  - !call [not, !call [has, !ref actual, !ref account]]
-                  - !call
-                      - ne
-                      - !call [get, !ref expected, !ref account, 0]
-                      - !call [get, !ref actual, !ref account, 0]
+              - !or
+                  - !not [!has [!ref expected, !ref account]]
+                  - !not [!has [!ref actual, !ref account]]
+                  - !ne
+                      - !get [!ref expected, !ref account, 0]
+                      - !get [!ref actual, !ref account, 0]
           - !ref accounts
-        expected: !call [total_by_account, !ref expected_rows]
-      - !call
-          - map
-          - !call
-              - fn
+        expected: !total_by_account [!ref expected_rows]
+      - !map
+          - !fn
               - [account]
-              - !call
-                  - set
-                  - !call
-                      - set
-                      - !call
-                          - set
-                          - !call
-                              - set
-                              - !call
-                                  - set
-                                  - !call [set, {}, account, !ref account]
+              - !set
+                  - !set
+                      - !set
+                          - !set
+                              - !set
+                                  - !set [{}, account, !ref account]
                                   - in_ledger
-                                  - !call [has, !ref expected, !ref account]
+                                  - !has [!ref expected, !ref account]
                               - in_statement
-                              - !call [has, !ref actual, !ref account]
+                              - !has [!ref actual, !ref account]
                           - expected_cents
-                          - !call [get, !ref expected, !ref account, 0]
+                          - !get [!ref expected, !ref account, 0]
                       - actual_cents
-                      - !call [get, !ref actual, !ref account, 0]
+                      - !get [!ref actual, !ref account, 0]
                   - delta_cents
-                  - !call
-                      - sub
-                      - !call [get, !ref actual, !ref account, 0]
-                      - !call [get, !ref expected, !ref account, 0]
+                  - !sub
+                      - !get [!ref actual, !ref account, 0]
+                      - !get [!ref expected, !ref account, 0]
           - !ref differences
 statement:
   - {account: hosting, cents: 2000}
   - {account: travel, cents: 4500}
   - {account: equipment, cents: 3000}
   - {account: new_zero, cents: 0}
-total_by_account: !call
-  - fn
+total_by_account: !fn
   - [rows]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [acc, row]
-          - !call
-              - let
-              - {account: !call [get, !ref row, account]}
-              - !call
-                  - set
+          - !let
+              - {account: !get [!ref row, account]}
+              - !set
                   - !ref acc
                   - !ref account
-                  - !call
-                      - add
-                      - !call [get, !ref acc, !ref account, 0]
-                      - !call [get, !ref row, cents]
+                  - !add
+                      - !get [!ref acc, !ref account, 0]
+                      - !get [!ref row, cents]
       - {}
       - !ref rows

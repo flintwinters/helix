@@ -1,68 +1,53 @@
 # Explicit uncached observations; only the fresh-collection apply wrapper is exported.
 # Pure parsers and projections are public; effectful assembly helpers remain lexical.
-!call
-  - let
-  - apply: !call
-      - fn
+!let
+  - apply: !fn
       - [target, request, configure, review]
-      - !call
-          - apply_snapshot
-          - !call [gather, !ref target, !ref request]
+      - !apply_snapshot
+          - !gather [!ref target, !ref request]
           - !ref configure
-          - !call [type_time, !call [provider.data, !call [expect, !ref review, !ref review_type]]]
-    apply_snapshot: !call
-      - fn
+          - !type_time [!provider.data [!expect [!ref review, !ref review_type]]]
+    apply_snapshot: !fn
       - [snapshot, configure, review]
-      - !call
-          - let
-          - {configured: !call [configuration, !ref snapshot, !ref configure]}
-          - !call
-              - if
-              - !call
-                  - eq
-                  - !call [yaml_dump, !call [evidence, !ref snapshot]]
-                  - !call [yaml_dump, !call [get, !ref review, evidence]]
-              - !call
-                  - dict
+      - !let
+          - {configured: !configuration [!ref snapshot, !ref configure]}
+          - !if
+              - !eq
+                  - !yaml_dump [!evidence [!ref snapshot]]
+                  - !yaml_dump [!get [!ref review, evidence]]
+              - !dict
                   - version
                   - 1
                   - evidence
-                  - !call [evidence, !ref snapshot]
+                  - !evidence [!ref snapshot]
                   - review
-                  - !call
-                      - provider.apply
-                      - !call [get, !ref configured, provider]
-                      - !call [get, !ref configured, arguments]
-                      - !call [get, !ref configured, context]
-                      - !call [get, !ref review, review]
-              - !call
-                  - raise
+                  - !provider.apply
+                      - !get [!ref configured, provider]
+                      - !get [!ref configured, arguments]
+                      - !get [!ref configured, context]
+                      - !get [!ref review, review]
+              - !raise
                   - facts_stale_review
                   - "Fresh identity, platform or selected facts differ from reviewed evidence"
-    assembled: !call
-      - fn
+    assembled: !fn
       - [target, request, started, observations, custom, finished]
-      - !call
-          - dict
+      - !dict
           - version
           - 1
           - target
           - !ref target
           - selectors
-          - !call [selected, !ref request]
+          - !selected [!ref request]
           - custom_versions
-          - !call
-              - map
-              - !call
-                  - fn
+          - !map
+              - !fn
                   - [d]
-                  - !call
-                      - dict
+                  - !dict
                       - name
-                      - !call [get, !ref d, name]
+                      - !get [!ref d, name]
                       - version
-                      - !call [get, !ref d, version]
-              - !call [get, !ref request, custom]
+                      - !get [!ref d, version]
+              - !get [!ref request, custom]
           - facts
           - !ref observations
           - custom
@@ -74,10 +59,9 @@
     catalog:
       cpu:
         command: {args: [_NPROCESSORS_ONLN], program: getconf}
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [json_parse, !ref source]
+          - !json_parse [!ref source]
         value_type: !ref positive
       identity:
         command:
@@ -85,12 +69,10 @@
             - "-c"
             - "set -eu; uname -m; uname -r; uname -n; if test -s /etc/machine-id; then cat /etc/machine-id; else printf '%s\\n' -; fi; cat /proc/sys/kernel/random/boot_id; readlink /proc/self/ns/mnt"
           program: sh
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [identity_parse, !ref source]
-        value_type: !call
-          - record
+          - !identity_parse [!ref source]
+        value_type: !record
           - architecture
           - !ref name
           - kernel
@@ -109,26 +91,21 @@
             - "/^MemTotal:/ {printf \"%.0f\\n\", $2 * 1024; found=1} END {if (!found) exit 1}"
             - /proc/meminfo
           program: awk
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [json_parse, !ref source]
+          - !json_parse [!ref source]
         value_type: !ref positive
       mounts:
         command:
           args: ["--json", "--list", "--output", "TARGET,SOURCE,FSTYPE,OPTIONS"]
           program: findmnt
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [json_parse, !ref source]
-        value_type: !call
-          - record
+          - !json_parse [!ref source]
+        value_type: !record
           - filesystems
-          - !call
-              - list_of
-              - !call
-                  - record
+          - !list_of
+              - !record
                   - target
                   - !ref string
                   - source
@@ -140,44 +117,36 @@
       network:
         command: {args: ["-j", address, show], program: ip}
         parse: !ref network_parse
-        value_type: !call
-          - list_of
-          - !call
-              - record
+        value_type: !list_of
+          - !record
               - ifindex
               - !ref integer
               - ifname
               - !ref string
               - addr_info
-              - !call
-                  - list_of
-                  - !call [record, family, !ref string, local, !ref string, prefixlen, !ref integer]
+              - !list_of
+                  - !record [family, !ref string, local, !ref string, prefixlen, !ref integer]
       package_manager:
         command: {args: ["-c", command -v dpkg-query], program: sh}
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [lines, !ref source]
+          - !lines [!ref source]
         value_type: !ref strings
       packages:
         command:
           args: ["-W", "-f=${binary:Package},${Version},${db:Status-Status}\\n"]
           program: dpkg-query
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [packages_parse, !ref source]
-        value_type: !call
-          - list_of
-          - !call [record, name, !ref string, version, !ref string, state, !ref string]
+          - !packages_parse [!ref source]
+        value_type: !list_of
+          - !record [name, !ref string, version, !ref string, state, !ref string]
       platform:
         command: {args: [/etc/os-release], program: cat}
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [os_release, !ref source]
-        value_type: !call
-          - record
+          - !os_release [!ref source]
+        value_type: !record
           - ID
           - !ref name
           - VERSION_ID
@@ -190,10 +159,9 @@
             - "-c"
             - "if command -v systemctl >/dev/null 2>&1; then if test -d /run/systemd/system; then systemctl --system show --property=Version --value >/dev/null || exit $?; printf '\"systemd\"\\n'; else printf '\"installed-inactive\"\\n'; fi; else printf '\"unavailable\"\\n'; fi"
           program: sh
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [json_parse, !ref source]
+          - !json_parse [!ref source]
         value_type: !ref string
       services:
         command:
@@ -201,104 +169,79 @@
             - "-c"
             - "test -d /run/systemd/system || exit 69; exec systemctl --no-pager --output=json --type=service --state=running list-units"
           program: sh
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [services_parse, !ref source]
-        value_type: !call
-          - list_of
-          - !call [record, unit, !ref name, active, !ref string, sub, !ref string]
+          - !services_parse [!ref source]
+        value_type: !list_of
+          - !record [unit, !ref name, active, !ref string, sub, !ref string]
       storage:
         command:
           args: ["--json", "--list", "--bytes", "--output", "NAME,TYPE,SIZE"]
           program: lsblk
-        parse: !call
-          - fn
+        parse: !fn
           - [source]
-          - !call [json_parse, !ref source]
-        value_type: !call
-          - record
+          - !json_parse [!ref source]
+        value_type: !record
           - blockdevices
-          - !call
-              - list_of
-              - !call [record, name, !ref string, type, !ref string, size, !ref integer]
-    check: !call
-      - fn
+          - !list_of
+              - !record [name, !ref string, type, !ref string, size, !ref integer]
+    check: !fn
       - [target, request, configure]
-      - !call [check_snapshot, !call [gather, !ref target, !ref request], !ref configure]
-    check_snapshot: !call
-      - fn
+      - !check_snapshot [!gather [!ref target, !ref request], !ref configure]
+    check_snapshot: !fn
       - [snapshot, configure]
-      - !call
-          - let
-          - {configured: !call [configuration, !ref snapshot, !ref configure]}
-          - !call
-              - dict
+      - !let
+          - {configured: !configuration [!ref snapshot, !ref configure]}
+          - !dict
               - version
               - 1
               - evidence
-              - !call [evidence, !ref snapshot]
+              - !evidence [!ref snapshot]
               - review
-              - !call
-                  - provider.check
-                  - !call [get, !ref configured, provider]
-                  - !call [get, !ref configured, arguments]
-                  - !call [get, !ref configured, context]
-    command_type: !call [record, program, !ref name, args, !ref strings]
-    configuration: !call
-      - fn
+              - !provider.check
+                  - !get [!ref configured, provider]
+                  - !get [!ref configured, arguments]
+                  - !get [!ref configured, context]
+    command_type: !record [program, !ref name, args, !ref strings]
+    configuration: !fn
       - [snapshot, configure]
-      - !call
-          - type_time
-          - !call
-              - expect
+      - !type_time
+          - !expect
               - !call
                   - call
                   - !ref configure
-                  - !call [evidence, !call [supported, !call [validate_snapshot, !ref snapshot]]]
+                  - !evidence [!supported [!validate_snapshot [!ref snapshot]]]
               - !ref configuration_type
-    configuration_type: !call
-      - record
+    configuration_type: !record
       - provider
       - !ref provider.descriptor
       - arguments
       - !ref any
       - context
       - !ref provider.context_type
-    custom_decode: !call
-      - fn
+    custom_decode: !fn
       - [declaration, reply]
-      - !call
-          - if
-          - !call [eq, !call [get, !ref reply, code], 0]
-          - !call
-              - let
-              - output: !call
-                  - expect
-                  - !call [json_parse, !call [get, !ref reply, stdout]]
-                  - !call [record, version, !call [literal, 1], value, !ref any]
-              - !call
-                  - known
-                  - !call
-                      - expect
-                      - !call [get, !ref output, value]
-                      - !call [get, !ref declaration, value_type]
-          - !call [failure, inaccessible, !ref reply]
-    custom_observe: !call
-      - fn
+      - !if
+          - !eq [!get [!ref reply, code], 0]
+          - !let
+              - output: !expect
+                  - !json_parse [!get [!ref reply, stdout]]
+                  - !record [version, !call [literal, 1], value, !ref any]
+              - !known
+                  - !expect
+                      - !get [!ref output, value]
+                      - !get [!ref declaration, value_type]
+          - !failure [inaccessible, !ref reply]
+    custom_observe: !fn
       - [target, declaration]
-      - !call
-          - try
-          - !call
-              - custom_decode
+      - !try
+          - !custom_decode
               - !ref declaration
-              - !call [dispatch, !ref target, !call [get, !ref declaration, command]]
-          - !call
-              - fn
+              - !dispatch [!ref target, !get [!ref declaration, command]]
+          - !fn
               - [error]
-              - !call [failure, inaccessible, !ref error]
-    custom_type: !call
-      - record
+              - !failure [inaccessible, !ref error]
+    custom_type: !record
       - name
       - !ref name
       - version
@@ -307,383 +250,290 @@
       - !ref any
       - command
       - !ref command_type
-    decode: !call
-      - fn
+    decode: !fn
       - [name, reply]
-      - !call
-          - let
-          - {spec: !call [get, !ref catalog, !ref name]}
-          - !call
-              - if
-              - !call [eq, !call [get, !ref reply, code], 0]
-              - !call
-                  - known
-                  - !call
-                      - expect
-                      - !call [call, !call [get, !ref spec, parse], !call [get, !ref reply, stdout]]
-                      - !call [get, !ref spec, value_type]
-              - !call
-                  - failure
-                  - !call
-                      - cond
-                      - !call [has, [126, 127], !call [get, !ref reply, code]]
+      - !let
+          - {spec: !get [!ref catalog, !ref name]}
+          - !if
+              - !eq [!get [!ref reply, code], 0]
+              - !known
+                  - !expect
+                      - !call [call, !get [!ref spec, parse], !get [!ref reply, stdout]]
+                      - !get [!ref spec, value_type]
+              - !failure
+                  - !cond
+                      - !has [[126, 127], !get [!ref reply, code]]
                       - unsupported
-                      - !call [eq, !call [get, !ref reply, code], 69]
+                      - !eq [!get [!ref reply, code], 69]
                       - unsupported
                       - inaccessible
                   - !ref reply
-    decode_time: !call
-      - fn
+    decode_time: !fn
       - [reply]
-      - !call
-          - if
-          - !call [eq, !call [get, !ref reply, code], 0]
-          - !call
-              - known
-              - !call [expect, !call [json_parse, !call [get, !ref reply, stdout]], !ref integer]
-          - !call [failure, inaccessible, !ref reply]
-    dispatch: !call
-      - fn
+      - !if
+          - !eq [!get [!ref reply, code], 0]
+          - !known
+              - !expect [!json_parse [!get [!ref reply, stdout]], !ref integer]
+          - !failure [inaccessible, !ref reply]
+    dispatch: !fn
       - [target, request]
-      - !call
-          - if
-          - !call [eq, !ref target, ~]
-          - !call [effect, command, !ref request]
-          - !call
-              - ssh.run
+      - !if
+          - !eq [!ref target, ~]
+          - !effect [command, !ref request]
+          - !ssh.run
               - !ref target
               - ~
-              - !call [get, !ref request, program]
-              - !call [get, !ref request, args]
-    evidence: !call
-      - fn
+              - !get [!ref request, program]
+              - !get [!ref request, args]
+    evidence: !fn
       - [snapshot]
-      - !call
-          - let
-          - {s: !call [validate_snapshot, !ref snapshot]}
-          - !call
-              - dict
+      - !let
+          - {s: !validate_snapshot [!ref snapshot]}
+          - !dict
               - version
               - 1
               - target
-              - !call [get, !ref s, target]
+              - !get [!ref s, target]
               - selectors
-              - !call [get, !ref s, selectors]
+              - !get [!ref s, selectors]
               - custom_versions
-              - !call [get, !ref s, custom_versions]
+              - !get [!ref s, custom_versions]
               - facts
-              - !call [project_results, !call [get, !ref s, facts]]
+              - !project_results [!get [!ref s, facts]]
               - custom
-              - !call [project_custom, !call [get, !ref s, custom]]
-    fact_evidence: !call
-      - fn
+              - !project_custom [!get [!ref s, custom]]
+    fact_evidence: !fn
       - [name, result]
-      - !call
-          - if
-          - !call
-              - and
-              - !call [eq, !ref name, identity]
-              - !call [eq, !call [get, !ref result, status], known]
-          - !call
-              - set
-              - !call [result_evidence, !ref result]
+      - !if
+          - !and
+              - !eq [!ref name, identity]
+              - !eq [!get [!ref result, status], known]
+          - !set
+              - !result_evidence [!ref result]
               - value
-              - !call
-                  - set
-                  - !call [get, !ref result, value]
+              - !set
+                  - !get [!ref result, value]
                   - machine_id
-                  - !call
-                      - result_evidence
-                      - !call [get, !call [get, !ref result, value], machine_id]
-          - !call [result_evidence, !ref result]
-    failure: !call
-      - fn
+                  - !result_evidence
+                      - !get [!get [!ref result, value], machine_id]
+          - !result_evidence [!ref result]
+    failure: !fn
       - [status, diagnostic]
-      - !call [dict, status, !ref status, value, ~, diagnostic, !ref diagnostic]
-    gather: !call
-      - fn
+      - !dict [status, !ref status, value, ~, diagnostic, !ref diagnostic]
+    gather: !fn
       - [target, request]
-      - !call
-          - gather_validated
-          - !call [expect, !ref target, !call [union, !call [literal, ~], !ref name]]
-          - !call [type_time, !call [validate_request, !ref request]]
-    gather_validated: !call
-      - fn
+      - !gather_validated
+          - !expect [!ref target, !union [!call [literal, ~], !ref name]]
+          - !type_time [!validate_request [!ref request]]
+    gather_validated: !fn
       - [target, request]
-      - !call
-          - assembled
+      - !assembled
           - !ref target
           - !ref request
-          - !call [timestamp, !ref target]
-          - !call
-              - fold
-              - !call
-                  - fn
+          - !timestamp [!ref target]
+          - !fold
+              - !fn
                   - [out, name]
-                  - !call [set, !ref out, !ref name, !call [observe, !ref target, !ref name]]
+                  - !set [!ref out, !ref name, !observe [!ref target, !ref name]]
               - {}
-              - !call [selected, !ref request]
-          - !call
-              - fold
-              - !call
-                  - fn
+              - !selected [!ref request]
+          - !fold
+              - !fn
                   - [out, decl]
-                  - !call
-                      - set
+                  - !set
                       - !ref out
-                      - !call [get, !ref decl, name]
-                      - !call [custom_observe, !ref target, !ref decl]
+                      - !get [!ref decl, name]
+                      - !custom_observe [!ref target, !ref decl]
               - {}
-              - !call [get, !ref request, custom]
-          - !call [timestamp, !ref target]
-    identity_parse: !call
-      - fn
+              - !get [!ref request, custom]
+          - !timestamp [!ref target]
+    identity_parse: !fn
       - [source]
-      - !call
-          - let
-          - {rows: !call [lines, !ref source]}
-          - !call
-              - if
-              - !call [eq, !call [len, !ref rows], 6]
-              - !call
-                  - dict
+      - !let
+          - {rows: !lines [!ref source]}
+          - !if
+              - !eq [!len [!ref rows], 6]
+              - !dict
                   - architecture
-                  - !call [get, !ref rows, 0]
+                  - !get [!ref rows, 0]
                   - kernel
-                  - !call [get, !ref rows, 1]
+                  - !get [!ref rows, 1]
                   - hostname
-                  - !call [get, !ref rows, 2]
+                  - !get [!ref rows, 2]
                   - machine_id
-                  - !call
-                      - if
-                      - !call [eq, !call [get, !ref rows, 3], "-"]
-                      - !call [failure, unknown, machine-id is absent]
-                      - !call [known, !call [get, !ref rows, 3]]
+                  - !if
+                      - !eq [!get [!ref rows, 3], "-"]
+                      - !failure [unknown, machine-id is absent]
+                      - !known [!get [!ref rows, 3]]
                   - boot_id
-                  - !call [get, !ref rows, 4]
+                  - !get [!ref rows, 4]
                   - namespace
-                  - !call [get, !ref rows, 5]
-              - !call [raise, facts_validation, Incomplete identity observation]
-    known: !call
-      - fn
+                  - !get [!ref rows, 5]
+              - !raise [facts_validation, Incomplete identity observation]
+    known: !fn
       - [value]
-      - !call [dict, status, known, value, !ref value, diagnostic, ~]
-    lines: !call
-      - fn
+      - !dict [status, known, value, !ref value, diagnostic, ~]
+    lines: !fn
       - [s]
-      - !call
-          - filter
-          - !call
-              - fn
+      - !filter
+          - !fn
               - [line]
-              - !call [ne, !ref line, ""]
-          - !call [text.split, !ref s, "\n"]
-    lists: !call [import, "std:list"]
+              - !ne [!ref line, ""]
+          - !text.split [!ref s, "\n"]
+    lists: !import ["std:list"]
     mandatory: [identity, platform]
     name: !ref provider.name
-    network_parse: !call
-      - fn
+    network_parse: !fn
       - [source]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [link]
-              - !call
-                  - dict
+              - !dict
                   - ifindex
-                  - !call [get, !ref link, ifindex, ~]
+                  - !get [!ref link, ifindex, ~]
                   - ifname
-                  - !call [get, !ref link, ifname, ~]
+                  - !get [!ref link, ifname, ~]
                   - addr_info
-                  - !call
-                      - map
-                      - !call
-                          - fn
+                  - !map
+                      - !fn
                           - [address]
-                          - !call
-                              - dict
+                          - !dict
                               - family
-                              - !call [get, !ref address, family, ~]
+                              - !get [!ref address, family, ~]
                               - local
-                              - !call [get, !ref address, local, ~]
+                              - !get [!ref address, local, ~]
                               - prefixlen
-                              - !call [get, !ref address, prefixlen, ~]
-                      - !call [get, !ref link, addr_info, []]
-          - !call [expect, !call [json_parse, !ref source], !call [list_of, !ref map]]
-    observe: !call
-      - fn
+                              - !get [!ref address, prefixlen, ~]
+                      - !get [!ref link, addr_info, []]
+          - !expect [!json_parse [!ref source], !list_of [!ref map]]
+    observe: !fn
       - [target, name]
-      - !call
-          - try
-          - !call
-              - decode
+      - !try
+          - !decode
               - !ref name
-              - !call
-                  - dispatch
+              - !dispatch
                   - !ref target
-                  - !call [get, !call [get, !ref catalog, !ref name], command]
-          - !call
-              - fn
+                  - !get [!get [!ref catalog, !ref name], command]
+          - !fn
               - [error]
-              - !call [failure, inaccessible, !ref error]
-    os_release: !call
-      - fn
+              - !failure [inaccessible, !ref error]
+    os_release: !fn
       - [source]
-      - !call
-          - let
-          - fields: !call
-              - fold
-              - !call
-                  - fn
+      - !let
+          - fields: !fold
+              - !fn
                   - [out, line]
-                  - !call
-                      - let
-                      - {pair: !call [text.split, !ref line, "="]}
-                      - !call
-                          - if
-                          - !call
-                              - has
+                  - !let
+                      - {pair: !text.split [!ref line, "="]}
+                      - !if
+                          - !has
                               - [ID, VERSION_ID, VERSION_CODENAME]
-                              - !call [get, !ref pair, 0]
-                          - !call
-                              - set
+                              - !get [!ref pair, 0]
+                          - !set
                               - !ref out
-                              - !call [get, !ref pair, 0]
-                              - !call
-                                  - unquote
-                                  - !call
-                                      - text.join
-                                      - !call [slice, !ref pair, 1, !call [len, !ref pair]]
+                              - !get [!ref pair, 0]
+                              - !unquote
+                                  - !text.join
+                                      - !slice [!ref pair, 1, !len [!ref pair]]
                                       - "="
                           - !ref out
               - {}
-              - !call [lines, !ref source]
-          - !call
-              - expect
+              - !lines [!ref source]
+          - !expect
               - !ref fields
-              - !call [record, ID, !ref name, VERSION_ID, !ref name, VERSION_CODENAME, !ref name]
-    package_rows: !call
-      - fn
+              - !record [ID, !ref name, VERSION_ID, !ref name, VERSION_CODENAME, !ref name]
+    package_rows: !fn
       - [source]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [row]
-              - !call
-                  - let
+              - !let
                   - {r: !ref row}
-                  - !call
-                      - if
-                      - !call [eq, !call [len, !ref r], 3]
-                      - !call
-                          - dict
+                  - !if
+                      - !eq [!len [!ref r], 3]
+                      - !dict
                           - name
-                          - !call [get, !ref r, 0]
+                          - !get [!ref r, 0]
                           - version
-                          - !call [get, !ref r, 1]
+                          - !get [!ref r, 1]
                           - state
-                          - !call [get, !ref r, 2]
-                      - !call [raise, facts_validation, Malformed package row]
-          - !call [csv_parse, !ref source]
-    packages_parse: !call
-      - fn
+                          - !get [!ref r, 2]
+                      - !raise [facts_validation, Malformed package row]
+          - !csv_parse [!ref source]
+    packages_parse: !fn
       - [source]
-      - !call
-          - filter
-          - !call
-              - fn
+      - !filter
+          - !fn
               - [row]
-              - !call [eq, !call [get, !ref row, state], installed]
-          - !call [package_rows, !ref source]
-    plan: !call
-      - fn
+              - !eq [!get [!ref row, state], installed]
+          - !package_rows [!ref source]
+    plan: !fn
       - [snapshot, configure, before]
-      - !call
-          - let
-          - {configured: !call [configuration, !ref snapshot, !ref configure]}
-          - !call
-              - dict
+      - !let
+          - {configured: !configuration [!ref snapshot, !ref configure]}
+          - !dict
               - version
               - 1
               - evidence
-              - !call [evidence, !ref snapshot]
+              - !evidence [!ref snapshot]
               - review
-              - !call
-                  - provider.plan
-                  - !call [get, !ref configured, provider]
-                  - !call [get, !ref configured, arguments]
+              - !provider.plan
+                  - !get [!ref configured, provider]
+                  - !get [!ref configured, arguments]
                   - !ref before
-                  - !call [get, !ref configured, context]
-    positive: !call
-      - refine
+                  - !get [!ref configured, context]
+    positive: !refine
       - !ref integer
-      - !call
-          - fn
+      - !fn
           - ["n"]
-          - !call [gt, !ref "n", 0]
-    project_custom: !call
-      - fn
+          - !gt [!ref "n", 0]
+    project_custom: !fn
       - [results]
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [out, name]
-              - !call
-                  - set
+              - !set
                   - !ref out
                   - !ref name
-                  - !call [result_evidence, !call [get, !ref results, !ref name]]
+                  - !result_evidence [!get [!ref results, !ref name]]
           - {}
-          - !call [keys, !ref results]
-    project_results: !call
-      - fn
+          - !keys [!ref results]
+    project_results: !fn
       - [results]
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [out, name]
-              - !call
-                  - set
+              - !set
                   - !ref out
                   - !ref name
-                  - !call [fact_evidence, !ref name, !call [get, !ref results, !ref name]]
+                  - !fact_evidence [!ref name, !get [!ref results, !ref name]]
           - {}
-          - !call [keys, !ref results]
-    provider: !call [import, "std:provider"]
-    request_type: !call [record, select, !ref strings, custom, !call [list_of, !ref custom_type]]
-    result_evidence: !call
-      - fn
+          - !keys [!ref results]
+    provider: !import ["std:provider"]
+    request_type: !record [select, !ref strings, custom, !list_of [!ref custom_type]]
+    result_evidence: !fn
       - [result]
-      - !call
-          - dict
+      - !dict
           - status
-          - !call [get, !ref result, status]
+          - !get [!ref result, status]
           - value
-          - !call [get, !ref result, value]
-    result_type: !call
-      - record
+          - !get [!ref result, value]
+    result_type: !record
       - status
-      - !call [enum, known, unknown, inaccessible, unsupported]
+      - !enum [known, unknown, inaccessible, unsupported]
       - value
       - !ref any
       - diagnostic
       - !ref any
-    review_type: !call [record, version, !call [literal, 1], evidence, !ref any, review, !ref any]
-    same_evidence: !call
-      - fn
+    review_type: !record [version, !call [literal, 1], evidence, !ref any, review, !ref any]
+    same_evidence: !fn
       - [left, right]
-      - !call
-          - eq
-          - !call [yaml_dump, !call [evidence, !ref left]]
-          - !call [yaml_dump, !call [evidence, !ref right]]
-    selected: !call
-      - fn
+      - !eq
+          - !yaml_dump [!evidence [!ref left]]
+          - !yaml_dump [!evidence [!ref right]]
+    selected: !fn
       - [request]
-      - !call [lists.unique, !call [concat, !ref mandatory, !call [get, !ref request, select]]]
+      - !lists.unique [!concat [!ref mandatory, !get [!ref request, select]]]
     selectors:
       - platform
       - identity
@@ -696,218 +546,162 @@
       - memory
       - packages
       - services
-    services_parse: !call
-      - fn
+    services_parse: !fn
       - [source]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [row]
-              - !call
-                  - expect
-                  - !call
-                      - dict
+              - !expect
+                  - !dict
                       - unit
-                      - !call [get, !ref row, unit, ~]
+                      - !get [!ref row, unit, ~]
                       - active
-                      - !call [get, !ref row, active, ~]
+                      - !get [!ref row, active, ~]
                       - sub
-                      - !call [get, !ref row, sub, ~]
-                  - !call [record, unit, !ref name, active, !ref string, sub, !ref string]
-          - !call [json_parse, !ref source]
-    snapshot_type: !call
-      - record
+                      - !get [!ref row, sub, ~]
+                  - !record [unit, !ref name, active, !ref string, sub, !ref string]
+          - !json_parse [!ref source]
+    snapshot_type: !record
       - version
       - !call [literal, 1]
       - target
-      - !call [union, !call [literal, ~], !ref name]
+      - !union [!call [literal, ~], !ref name]
       - selectors
       - !ref strings
       - custom_versions
-      - !call [list_of, !call [record, name, !ref name, version, !ref name]]
+      - !list_of [!record [name, !ref name, version, !ref name]]
       - facts
-      - !call [map_of, !ref result_type, !ref name]
+      - !map_of [!ref result_type, !ref name]
       - custom
-      - !call [map_of, !ref result_type, !ref name]
+      - !map_of [!ref result_type, !ref name]
       - started
       - !ref result_type
       - finished
       - !ref result_type
-    ssh: !call [import, "std:ssh"]
-    strings: !call [list_of, !ref string]
-    supported: !call
-      - fn
+    ssh: !import ["std:ssh"]
+    strings: !list_of [!ref string]
+    supported: !fn
       - [snapshot]
-      - !call
-          - let
-          - identity: !call [value, !ref snapshot, identity]
-            platform: !call [value, !ref snapshot, platform]
-          - !call
-              - if
-              - !call
-                  - and
-                  - !call [eq, !call [get, !ref platform, ID], ubuntu]
-                  - !call [eq, !call [get, !ref platform, VERSION_ID], "26.10"]
-                  - !call [eq, !call [get, !ref identity, architecture], x86_64]
+      - !let
+          - identity: !value [!ref snapshot, identity]
+            platform: !value [!ref snapshot, platform]
+          - !if
+              - !and
+                  - !eq [!get [!ref platform, ID], ubuntu]
+                  - !eq [!get [!ref platform, VERSION_ID], "26.10"]
+                  - !eq [!get [!ref identity, architecture], x86_64]
               - !ref snapshot
-              - !call [raise, facts_validation, Qualified facts require Ubuntu 26.10 on x86_64]
-    text: !call [import, "std:text"]
-    timestamp: !call
-      - fn
+              - !raise [facts_validation, Qualified facts require Ubuntu 26.10 on x86_64]
+    text: !import ["std:text"]
+    timestamp: !fn
       - [target]
-      - !call
-          - try
-          - !call [decode_time, !call [dispatch, !ref target, {args: ["+%s"], program: date}]]
-          - !call
-              - fn
+      - !try
+          - !decode_time [!dispatch [!ref target, {args: ["+%s"], program: date}]]
+          - !fn
               - [error]
-              - !call [failure, inaccessible, !ref error]
-    unquote: !call
-      - fn
+              - !failure [inaccessible, !ref error]
+    unquote: !fn
       - [s]
-      - !call
-          - cond
-          - !call [eq, !call [slice, !ref s, 0, 1], "\""]
-          - !call [json_parse, !ref s]
-          - !call [eq, !call [slice, !ref s, 0, 1], "'"]
-          - !call
-              - if
-              - !call
-                  - eq
-                  - !call [slice, !ref s, !call [sub, !call [len, !ref s], 1], !call [len, !ref s]]
+      - !cond
+          - !eq [!slice [!ref s, 0, 1], "\""]
+          - !json_parse [!ref s]
+          - !eq [!slice [!ref s, 0, 1], "'"]
+          - !if
+              - !eq
+                  - !slice [!ref s, !sub [!len [!ref s], 1], !len [!ref s]]
                   - "'"
-              - !call [slice, !ref s, 1, !call [sub, !call [len, !ref s], 1]]
-              - !call [raise, facts_validation, Unclosed OS-release value]
+              - !slice [!ref s, 1, !sub [!len [!ref s], 1]]
+              - !raise [facts_validation, Unclosed OS-release value]
           - !ref s
-    validate_request: !call
-      - fn
+    validate_request: !fn
       - [request]
-      - !call
-          - let
-          - custom_names: !call
-              - map
-              - !call
-                  - fn
+      - !let
+          - custom_names: !map
+              - !fn
                   - [x]
-                  - !call [get, !ref x, name]
-              - !call [get, !ref r, custom]
-            r: !call [expect, !ref request, !ref request_type]
-          - !call
-              - if
-              - !call
-                  - and
-                  - !call [le, !call [len, !ref custom_names], 32]
-                  - !call
-                      - eq
-                      - !call
-                          - lists.duplicates
-                          - !call [concat, !call [get, !ref r, select], !ref custom_names]
+                  - !get [!ref x, name]
+              - !get [!ref r, custom]
+            r: !expect [!ref request, !ref request_type]
+          - !if
+              - !and
+                  - !le [!len [!ref custom_names], 32]
+                  - !eq
+                      - !lists.duplicates
+                          - !concat [!get [!ref r, select], !ref custom_names]
                       - []
-                  - !call
-                      - lists.all
-                      - !call [get, !ref r, select]
-                      - !call
-                          - fn
+                  - !lists.all
+                      - !get [!ref r, select]
+                      - !fn
                           - [s]
-                          - !call [has, !ref selectors, !ref s]
-                  - !call
-                      - lists.all
+                          - !has [!ref selectors, !ref s]
+                  - !lists.all
                       - !ref custom_names
-                      - !call
-                          - fn
+                      - !fn
                           - [s]
-                          - !call [not, !call [has, !ref selectors, !ref s]]
-                  - !call
-                      - lists.all
-                      - !call [get, !ref r, custom]
-                      - !call
-                          - fn
+                          - !not [!has [!ref selectors, !ref s]]
+                  - !lists.all
+                      - !get [!ref r, custom]
+                      - !fn
                           - [x]
-                          - !call [subtype, !call [get, !ref x, value_type], !ref any]
+                          - !subtype [!get [!ref x, value_type], !ref any]
               - !ref r
-              - !call
-                  - raise
+              - !raise
                   - facts_validation
                   - "Unknown or duplicate selectors, invalid custom type, or more than 32 custom facts"
-    validate_snapshot: !call
-      - fn
+    validate_snapshot: !fn
       - [snapshot]
-      - !call
-          - let
-          - {s: !call [provider.data, !call [expect, !ref snapshot, !ref snapshot_type]]}
-          - !call
-              - if
-              - !call
-                  - and
-                  - !call [eq, !call [lists.duplicates, !call [get, !ref s, selectors]], []]
-                  - !call
-                      - lists.all
-                      - !call [get, !ref s, selectors]
-                      - !call
-                          - fn
+      - !let
+          - {s: !provider.data [!expect [!ref snapshot, !ref snapshot_type]]}
+          - !if
+              - !and
+                  - !eq [!lists.duplicates [!get [!ref s, selectors]], []]
+                  - !lists.all
+                      - !get [!ref s, selectors]
+                      - !fn
                           - [name]
-                          - !call
-                              - validated_fact
+                          - !validated_fact
                               - !ref name
-                              - !call [get, !call [get, !ref s, facts], !ref name]
-                  - !call
-                      - eq
-                      - !call
-                          - yaml_dump
-                          - !call
-                              - lists.unique
-                              - !call [concat, !ref mandatory, !call [get, !ref s, selectors]]
-                      - !call [yaml_dump, !call [get, !ref s, selectors]]
-                  - !call
-                      - eq
-                      - !call [keys, !call [get, !ref s, facts]]
-                      - !call
-                          - keys
-                          - !call
-                              - fold
-                              - !call
-                                  - fn
+                              - !get [!get [!ref s, facts], !ref name]
+                  - !eq
+                      - !yaml_dump
+                          - !lists.unique
+                              - !concat [!ref mandatory, !get [!ref s, selectors]]
+                      - !yaml_dump [!get [!ref s, selectors]]
+                  - !eq
+                      - !keys [!get [!ref s, facts]]
+                      - !keys
+                          - !fold
+                              - !fn
                                   - [out, name]
-                                  - !call [set, !ref out, !ref name, true]
+                                  - !set [!ref out, !ref name, true]
                               - {}
-                              - !call [get, !ref s, selectors]
+                              - !get [!ref s, selectors]
               - !ref s
-              - !call [raise, facts_validation, Snapshot selectors do not match observations]
-    validated_fact: !call
-      - fn
+              - !raise [facts_validation, Snapshot selectors do not match observations]
+    validated_fact: !fn
       - [name, result]
-      - !call
-          - get
-          - !call
-              - list
-              - !call
-                  - if
-                  - !call [eq, !call [get, !ref result, status], known]
-                  - !call
-                      - expect
-                      - !call [get, !ref result, value]
-                      - !call [get, !call [get, !ref catalog, !ref name], value_type]
-                  - !call [expect, !call [get, !ref result, value], !call [literal, ~]]
+      - !get
+          - !list
+              - !if
+                  - !eq [!get [!ref result, status], known]
+                  - !expect
+                      - !get [!ref result, value]
+                      - !get [!get [!ref catalog, !ref name], value_type]
+                  - !expect [!get [!ref result, value], !call [literal, ~]]
               - true
           - 1
-    value: !call
-      - fn
+    value: !fn
       - [snapshot, name]
-      - !call
-          - let
-          - result: !call
-              - get
-              - !call [get, !ref snapshot, facts]
+      - !let
+          - result: !get
+              - !get [!ref snapshot, facts]
               - !ref name
-              - !call [get, !call [get, !ref snapshot, custom], !ref name, ~]
-          - !call
-              - if
-              - !call [eq, !call [get, !ref result, status], known]
-              - !call [get, !ref result, value]
-              - !call [raise, facts_validation, Requested fact is unavailable]
-  - !call
-      - dict
+              - !get [!get [!ref snapshot, custom], !ref name, ~]
+          - !if
+              - !eq [!get [!ref result, status], known]
+              - !get [!ref result, value]
+              - !raise [facts_validation, Requested fact is unavailable]
+  - !dict
       - selectors
       - !ref selectors
       - catalog

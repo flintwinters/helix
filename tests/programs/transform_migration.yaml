@@ -1,36 +1,30 @@
 # Reusable pure state operations for a checkpointed weighted computation.
-advance: !call
-  - fn
+advance: !fn
   - [state, input]
-  - !call
-      - let
-      - {result: !call [mul, !ref input, !call [get, !ref state, multiplier]]}
-      - !call
-          - dict
+  - !let
+      - {result: !mul [!ref input, !get [!ref state, multiplier]]}
+      - !dict
           - completed
-          - !call [append, !call [get, !ref state, completed], !ref result]
+          - !append [!get [!ref state, completed], !ref result]
           - total
-          - !call [add, !call [get, !ref state, total], !ref result]
+          - !add [!get [!ref state, total], !ref result]
           - remaining
-          - !call [slice, !call [get, !ref state, remaining], 1, !call [len, !call [get, !ref state, remaining]]]
+          - !slice [!get [!ref state, remaining], 1, !len [!get [!ref state, remaining]]]
           - multiplier
-          - !call [get, !ref state, multiplier]
-checkpoint: !call
-  - fn
+          - !get [!ref state, multiplier]
+checkpoint: !fn
   - [inputs, multiplier, count]
-  - !call [fold, !ref advance, !call [dict, completed, [], total, 0, remaining, !ref inputs, multiplier, !ref multiplier], !call [slice, !ref inputs, 0, !ref count]]
-process: !call
-  - fn
+  - !fold [!ref advance, !dict [completed, [], total, 0, remaining, !ref inputs, multiplier, !ref multiplier], !slice [!ref inputs, 0, !ref count]]
+process: !fn
   - [state]
-  - !call [fold, !ref advance, !ref state, !call [get, !ref state, remaining]]
-state_type: !call [record, completed, !call [list_of, !ref integer], total, !ref integer, remaining, !call [list_of, !ref integer], multiplier, !ref integer]
-frame: !call
-  - fn
+  - !fold [!ref advance, !ref state, !get [!ref state, remaining]]
+state_type: !record [completed, !list_of [!ref integer], total, !ref integer, remaining, !list_of [!ref integer], multiplier, !ref integer]
+frame: !fn
   - [before, args, after]
-  - !call [and, !call [yaml.same, !call [get, !ref before, completed], !call [get, !ref after, completed]], !call [and, !call [yaml.same, !call [get, !ref before, total], !call [get, !ref after, total]], !call [yaml.same, !call [get, !ref before, remaining], !call [get, !ref after, remaining]]]]
-positive: !call [fn, [before, args], !call [and, !call [gt, !call [get, !ref before, multiplier], 0], !call [gt, !ref args, 0]]]
-changed: !call [fn, [before, args, after], !call [eq, !call [get, !ref after, multiplier], !ref args]]
-change: !call [fn, [before, args], !call [set, !ref before, multiplier, !ref args]]
-contract: !call [dict, id, multiplier, revision, v1, input, !ref state_type, arguments, !ref integer, output, !ref state_type, preconditions, !call [list, !call [dict, name, positive, predicate, !ref positive]], postconditions, !call [list, !call [dict, name, multiplier, predicate, !ref changed]], frame, !ref frame]
-make_machine: !call [fn, [state, execution_promise], !call [with_promise, !call [vm, !call [fn, [], !call [process, !ref state]]], !ref execution_promise]]
-yaml: !call [import, "std:yaml"]
+  - !and [!yaml.same [!get [!ref before, completed], !get [!ref after, completed]], !and [!yaml.same [!get [!ref before, total], !get [!ref after, total]], !yaml.same [!get [!ref before, remaining], !get [!ref after, remaining]]]]
+positive: !fn [[before, args], !and [!gt [!get [!ref before, multiplier], 0], !gt [!ref args, 0]]]
+changed: !fn [[before, args, after], !eq [!get [!ref after, multiplier], !ref args]]
+change: !fn [[before, args], !set [!ref before, multiplier, !ref args]]
+contract: !dict [id, multiplier, revision, v1, input, !ref state_type, arguments, !ref integer, output, !ref state_type, preconditions, !list [!dict [name, positive, predicate, !ref positive]], postconditions, !list [!dict [name, multiplier, predicate, !ref changed]], frame, !ref frame]
+make_machine: !fn [[state, execution_promise], !with_promise [!vm [!fn [[], !process [!ref state]]], !ref execution_promise]]
+yaml: !import ["std:yaml"]

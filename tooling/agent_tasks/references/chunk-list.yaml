@@ -1,14 +1,11 @@
-l: !call [import, std:list]
-m: !call [import, std:math]
-solve: !call
-  - fn
+l: !import [std:list]
+m: !import [std:math]
+solve: !fn
   - [input]
-  - !call
-    - let
-    - items: !call [get, !ref input, items]
-      size: !call [get, !ref input, size]
-      count: !call [len, !ref items]
-    - !call
-      - map
-      - !call [fn, [i], !call [slice, !ref items, !call [mul, !ref i, !ref size], !call [m.min, !ref count, !call [mul, !call [add, !ref i, 1], !ref size]]]]
-      - !call [l.range, !call [div, !call [add, !ref count, !ref size, -1], !ref size]]
+  - !let
+    - items: !get [!ref input, items]
+      size: !get [!ref input, size]
+      count: !len [!ref items]
+    - !map
+      - !fn [[i], !slice [!ref items, !mul [!ref i, !ref size], !m.min [!ref count, !mul [!add [!ref i, 1], !ref size]]]]
+      - !l.range [!div [!add [!ref count, !ref size, -1], !ref size]]

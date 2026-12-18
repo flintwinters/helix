@@ -1,55 +1,40 @@
 # Authoritative source reflection and path selection; no source execution.
-code_at: !call
-  - fn
+code_at: !fn
   - [source, reference]
-  - !call
-      - if
-      - !call [eq, !ref source.source, !ref reference.source]
-      - !call
-          - fold
-          - !call
-              - fn
+  - !if
+      - !eq [!ref source.source, !ref reference.source]
+      - !fold
+          - !fn
               - [value, segment]
-              - !call [get, !ref value, !ref segment]
+              - !get [!ref value, !ref segment]
           - !ref source.code
           - !ref reference.path
-      - !call [raise, source, reference belongs to another source]
-enclosing_functions: !call
-  - fn
+      - !raise [source, reference belongs to another source]
+enclosing_functions: !fn
   - [source, reference]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [node]
-          - !call
-              - and
-              - !call [eq, !ref node.kind, function]
-              - !call [le, !call [len, !ref node.reference.path], !call [len, !ref reference.path]]
-              - !call
-                  - eq
+          - !and
+              - !eq [!ref node.kind, function]
+              - !le [!len [!ref node.reference.path], !len [!ref reference.path]]
+              - !eq
                   - !ref node.reference.path
-                  - !call [slice, !ref reference.path, 0, !call [len, !ref node.reference.path]]
+                  - !slice [!ref reference.path, 0, !len [!ref node.reference.path]]
       - !ref source.nodes
-node: !call
-  - fn
+node: !fn
   - [source, reference]
-  - !call
-      - filter
-      - !call
-          - fn
+  - !filter
+      - !fn
           - [node]
-          - !call [eq, !ref node.reference, !ref reference]
+          - !eq [!ref node.reference, !ref reference]
       - !ref source.nodes
-parse: !call
-  - fn
+parse: !fn
   - [text]
-  - !call [source_parse, !ref text]
-select: !call
-  - fn
+  - !source_parse [!ref text]
+select: !fn
   - [source, predicate]
-  - !call [filter, !ref predicate, !call [walk, !ref source]]
-walk: !call
-  - fn
+  - !filter [!ref predicate, !walk [!ref source]]
+walk: !fn
   - [source]
-  - !call [get, !ref source, nodes]
+  - !get [!ref source, nodes]

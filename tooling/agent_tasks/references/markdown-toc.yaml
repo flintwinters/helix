@@ -1,19 +1,15 @@
-t: !call [import, std:text]
-step: !call
-  - fn
+t: !import [std:text]
+step: !fn
   - [state, line]
-  - !call
-    - let
-    - heading: !call [regex_find, '^(#{1,6}) (.+)$', !ref line]
-      group: !call [fn, [i], !call [get, !call [get, !call [get, !call [get, !ref heading, 0], captures], !ref i], text]]
-    - !call
-      - cond
-      - !call [gt, !call [len, !call [regex_find, '^```', !ref line]], 0]
-      - !call [set, !ref state, fenced, !call [not, !call [get, !ref state, fenced]]]
-      - !call [or, !call [get, !ref state, fenced], !call [eq, !call [len, !ref heading], 0]]
+  - !let
+    - heading: !regex_find ['^(#{1,6}) (.+)$', !ref line]
+      group: !fn [[i], !get [!get [!get [!get [!ref heading, 0], captures], !ref i], text]]
+    - !cond
+      - !gt [!len [!regex_find ['^```', !ref line]], 0]
+      - !set [!ref state, fenced, !not [!get [!ref state, fenced]]]
+      - !or [!get [!ref state, fenced], !eq [!len [!ref heading], 0]]
       - !ref state
-      - !call [set, !ref state, headings, !call [append, !call [get, !ref state, headings], !call [dict, level, !call [len, !call [group, 1]], title, !call [group, 2]]]]
-solve: !call
-  - fn
+      - !set [!ref state, headings, !append [!get [!ref state, headings], !dict [level, !len [!group [1]], title, !group [2]]]]
+solve: !fn
   - [source]
-  - !call [get, !call [fold, !ref step, {fenced: false, headings: []}, !call [t.split, !ref source, "\n"]], headings]
+  - !get [!fold [!ref step, {fenced: false, headings: []}, !t.split [!ref source, "\n"]], headings]

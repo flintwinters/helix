@@ -1,66 +1,50 @@
 # Helix explicit syntax; migrated from legacy source.
 # Exercise toolkit entrypoints at the shared graph parser's nesting and node limits.
-l: !call [import, "std:list"]
-nested: !call
-  - fn
+l: !import ["std:list"]
+nested: !fn
   - [depth]
-  - !call
-      - fold
-      - !call
-          - fn
+  - !fold
+      - !fn
           - [source, ignored]
-          - !call [concat, "[", !ref source, "]"]
+          - !concat ["[", !ref source, "]"]
       - "0"
-      - !call [l.range, !ref depth]
-report: !call
-  - t.suite
+      - !l.range [!ref depth]
+report: !t.suite
   -
     - name: depth_at_limit
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [len, !call [y.parse, !call [nested, 64]]], 1]
+        - !t.equal [!len [!y.parse [!nested [64]]], 1]
     - name: depth_above_limit
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [y.parse, !call [nested, 65]]
+                - !y.parse [!nested [65]]
             - parse
     - name: width_below_node_limit
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [len, !call [y.parse, !call [wide, 16]]], 65537]
+        - !t.equal [!len [!y.parse [!wide [16]]], 65537]
     - name: width_above_node_limit
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [y.parse, !call [wide, 17]]
+                - !y.parse [!wide [17]]
             - parse
-t: !call [import, "std:test"]
-wide: !call
-  - fn
+t: !import ["std:test"]
+wide: !fn
   - [doublings]
-  - !call
-      - concat
+  - !concat
       - "["
-      - !call
-          - fold
-          - !call
-              - fn
+      - !fold
+          - !fn
               - [source, ignored]
-              - !call [concat, !ref source, !ref source]
+              - !concat [!ref source, !ref source]
           - "0,"
-          - !call [l.range, !ref doublings]
+          - !l.range [!ref doublings]
       - "0]"
-"y": !call [import, "std:yaml"]
+"y": !import ["std:yaml"]

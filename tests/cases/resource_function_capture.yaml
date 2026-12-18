@@ -1,15 +1,11 @@
 # Helix explicit syntax; migrated from legacy source.
-!call
-  - until
-  - !call
-      - fn
+!until
+  - !fn
       - [state]
       - false
-  - !call
-      - fn
+  - !fn
       - [state]
-      - !call
-          - fn
+      - !fn
           - []
           - !ref state
   - 0

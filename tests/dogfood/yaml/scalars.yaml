@@ -1,18 +1,14 @@
 # Helix explicit syntax; migrated from legacy source.
 # Value AND type assertions prevent numeric equality from hiding inference regressions.
-report: !call
-  - t.table
+report: !t.table
   - !ref rows
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - let
-          - {actual: !call [y.parse, !call [get, !ref row, source]]}
-          - !call
-              - t.equal
-              - !call [list, !call [type, !ref actual], !ref actual]
-              - !call [list, !call [get, !ref row, type], !call [get, !ref row, value]]
+      - !let
+          - {actual: !y.parse [!get [!ref row, source]]}
+          - !t.equal
+              - !list [!type [!ref actual], !ref actual]
+              - !list [!get [!ref row, type], !get [!ref row, value]]
 rows:
   - {input: {source: "null", type: "null", value: ~}, name: null_lower}
   - {input: {source: "Null", type: "null", value: ~}, name: null_title}
@@ -64,5 +60,5 @@ rows:
       type: string
       value: "# : [] {} & * ! | > % @ `"
     name: quoted_indicators
-t: !call [import, "std:test"]
-"y": !call [import, "std:yaml"]
+t: !import ["std:test"]
+"y": !import ["std:yaml"]

@@ -1,38 +1,29 @@
 # Helix explicit syntax; migrated from legacy source.
-double: !call
-  - fn
+double: !fn
   - ["n"]
-  - !call [mul, !ref "n", 2]
-doubled: !call [map, !ref double, !ref xs]
-empty_fold: !call
-  - fold
-  - !call
-      - fn
+  - !mul [!ref "n", 2]
+doubled: !map [!ref double, !ref xs]
+empty_fold: !fold
+  - !fn
       - [acc, "n"]
-      - !call [add, !ref acc, !ref "n"]
+      - !add [!ref acc, !ref "n"]
   - 7
   - []
-evens: !call
-  - filter
-  - !call
-      - fn
+evens: !filter
+  - !fn
       - ["n"]
-      - !call [eq, !call [mod, !ref "n", 2], 0]
+      - !eq [!mod [!ref "n", 2], 0]
   - !ref xs
 shift: 100
-shifted: !call
-  - map
-  - !call
-      - fn
+shifted: !map
+  - !fn
       - ["n"]
-      - !call [add, !ref "n", !ref shift]
+      - !add [!ref "n", !ref shift]
   - !ref xs
-total: !call
-  - fold
-  - !call
-      - fn
+total: !fold
+  - !fn
       - [acc, "n"]
-      - !call [add, !ref acc, !ref "n"]
+      - !add [!ref acc, !ref "n"]
   - 0
   - !ref xs
 xs: [1, 2, 3, 4, 5, 6]

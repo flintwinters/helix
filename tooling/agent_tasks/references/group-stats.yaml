@@ -1,34 +1,27 @@
-m: !call [import, std:math]
-solve: !call
-  - fn
+m: !import [std:math]
+solve: !fn
   - [rows]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [result, row]
-      - !call
-        - let
-        - group: !call [get, !ref row, group]
-          value: !call [get, !ref row, value]
-          stats: !call [get, !ref result, !ref group, null]
-        - !call
-          - set
+      - !let
+        - group: !get [!ref row, group]
+          value: !get [!ref row, value]
+          stats: !get [!ref result, !ref group, null]
+        - !set
           - !ref result
           - !ref group
-          - !call
-            - if
-            - !call [eq, !ref stats, null]
-            - !call [dict, count, 1, min, !ref value, max, !ref value, total, !ref value]
-            - !call
-              - dict
+          - !if
+            - !eq [!ref stats, null]
+            - !dict [count, 1, min, !ref value, max, !ref value, total, !ref value]
+            - !dict
               - count
-              - !call [add, !call [get, !ref stats, count], 1]
+              - !add [!get [!ref stats, count], 1]
               - min
-              - !call [m.min, !call [get, !ref stats, min], !ref value]
+              - !m.min [!get [!ref stats, min], !ref value]
               - max
-              - !call [m.max, !call [get, !ref stats, max], !ref value]
+              - !m.max [!get [!ref stats, max], !ref value]
               - total
-              - !call [add, !call [get, !ref stats, total], !ref value]
+              - !add [!get [!ref stats, total], !ref value]
     - {}
     - !ref rows

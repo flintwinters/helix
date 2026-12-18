@@ -36,14 +36,14 @@ impl Graph {
         if let (false, None, Some(found)) = (actor, member, builtins::descriptor(name)) {
             let params = parameters(found);
             hints.push(format!(
-                "`{name}` is a builtin actor, not a value: call it as `!call [{name}, {signature}]`, or wrap it to pass it as a function: `!call [fn, [{list}], !call [{name}, {args}]]`",
+                "`{name}` is a builtin actor, not a value: call it as `!call [{name}, {signature}]`, or wrap it to pass it as a function: `!fn [[{list}], !call [{name}, {args}]]`",
                 signature = found.signature,
                 list = params.join(", "),
                 args = params.iter().map(|p| format!("!ref {p}")).collect::<Vec<_>>().join(", "),
             ));
         }
         if member.is_some() && library::source(head).is_some() && self.lexical_site(id, head).is_none() {
-            hints.push(format!("bind the module first: `{head}: !call [import, 'std:{head}']`"));
+            hints.push(format!("bind the module first: `{head}: !import ['std:{head}']`"));
         } else if member.is_none() {
             let modules: Vec<_> = library::exports()
                 .iter()
@@ -57,7 +57,7 @@ impl Graph {
                     more => format!(" (also exported by {})", more.iter().map(|m| format!("std:{m}")).collect::<Vec<_>>().join(", ")),
                 };
                 hints.push(format!(
-                    "`{name}` is exported by std:{module}{also}: bind `{module}: !call [import, 'std:{module}']` and write `{usage}`"
+                    "`{name}` is exported by std:{module}{also}: bind `{module}: !import ['std:{module}']` and write `{usage}`"
                 ));
             }
         }

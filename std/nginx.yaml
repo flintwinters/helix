@@ -1,100 +1,76 @@
 # One Debian nginx workload over local commands or a caller-granted SSH target. Host commands supply mechanisms, not plans.
 # Embedded as the standard-library entrypoint for the scoped workload.
 # Public operations share pure shape resolution before provider planning or effects.
-!call
-  - let
-  - activation_token: !call
-      - fn
+!let
+  - activation_token: !fn
       - [config]
-      - !call
-          - concat
+      - !concat
           - !ref provider_revision
           - ":"
           - !ref config.server_name
           - ":"
-          - !call [str, !ref config.port]
-    apply: !call
-      - fn
+          - !str [!ref config.port]
+    apply: !fn
       - [config, review]
-      - !call [apply_config, !ref config, !ref review]
-    apply_config: !call
-      - fn
+      - !apply_config [!ref config, !ref review]
+    apply_config: !fn
       - [config, review]
-      - !call
-          - try
-          - !call
-              - with_dependencies
+      - !try
+          - !with_dependencies
               - !ref config
-              - !call
-                  - provider.apply
-                  - !call [descriptor_for, !ref config]
+              - !provider.apply
+                  - !descriptor_for [!ref config]
                   - !ref config
-                  - !call [context, !ref config]
-                  - !call [provider_review, !ref config, !ref review]
-          - !call
-              - fn
+                  - !context [!ref config]
+                  - !provider_review [!ref config, !ref review]
+          - !fn
               - [error]
-              - !call
-                  - with_dependencies
+              - !with_dependencies
                   - !ref config
-                  - !call [provider.failure_report, preflight, !ref error]
-    before_fields: !call
-      - fn
+                  - !provider.failure_report [preflight, !ref error]
+    before_fields: !fn
       - [config, before]
-      - configuration: !call [configuration_before, !ref before]
-        content: !call [get, !ref before.files, !ref content_path]
+      - configuration: !configuration_before [!ref before]
+        content: !get [!ref before.files, !ref content_path]
         package: !ref before.package_version
-        service: !call [service_before, !ref config, !ref before]
-    check: !call
-      - fn
+        service: !service_before [!ref config, !ref before]
+    check: !fn
       - [config]
-      - !call
-          - with_dependencies
+      - !with_dependencies
           - !ref config
-          - !call
-              - provider.check
-              - !call [descriptor_for, !ref config]
+          - !provider.check
+              - !descriptor_for [!ref config]
               - !ref config
-              - !call [context, !ref config]
+              - !context [!ref config]
     # Reuse the authoritative input schema; only these workload defaults differ.
-    configuration: !call
-      - shape
+    configuration: !shape
       - nginx
-      - !call
-          - with_field
-          - !call [with_field, !ref input, port, !call [default, !ref machine.port, 8080]]
+      - !with_field
+          - !with_field [!ref input, port, !default [!ref machine.port, 8080]]
           - state
-          - !call [default, !ref state_type, present]
-    configuration_before: !call
-      - fn
+          - !default [!ref state_type, present]
+    configuration_before: !fn
       - [before]
-      - !call
-          - dict
+      - !dict
           - !ref main_path
-          - !call [get, !ref before.files, !ref main_path]
+          - !get [!ref before.files, !ref main_path]
           - !ref server_path
-          - !call [get, !ref before.files, !ref server_path]
-    configuration_changed: !call
-      - fn
+          - !get [!ref before.files, !ref server_path]
+    configuration_changed: !fn
       - [config, before]
-      - !call
-          - lists.any
-          - !call [list, !ref main_path, !ref server_path]
-          - !call
-              - fn
+      - !lists.any
+          - !list [!ref main_path, !ref server_path]
+          - !fn
               - [path]
-              - !call
-                  - ne
-                  - !call [file_content, !call [get, !ref before.files, !ref path]]
-                  - !call
-                      - file_content
-                      - !call [get, !call [render_configuration, !ref config], !ref path]
+              - !ne
+                  - !file_content [!get [!ref before.files, !ref path]]
+                  - !file_content
+                      - !get [!render_configuration [!ref config], !ref path]
     content_path: /var/lib/helix-nginx/index.html
-    context: !call
-      - fn
+    context: !fn
       - [config]
-      - allow_remove: !call [eq, !ref config.state, absent]
-        capabilities: [!call [helper.capability, !call [get, !ref config, ssh_target, ~]]]
+      - allow_remove: !eq [!ref config.state, absent]
+        capabilities: [!helper.capability [!get [!ref config, ssh_target, ~]]]
         managed: true
         platform: debian-container
     # The full observation (including target identity) participates in review matching.
@@ -113,80 +89,63 @@
       result: !ref map
       revision: !ref provider_revision
       version: 1
-    descriptor_for: !call
-      - fn
+    descriptor_for: !fn
       - [config]
-      - !call
-          - if
-          - !call [has, !ref config, ssh_target]
-          - !call
-              - set
-              - !call [set, !ref descriptor, id, ssh.debian.nginx]
+      - !if
+          - !has [!ref config, ssh_target]
+          - !set
+              - !set [!ref descriptor, id, ssh.debian.nginx]
               - capabilities
               - [ssh_command]
           - !ref descriptor
-    desired_fields: !call
-      - fn
+    desired_fields: !fn
       - [config]
-      - !call
-          - if
-          - !call [eq, !ref config.state, present]
-          - configuration: !call [render_configuration, !ref config]
-            content: !call [file, !ref config.content]
+      - !if
+          - !eq [!ref config.state, present]
+          - configuration: !render_configuration [!ref config]
+            content: !file [!ref config.content]
             package: !ref config.package_version
             service:
-              activation: !call [activation_token, !ref config]
+              activation: !activation_token [!ref config]
               configuration_pending: false
               response: {body: !ref config.content, status: 200}
               running: true
-          - configuration: !call [dict, !ref main_path, ~, !ref server_path, ~]
+          - configuration: !dict [!ref main_path, ~, !ref server_path, ~]
             content: ~
             package: ~
             service: {activation: ~, configuration_pending: false, response: ~, running: false}
-    execute: !call
-      - fn
+    execute: !fn
       - [config, changes]
-      - !call
-          - executed
-          - !call
-              - orchestration.run
-              - !call [graph, !ref config]
-              - !call
-                  - fn
+      - !executed
+          - !orchestration.run
+              - !graph [!ref config]
+              - !fn
                   - [kind, id]
-                  - !call [resource, !ref config, !ref changes, !ref id]
-    executed: !call
-      - fn
+                  - !resource [!ref config, !ref changes, !ref id]
+    executed: !fn
       - [report]
-      - !call
-          - if
-          - !call [eq, !ref report.status, finished]
+      - !if
+          - !eq [!ref report.status, finished]
           - !ref report
-          - !call [raise, nginx_application, Nginx resource application failed, !ref report]
-    explain: !call
-      - fn
+          - !raise [nginx_application, Nginx resource application failed, !ref report]
+    explain: !fn
       - [config]
-      - !call
-          - let
-          - {realized: !call [realize_config, !ref config]}
+      - !let
+          - {realized: !realize_config [!ref config]}
           - format: helix.nginx.configuration.v1
             provenance: !ref realized.provenance
-            values: !call [expect, !ref realized.values, !ref input]
-    file: !call
-      - fn
+            values: !expect [!ref realized.values, !ref input]
+    file: !fn
       - [text]
       - {content: !ref text, gid: 0, mode: 420, uid: 0}
     # Metadata repairs alone do not reload; changed configuration bytes do.
-    file_content: !call
-      - fn
+    file_content: !fn
       - [value]
-      - !call
-          - if
-          - !call [eq, !ref value, ~]
+      - !if
+          - !eq [!ref value, ~]
           - ~
           - !ref value.content
-    file_type: !call
-      - record
+    file_type: !record
       - content
       - !ref string
       - uid
@@ -197,54 +156,46 @@
       - !ref integer
     # Service activation is the final resource: one reload for all config changes.
     # The live HTTP activation marker also detects a prior install-before-reload crash.
-    graph: !call
-      - fn
+    graph: !fn
       - [config]
       - handlers: {}
         resources:
           configuration:
             notify: []
-            requires: !call
-              - if
-              - !call [eq, !ref config.state, absent]
+            requires: !if
+              - !eq [!ref config.state, absent]
               - [service]
               - [package]
           content:
             notify: []
-            requires: !call
-              - if
-              - !call [eq, !ref config.state, absent]
+            requires: !if
+              - !eq [!ref config.state, absent]
               - [service]
               - [package, configuration]
           package:
             notify: []
-            requires: !call
-              - if
-              - !call [eq, !ref config.state, absent]
+            requires: !if
+              - !eq [!ref config.state, absent]
               - [configuration, content]
               - []
           service:
             notify: []
-            requires: !call
-              - if
-              - !call [eq, !ref config.state, absent]
+            requires: !if
+              - !eq [!ref config.state, absent]
               - []
               - [package, configuration, content]
         version: 1
     # Command errors remain source-linked Helix errors with the complete host reply.
-    helper: !call [import, "std:helper"]
-    host: !call
-      - fn
+    helper: !import ["std:helper"]
+    host: !fn
       - [config, operation, payload]
-      - !call
-          - helper.call
+      - !helper.call
           - nginx_host
-          - !call [get, !ref config, ssh_target, ~]
+          - !get [!ref config, ssh_target, ~]
           - /usr/local/bin/helix-nginx-host
           - !ref operation
           - !ref payload
-    input: !call
-      - record
+    input: !record
       - package_version
       - !ref provider.name
       - port
@@ -256,338 +207,263 @@
       - state
       - !ref state_type
       - ssh_target
-      - !call [optional, !ref provider.name]
-    install: !call
-      - fn
+      - !optional [!ref provider.name]
+    install: !fn
       - [config, id, step]
-      - !call
-          - cond
-          - !call [eq, !ref id, package]
-          - !call [host, !ref config, package-install, {version: !ref config.package_version}]
-          - !call [eq, !ref id, configuration]
-          - !call
-              - host
+      - !cond
+          - !eq [!ref id, package]
+          - !host [!ref config, package-install, {version: !ref config.package_version}]
+          - !eq [!ref id, configuration]
+          - !host
               - !ref config
               - files-install
-              - {files: !call [render_configuration, !ref config], validate: true}
-          - !call [eq, !ref id, content]
-          - !call
-              - host
+              - {files: !render_configuration [!ref config], validate: true}
+          - !eq [!ref id, content]
+          - !host
               - !ref config
               - files-install
-              - files: !call [dict, !ref content_path, !call [file, !ref config.content]]
+              - files: !dict [!ref content_path, !file [!ref config.content]]
                 validate: false
-          - !call
-              - host
+          - !host
               - !ref config
-              - !call
-                  - if
+              - !if
                   - !ref step.from.running
                   - service-reload
                   - service-start
-              - activation: !call [activation_token, !ref config]
+              - activation: !activation_token [!ref config]
                 body: !ref config.content
                 port: !ref config.port
-    lists: !call [import, "std:list"]
-    machine: !call [import, "std:machine"]
+    lists: !import ["std:list"]
+    machine: !import ["std:machine"]
     main_path: /etc/helix-nginx/nginx.conf
-    maps: !call [import, "std:map"]
-    mutate: !call
-      - fn
+    maps: !import ["std:map"]
+    mutate: !fn
       - [config, id, step]
-      - !call
-          - if
-          - !call [eq, !ref config.state, absent]
-          - !call [remove, !ref config, !ref id]
-          - !call [install, !ref config, !ref id, !ref step]
+      - !if
+          - !eq [!ref config.state, absent]
+          - !remove [!ref config, !ref id]
+          - !install [!ref config, !ref id, !ref step]
     null_type: !call [literal, ~]
-    observation_type: !call
-      - record
+    observation_type: !record
       - target
       - !ref provider.name
       - package_version
-      - !call [union, !ref string, !ref null_type]
+      - !union [!ref string, !ref null_type]
       - files
-      - !call [map_of, !call [union, !ref file_type, !ref null_type]]
+      - !map_of [!union [!ref file_type, !ref null_type]]
       - service
-      - !call
-          - record
+      - !record
           - running
           - !ref boolean
           - activation
-          - !call [union, !ref string, !ref null_type]
+          - !union [!ref string, !ref null_type]
       - response
-      - !call [union, !call [record, status, !ref integer, body, !ref string], !ref null_type]
-    observe_state: !call
-      - fn
+      - !union [!record [status, !ref integer, body, !ref string], !ref null_type]
+    observe_state: !fn
       - [config]
-      - !call [host, !ref config, observe, {port: !ref config.port}]
-    orchestration: !call [import, "std:orchestration"]
-    plan: !call
-      - fn
+      - !host [!ref config, observe, {port: !ref config.port}]
+    orchestration: !import ["std:orchestration"]
+    plan: !fn
       - [config, before]
-      - !call
-          - with_dependencies
+      - !with_dependencies
           - !ref config
-          - !call
-              - provider.plan
-              - !call [descriptor_for, !ref config]
+          - !provider.plan
+              - !descriptor_for [!ref config]
               - !ref config
               - !ref before
-              - !call [context, !ref config]
-    provider: !call [import, "std:provider"]
-    provider_review: !call
-      - fn
+              - !context [!ref config]
+    provider: !import ["std:provider"]
+    provider_review: !fn
       - [config, review]
-      - !call
-          - if
-          - !call [eq, !call [get, !ref review, dependencies, ~], !call [graph, !ref config]]
-          - !call [maps.remove, !ref review, dependencies]
-          - !call
-              - raise
+      - !if
+          - !eq [!get [!ref review, dependencies, ~], !graph [!ref config]]
+          - !maps.remove [!ref review, dependencies]
+          - !raise
               - nginx_review_dependencies
               - The reviewed dependency graph does not match this workload
     provider_revision: "1"
-    realize_config: !call
-      - fn
+    realize_config: !fn
       - [config]
-      - !call
-          - type_time
-          - !call
-              - realize
-              - !call
-                  - if
-                  - !call [eq, !call [get, !ref config, type, ~], shape]
+      - !type_time
+          - !realize
+              - !if
+                  - !eq [!get [!ref config, type, ~], shape]
                   - !ref config
-                  - !call [from_parents, nginx input, [!ref configuration], !ref config]
-    remove: !call
-      - fn
+                  - !from_parents [nginx input, [!ref configuration], !ref config]
+    remove: !fn
       - [config, id]
-      - !call
-          - cond
-          - !call [eq, !ref id, service]
-          - !call [host, !ref config, service-stop, {}]
-          - !call [eq, !ref id, package]
-          - !call [host, !ref config, package-remove, {}]
-          - !call
-              - host
+      - !cond
+          - !eq [!ref id, service]
+          - !host [!ref config, service-stop, {}]
+          - !eq [!ref id, package]
+          - !host [!ref config, package-remove, {}]
+          - !host
               - !ref config
               - files-remove
-              - paths: !call
-                  - if
-                  - !call [eq, !ref id, content]
-                  - !call [list, !ref content_path]
-                  - !call [list, !ref main_path, !ref server_path]
-    render_configuration: !call
-      - fn
+              - paths: !if
+                  - !eq [!ref id, content]
+                  - !list [!ref content_path]
+                  - !list [!ref main_path, !ref server_path]
+    render_configuration: !fn
       - [config]
-      - !call
-          - dict
+      - !dict
           - !ref main_path
-          - !call
-              - file
-              - !call
-                  - concat
+          - !file
+              - !concat
                   - "# "
                   - !ref config.server_name
                   - "\nworker_processes 1;\npid /run/helix-nginx/nginx.pid;\nerror_log stderr;\nevents { worker_connections 64; }\nhttp { include /etc/helix-nginx/server.conf; }\n"
           - !ref server_path
-          - !call
-              - file
-              - !call
-                  - concat
+          - !file
+              - !concat
                   - "server { listen "
-                  - !call [str, !ref config.port]
+                  - !str [!ref config.port]
                   - "; server_name "
                   - !ref config.server_name
                   - "; add_header X-Helix-Activation \""
-                  - !call [activation_token, !ref config]
+                  - !activation_token [!ref config]
                   - "\" always; root /var/lib/helix-nginx; location / { try_files /index.html =404; } "
                   - "}\n"
-    resolve: !call
-      - fn
+    resolve: !fn
       - [config]
-      - !call [get, !call [explain, !ref config], values]
-    resource: !call
-      - fn
+      - !get [!explain [!ref config], values]
+    resource: !fn
       - [config, changes, id]
-      - !call
-          - let
-          - selected: !call
-              - filter
-              - !call
-                  - fn
+      - !let
+          - selected: !filter
+              - !fn
                   - [step]
-                  - !call [eq, !ref step.field, !ref id]
+                  - !eq [!ref step.field, !ref id]
               - !ref changes
-          - !call
-              - if
-              - !call [eq, !ref selected, []]
+          - !if
+              - !eq [!ref selected, []]
               - {status: unchanged}
-              - !call
-                  - resource_changed
+              - !resource_changed
                   - !ref config
                   - !ref id
-                  - !call [mutate, !ref config, !ref id, !call [get, !ref selected, 0]]
+                  - !mutate [!ref config, !ref id, !get [!ref selected, 0]]
     # Verify the resource before allowing dependent mutations, including when a host
     # command falsely reports success. The aggregate provider also verifies the whole.
-    resource_changed: !call
-      - fn
+    resource_changed: !fn
       - [config, id, reply]
-      - !call
-          - resource_verified
+      - !resource_verified
           - !ref config
           - !ref id
           - !ref reply
-          - !call [observe_state, !ref config]
-    resource_verified: !call
-      - fn
+          - !observe_state [!ref config]
+    resource_verified: !fn
       - [config, id, reply, after]
-      - !call
-          - if
-          - !call
-              - lists.any
-              - !call [steps, !ref config, !call [expect, !ref after, !ref observation_type]]
-              - !call
-                  - fn
+      - !if
+          - !lists.any
+              - !steps [!ref config, !expect [!ref after, !ref observation_type]]
+              - !fn
                   - [step]
-                  - !call [eq, !ref step.field, !ref id]
-          - !call
-              - raise
+                  - !eq [!ref step.field, !ref id]
+          - !raise
               - nginx_resource_postcondition
               - Fresh observation did not satisfy the resource
               - {observation: !ref after, resource: !ref id, result: !ref reply}
-          - details: !call
-              - json_dump
-              - observation: !call [get, !call [before_fields, !ref config, !ref after], !ref id]
+          - details: !json_dump
+              - observation: !get [!before_fields [!ref config, !ref after], !ref id]
                 result: !ref reply
             status: changed
     # Literal server identities, not an nginx directive/template injection surface.
-    server_name_type: !call
-      - refine
+    server_name_type: !refine
       - !ref provider.name
-      - !call
-          - fn
+      - !fn
           - [name]
-          - !call
-              - and
-              - !call [le, !call [len, !ref name], 253]
-              - !call
-                  - lists.all
-                  - !call [lists.range, !call [len, !ref name]]
-                  - !call
-                      - fn
+          - !and
+              - !le [!len [!ref name], 253]
+              - !lists.all
+                  - !lists.range [!len [!ref name]]
+                  - !fn
                       - [index]
-                      - !call
-                          - has
+                      - !has
                           - abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_
-                          - !call [slice, !ref name, !ref index, !call [add, !ref index, 1]]
+                          - !slice [!ref name, !ref index, !add [!ref index, 1]]
     server_path: /etc/helix-nginx/server.conf
     # A content replacement takes effect without reload. Ignore the old response body
     # only while that replacement is planned; the fresh postcondition checks it.
-    service_before: !call
-      - fn
+    service_before: !fn
       - [config, before]
       - activation: !ref before.service.activation
-        configuration_pending: !call
-          - and
+        configuration_pending: !and
           - !ref before.service.running
-          - !call [configuration_changed, !ref config, !ref before]
-        response: !call
-          - if
-          - !call
-              - and
-              - !call [eq, !ref config.state, present]
-              - !call
-                  - ne
-                  - !call [get, !ref before.files, !ref content_path]
-                  - !call [file, !ref config.content]
+          - !configuration_changed [!ref config, !ref before]
+        response: !if
+          - !and
+              - !eq [!ref config.state, present]
+              - !ne
+                  - !get [!ref before.files, !ref content_path]
+                  - !file [!ref config.content]
               - !ref before.service.running
           - {body: !ref config.content, status: 200}
           - !ref before.response
         running: !ref before.service.running
-    state_type: !call [enum, present, absent]
-    steps: !call
-      - fn
+    state_type: !enum [present, absent]
+    steps: !fn
       - [config, before]
-      - !call
-          - steps_fields
+      - !steps_fields
           - !ref config
-          - !call [desired_fields, !ref config]
-          - !call [before_fields, !ref config, !ref before]
-    steps_fields: !call
-      - fn
+          - !desired_fields [!ref config]
+          - !before_fields [!ref config, !ref before]
+    steps_fields: !fn
       - [config, desired, before]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [name]
               - field: !ref name
-                from: !call [get, !ref before, !ref name]
-                op: !call
-                  - if
-                  - !call [eq, !ref config.state, absent]
+                from: !get [!ref before, !ref name]
+                op: !if
+                  - !eq [!ref config.state, absent]
                   - remove
                   - set
-                to: !call [get, !ref desired, !ref name]
-          - !call
-              - filter
-              - !call
-                  - fn
+                to: !get [!ref desired, !ref name]
+          - !filter
+              - !fn
                   - [field]
-                  - !call
-                      - ne
-                      - !call [get, !ref desired, !ref field]
-                      - !call [get, !ref before, !ref field]
+                  - !ne
+                      - !get [!ref desired, !ref field]
+                      - !get [!ref before, !ref field]
               - [package, configuration, content, service]
-    verified: !call
-      - fn
+    verified: !fn
       - [report]
-      - !call
-          - if
-          - !call [eq, !ref report.status, unchanged]
+      - !if
+          - !eq [!ref report.status, unchanged]
           - !ref report
-          - !call [raise, nginx_postcondition, Nginx has not converged, !ref report]
-    verify: !call
-      - fn
+          - !raise [nginx_postcondition, Nginx has not converged, !ref report]
+    verify: !fn
       - [config]
-      - !call [verified, !call [check, !ref config]]
+      - !verified [!check [!ref config]]
     # Normalize once at each public boundary, before internal helpers inspect fields.
-    with_config: !call
-      - fn
+    with_config: !fn
       - [operation]
-      - !call
-          - fn
+      - !fn
           - [config]
-          - !call [operation, !call [resolve, !ref config]]
-    with_config_argument: !call
-      - fn
+          - !operation [!resolve [!ref config]]
+    with_config_argument: !fn
       - [operation]
-      - !call
-          - fn
+      - !fn
           - [config, argument]
-          - !call [operation, !call [resolve, !ref config], !ref argument]
+          - !operation [!resolve [!ref config], !ref argument]
     # Review includes the exact graph; remove only that verified decoration before
     # handing the remaining report to the provider's strict fresh-review comparison.
-    with_dependencies: !call
-      - fn
+    with_dependencies: !fn
       - [config, report]
-      - !call [set, !ref report, dependencies, !call [graph, !ref config]]
-  - !call
-      - dict
+      - !set [!ref report, dependencies, !graph [!ref config]]
+  - !dict
       - resolve
       - !ref resolve
       - observe
-      - !call [with_config, !ref observe_state]
+      - !with_config [!ref observe_state]
       - plan
-      - !call [with_config_argument, !ref plan]
+      - !with_config_argument [!ref plan]
       - check
-      - !call [with_config, !ref check]
+      - !with_config [!ref check]
       - apply
-      - !call [with_config_argument, !ref apply]
+      - !with_config_argument [!ref apply]
       - verify
-      - !call [with_config, !ref verify]
+      - !with_config [!ref verify]
       - input
       - !ref input
       - observation_type

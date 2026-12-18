@@ -1,16 +1,12 @@
-solve: !call
-  - fn
+solve: !fn
   - [rows]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [result, row]
-      - !call
-        - let
-        - region: !call [get, !ref row, region]
-          month: !call [get, !ref row, month]
-          months: !call [get, !ref result, !ref region, {}]
-        - !call [set, !ref result, !ref region, !call [set, !ref months, !ref month, !call [add, !call [get, !ref months, !ref month, 0], !call [get, !ref row, amount]]]]
+      - !let
+        - region: !get [!ref row, region]
+          month: !get [!ref row, month]
+          months: !get [!ref result, !ref region, {}]
+        - !set [!ref result, !ref region, !set [!ref months, !ref month, !add [!get [!ref months, !ref month, 0], !get [!ref row, amount]]]]
     - {}
     - !ref rows

@@ -113,7 +113,7 @@ fn slice(args: &[Value]) -> Result<Value, Fault> {
             let hint = if start > end {
                 "the start index must be at or before the end index"
             } else if matches!(&args[0], Value::String(_)) {
-                "guard the range with len; compare a prefix with `!call [eq, !call [slice, text, start, end], prefix]` after checking `len`"
+                "guard the range with len; compare a prefix with `!eq [!slice [text, start, end], prefix]` after checking `len`"
             } else {
                 "guard the range with len; for up to n list elements use `helix std list.take`"
             };

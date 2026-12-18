@@ -1,72 +1,55 @@
 # Helix explicit syntax; migrated from legacy source.
-empty_omit: !call [assert, !call [eq, !call [m.omit, !ref source, []], !ref source]]
-empty_select: !call [m.select, !ref source, []]
-empty_sources: !call [list, !call [m.select, {}, [x]], !call [m.omit, {}, [x]]]
-m: !call [import, "std:map"]
-nested: !call [m.select, !ref source, [""]]
-omitted: !call [m.omit, !ref source, [a, "é", a, missing]]
-omitted_order: !call [assert, !call [eq, !call [keys, !ref omitted], ["", z, "🙂"]]]
-selected: !call [m.select, !ref source, ["🙂", z, a, z, missing]]
-selected_order: !call [assert, !call [eq, !call [keys, !ref selected], [a, z, "🙂"]]]
+empty_omit: !assert [!eq [!m.omit [!ref source, []], !ref source]]
+empty_select: !m.select [!ref source, []]
+empty_sources: !list [!m.select [{}, [x]], !m.omit [{}, [x]]]
+m: !import ["std:map"]
+nested: !m.select [!ref source, [""]]
+omitted: !m.omit [!ref source, [a, "é", a, missing]]
+omitted_order: !assert [!eq [!keys [!ref omitted], ["", z, "🙂"]]]
+selected: !m.select [!ref source, ["🙂", z, a, z, missing]]
+selected_order: !assert [!eq [!keys [!ref selected], [a, z, "🙂"]]]
 source: {"": {nested: [1, 2]}, a: false, z: ~, "é": 3, "🙂": 4}
-wrong_omit_arity: !call
-  - try
-  - !call [m.omit, !ref source, [], []]
-  - !call
-      - fn
+wrong_omit_arity: !try
+  - !m.omit [!ref source, [], []]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_omit_keys: !call
-  - try
-  - !call [m.omit, !ref source, z]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_omit_keys: !try
+  - !m.omit [!ref source, z]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_omit_member: !call
-  - try
-  - !call [m.omit, !ref source, !call [list, ~]]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_omit_member: !try
+  - !m.omit [!ref source, !list [~]]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_omit_source: !call
-  - try
-  - !call [m.omit, ~, []]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_omit_source: !try
+  - !m.omit [~, []]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_select_arity: !call
-  - try
-  - !call [m.select, !ref source]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_select_arity: !try
+  - !m.select [!ref source]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_select_keys: !call
-  - try
-  - !call [m.select, !ref source, {}]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_select_keys: !try
+  - !m.select [!ref source, {}]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_select_member: !call
-  - try
-  - !call [m.select, !ref source, !call [list, z, 1]]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_select_member: !try
+  - !m.select [!ref source, !list [z, 1]]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-wrong_select_source: !call
-  - try
-  - !call [m.select, [], []]
-  - !call
-      - fn
+      - !get [!ref e, kind]
+wrong_select_source: !try
+  - !m.select [[], []]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-indexed: !call
-  - m.index_by
+      - !get [!ref e, kind]
+indexed: !m.index_by
   - [{id: a, value: 1}, {id: "🙂", value: 2}, {id: a, value: 3}]
-  - !call [fn, [item], !ref item.id]
-index_policy: !call [assert, !call [eq, !ref indexed, {a: {id: a, value: 3}, "🙂": {id: "🙂", value: 2}}]]
+  - !fn [[item], !ref item.id]
+index_policy: !assert [!eq [!ref indexed, {a: {id: a, value: 3}, "🙂": {id: "🙂", value: 2}}]]

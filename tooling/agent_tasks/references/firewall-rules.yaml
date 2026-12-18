@@ -1,21 +1,15 @@
-solve: !call
-  - fn
+solve: !fn
   - [rows]
-  - !call
-    - keys
+  - !keys
     # a map deduplicates the rules and returns them in Unicode order
-    - !call
-      - fold
-      - !call
-        - fn
+    - !fold
+      - !fn
         - [rules, row]
-        - !call
-          - fold
-          - !call
-            - fn
+        - !fold
+          - !fn
             - [acc, source]
-            - !call [set, !ref acc, !call [concat, "allow ", !call [get, !ref row, protocol], " ", !call [str, !call [get, !ref row, port]], " from ", !ref source], true]
+            - !set [!ref acc, !concat ["allow ", !get [!ref row, protocol], " ", !str [!get [!ref row, port]], " from ", !ref source], true]
           - !ref rules
-          - !call [get, !ref row, sources]
+          - !get [!ref row, sources]
       - {}
       - !ref rows

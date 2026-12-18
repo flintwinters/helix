@@ -65,7 +65,7 @@ def located(error):
 
 
 def verify_checks(ctx):
-    result = ctx.helix('check', '-', stdin='!literal {value: !call [add, 1, 2], nested: !ref x}')
+    result = ctx.helix('check', '-', stdin='!literal {value: !add [1, 2], nested: !ref x}')
     report = yaml.safe_load(result.stdout)
     assert result.returncode == 0 and not report['diagnostics'] and len(report['warnings']) == 2, report
     assert all(w['kind'] == 'literal-data' and 'will not execute' in w['message'] for w in report['warnings']), report
@@ -86,7 +86,7 @@ def verify_checks(ctx):
     assert result.returncode == 1 and [path_of(d) for d in report['diagnostics']] == ['/lazy/!call/3', '/unused/!call/2'], result
     # A locally bound `fn` is an ordinary call; its list argument is not a
     # parameter declaration and must be inspected for unbound references.
-    source = '!call [let, {fn: !call [fn, [x], !ref x]}, !call [fn, [!ref missing]]]'
+    source = '!let [{fn: !fn [[x], !ref x]}, !fn [[!ref missing]]]'
     result = ctx.helix('check', '-', stdin=source)
     report = yaml.safe_load(result.stdout)
     assert result.returncode == 1 and any('missing' in d['message'] for d in report['diagnostics']), report
@@ -111,19 +111,19 @@ def verify_checks(ctx):
 def verify_strict(ctx):
     """Strict scalar analysis fails closed at every unsupported source boundary."""
     accepted = [
-        '!call [fn, [[x, !ref integer]], !call [add, !ref x, 1], !ref integer]',
-        '!call [fn, [[x, !ref boolean]], !call [if, !ref x, 1.0, 2.0], !ref float]',
-        '!call [fn, [], !call [div, 1, 0], !ref integer]',
+        '!fn [[[x, !ref integer]], !add [!ref x, 1], !ref integer]',
+        '!fn [[[x, !ref boolean]], !if [!ref x, 1.0, 2.0], !ref float]',
+        '!fn [[], !div [1, 0], !ref integer]',
     ]
     rejected = [
-        '!call [fn, [[x, !ref integer]], !ref x, !ref boolean]',
-        '!call [fn, [x], !ref x, !ref integer]',
-        '!call [fn, [], 1]',
-        '!call [fn, [], !call [len, []], !ref integer]',
-        '!call [fn, [], !call [import, "std:list"], !ref integer]',
-        '!call [fn, [[add, !ref integer]], !call [add, 1, 2], !ref integer]',
-        '!call [fn, [], !call [!call [fn, [], 1]], !ref integer]',
-        '!call [fn, [], !ref missing, !ref integer]',
+        '!fn [[[x, !ref integer]], !ref x, !ref boolean]',
+        '!fn [[x], !ref x, !ref integer]',
+        '!fn [[], 1]',
+        '!fn [[], !len [[]], !ref integer]',
+        '!fn [[], !import ["std:list"], !ref integer]',
+        '!fn [[[add, !ref integer]], !add [1, 2], !ref integer]',
+        '!fn [[], !call [!fn [[], 1]], !ref integer]',
+        '!fn [[], !ref missing, !ref integer]',
         'value: 1',
         '[',
     ]
@@ -141,10 +141,10 @@ def verify_strict(ctx):
 def verify_strict_selection(ctx):
     """A selected scalar function must include every reachable local dependency."""
     module = """
-outer: !call [fn, [[x, !ref integer]], !call [inner, !ref x], !ref integer]
-inner: !call [fn, [[n, !ref integer]], !call [add, !ref n, !ref offset], !ref integer]
+outer: !fn [[[x, !ref integer]], !inner [!ref x], !ref integer]
+inner: !fn [[[n, !ref integer]], !add [!ref n, !ref offset], !ref integer]
 offset: 1
-unrelated: !call [effect, clock, ~]
+unrelated: !effect [clock, ~]
 """
     result = ctx.helix('check', '--strict', '--function', 'outer', '-', stdin=module)
     report = yaml.safe_load(result.stdout)
@@ -152,13 +152,13 @@ unrelated: !call [effect, clock, ~]
     assert [item['function'] for item in report['contracts']] == ['inner', 'outer'] and all(item['evidence']['inferred_result'] == 'integer' and not item['evidence']['unresolved'] for item in report['contracts']), report
     assert {(item['function'], item['call']) for item in report['calls']} == {('inner', 'add'), ('outer', 'inner')} and all(item['evidence']['inferred_result'] == 'integer' and not item['evidence']['unresolved'] for item in report['calls']), report
     bad_modules = [
-        module.replace('!call [add, !ref n, !ref offset]', '!call [effect, clock, ~]'),
-        module.replace('!call [add, !ref n, !ref offset]', '!call [add, !ref n, false]'),
-        module.replace('!call [inner, !ref x]', '!call [inner, !ref x, 1]'),
-        module.replace('offset: 1', 'offset: !call [import, "std:list"]'),
+        module.replace('!add [!ref n, !ref offset]', '!effect [clock, ~]'),
+        module.replace('!add [!ref n, !ref offset]', '!add [!ref n, false]'),
+        module.replace('!inner [!ref x]', '!inner [!ref x, 1]'),
+        module.replace('offset: 1', 'offset: !import ["std:list"]'),
         module + 'integer: boolean\n',
-        module + 'add: !call [fn, [[a, !ref integer], [b, !ref integer]], true, !ref boolean]\n',
-        module.replace('inner: !call [fn, [[n, !ref integer]]', 'inner: !call [fn, [[n, !ref integer], [n, !ref integer]]'),
+        module + 'add: !fn [[[a, !ref integer], [b, !ref integer]], true, !ref boolean]\n',
+        module.replace('inner: !fn [[[n, !ref integer]]', 'inner: !fn [[[n, !ref integer], [n, !ref integer]]'),
     ]
     for source in bad_modules:
         result = ctx.helix('check', '--strict', '--function', 'outer', '-', stdin=source)
@@ -167,13 +167,13 @@ unrelated: !call [effect, clock, ~]
         assert report['status'] == ('error' if report['diagnostics'] else 'incomplete'), (source, report)
     absent = ctx.helix('check', '--strict', '--function', 'missing', '-', stdin=module)
     assert absent.returncode == 1 and yaml.safe_load(absent.stdout)['unchecked'], absent
-    recursive = """f: !call [fn, [[x, !ref integer]], !call [if, !call [eq, !ref x, 0], 0, !call [f, !call [sub, !ref x, 1]]], !ref integer]
+    recursive = """f: !fn [[[x, !ref integer]], !if [!eq [!ref x, 0], 0, !f [!sub [!ref x, 1]]], !ref integer]
 """
     result = ctx.helix('check', '--strict', '--function', 'f', '-', stdin=recursive)
     report = yaml.safe_load(result.stdout)
     assert result.returncode == 0 and report['functions'] == ['f'], report
-    mutual = """a: !call [fn, [[x, !ref integer]], !call [if, !call [eq, !ref x, 0], 0, !call [b, !call [sub, !ref x, 1]]], !ref integer]
-b: !call [fn, [[x, !ref integer]], !call [a, !ref x], !ref integer]
+    mutual = """a: !fn [[[x, !ref integer]], !if [!eq [!ref x, 0], 0, !b [!sub [!ref x, 1]]], !ref integer]
+b: !fn [[[x, !ref integer]], !a [!ref x], !ref integer]
 """
     result = ctx.helix('check', '--strict', '--function', 'a', '-', stdin=mutual)
     report = yaml.safe_load(result.stdout)
@@ -192,10 +192,10 @@ def verify_coverage(ctx):
     fixture.mkdir(parents=True, exist_ok=True)
     for stale in fixture.iterdir():
         stale.unlink()
-    (fixture / 'clean.yaml').write_text('!call [expect, 1, integer]\n')
+    (fixture / 'clean.yaml').write_text('!expect [1, integer]\n')
     (fixture / 'clean.expected.yaml').write_text('not: [a program\n')
-    (fixture / 'possible.yaml').write_text('!call [fn, [[xs, list]], !call [expect, !call [get, !ref xs, 0], integer]]\n')
-    (fixture / 'rejected.yaml').write_text('!call [expect, 1, string]\n')
+    (fixture / 'possible.yaml').write_text('!fn [[[xs, list]], !expect [!get [!ref xs, 0], integer]]\n')
+    (fixture / 'rejected.yaml').write_text('!expect [1, string]\n')
     (fixture / 'missing.yaml').symlink_to('does-not-exist.yaml')
     files = {Path(f['path']).name: f for f in coverage.measure(ctx, ('runtime/static-coverage',))}
     assert sorted(files) == ['clean.yaml', 'missing.yaml', 'possible.yaml', 'rejected.yaml'], files
@@ -1092,10 +1092,10 @@ def verify_numeric_enum_overlap(ctx):
 
 def verify_format(ctx):
     compact = ctx.helix('fmt', '-', stdin='sum: {"!call": [fold, {"!ref": combine}, 0, {"!ref": xs}]}')
-    assert compact.returncode == 0 and compact.stdout == 'sum: !call [fold, !ref combine, 0, !ref xs]\n', compact
-    structured = 'double: !call [fn, [x], !call [mul, !ref x, 2]]'
+    assert compact.returncode == 0 and compact.stdout == 'sum: !fold [!ref combine, 0, !ref xs]\n', compact
+    structured = 'double: !fn [[x], !mul [!ref x, 2]]'
     expected = ('double: !call\n  - fn\n  - [x]\n'
-                '  - !call [mul, !ref x, 2]\n')
+                '  - !mul [!ref x, 2]\n')
     result = ctx.helix('fmt', '-', stdin=structured)
     assert (result.returncode, result.stdout) == (0, expected), result
     # Structural forms must remain visible through enclosing calls and data.
@@ -1111,10 +1111,10 @@ def verify_format(ctx):
     result = ctx.helix('fmt', '-', stdin=source)
     assert result.returncode == 0 and 'items:\n  - item_00\n' in result.stdout, result
     assert yaml.safe_load(result.stdout) == json.loads(source), result
-    annotated = '# header\nsum: !call [add, 1, 2] # arithmetic\ntext: |\n  # literal content\n'
+    annotated = '# header\nsum: !add [1, 2] # arithmetic\ntext: |\n  # literal content\n'
     result = ctx.helix('fmt', '-', stdin=annotated)
     retained = result.stdout
-    assert retained.startswith('# header\n') and 'sum: !call [add, 1, 2] # arithmetic\n' in retained, retained
+    assert retained.startswith('# header\n') and 'sum: !add [1, 2] # arithmetic\n' in retained, retained
     assert 'text: "# literal content\\n"\n' in retained, retained
     again = ctx.helix('fmt', '-', stdin=retained)
     assert (again.returncode, again.stdout) == (0, retained), again
@@ -1199,7 +1199,7 @@ def verify_source_spelling(ctx):
             except yaml.YAMLError:
                 continue  # Malformed fixtures and illustrative fragments are not source.
     assert not errors, 'write !call/!ref/!literal tags, not map spelling: ' + ', '.join(errors)
-    assert map_spellings('a: {$call: [add, 1, 2]}\nb: !literal {$ref: x}\nc: !call [f, {"!ref": y}]\nd: !call [f, {"$ref": y}]') == [1, 3, 4]
+    assert map_spellings('a: {$call: [add, 1, 2]}\nb: !literal {$ref: x}\nc: !f [{"!ref": y}]\nd: !f [{"$ref": y}]') == [1, 3, 4]
 
 
 def frame(message):
@@ -1247,7 +1247,7 @@ def verify_lsp(ctx):
     request = [
         {'id': 1, 'method': 'initialize', 'params': {}},
         {'method': 'textDocument/didOpen', 'params': {'textDocument': {
-            'uri': uri, 'version': 1, 'text': 'counter: 3\ny: !call [add, !ref countr, 1]'}}},
+            'uri': uri, 'version': 1, 'text': 'counter: 3\ny: !add [!ref countr, 1]'}}},
         {'id': 2, 'method': 'shutdown'},
         {'method': 'exit'},
     ]

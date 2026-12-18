@@ -1,371 +1,281 @@
 # Keep helpers local; this fixture tests results, not module inspection.
-!call
-  - let
+!let
   # Helix explicit syntax; migrated from legacy source.
   # Testing behavior belongs in Helix; the outer golden suite checks this runner's own reports.
-  - add_ten: !call [fixture, 10]
-    add_two: !call [fixture, 2]
-    basics: !call
-      - t.suite
+  - add_ten: !fixture [10]
+    add_two: !fixture [2]
+    basics: !t.suite
       -
         - name: equality
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call [t.equal, !call [list, 1, {x: true}], !call [list, 1, {x: true}]]
+            - !t.equal [!list [1, {x: true}], !list [1, {x: true}]]
         - name: expected_error
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.equal
-                - !call
-                    - get
-                    - !call
-                        - t.throws
-                        - !call
-                            - fn
+            - !t.equal
+                - !get
+                    - !t.throws
+                        - !fn
                             - []
-                            - !call [div, 1, 0]
+                            - !div [1, 0]
                         - divide_by_zero
                     - kind
                 - divide_by_zero
         - name: captured_fixture
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.equal
-                - !call [list, !call [add_two, 3], !call [add_ten, 3], !call [add_two, 3]]
-                - !call [list, 5, 13, 5]
+            - !t.equal
+                - !list [!add_two [3], !add_ten [3], !add_two [3]]
+                - !list [5, 13, 5]
         - name: lazy_branch
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.equal
-                - !call
-                    - if
+            - !t.equal
+                - !if
                     - false
-                    - !call [raise, unexpected, unselected branch]
+                    - !raise [unexpected, unselected branch]
                     - 42
                 - 42
         - name: cleanup_on_success
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
-                    - !call [finally, 42, !call [raise, cleanup, ran]]
+                    - !finally [42, !raise [cleanup, ran]]
                 - cleanup
         - name: cleanup_on_failure
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
-                    - !call [finally, !call [raise, body, failed], !call [raise, cleanup, ran]]
+                    - !finally [!raise [body, failed], !raise [cleanup, ran]]
                 - cleanup
     checks:
-      - !call [t.equal, !call [get, !ref basics, failed], 0]
-      - !call [t.equal, !call [get, !ref self_test, failed], 4]
-      - !call [t.equal, !call [get, !ref self_test, passed], 1]
-      - !call [t.equal, !call [get, !ref squares, passed], 3]
-      - !call [t.equal, !call [get, !ref commutative, passed], 121]
-      - !call [t.equal, !call [get, !ref reverse_law, failed], 0]
-      - !call [t.equal, !call [get, !ref sum_oracle, failed], 0]
-      - !call [t.equal, !call [get, !ref counterexamples, failed], 6]
-      - !call [t.equal, !call [get, !ref regression, failed], 0]
-      - !call [t.equal, !call [get, !ref nested, failed], 1]
-      - !call [t.equal, !call [len, !call [get, !ref classified, failed]], 4]
-    classified: !call
-      - l.group_by
-      - !call [get, !ref self_test, results]
-      - !call
-          - fn
+      - !t.equal [!get [!ref basics, failed], 0]
+      - !t.equal [!get [!ref self_test, failed], 4]
+      - !t.equal [!get [!ref self_test, passed], 1]
+      - !t.equal [!get [!ref squares, passed], 3]
+      - !t.equal [!get [!ref commutative, passed], 121]
+      - !t.equal [!get [!ref reverse_law, failed], 0]
+      - !t.equal [!get [!ref sum_oracle, failed], 0]
+      - !t.equal [!get [!ref counterexamples, failed], 6]
+      - !t.equal [!get [!ref regression, failed], 0]
+      - !t.equal [!get [!ref nested, failed], 1]
+      - !t.equal [!len [!get [!ref classified, failed]], 4]
+    classified: !l.group_by
+      - !get [!ref self_test, results]
+      - !fn
           - [result]
-          - !call [get, !ref result, outcome]
-    commutative: !call
-      - t.property
+          - !get [!ref result, outcome]
+    commutative: !t.property
       - addition commutes
       - !ref pairs
-      - !call
-          - fn
+      - !fn
           - [pair]
-          - !call
-              - eq
-              - !call [add, !call [get, !ref pair, 0], !call [get, !ref pair, 1]]
-              - !call [add, !call [get, !ref pair, 1], !call [get, !ref pair, 0]]
-    counterexamples: !call [t.property, all numbers are positive, !ref integers, !ref positive]
-    empty: !call [t.require_pass, !call [t.suite, []]]
-    failed_names: !call
-      - map
-      - !call
-          - fn
+          - !eq
+              - !add [!get [!ref pair, 0], !get [!ref pair, 1]]
+              - !add [!get [!ref pair, 1], !get [!ref pair, 0]]
+    counterexamples: !t.property [all numbers are positive, !ref integers, !ref positive]
+    empty: !t.require_pass [!t.suite [[]]]
+    failed_names: !map
+      - !fn
           - [result]
-          - !call [get, !ref result, name]
-      - !call
-          - filter
-          - !call
-              - fn
+          - !get [!ref result, name]
+      - !filter
+          - !fn
               - [result]
-              - !call [eq, !call [get, !ref result, outcome], failed]
-          - !call [get, !ref first_run, results]
-    first_run: !call [t.suite, !ref selectable]
-    fixture: !call
-      - fn
+              - !eq [!get [!ref result, outcome], failed]
+          - !get [!ref first_run, results]
+    first_run: !t.suite [!ref selectable]
+    fixture: !fn
       - [offset]
-      - !call
-          - fn
+      - !fn
           - ["n"]
-          - !call [add, !ref offset, !ref "n"]
-    integers: !call
-      - map
-      - !call
-          - fn
+          - !add [!ref offset, !ref "n"]
+    integers: !map
+      - !fn
           - ["n"]
-          - !call [sub, !ref "n", 5]
-      - !call [l.range, 11]
-    invalid_spec: !call
-      - t.throws
-      - !call
-          - fn
+          - !sub [!ref "n", 5]
+      - !l.range [11]
+    invalid_spec: !t.throws
+      - !fn
           - []
-          - !call [t.suite, !call [list, {name: missing_callback}]]
+          - !t.suite [!list [{name: missing_callback}]]
       - missing
-    l: !call [import, "std:list"]
+    l: !import ["std:list"]
     more_checks:
-      - !call [t.equal, !call [get, !ref selected, passed], 2]
-      - !call [t.equal, !call [get, !ref rerun, total], 1]
-      - !call [t.equal, !call [get, !ref rerun, failed], 1]
-      - !call [t.equal, !call [get, !ref state_goldens, failed], 0]
-      - !call [t.equal, !ref shrunk, 0]
-      - !call
-          - t.equal
-          - !call
-              - get
-              - !call [get, !call [get, !call [get, !ref self_test, results], 0], error]
+      - !t.equal [!get [!ref selected, passed], 2]
+      - !t.equal [!get [!ref rerun, total], 1]
+      - !t.equal [!get [!ref rerun, failed], 1]
+      - !t.equal [!get [!ref state_goldens, failed], 0]
+      - !t.equal [!ref shrunk, 0]
+      - !t.equal
+          - !get
+              - !get [!get [!get [!ref self_test, results], 0], error]
               - data
           - {actual: 4, expected: 5}
-    nested: !call
-      - t.suite
-      - !call
-          - list
-          - !call
-              - dict
+    nested: !t.suite
+      - !list
+          - !dict
               - name
               - child failure
               - run
-              - !call
-                  - fn
+              - !fn
                   - []
-                  - !call [t.require_pass, !ref self_test]
-          - !call
-              - dict
+                  - !t.require_pass [!ref self_test]
+          - !dict
               - name
               - child success
               - run
-              - !call
-                  - fn
+              - !fn
                   - []
-                  - !call [t.require_pass, !ref squares]
-    pairs: !call
-      - l.flat_map
+                  - !t.require_pass [!ref squares]
+    pairs: !l.flat_map
       - !ref integers
-      - !call
-          - fn
+      - !fn
           - [a]
-          - !call
-              - map
-              - !call
-                  - fn
+          - !map
+              - !fn
                   - [b]
-                  - !call [list, !ref a, !ref b]
+                  - !list [!ref a, !ref b]
               - !ref integers
-    positive: !call
-      - fn
+    positive: !fn
       - ["n"]
-      - !call [gt, !ref "n", 0]
-    regression: !call
-      - t.table
-      - !call
-          - list
-          - !call
-              - dict
+      - !gt [!ref "n", 0]
+    regression: !t.table
+      - !list
+          - !dict
               - name
               - zero is not positive
               - input
-              - !call [get, !call [get, !ref counterexamples, results], 5]
-      - !call
-          - fn
+              - !get [!get [!ref counterexamples, results], 5]
+      - !fn
           - [row]
-          - !call [t.equal, !call [get, !ref row, outcome], failed]
-    rerun: !call
-      - t.suite
-      - !call
-          - filter
-          - !call
-              - fn
+          - !t.equal [!get [!ref row, outcome], failed]
+    rerun: !t.suite
+      - !filter
+          - !fn
               - [spec]
-              - !call [has, !ref failed_names, !call [get, !ref spec, name]]
+              - !has [!ref failed_names, !get [!ref spec, name]]
           - !ref selectable
-    reverse_law: !call
-      - t.property
+    reverse_law: !t.property
       - reverse twice
       - !ref samples
-      - !call
-          - fn
+      - !fn
           - [xs]
-          - !call [eq, !call [l.reverse, !call [l.reverse, !ref xs]], !ref xs]
+          - !eq [!l.reverse [!l.reverse [!ref xs]], !ref xs]
     rows:
       - {input: [0, 0], name: zero}
       - {input: [-4, 16], name: negative}
       - {input: [7, 49], name: positive}
-    samples: !call
-      - list
+    samples: !list
       - []
-      - !call [list, 1]
-      - !call [list, 3, 2, 1]
-      - !call [list, 2, 2, 1]
-      - !call [list, ~, !call [list, 1], {x: 2}]
+      - !list [1]
+      - !list [3, 2, 1]
+      - !list [2, 2, 1]
+      - !list [~, !list [1], {x: 2}]
     selectable:
       - name: fast_math
-        run: !call
-          - fn
+        run: !fn
           - []
-          - !call [t.equal, !call [add, 2, 3], 5]
+          - !t.equal [!add [2, 3], 5]
         tags: [fast]
       - name: known_bug
-        run: !call
-          - fn
+        run: !fn
           - []
-          - !call [t.equal, 1, 2]
+          - !t.equal [1, 2]
         tags: [slow]
       - name: fast_literal
-        run: !call
-          - fn
+        run: !fn
           - []
-          - !call [t.equal, "雪", "雪"]
+          - !t.equal ["雪", "雪"]
         tags: [fast]
-    selected: !call
-      - t.suite
-      - !call
-          - filter
-          - !call
-              - fn
+    selected: !t.suite
+      - !filter
+          - !fn
               - [spec]
-              - !call [has, !call [get, !ref spec, tags], fast]
+              - !has [!get [!ref spec, tags], fast]
           - !ref selectable
-    self_test: !call
-      - t.suite
+    self_test: !t.suite
       -
         - name: mismatch
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call [t.equal, 4, 5]
+            - !t.equal [4, 5]
         - name: wrong_error
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
-                    - !call [div, 1, 0]
+                    - !div [1, 0]
                 - missing
         - name: missing_error
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call
-                - t.throws
-                - !call
-                    - fn
+            - !t.throws
+                - !fn
                     - []
                     - ~
                 - missing
         - name: bad_predicate
-          run: !call
-            - fn
+          run: !fn
             - []
-            - !call [assert, 1]
+            - !assert [1]
         - name: final_case
-          run: !call
-            - fn
+          run: !fn
             - []
             - still ran
-    shrunk: !call
-      - l.find
-      - !call [list, 0, 1, -1]
-      - !call
-          - fn
+    shrunk: !l.find
+      - !list [0, 1, -1]
+      - !fn
           - ["n"]
-          - !call [not, !call [positive, !ref "n"]]
+          - !not [!positive [!ref "n"]]
       - ~
-    squares: !call
-      - t.table
+    squares: !t.table
       - !ref rows
-      - !call
-          - fn
+      - !fn
           - [row]
-          - !call
-              - t.equal
-              - !call [mul, !call [get, !ref row, 0], !call [get, !ref row, 0]]
-              - !call [get, !ref row, 1]
-    state_goldens: !call
-      - t.table
+          - !t.equal
+              - !mul [!get [!ref row, 0], !get [!ref row, 0]]
+              - !get [!ref row, 1]
+    state_goldens: !t.table
       - !ref state_rows
-      - !call
-          - fn
+      - !fn
           - [row]
-          - !call
-              - t.equal
-              - !call
-                  - dict
+          - !t.equal
+              - !dict
                   - status
                   - finished
                   - root
-                  - !call
-                      - map
-                      - !call
-                          - fn
+                  - !map
+                      - !fn
                           - ["n"]
-                          - !call [mul, !ref "n", !ref "n"]
-                      - !call [get, !ref row, source]
-              - !call [get, !ref row, expected]
+                          - !mul [!ref "n", !ref "n"]
+                      - !get [!ref row, source]
+              - !get [!ref row, expected]
     state_rows:
       - {input: {expected: {root: [], status: finished}, source: []}, name: empty_state}
       - {input: {expected: {root: [4, 9], status: finished}, source: [2, 3]}, name: squares_state}
-    sum_oracle: !call
-      - t.compare
+    sum_oracle: !t.compare
       - sum versus fold
-      - !call [list, [], !ref integers, !call [list, -10, 0, 10]]
-      - !call
-          - fn
+      - !list [[], !ref integers, !list [-10, 0, 10]]
+      - !fn
           - [xs]
-          - !call [l.sum, !ref xs]
-      - !call
-          - fn
+          - !l.sum [!ref xs]
+      - !fn
           - [xs]
-          - !call
-              - fold
-              - !call
-                  - fn
+          - !fold
+              - !fn
                   - [acc, "n"]
-                  - !call [add, !ref acc, !ref "n"]
+                  - !add [!ref acc, !ref "n"]
               - 0
               - !ref xs
-    t: !call [import, "std:test"]
-  - !call
-      - dict
+    t: !import ["std:test"]
+  - !dict
       - basics
       - !ref basics
       - checks

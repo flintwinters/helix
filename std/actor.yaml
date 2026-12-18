@@ -1,36 +1,29 @@
 # Actor composition: storage load(initial) and save(next) are ordinary captured functions.
-call: !call
-  - fn
+call: !fn
   - [name, message]
-  - !call [effect, actor_call, !call [dict, name, !ref name, message, !ref message]]
-make: !call
-  - fn
+  - !effect [actor_call, !dict [name, !ref name, message, !ref message]]
+make: !fn
   - [initial, receive]
-  - !call [dict, initial, !ref initial, receive, !ref receive]
-persist: !call
-  - fn
+  - !dict [initial, !ref initial, receive, !ref receive]
+persist: !fn
   - [storage, definition]
-  - !call
-      - set
-      - !call [set, !ref definition, initialize, !call [get, !ref storage, load]]
+  - !set
+      - !set [!ref definition, initialize, !get [!ref storage, load]]
       - receive
-      - !call
-          - fn
+      - !fn
           - [state, message]
-          - !call
-              - let
+          - !let
               - transition: !call
                   - call
-                  - !call [get, !ref definition, receive]
+                  - !get [!ref definition, receive]
                   - !ref state
                   - !ref message
               - !call
                   - call
-                  - !call
-                      - fn
+                  - !fn
                       - [saved]
                       - !ref transition
                   - !call
                       - call
-                      - !call [get, !ref storage, save]
-                      - !call [get, !ref transition, state]
+                      - !get [!ref storage, save]
+                      - !get [!ref transition, state]

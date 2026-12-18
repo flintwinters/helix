@@ -1,21 +1,17 @@
 # Helix explicit syntax; migrated from legacy source.
-empty: !call [shim.report, []]
+empty: !shim.report [[]]
 files:
   - {directory: src, path: src/vm.rs}
   - {directory: std, path: std/group.yaml}
   - {directory: src, path: "src/雪.rs"}
   - {directory: ".", path: README.md}
-order: !call
-  - assert
-  - !call
-      - eq
-      - !call
-          - map
-          - !call
-              - fn
+order: !assert
+  - !eq
+      - !map
+          - !fn
               - [row]
-              - !call [get, !ref row, directory]
+              - !get [!ref row, directory]
           - !ref report
       - [".", src, std]
-report: !call [shim.report, !ref files]
-shim: !call [import, "../../tooling/inventory.yaml"]
+report: !shim.report [!ref files]
+shim: !import ["../../tooling/inventory.yaml"]

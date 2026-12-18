@@ -1,51 +1,39 @@
 # Parent merging replaces whole collection values. Merge/append are explicit code.
-!call
-  - let
-  - base: !call [shape, base, !ref schema, {packages: [base], settings: {keep: 1, shared: 1}}]
-    maps: !call [import, "std:map"]
-    other: !call [shape, other, !ref schema, {packages: [extra], settings: {new: 2, shared: 2}}]
+!let
+  - base: !shape [base, !ref schema, {packages: [base], settings: {keep: 1, shared: 1}}]
+    maps: !import ["std:map"]
+    other: !shape [other, !ref schema, {packages: [extra], settings: {new: 2, shared: 2}}]
     replacements: {packages: [extra], settings: {new: 2, shared: 2}}
-    schema: !call
-      - record
+    schema: !record
       - packages
-      - !call [list_of, !ref string]
+      - !list_of [!ref string]
       - settings
-      - !call [map_of, !ref integer]
-    values: !call [get, !ref base, values]
-  - emptied: !call
-      - get
-      - !call [from_parents, child, !call [list, !ref base], {packages: [], settings: {}}]
+      - !map_of [!ref integer]
+    values: !get [!ref base, values]
+  - emptied: !get
+      - !from_parents [child, !list [!ref base], {packages: [], settings: {}}]
       - values
-    explicitly_combined: !call
-      - get
-      - !call
-          - from_parents
+    explicitly_combined: !get
+      - !from_parents
           - child
-          - !call [list, !ref base, !ref other]
-          - packages: !call
-              - concat
-              - !call [get, !ref values, packages]
-              - !call [get, !ref replacements, packages]
-            settings: !call
-              - maps.merge
-              - !call [get, !ref values, settings]
-              - !call [get, !ref replacements, settings]
+          - !list [!ref base, !ref other]
+          - packages: !concat
+              - !get [!ref values, packages]
+              - !get [!ref replacements, packages]
+            settings: !maps.merge
+              - !get [!ref values, settings]
+              - !get [!ref replacements, settings]
       - values
-    list_conflict: !call
-      - try
-      - !call [from_parents, child, !call [list, !ref base, !ref other], {}]
-      - !call
-          - fn
+    list_conflict: !try
+      - !from_parents [child, !list [!ref base, !ref other], {}]
+      - !fn
           - [error]
-          - !call [get, !ref error, data]
-    map_conflict: !call
-      - try
-      - !call [from_parents, child, !call [list, !ref base, !ref other], {packages: []}]
-      - !call
-          - fn
+          - !get [!ref error, data]
+    map_conflict: !try
+      - !from_parents [child, !list [!ref base, !ref other], {packages: []}]
+      - !fn
           - [error]
-          - !call [get, !ref error, data]
-    replaced: !call
-      - get
-      - !call [from_parents, child, !call [list, !ref base], !ref replacements]
+          - !get [!ref error, data]
+    replaced: !get
+      - !from_parents [child, !list [!ref base], !ref replacements]
       - values

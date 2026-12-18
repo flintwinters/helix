@@ -1,47 +1,43 @@
 # Helix explicit syntax; migrated from legacy source.
-all_at_once: !call [violations, {extra: 1, host: 5, port: 0}, !ref endpoint]
-endpoint: !call
-  - record
+all_at_once: !violations [{extra: 1, host: 5, port: 0}, !ref endpoint]
+endpoint: !record
   - host
   - !ref string
   - port
   - !ref port
   - tls
-  - !call [default, !ref boolean, true]
+  - !default [!ref boolean, true]
   - note
-  - !call [optional, !ref string]
+  - !optional [!ref string]
 fits:
-  endpoint_full: !call [is, {host: a, note: x, port: 22, tls: false}, !ref endpoint]
-  endpoint_minimal: !call [is, {host: a, port: 22}, !ref endpoint]
-  endpoint_open_field: !call [is, {extra: 1, host: a, port: 22}, !ref endpoint]
-  enum_member: !call [is, info, !ref level]
-  enum_other: !call [is, trace, !ref level]
-  float_is_not_integer: !call [is, 3.0, !ref integer]
-  list_bad: !call [is, [1, 0, x], !ref ports]
-  list_ok: !call [is, [1, 2, 3], !ref ports]
-  literal: !call [is, 80, !call [literal, 80]]
-  map_bad: !call [is, {env: 1}, !ref tags]
-  map_ok: !call [is, {env: prod}, !ref tags]
-  port_bad: !call [is, 70000, !ref port]
-  port_ok: !call [is, 8080, !ref port]
-  scalar: !call [is, 3, !ref integer]
-  top: !call [is, [1, x], !ref any]
-  union_null: !call [is, ~, !ref id]
-  union_string: !call [is, abc, !ref id]
-id: !call [union, !ref integer, !ref string]
-in_port: !call
-  - fn
+  endpoint_full: !is [{host: a, note: x, port: 22, tls: false}, !ref endpoint]
+  endpoint_minimal: !is [{host: a, port: 22}, !ref endpoint]
+  endpoint_open_field: !is [{extra: 1, host: a, port: 22}, !ref endpoint]
+  enum_member: !is [info, !ref level]
+  enum_other: !is [trace, !ref level]
+  float_is_not_integer: !is [3.0, !ref integer]
+  list_bad: !is [[1, 0, x], !ref ports]
+  list_ok: !is [[1, 2, 3], !ref ports]
+  literal: !is [80, !call [literal, 80]]
+  map_bad: !is [{env: 1}, !ref tags]
+  map_ok: !is [{env: prod}, !ref tags]
+  port_bad: !is [70000, !ref port]
+  port_ok: !is [8080, !ref port]
+  scalar: !is [3, !ref integer]
+  top: !is [[1, x], !ref any]
+  union_null: !is [~, !ref id]
+  union_string: !is [abc, !ref id]
+id: !union [!ref integer, !ref string]
+in_port: !fn
   - ["n"]
-  - !call [and, !call [ge, !ref "n", 1], !call [le, !ref "n", 65535]]
-level: !call [enum, debug, info, warn]
-nested: !call [violations, [[1, a], [b, 2]], !call [list_of, !call [list_of, !ref integer]]]
-no_type: !call
-  - try
-  - !call [is, 1, nonsense]
-  - !call
-      - fn
+  - !and [!ge [!ref "n", 1], !le [!ref "n", 65535]]
+level: !enum [debug, info, warn]
+nested: !violations [[[1, a], [b, 2]], !list_of [!list_of [!ref integer]]]
+no_type: !try
+  - !is [1, nonsense]
+  - !fn
       - [e]
-      - !call [get, !ref e, message]
-port: !call [refine, !ref integer, !ref in_port]
-ports: !call [list_of, !ref port]
-tags: !call [map_of, !ref string]
+      - !get [!ref e, message]
+port: !refine [!ref integer, !ref in_port]
+ports: !list_of [!ref port]
+tags: !map_of [!ref string]

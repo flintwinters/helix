@@ -1,173 +1,124 @@
 # Helix explicit syntax; migrated from legacy source.
-examples: !call
-  - t.suite
+examples: !t.suite
   -
     - name: duplicate_key_location_in_text
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - let
-            - error: !call
-                - t.throws
-                - !call
-                    - fn
+        - !let
+            - error: !t.throws
+                - !fn
                     - []
-                    - !call [y.parse, "a: 1\na: 2\n"]
+                    - !y.parse ["a: 1\na: 2\n"]
                 - parse
-            - !call
-                - t.equal
-                - !call [get, !ref error, message]
+            - !t.equal
+                - !get [!ref error, message]
                 - "duplicate mapping key (YAML line 2, column 1)"
     - name: alias_values
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.parse, "a: &a 1\nb: *a\n"], {a: 1, b: 1}]
+        - !t.equal [!y.parse ["a: &a 1\nb: *a\n"], {a: 1, b: 1}]
     - name: empty_document_location
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - let
-            - error: !call
-                - t.throws
-                - !call
-                    - fn
+        - !let
+            - error: !t.throws
+                - !fn
                     - []
-                    - !call [y.parse, ""]
+                    - !y.parse [""]
                 - parse
-            - !call
-                - t.equal
-                - !call [get, !ref error, message]
+            - !t.equal
+                - !get [!ref error, message]
                 - "empty document (YAML line 1, column 1)"
     - name: forbidden_character_after_crlf
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - let
-            - error: !call
-                - t.throws
-                - !call
-                    - fn
+        - !let
+            - error: !t.throws
+                - !fn
                     - []
-                    - !call [y.parse, "a: 1\r\nb: \u0001"]
+                    - !y.parse ["a: 1\r\nb: \u0001"]
                 - parse
-            - !call
-                - t.equal
-                - !call [get, !ref error, message]
+            - !t.equal
+                - !get [!ref error, message]
                 - "non-printable character U+0001 (YAML line 2, column 4)"
     - name: forbidden_character_after_cr
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - let
-            - error: !call
-                - t.throws
-                - !call
-                    - fn
+        - !let
+            - error: !t.throws
+                - !fn
                     - []
-                    - !call [y.parse, "a: 1\rb: \u0001"]
+                    - !y.parse ["a: 1\rb: \u0001"]
                 - parse
-            - !call
-                - t.equal
-                - !call [get, !ref error, message]
+            - !t.equal
+                - !get [!ref error, message]
                 - "non-printable character U+0001 (YAML line 2, column 4)"
     - name: forbidden_character_after_unicode
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - let
-            - error: !call
-                - t.throws
-                - !call
-                    - fn
+        - !let
+            - error: !t.throws
+                - !fn
                     - []
-                    - !call [y.parse, "雪\u0001"]
+                    - !y.parse ["雪\u0001"]
                 - parse
-            - !call
-                - t.equal
-                - !call [get, !ref error, message]
+            - !t.equal
+                - !get [!ref error, message]
                 - "non-printable character U+0001 (YAML line 1, column 2)"
     - name: parse_arity
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [y.parse]
+                - !y.parse []
             - arity
     - name: dump_arity
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [y.dump, 1, 2]
+                - !y.dump [1, 2]
             - arity
     - name: raw_parse_type
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [yaml_parse, false]
+                - !yaml_parse [false]
             - type
     - name: nested_error_is_catchable
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - try
-                - !call [y.parse, "["]
-                - !call
-                    - fn
+        - !t.equal
+            - !try
+                - !y.parse ["["]
+                - !fn
                     - [error]
-                    - !call [y.parse, "{ok: true}"]
+                    - !y.parse ["{ok: true}"]
             - {ok: true}
-report: !call [t.combine, !call [list, !ref source_contracts, !ref examples]]
-source_contracts: !call
-  - t.table
-  - !call
-      - map
-      - !call
-          - fn
+report: !t.combine [!list [!ref source_contracts, !ref examples]]
+source_contracts: !t.table
+  - !map
+      - !fn
           - [value]
-          - !call [dict, name, parse and valid require text, input, !ref value]
+          - !dict [name, parse and valid require text, input, !ref value]
       - !ref wrong_sources
-  - !call
-      - fn
+  - !fn
       - [value]
-      - !call
-          - finally
-          - !call
-              - t.throws
-              - !call
-                  - fn
+      - !finally
+          - !t.throws
+              - !fn
                   - []
-                  - !call [y.parse, !ref value]
+                  - !y.parse [!ref value]
               - type
-          - !call
-              - t.throws
-              - !call
-                  - fn
+          - !t.throws
+              - !fn
                   - []
-                  - !call [y.valid, !ref value]
+                  - !y.valid [!ref value]
               - type
-t: !call [import, "std:test"]
-wrong_sources: !call [list, ~, false, 42, [], {}]
-"y": !call [import, "std:yaml"]
+t: !import ["std:test"]
+wrong_sources: !list [~, false, 42, [], {}]
+"y": !import ["std:yaml"]

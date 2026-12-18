@@ -1,25 +1,18 @@
-dep: !call [import, std:dependency]
-index: !call [fn, [names], !call [fold, !call [fn, [acc, name], !call [set, !ref acc, !ref name, true]], {}, !ref names]]
-tasks: !call
-  - fn
+dep: !import [std:dependency]
+index: !fn [[names], !fold [!fn [[acc, name], !set [!ref acc, !ref name, true]], {}, !ref names]]
+tasks: !fn
   - [services, active]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [acc, name]
-      - !call [set, !ref acc, !ref name, !call [filter, !call [fn, [after], !call [has, !ref active, !ref after]], !call [get, !call [get, !ref services, !ref name], after]]]
+      - !set [!ref acc, !ref name, !filter [!fn [[after], !has [!ref active, !ref after]], !get [!get [!ref services, !ref name], after]]]
     - {}
-    - !call [keys, !ref active]
-result: !call [fn, [plan], !call [dict, order, !call [get, !ref plan, order], blocked, !call [keys, !call [get, !ref plan, pending]]]]
-solve: !call
-  - fn
+    - !keys [!ref active]
+result: !fn [[plan], !dict [order, !get [!ref plan, order], blocked, !keys [!get [!ref plan, pending]]]]
+solve: !fn
   - [services]
-  - !call
-    - result
-    - !call
-      - dep.plan
-      - !call
-        - tasks
+  - !result
+    - !dep.plan
+      - !tasks
         - !ref services
-        - !call [index, !call [filter, !call [fn, [name], !call [get, !call [get, !ref services, !ref name], enabled]], !call [keys, !ref services]]]
+        - !index [!filter [!fn [[name], !get [!get [!ref services, !ref name], enabled]], !keys [!ref services]]]

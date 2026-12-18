@@ -6,27 +6,21 @@
 # and either value (the callback result) or error (the original structured error).
 # Inputs are retained for diagnosis; errors do not prevent later items from running.
 # Immutable copies can be quadratic; bounded iteration applies. Small batches only.
-batch: !call
-  - fn
+batch: !fn
   - [[values, !ref list], [validate, !ref function]]
-  - !call
-      - policy.table
-      - !call
-          - map
-          - !call
-              - fn
+  - !policy.table
+      - !map
+          - !fn
               - [pair]
-              - !call
-                  - dict
+              - !dict
                   - name
                   - validation
                   - input
-                  - !call [dict, index, !call [get, !ref pair, 0], value, !call [get, !ref pair, 1]]
-          - !call [sequences.enumerate, !ref values]
-      - !call
-          - fn
+                  - !dict [index, !get [!ref pair, 0], value, !get [!ref pair, 1]]
+          - !sequences.enumerate [!ref values]
+      - !fn
           - [input]
-          - !call [call, !ref validate, !call [get, !ref input, value]]
+          - !call [call, !ref validate, !get [!ref input, value]]
   - !ref map
-policy: !call [import, "std:test"]
-sequences: !call [import, "std:list"]
+policy: !import ["std:test"]
+sequences: !import ["std:list"]

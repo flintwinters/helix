@@ -1,19 +1,15 @@
 # Helix explicit syntax; migrated from legacy source.
-f10: !call [fact, 10]
-fact: !call
-  - fn
+f10: !fact [10]
+fact: !fn
   - ["n"]
-  - !call
-      - if
-      - !call [le, !ref "n", 1]
+  - !if
+      - !le [!ref "n", 1]
       - 1
-      - !call [mul, !ref "n", !call [fact, !call [sub, !ref "n", 1]]]
-fib: !call
-  - fn
+      - !mul [!ref "n", !fact [!sub [!ref "n", 1]]]
+fib: !fn
   - ["n"]
-  - !call
-      - if
-      - !call [lt, !ref "n", 2]
+  - !if
+      - !lt [!ref "n", 2]
       - !ref "n"
-      - !call [add, !call [fib, !call [sub, !ref "n", 1]], !call [fib, !call [sub, !ref "n", 2]]]
-fib15: !call [fib, 15]
+      - !add [!fib [!sub [!ref "n", 1]], !fib [!sub [!ref "n", 2]]]
+fib15: !fib [15]

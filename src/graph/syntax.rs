@@ -57,7 +57,7 @@ impl Form {
     }
 }
 
-/// Whether `name` can be written as an actor tag: `!add [1, 2]` is `!call [add, 1, 2]`.
+/// Whether `name` can be written as an actor tag: `!add [1, 2]` is `!add [1, 2]`.
 /// The reserved form names stay forms, and the spelling must survive as a YAML tag suffix
 /// unchanged as a string (never `true` or `null`), so the formatter and the parser agree on exactly which names this covers.
 pub(crate) fn actor_tag(name: &str) -> bool {

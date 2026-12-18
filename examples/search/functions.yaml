@@ -1,7 +1,5 @@
-!call
-  - let
-  - {search: !call [import, "std:search"]}
-  - !call
-      - fn
+!let
+  - {search: !import ["std:search"]}
+  - !fn
       - [record]
-      - !call [search.keep, !ref record, !ref search.functions]
+      - !search.keep [!ref record, !ref search.functions]

@@ -1,9 +1,7 @@
 # Helix explicit syntax; migrated from legacy source.
-f: !call
-  - fn
+f: !fn
   - ["n"]
-  - !call
-      - let
-      - {a: !call [add, !ref a, !ref "n"]}
+  - !let
+      - {a: !add [!ref a, !ref "n"]}
       - !ref a
-r: !call [f, 1]
+r: !f [1]

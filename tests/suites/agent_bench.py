@@ -114,15 +114,15 @@ def verify(h):
             assert result['passed'] and result['cases_passed'] == 6, (task, result)
         target = directory / 'wrong'
         target.mkdir()
-        (target / 'candidate.yaml').write_text('solve: !call [fn, [xs], 0]\n')
+        (target / 'candidate.yaml').write_text('solve: !fn [[xs], 0]\n')
         result = bench.score(h, target, 'sum-squares', 1)
         assert not result['passed'] and result['median_cli_wall_ms'] is None, result
-        (target / 'candidate.yaml').write_text('solve: !call [fn, [xs], !call [effect, stdout, hello]]\n')
+        (target / 'candidate.yaml').write_text('solve: !fn [[xs], !effect [stdout, hello]]\n')
         assert not bench.score(h, target, 'sum-squares', 1)['passed']
-        (target / 'candidate.yaml').write_text('solve: !call [import, ../.env]\n')
+        (target / 'candidate.yaml').write_text('solve: !import [../.env]\n')
         assert not bench.score(h, target, 'sum-squares', 1)['passed']
         # A bad trial stays in the denominator; each trial gets exactly one request.
-        responses = iter([TASKS['sum-squares']['reference'], 'solve: !call [fn, [xs], 0]'])
+        responses = iter([TASKS['sum-squares']['reference'], 'solve: !fn [[xs], 0]'])
         calls = []
         def request(path, payload=None, key=None):
             calls.append((path, payload))
@@ -144,7 +144,7 @@ def verify(h):
         assert bench.saved_report(args)['summary']['sum-squares']['total_tokens'] == 32
         assert len(saved['rows']) == 2 and len(saved['rows'][0]['score']['cli_wall_ms']) == 1
         failed_attempt = Path(args.directory) / saved['rows'][1]['artifact']
-        assert (failed_attempt / 'candidate.yaml').read_text() == 'solve: !call [fn, [xs], 0]\n'
+        assert (failed_attempt / 'candidate.yaml').read_text() == 'solve: !fn [[xs], 0]\n'
         formatted = (failed_attempt / 'candidate.formatted.yaml').read_text()
         assert formatted.startswith('solve: !call\n') and formatted.count('\n') > 1
         with patch.object(bench, 'request', side_effect=AssertionError('replay must be offline')):
@@ -187,7 +187,7 @@ def verify_cli(h, directory):
     identity = {'model': 'fake/luna', 'benchmark_run': 'offline-control',
                 'benchmark_task': 'sum-squares', 'benchmark_trial': '1'}
     with patch.dict(bench.os.environ, {'HELIX_USAGE_DB': str(database), 'HELIX_AGENT': 'implementer', 'HELIX_USAGE_LOG': '0'}):
-        observation = execute(h, target, {'args': ['run', '-'], 'stdin': '!call [add, 20, 22]'}, identity, 1)
+        observation = execute(h, target, {'args': ['run', '-'], 'stdin': '!add [20, 22]'}, identity, 1)
     assert observation['exit_code'] == 0, observation
     db = sqlite3.connect(database)
     row = db.execute('SELECT caller_role, model, benchmark_run, benchmark_task, benchmark_trial, agent FROM calls').fetchone()
@@ -198,7 +198,7 @@ def verify_cli(h, directory):
         with patch('tooling.agent_cli.isolated_cli', side_effect=lambda ctx, workspace, args, source: ctx.helix(*args, stdin=source, cwd=workspace)) as isolated:
             for full in (False, True):
                 state = {'isolated': True, 'full_cli': full}
-                result = execute(h, target, {'args': ['run', '-'], 'stdin': '!call [add, 20, 22]'}, identity, 4, state)
+                result = execute(h, target, {'args': ['run', '-'], 'stdin': '!add [20, 22]'}, identity, 4, state)
                 assert result['exit_code'] == 0 and result['args'] == ['run', '-'], result
                 assert not {'identity', 'duration_ms', 'executed_argv'} & result.keys(), result
                 assert yaml.safe_load((target / 'tool-004.yaml').read_text())['executed_argv'] == ['run', '-']
@@ -217,7 +217,7 @@ def verify_cli(h, directory):
                                       ['help', '--source'], ['docs', 'language', '--evaluate']), 20):
             refused = execute(h, target, {'args': args}, identity, index)
             assert refused['exit_code'] == 2, refused
-        denied = execute(h, target, {'args': ['run', '-'], 'stdin': '!call [import, ../.env]'}, identity, 3)
+        denied = execute(h, target, {'args': ['run', '-'], 'stdin': '!import [../.env]'}, identity, 3)
         assert denied['exit_code'] == 1 and records[-1]['model'] == 'fake/luna'
         target = directory / 'agent-workspace'
         target.mkdir()
@@ -269,13 +269,13 @@ def verify_saved_submission(h, target, identity):
     state = {}
     call = lambda name, payload: tool(h, target, name, payload, identity, 100, state)
     # Defining a function can succeed without executing its faulty body.
-    bad = 'solve: !call [fn, [xs], !ref missing]\n'
+    bad = 'solve: !fn [[xs], !ref missing]\n'
     assert call('workspace', {'action': 'write', 'path': 'candidate.yaml', 'content': bad}).get('written')
     definition = call('helix', {'args': ['run', 'candidate.yaml']})
     assert definition['exit_code'] == 0 and not definition.get('submitted')
     failed = call('helix', {'args': ['run', 'public_test.yaml']})
     assert failed['exit_code'] == 1 and not failed.get('submitted')
-    call('workspace', {'action': 'write', 'path': 'candidate.yaml', 'content': 'solve: !call [fn, [xs], 0]\n'})
+    call('workspace', {'action': 'write', 'path': 'candidate.yaml', 'content': 'solve: !fn [[xs], 0]\n'})
     mismatch = call('helix', {'args': ['run', 'public_test.yaml']})
     assert mismatch['exit_code'] == 1 and not mismatch.get('submitted')
     error = yaml.safe_load(mismatch['stdout'])['error']

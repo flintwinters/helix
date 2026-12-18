@@ -1,20 +1,15 @@
-flatten: !call
-  - fn
+flatten: !fn
   - [result, mapping, prefix]
-  - !call
-    - fold
-    - !call
-      - fn
+  - !fold
+    - !fn
       - [acc, key]
-      - !call
-        - let
-        - value: !call [get, !ref mapping, !ref key]
-          path: !call [concat, !ref prefix, !ref key]
-        - !call
-          - if
-          - !call [eq, !call [type, !ref value], map]
-          - !call [flatten, !ref acc, !ref value, !call [concat, !ref path, .]]
-          - !call [set, !ref acc, !ref path, !ref value]
+      - !let
+        - value: !get [!ref mapping, !ref key]
+          path: !concat [!ref prefix, !ref key]
+        - !if
+          - !eq [!type [!ref value], map]
+          - !flatten [!ref acc, !ref value, !concat [!ref path, .]]
+          - !set [!ref acc, !ref path, !ref value]
     - !ref result
-    - !call [keys, !ref mapping]
-solve: !call [fn, [mapping], !call [flatten, {}, !ref mapping, ""]]
+    - !keys [!ref mapping]
+solve: !fn [[mapping], !flatten [{}, !ref mapping, ""]]

@@ -1,6 +1,5 @@
 # Helix explicit syntax; migrated from legacy source.
-double: !call
-  - fn
+double: !fn
   - ["n"]
-  - !call [mul, !ref "n", 2]
-r: !call [len, !ref double]
+  - !mul [!ref "n", 2]
+r: !len [!ref double]

@@ -1,36 +1,28 @@
 # Helix explicit syntax; migrated from legacy source.
 # One declared type owns field requirements and nested value validation.
-broken_survives: !call
-  - assert
-  - !call [eq, !call [get, !call [get, !ref malformed, 0], broken], [ghost]]
-duplicate_survives: !call [assert, !call [get, !call [get, !ref report, 2], duplicate]]
-empty: !call [validate, []]
-malformed: !call
-  - validate
+broken_survives: !assert
+  - !eq [!get [!get [!ref malformed, 0], broken], [ghost]]
+duplicate_survives: !assert [!get [!get [!ref report, 2], duplicate]]
+empty: !validate [[]]
+malformed: !validate
   -
     - {dependencies: [ghost, 7, ~], name: 9, owner: false}
     - {dependencies: ~, name: ok, owner: tools}
     - ~
-name_of: !call
-  - fn
+name_of: !fn
   - [row]
-  - !call
-      - if
-      - !call [is, !ref row, !ref map]
-      - !call
-          - let
-          - {name: !call [get, !ref row, name, ~]}
-          - !call
-              - if
-              - !call [is, !ref name, !ref string]
+  - !if
+      - !is [!ref row, !ref map]
+      - !let
+          - {name: !get [!ref row, name, ~]}
+          - !if
+              - !is [!ref name, !ref string]
               - !ref name
               - ~
       - ~
-nested_errors: !call
-  - assert
-  - !call
-      - eq
-      - !call [get, !call [get, !ref malformed, 0], violations]
+nested_errors: !assert
+  - !eq
+      - !get [!get [!ref malformed, 0], violations]
       -
         - actual: 7
           actual_present: true
@@ -56,112 +48,85 @@ nested_errors: !call
           expected: string
           message: "expected string, got boolean false"
           rule: type
-project: !call
-  - record
+project: !record
   - name
   - !ref string
   - owner
   - !ref string
   - dependencies
-  - !call [list_of, !ref string]
+  - !list_of [!ref string]
 projects:
   - {dependencies: [], name: core, owner: runtime}
   - {dependencies: [core], name: cli, owner: tools}
   - {dependencies: [ghost], name: cli}
   - {dependencies: [], owner: docs}
-report: !call [validate, !ref projects]
-required_survives: !call
-  - assert
-  - !call [eq, !call [get, !call [get, !ref report, 2], missing], [owner]]
-valid: !call
-  - validate
+report: !validate [!ref projects]
+required_survives: !assert
+  - !eq [!get [!get [!ref report, 2], missing], [owner]]
+valid: !validate
   -
     - {dependencies: [], name: core, owner: runtime}
     - {dependencies: [core], name: cli, owner: tools}
-valid_clean: !call
-  - assert
-  - !call
-      - eq
-      - !call
-          - map
-          - !call
-              - fn
+valid_clean: !assert
+  - !eq
+      - !map
+          - !fn
               - [row]
-              - !call [get, !ref row, violations]
+              - !get [!ref row, violations]
           - !ref valid
       - [[], []]
-validate: !call
-  - fn
+validate: !fn
   - [[records, !ref list]]
-  - !call
-      - let
-      - counts: !call
-          - fold
-          - !call
-              - fn
+  - !let
+      - counts: !fold
+          - !fn
               - [acc, name]
-              - !call
-                  - if
-                  - !call [eq, !ref name, ~]
+              - !if
+                  - !eq [!ref name, ~]
                   - !ref acc
-                  - !call
-                      - set
+                  - !set
                       - !ref acc
                       - !ref name
-                      - !call [add, !call [get, !ref acc, !ref name, 0], 1]
+                      - !add [!get [!ref acc, !ref name, 0], 1]
           - {}
           - !ref names
-        names: !call [map, !ref name_of, !ref records]
-      - !call
-          - map
-          - !call
-              - fn
+        names: !map [!ref name_of, !ref records]
+      - !map
+          - !fn
               - [row]
-              - !call
-                  - let
-                  - broken: !call
-                      - if
-                      - !call [is, !ref deps, !ref list]
-                      - !call
-                          - filter
-                          - !call
-                              - fn
+              - !let
+                  - broken: !if
+                      - !is [!ref deps, !ref list]
+                      - !filter
+                          - !fn
                               - [dep]
-                              - !call
-                                  - and
-                                  - !call [is, !ref dep, !ref string]
-                                  - !call [not, !call [has, !ref names, !ref dep]]
+                              - !and
+                                  - !is [!ref dep, !ref string]
+                                  - !not [!has [!ref names, !ref dep]]
                           - !ref deps
                       - []
-                    deps: !call [get, !ref value, dependencies, []]
-                    duplicate: !call
-                      - and
-                      - !call [ne, !ref name, ~]
-                      - !call [gt, !call [get, !ref counts, !ref name, 0], 1]
-                    missing: !call
-                      - filter
-                      - !call
-                          - fn
+                    deps: !get [!ref value, dependencies, []]
+                    duplicate: !and
+                      - !ne [!ref name, ~]
+                      - !gt [!get [!ref counts, !ref name, 0], 1]
+                    missing: !filter
+                      - !fn
                           - [field]
-                          - !call [not, !call [has, !ref value, !ref field]]
-                      - !call [keys, !call [fields, !ref project]]
-                    name: !call [name_of, !ref row]
-                    value: !call
-                      - if
-                      - !call [is, !ref row, !ref map]
+                          - !not [!has [!ref value, !ref field]]
+                      - !keys [!fields [!ref project]]
+                    name: !name_of [!ref row]
+                    value: !if
+                      - !is [!ref row, !ref map]
                       - !ref row
                       - {}
-                  - !call
-                      - set
-                      - !call
-                          - set
-                          - !call
-                              - set
-                              - !call [set, !call [set, {}, name, !ref name], missing, !ref missing]
+                  - !set
+                      - !set
+                          - !set
+                              - !set [!set [{}, name, !ref name], missing, !ref missing]
                               - duplicate
                               - !ref duplicate
                           - broken
                           - !ref broken
                       - violations
-                      - !call [violations, !ref row, !ref project]
+                      - !violations [!ref row, !ref project]
           - !ref records

@@ -1,106 +1,77 @@
 # Helix explicit syntax; migrated from legacy source.
-!call
-  - let
-  - {c: !call [import, "std:csv"], j: !call [import, "std:json"]}
-  - after_quote: !call
-      - try
-      - !call [c.parse, "\"a\"b"]
-      - !call
-          - fn
+!let
+  - {c: !import ["std:csv"], j: !import ["std:json"]}
+  - after_quote: !try
+      - !c.parse ["\"a\"b"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    bare_quote: !call
-      - try
-      - !call [c.parse, "a\"b"]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    bare_quote: !try
+      - !c.parse ["a\"b"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    csv: !call
-      - c.parse
+          - !get [!ref e, kind]
+    csv: !c.parse
       - "name,note\r\n雪,\"a,b\"\r\n\"\",\"line1\nline2\"\r\n\"quote\"\"here\",last"
-    csv_blank: !call [c.parse, "\n"]
-    csv_dump: !call
-      - c.dump
-      - !call [list, !call [list, name, note], !call [list, "雪", "a,b"], !call [list, "", "a\"b"]]
-    csv_empty: !call [c.parse, ""]
-    csv_roundtrip: !call
-      - c.parse
-      - !call [c.dump, !call [list, !call [list, "", "a\nb", "雪"], !call [list, ragged]]]
-    csv_trailing: !call [c.parse, "a,"]
-    empty_row: !call
-      - try
-      - !call [c.dump, [[]]]
-      - !call
-          - fn
+    csv_blank: !c.parse ["\n"]
+    csv_dump: !c.dump
+      - !list [!list [name, note], !list ["雪", "a,b"], !list ["", "a\"b"]]
+    csv_empty: !c.parse [""]
+    csv_roundtrip: !c.parse
+      - !c.dump [!list [!list ["", "a\nb", "雪"], !list [ragged]]]
+    csv_trailing: !c.parse ["a,"]
+    empty_row: !try
+      - !c.dump [[[]]]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    function_json: !call
-      - try
-      - !call
-          - j.dump
-          - !call
-              - fn
+          - !get [!ref e, kind]
+    function_json: !try
+      - !j.dump
+          - !fn
               - []
               - 1
-      - !call
-          - fn
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    huge_float: !call
-      - try
-      - !call [j.parse, "1e999"]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    huge_float: !try
+      - !j.parse ["1e999"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    huge_integer: !call
-      - try
-      - !call [j.parse, "999999999999999999999999999999999999"]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    huge_integer: !try
+      - !j.parse ["999999999999999999999999999999999999"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    invalid_json: !call
-      - try
-      - !call [j.parse, "{bad}"]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    invalid_json: !try
+      - !j.parse ["{bad}"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    json: !call
-      - j.parse
+          - !get [!ref e, kind]
+    json: !j.parse
       - "{\"z\":[\"add\",true,null],\"a\":\"雪🙂\",\"n\":-9223372036854775808,\"float\":1.25}"
-    json_dump: !call [j.dump, {a: "雪", z: [1, false]}]
-    json_duplicate: !call [j.parse, "{\"x\":1,\"x\":2}"]
-    json_order: !call [keys, !call [j.parse, "{\"z\":1,\"a\":2}"]]
-    json_roundtrip: !call [j.parse, !call [j.dump, {x: [1, ~, "hello\nworld"]}]]
-    large_integer: !call
-      - try
-      - !call [j.parse, "9223372036854775808"]
-      - !call
-          - fn
+    json_dump: !j.dump [{a: "雪", z: [1, false]}]
+    json_duplicate: !j.parse ["{\"x\":1,\"x\":2}"]
+    json_order: !keys [!j.parse ["{\"z\":1,\"a\":2}"]]
+    json_roundtrip: !j.parse [!j.dump [{x: [1, ~, "hello\nworld"]}]]
+    large_integer: !try
+      - !j.parse ["9223372036854775808"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    open_quote: !call
-      - try
-      - !call [c.parse, "\"oops"]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    open_quote: !try
+      - !c.parse ["\"oops"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    pure: !call [type_time, !call [j.parse, "[1,2,3]"]]
-    trailing_json: !call
-      - try
-      - !call [j.parse, "1 2"]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    pure: !type_time [!j.parse ["[1,2,3]"]]
+    trailing_json: !try
+      - !j.parse ["1 2"]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
-    typed_csv: !call
-      - try
-      - !call [c.dump, [[1]]]
-      - !call
-          - fn
+          - !get [!ref e, kind]
+    typed_csv: !try
+      - !c.dump [[[1]]]
+      - !fn
           - [e]
-          - !call [get, !ref e, kind]
+          - !get [!ref e, kind]

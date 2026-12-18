@@ -1,142 +1,107 @@
 # Helix explicit syntax; migrated from legacy source.
-examples: !call
-  - t.suite
+examples: !t.suite
   -
     - name: select_order_and_values
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call [m.select, !ref source, !call [list, "🙂", a, z, z, missing]]
+        - !t.equal
+            - !m.select [!ref source, !list ["🙂", a, z, z, missing]]
             - {a: false, z: ~, "🙂": 4}
     - name: select_key_order
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call [keys, !call [m.select, !ref source, !call [list, "🙂", a, z]]]
-            - !call [list, a, z, "🙂"]
+        - !t.equal
+            - !keys [!m.select [!ref source, !list ["🙂", a, z]]]
+            - !list [a, z, "🙂"]
     - name: omit_key_order
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call [keys, !call [m.omit, !ref source, !call [list, a, "é", a, missing]]]
-            - !call [list, "", z, "🙂"]
+        - !t.equal
+            - !keys [!m.omit [!ref source, !list [a, "é", a, missing]]]
+            - !list ["", z, "🙂"]
     - name: nested_value
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [m.select, !ref source, !call [list, ""]], {"": {nested: [1, 2]}}]
+        - !t.equal [!m.select [!ref source, !list [""]], {"": {nested: [1, 2]}}]
     - name: select_empty
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [m.select, !ref source, []], {}]
+        - !t.equal [!m.select [!ref source, []], {}]
     - name: empty_source
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - list
-                - !call [m.select, {}, !call [list, x]]
-                - !call [m.omit, {}, !call [list, x]]
-            - !call [list, {}, {}]
+        - !t.equal
+            - !list
+                - !m.select [{}, !list [x]]
+                - !m.omit [{}, !list [x]]
+            - !list [{}, {}]
     - name: bad_select_source
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [m.select, [], []]
+                - !m.select [[], []]
             - type
     - name: bad_omit_source
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [m.omit, ~, []]
+                - !m.omit [~, []]
             - type
     - name: bad_select_keys
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [m.select, !ref source, {}]
+                - !m.select [!ref source, {}]
             - type
     - name: bad_omit_keys
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [m.omit, !ref source, z]
+                - !m.omit [!ref source, z]
             - type
     - name: bad_select_member
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [m.select, !ref source, !call [list, z, false]]
+                - !m.select [!ref source, !list [z, false]]
             - type
     - name: bad_omit_member
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.throws
-            - !call
-                - fn
+        - !t.throws
+            - !fn
                 - []
-                - !call [m.omit, !ref source, !call [list, ~]]
+                - !m.omit [!ref source, !list [~]]
             - type
-laws: !call
-  - t.property
+laws: !t.property
   - selection partitions source and is idempotent
   - !ref requests
-  - !call
-      - fn
+  - !fn
       - [requested]
-      - !call
-          - let
-          - omitted: !call [m.omit, !ref source, !ref requested]
-            selected: !call [m.select, !ref source, !ref requested]
-          - !call
-              - and
-              - !call [eq, !call [m.select, !ref selected, !ref requested], !ref selected]
-              - !call [eq, !call [m.omit, !ref omitted, !ref requested], !ref omitted]
-              - !call [eq, !call [m.merge, !ref selected, !ref omitted], !ref source]
-              - !call [eq, !call [m.select, !ref omitted, !ref requested], {}]
-m: !call [import, "std:map"]
-report: !call [t.combine, !call [list, !ref examples, !ref laws]]
-requests: !call
-  - list
+      - !let
+          - omitted: !m.omit [!ref source, !ref requested]
+            selected: !m.select [!ref source, !ref requested]
+          - !and
+              - !eq [!m.select [!ref selected, !ref requested], !ref selected]
+              - !eq [!m.omit [!ref omitted, !ref requested], !ref omitted]
+              - !eq [!m.merge [!ref selected, !ref omitted], !ref source]
+              - !eq [!m.select [!ref omitted, !ref requested], {}]
+m: !import ["std:map"]
+report: !t.combine [!list [!ref examples, !ref laws]]
+requests: !list
   - []
-  - !call [list, missing]
-  - !call [list, "🙂", z, z]
-  - !call [keys, !ref source]
+  - !list [missing]
+  - !list ["🙂", z, z]
+  - !keys [!ref source]
 source: {"": {nested: [1, 2]}, a: false, z: ~, "é": 3, "🙂": 4}
-t: !call [import, "std:test"]
+t: !import ["std:test"]

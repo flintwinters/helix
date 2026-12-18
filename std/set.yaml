@@ -1,100 +1,74 @@
 # Ordered sets are plain lists, using structural/numeric equality.
 # from removes duplicates; other operations accept lists and normalize their results.
 # Stable encounter order, bounded folds, and quadratic copying suit small inputs.
-contains: !call
-  - fn
+contains: !fn
   - [[xs, !ref list], value]
-  - !call [has, !ref xs, !ref value]
+  - !has [!ref xs, !ref value]
   - !ref boolean
-difference: !call
-  - fn
+difference: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call
-      - from
-      - !call
-          - filter
-          - !call
-              - fn
+  - !from
+      - !filter
+          - !fn
               - [x]
-              - !call [not, !call [has, !ref right, !ref x]]
+              - !not [!has [!ref right, !ref x]]
           - !ref left
   - !ref list
-equals: !call
-  - fn
+equals: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call [and, !call [is_subset, !ref left, !ref right], !call [is_subset, !ref right, !ref left]]
+  - !and [!is_subset [!ref left, !ref right], !is_subset [!ref right, !ref left]]
   - !ref boolean
-from: !call
-  - fn
+from: !fn
   - [[xs, !ref list]]
-  - !call [l.unique, !ref xs]
+  - !l.unique [!ref xs]
   - !ref list
-insert: !call
-  - fn
+insert: !fn
   - [[xs, !ref list], value]
-  - !call [from, !call [append, !ref xs, !ref value]]
+  - !from [!append [!ref xs, !ref value]]
   - !ref list
-intersection: !call
-  - fn
+intersection: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call
-      - from
-      - !call
-          - filter
-          - !call
-              - fn
+  - !from
+      - !filter
+          - !fn
               - [x]
-              - !call [has, !ref right, !ref x]
+              - !has [!ref right, !ref x]
           - !ref left
   - !ref list
-is_disjoint: !call
-  - fn
+is_disjoint: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call
-      - not
-      - !call
-          - l.any
+  - !not
+      - !l.any
           - !ref left
-          - !call
-              - fn
+          - !fn
               - [x]
-              - !call [has, !ref right, !ref x]
+              - !has [!ref right, !ref x]
   - !ref boolean
-is_subset: !call
-  - fn
+is_subset: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call
-      - l.all
+  - !l.all
       - !ref left
-      - !call
-          - fn
+      - !fn
           - [x]
-          - !call [has, !ref right, !ref x]
+          - !has [!ref right, !ref x]
   - !ref boolean
-l: !call [import, "std:list"]
-remove: !call
-  - fn
+l: !import ["std:list"]
+remove: !fn
   - [[xs, !ref list], value]
-  - !call
-      - from
-      - !call
-          - filter
-          - !call
-              - fn
+  - !from
+      - !filter
+          - !fn
               - [x]
-              - !call [ne, !ref x, !ref value]
+              - !ne [!ref x, !ref value]
           - !ref xs
   - !ref list
-symmetric_difference: !call
-  - fn
+symmetric_difference: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call
-      - concat
-      - !call [difference, !ref left, !ref right]
-      - !call [difference, !ref right, !ref left]
+  - !concat
+      - !difference [!ref left, !ref right]
+      - !difference [!ref right, !ref left]
   - !ref list
-union: !call
-  - fn
+union: !fn
   - [[left, !ref list], [right, !ref list]]
-  - !call [from, !call [concat, !ref left, !ref right]]
+  - !from [!concat [!ref left, !ref right]]
   - !ref list

@@ -1,10 +1,8 @@
 # Deterministic charter contract; host acceptance lives in the corresponding suite.
-!call
-  - let
-  - provider: !call [import, "std:provider"]
+!let
+  - provider: !import ["std:provider"]
     spec:
-      apply: !call
-        - fn
+      apply: !fn
         - [args, steps]
         - ~
       arguments: !ref string
@@ -14,24 +12,20 @@
       failure: stop
       id: test.content
       observation: !ref string
-      observe: !call
-        - fn
+      observe: !fn
         - [args]
         - old
-      plan: !call
-        - fn
+      plan: !fn
         - [args, before]
-        - !call
-            - if
-            - !call [eq, !ref args, !ref before]
+        - !if
+            - !eq [!ref args, !ref before]
             - []
-            - !call [list, !call [dict, field, /content, op, set, to, !ref args]]
+            - !list [!dict [field, /content, op, set, to, !ref args]]
       platforms: [test-linux]
       result: !call [literal, ~]
       revision: "1.0.0"
       version: 1
-  - changed: !call
-      - provider.plan
+  - changed: !provider.plan
       - !ref spec
       - new
       - old
@@ -40,8 +34,7 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-    invalid_arguments: !call
-      - provider.plan
+    invalid_arguments: !provider.plan
       - !ref spec
       - 42
       - old
@@ -50,14 +43,12 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-    missing_capabilities: !call
-      - provider.plan
+    missing_capabilities: !provider.plan
       - !ref spec
       - new
       - old
       - !literal {allow_remove: false, capabilities: [], managed: true, platform: test-linux}
-    noop_apply: !call
-      - provider.apply
+    noop_apply: !provider.apply
       - !ref spec
       - old
       - !literal
@@ -65,8 +56,7 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-      - !call
-          - provider.plan
+      - !provider.plan
           - !ref spec
           - old
           - old
@@ -75,14 +65,11 @@
               capabilities: [file_read, file_write]
               managed: true
               platform: test-linux
-    removal_allowed: !call
-      - provider.plan
-      - !call
-          - set
+    removal_allowed: !provider.plan
+      - !set
           - !ref spec
           - plan
-          - !call
-              - fn
+          - !fn
               - [args, before]
               - !literal [{field: /content, op: remove, to: ~}]
       - new
@@ -92,14 +79,11 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-    removal_denied: !call
-      - provider.plan
-      - !call
-          - set
+    removal_denied: !provider.plan
+      - !set
           - !ref spec
           - plan
-          - !call
-              - fn
+          - !fn
               - [args, before]
               - !literal [{field: /content, op: remove, to: ~}]
       - new
@@ -109,8 +93,7 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-    stale_review: !call
-      - provider.apply
+    stale_review: !provider.apply
       - !ref spec
       - new
       - !literal
@@ -118,8 +101,7 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-      - !call
-          - provider.plan
+      - !provider.plan
           - !ref spec
           - new
           - stale
@@ -128,8 +110,7 @@
               capabilities: [file_read, file_write]
               managed: true
               platform: test-linux
-    unchanged: !call
-      - provider.plan
+    unchanged: !provider.plan
       - !ref spec
       - old
       - old
@@ -138,8 +119,7 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-    unmanaged: !call
-      - provider.plan
+    unmanaged: !provider.plan
       - !ref spec
       - new
       - old
@@ -148,8 +128,7 @@
           capabilities: [file_read, file_write]
           managed: false
           platform: test-linux
-    unmet_postcondition: !call
-      - provider.apply
+    unmet_postcondition: !provider.apply
       - !ref spec
       - new
       - !literal
@@ -157,8 +136,7 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: test-linux
-      - !call
-          - provider.plan
+      - !provider.plan
           - !ref spec
           - new
           - old
@@ -167,8 +145,7 @@
               capabilities: [file_read, file_write]
               managed: true
               platform: test-linux
-    unsupported_platform: !call
-      - provider.plan
+    unsupported_platform: !provider.plan
       - !ref spec
       - new
       - old
@@ -177,9 +154,8 @@
           capabilities: [file_read, file_write]
           managed: true
           platform: other
-    unsupported_preview: !call
-      - provider.plan
-      - !call [set, !ref spec, check, false]
+    unsupported_preview: !provider.plan
+      - !set [!ref spec, check, false]
       - new
       - old
       - !literal

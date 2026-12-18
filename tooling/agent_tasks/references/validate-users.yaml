@@ -1,24 +1,19 @@
-l: !call [import, std:list]
-check: !call
-  - fn
+l: !import [std:list]
+check: !fn
   - [row]
-  - !call
-    - let
-    - field: !call [fn, [name], !call [get, !ref row, !ref name, null]]
-      age: !call [field, age]
-      valid: !call
-        - dict
+  - !let
+    - field: !fn [[name], !get [!ref row, !ref name, null]]
+      age: !field [age]
+      valid: !dict
         - name
-        - !call [and, !call [eq, !call [type, !call [field, name]], string], !call [ne, !call [field, name], ""]]
+        - !and [!eq [!type [!field [name]], string], !ne [!field [name], ""]]
         - age
-        - !call [and, !call [eq, !call [type, !ref age], integer], !call [ge, !ref age, 0], !call [le, !ref age, 150]]
+        - !and [!eq [!type [!ref age], integer], !ge [!ref age, 0], !le [!ref age, 150]]
         - email
-        - !call [and, !call [eq, !call [type, !call [field, email]], string], !call [gt, !call [len, !call [regex_find, '^[^@]+@[^@]+$', !call [field, email]]], 0]]
-    - !call [filter, !call [fn, [name], !call [not, !call [get, !ref valid, !ref name]]], [name, age, email]]
-solve: !call
-  - fn
+        - !and [!eq [!type [!field [email]], string], !gt [!len [!regex_find ['^[^@]+@[^@]+$', !field [email]]], 0]]
+    - !filter [!fn [[name], !not [!get [!ref valid, !ref name]]], [name, age, email]]
+solve: !fn
   - [rows]
-  - !call
-    - filter
-    - !call [fn, [result], !call [gt, !call [len, !call [get, !ref result, errors]], 0]]
-    - !call [map, !call [fn, [entry], !call [dict, index, !call [get, !ref entry, 0], errors, !call [check, !call [get, !ref entry, 1]]]], !call [l.enumerate, !ref rows]]
+  - !filter
+    - !fn [[result], !gt [!len [!get [!ref result, errors]], 0]]
+    - !map [!fn [[entry], !dict [index, !get [!ref entry, 0], errors, !check [!get [!ref entry, 1]]]], !l.enumerate [!ref rows]]

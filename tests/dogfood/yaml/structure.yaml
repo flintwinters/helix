@@ -1,14 +1,11 @@
 # Helix explicit syntax; migrated from legacy source.
-report: !call
-  - t.table
+report: !t.table
   - !ref rows
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - t.equal
-          - !call [y.parse, !call [get, !ref row, source]]
-          - !call [get, !ref row, expected]
+      - !t.equal
+          - !y.parse [!get [!ref row, source]]
+          - !get [!ref row, expected]
 rows:
   - input:
       expected: {services: [{name: web, ports: [80, 443]}, {name: worker, ports: []}]}
@@ -55,10 +52,10 @@ rows:
   - input: {expected: {"a|+ #": "", next: 1}, source: "\"a|+ #\": |-\n\nnext: 1\n"}
     name: header_after_quoted_key
   - input:
-      expected: !call [dict, "it's |+#", "\n", next, 1]
+      expected: !dict ["it's |+#", "\n", next, 1]
       source: "'it''s |+#': |+\n\nnext: 1\n"
     name: single_quoted_header_key
-  - input: {expected: !call [dict, "a\"|#", "\n", next, 1], source: "\"a\\\"|#\": |+\n\nnext: 1\n"}
+  - input: {expected: !dict ["a\"|#", "\n", next, 1], source: "\"a\\\"|#\": |+\n\nnext: 1\n"}
     name: escaped_quote_header_key
   - input: {expected: {"it's": "\n", next: 1}, source: "it's: |+\n\nnext: 1\n"}
     name: header_after_plain_apostrophe
@@ -66,10 +63,10 @@ rows:
     name: header_after_plain_quotes
   - input: {expected: {next: 1, x: "\n"}, source: "x: &value |+\n\nnext: 1\n"}
     name: header_after_anchor
-  - {input: {expected: !call [list, "\n", 1], source: "- |+\n\n- 1\n"}, name: empty_sequence_block}
+  - {input: {expected: !list ["\n", 1], source: "- |+\n\n- 1\n"}, name: empty_sequence_block}
   - input: {expected: {multi line: "\n", next: 1}, source: "? \"multi\n  line\"\n: |+\n\nnext: 1\n"}
     name: explicit_multiline_key
-  - {input: {expected: !call [dict, "\n", 1], source: "? |+\n\n: 1\n"}, name: block_scalar_key}
+  - {input: {expected: !dict ["\n", 1], source: "? |+\n\n: 1\n"}, name: block_scalar_key}
   - input: {expected: {"a #b": "\n", next: 1}, source: "a #b: |+\n\nnext: 1\n"}
     name: nbsp_in_plain_key
   - {input: {expected: "", source: "|+\n "}, name: keep_unterminated_blank}
@@ -100,11 +97,11 @@ rows:
   - {input: {expected: first second, source: "\"first\n  second\""}, name: multiline_double_quote}
   - {input: {expected: firstsecond, source: "\"first\\\n  second\""}, name: escaped_line_break}
   - input:
-      expected: !call [list, fn, !call [list, x], !call [list, add, x, 1]]
+      expected: !list [fn, !list [x], !list [add, x, 1]]
       source: "[fn, [x], [add, x, 1]]"
     name: function_syntax_is_data
   - input:
-      expected: !call [list, closure, {x: 1}, !call [list, fn, [], x]]
+      expected: !list [closure, {x: 1}, !list [fn, [], x]]
       source: "[closure, {x: 1}, [fn, [], x]]"
     name: closure_syntax_is_data
   - {input: {expected: {a: 1, b: 1}, source: "a: &a 1\nb: *a\n"}, name: scalar_alias}
@@ -115,5 +112,5 @@ rows:
   - {input: {expected: [1, 2], source: "!!seq [1, 2]"}, name: sequence_tag}
   - {input: {expected: {a: 1}, source: "!!map {a: 1}"}, name: map_tag}
   - {input: {expected: {name: value}, source: "{!!str name: value}"}, name: tagged_key}
-t: !call [import, "std:test"]
-"y": !call [import, "std:yaml"]
+t: !import ["std:test"]
+"y": !import ["std:yaml"]

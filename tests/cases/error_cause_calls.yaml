@@ -1,48 +1,34 @@
 # Helix explicit syntax; migrated from legacy source.
-caught: !call
-  - try
-  - !call [middle]
-  - !call
-      - fn
+caught: !try
+  - !middle []
+  - !fn
       - [e]
       - !ref e
-leaf: !call
-  - fn
+leaf: !fn
   - []
-  - !call [div, 1, 0]
-middle: !call
-  - fn
+  - !div [1, 0]
+middle: !fn
   - []
-  - !call [leaf]
-nested: !call
-  - try
-  - !call
-      - try
-      - !call
-          - try
-          - !call [raise, original, failure, {step: 3}]
-          - !call
-              - fn
+  - !leaf []
+nested: !try
+  - !try
+      - !try
+          - !raise [original, failure, {step: 3}]
+          - !fn
               - [e]
-              - !call [raise, !ref e]
-      - !call
-          - fn
+              - !raise [!ref e]
+      - !fn
           - [e]
-          - !call [raise, !ref e]
-  - !call
-      - fn
+          - !raise [!ref e]
+  - !fn
       - [e]
       - !ref e
-reraised: !call
-  - try
-  - !call
-      - try
-      - !call [middle]
-      - !call
-          - fn
+reraised: !try
+  - !try
+      - !middle []
+      - !fn
           - [e]
-          - !call [raise, !ref e]
-  - !call
-      - fn
+          - !raise [!ref e]
+  - !fn
       - [e]
       - !ref e

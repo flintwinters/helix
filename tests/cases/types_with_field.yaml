@@ -1,35 +1,26 @@
 # A replacement discards its old field; malformed surviving fields are rejected.
-!call
-  - let
-  - kind: !call
-      - fn
+!let
+  - kind: !fn
       - [error]
-      - !call [get, !ref error, kind]
+      - !get [!ref error, kind]
     malformed: {fields: {bad: 3, kept: boolean}, type: record}
-    raising: !call
-      - fn
+    raising: !fn
       - [value]
-      - !call [raise, predicate_ran, declaration invoked its predicate]
-  - nested: !call
-      - try
-      - !call
-          - with_field
+      - !raise [predicate_ran, declaration invoked its predicate]
+  - nested: !try
+      - !with_field
           - {fields: {bad: {of: {of: 3, type: list}, type: optional}}, type: record}
           - good
           - string
       - !ref kind
-    predicate_not_run: !call
-      - keys
-      - !call
-          - get
-          - !call
-              - with_field
-              - !call [record, guarded, !call [refine, integer, !ref raising]]
+    predicate_not_run: !keys
+      - !get
+          - !with_field
+              - !record [guarded, !refine [integer, !ref raising]]
               - added
               - string
           - fields
-    repaired: !call [with_field, !ref malformed, bad, integer]
-    retained: !call
-      - try
-      - !call [with_field, !ref malformed, good, string]
+    repaired: !with_field [!ref malformed, bad, integer]
+    retained: !try
+      - !with_field [!ref malformed, good, string]
       - !ref kind

@@ -1,100 +1,78 @@
 # Helix explicit syntax; migrated from legacy source.
-examples: !call
-  - t.suite
+examples: !t.suite
   -
     - name: expressions_are_data
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.parse, "[add, missing, 1]"], !call [list, add, missing, 1]]
+        - !t.equal [!y.parse ["[add, missing, 1]"], !list [add, missing, 1]]
     - name: imports_are_data
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call [y.parse, "[import, missing.yaml]"]
-            - !call [list, import, missing.yaml]
+        - !t.equal
+            - !y.parse ["[import, missing.yaml]"]
+            - !list [import, missing.yaml]
     - name: nested_lookup
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.get_in, {a: [false, ~]}, !call [list, a, 1]], ~]
+        - !t.equal [!y.get_in [{a: [false, ~]}, !list [a, 1]], ~]
     - name: nested_update
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.set_in, {a: [1, 2]}, !call [list, a, 0], 7], {a: [7, 2]}]
+        - !t.equal [!y.set_in [{a: [1, 2]}, !list [a, 0], 7], {a: [7, 2]}]
     - name: root_update
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.set_in, {a: 1}, [], false], false]
+        - !t.equal [!y.set_in [{a: 1}, [], false], false]
     - name: new_key
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.set_in, {}, !call [list, a], ~], {a: ~}]
+        - !t.equal [!y.set_in [{}, !list [a], ~], {a: ~}]
     - name: invalid_syntax
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, "[broken"], false]
+        - !t.equal [!y.valid ["[broken"], false]
     - name: duplicate_keys
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, "a: 1\na: 2"], false]
+        - !t.equal [!y.valid ["a: 1\na: 2"], false]
     - name: multiple_documents
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, "1\n---\n2\n"], false]
+        - !t.equal [!y.valid ["1\n---\n2\n"], false]
     - name: trailing_syntax
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, "1\n---\n["], false]
+        - !t.equal [!y.valid ["1\n---\n["], false]
     - name: empty_input
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, ""], false]
+        - !t.equal [!y.valid [""], false]
     - name: alias_accepted
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, "a: &a 1\nb: *a"], true]
+        - !t.equal [!y.valid ["a: &a 1\nb: *a"], true]
     - name: missing_path
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call
-            - t.equal
-            - !call
-                - try
-                - !call [y.get_in, {}, !call [list, missing]]
-                - !call
-                    - fn
+        - !t.equal
+            - !try
+                - !y.get_in [{}, !list [missing]]
+                - !fn
                     - [error]
-                    - !call [get, !ref error, kind]
+                    - !get [!ref error, kind]
             - missing
     - name: valid_document
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [y.valid, "a: [1, false, null]"], true]
-report: !call [t.combine, !call [list, !ref roundtrip, !ref examples]]
-roundtrip: !call
-  - t.property
+        - !t.equal [!y.valid ["a: [1, false, null]"], true]
+report: !t.combine [!list [!ref roundtrip, !ref examples]]
+roundtrip: !t.property
   - data survives YAML dump and parse
   - !ref samples
-  - !call
-      - fn
+  - !fn
       - [value]
-      - !call [eq, !call [y.parse, !call [y.dump, !ref value]], !ref value]
-samples: !call
-  - list
+      - !eq [!y.parse [!y.dump [!ref value]], !ref value]
+samples: !list
   - ~
   - true
   - false
@@ -107,7 +85,7 @@ samples: !call
   - "a: b\n"
   - []
   - {}
-  - !call [list, add, x, 1]
+  - !list [add, x, 1]
   - {a: [1, ~, false], b: hello}
-t: !call [import, "std:test"]
-"y": !call [import, "std:yaml"]
+t: !import ["std:test"]
+"y": !import ["std:yaml"]

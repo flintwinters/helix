@@ -1,101 +1,79 @@
 # Helix explicit syntax; migrated from legacy source.
 # Small exact integers plus exactly representable fractions avoid rounding oracles.
-clamping: !call
-  - t.property
+clamping: !t.property
   - clamp selects the nearest endpoint or preserves the interior
   - !ref clamps
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - let
-          - actual: !call [m.clamp, !ref x, !ref lo, !ref hi]
-            hi: !call [get, !ref row, 2]
-            lo: !call [get, !ref row, 1]
-            x: !call [get, !ref row, 0]
-          - !call
-              - eq
+      - !let
+          - actual: !m.clamp [!ref x, !ref lo, !ref hi]
+            hi: !get [!ref row, 2]
+            lo: !get [!ref row, 1]
+            x: !get [!ref row, 0]
+          - !eq
               - !ref actual
-              - !call
-                  - cond
-                  - !call [lt, !ref x, !ref lo]
+              - !cond
+                  - !lt [!ref x, !ref lo]
                   - !ref lo
-                  - !call [gt, !ref x, !ref hi]
+                  - !gt [!ref x, !ref hi]
                   - !ref hi
                   - !ref x
-clamps: !call
-  - l.flat_map
+clamps: !l.flat_map
   - !ref intervals
-  - !call
-      - fn
+  - !fn
       - [bounds]
-      - !call
-          - map
-          - !call
-              - fn
+      - !map
+          - !fn
               - [x]
-              - !call [list, !ref x, !call [get, !ref bounds, 0], !call [get, !ref bounds, 1]]
+              - !list [!ref x, !get [!ref bounds, 0], !get [!ref bounds, 1]]
           - !ref values
-coverage: !call
-  - t.suite
+coverage: !t.suite
   -
     - name: pair_count
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [len, !ref pairs], 49]
+        - !t.equal [!len [!ref pairs], 49]
     - name: clamp_count
-      run: !call
-        - fn
+      run: !fn
         - []
-        - !call [t.equal, !call [len, !ref clamps], 196]
-intervals: !call
-  - filter
-  - !call
-      - fn
+        - !t.equal [!len [!ref clamps], 196]
+intervals: !filter
+  - !fn
       - [row]
-      - !call [le, !call [get, !ref row, 0], !call [get, !ref row, 1]]
+      - !le [!get [!ref row, 0], !get [!ref row, 1]]
   - !ref pairs
-l: !call [import, "std:list"]
-m: !call [import, "std:math"]
-ordering: !call
-  - t.property
+l: !import ["std:list"]
+m: !import ["std:math"]
+ordering: !t.property
   - min/max select the correctly ordered input endpoints
   - !ref pairs
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - let
-          - a: !call [get, !ref row, 0]
-            b: !call [get, !ref row, 1]
-            hi: !call [m.max, !ref a, !ref b]
-            lo: !call [m.min, !ref a, !ref b]
-          - !call
-              - and
-              - !call [le, !ref lo, !ref a]
-              - !call [le, !ref lo, !ref b]
-              - !call [ge, !ref hi, !ref a]
-              - !call [ge, !ref hi, !ref b]
-              - !call [or, !call [eq, !ref lo, !ref a], !call [eq, !ref lo, !ref b]]
-              - !call [or, !call [eq, !ref hi, !ref a], !call [eq, !ref hi, !ref b]]
-pairs: !call [t.product, !call [list, !ref values, !ref values]]
-report: !call [t.combine, !call [list, !ref coverage, !ref unary, !ref ordering, !ref clamping]]
-t: !call [import, "std:test"]
-unary: !call
-  - t.table
+      - !let
+          - a: !get [!ref row, 0]
+            b: !get [!ref row, 1]
+            hi: !m.max [!ref a, !ref b]
+            lo: !m.min [!ref a, !ref b]
+          - !and
+              - !le [!ref lo, !ref a]
+              - !le [!ref lo, !ref b]
+              - !ge [!ref hi, !ref a]
+              - !ge [!ref hi, !ref b]
+              - !or [!eq [!ref lo, !ref a], !eq [!ref lo, !ref b]]
+              - !or [!eq [!ref hi, !ref a], !eq [!ref hi, !ref b]]
+pairs: !t.product [!list [!ref values, !ref values]]
+report: !t.combine [!list [!ref coverage, !ref unary, !ref ordering, !ref clamping]]
+t: !import ["std:test"]
+unary: !t.table
   - !ref unary_rows
-  - !call
-      - fn
+  - !fn
       - [row]
-      - !call
-          - t.equal
-          - !call
-              - list
-              - !call [m.abs, !call [get, !ref row, 0]]
-              - !call [m.sign, !call [get, !ref row, 0]]
-              - !call [m.square, !call [get, !ref row, 0]]
-          - !call [slice, !ref row, 1, 4]
+      - !t.equal
+          - !list
+              - !m.abs [!get [!ref row, 0]]
+              - !m.sign [!get [!ref row, 0]]
+              - !m.square [!get [!ref row, 0]]
+          - !slice [!ref row, 1, 4]
 unary_rows:
   - {input: [-4, 4, -1, 16], name: negative_integer}
   - {input: [-1, 1, -1, 1], name: negative_unit}

@@ -1,2 +1,2 @@
-f: !call [fn, [n], !call [add, !ref n, !call [mul, !ref n, 2]]]
-answer: !call [f, 7]
+f: !fn [[n], !add [!ref n, !mul [!ref n, 2]]]
+answer: !f [7]

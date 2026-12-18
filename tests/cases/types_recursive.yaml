@@ -1,75 +1,61 @@
 # Named recursive types: explicit binder `rec`/`var`, guardedness, membership, coinductive subtyping.
-alpha_renamed: !call
-  - list
-  - !call [eq, !ref node, !ref renamed_node]
-  - !call [subtype, !ref node, !ref renamed_node]
-  - !call [and, !call [subtype, !ref node, !ref renamed_node], !call [subtype, !ref renamed_node, !ref node]]
-deep_violation: !call [violations, !call [list, 1, !call [list, x]], !ref tree]
-empty_name: !call
-  - try
-  - !call [var, ""]
-  - !call
-      - fn
+alpha_renamed: !list
+  - !eq [!ref node, !ref renamed_node]
+  - !subtype [!ref node, !ref renamed_node]
+  - !and [!subtype [!ref node, !ref renamed_node], !subtype [!ref renamed_node, !ref node]]
+deep_violation: !violations [!list [1, !list [x]], !ref tree]
+empty_name: !try
+  - !var [""]
+  - !fn
       - [e]
-      - !call [get, !ref e, kind]
-literal_coverage: !call
-  - subtype
+      - !get [!ref e, kind]
+literal_coverage: !subtype
   - !call [literal, !literal [a, [b]]]
-  - !call [rec, s, !call [union, string, !call [list_of, !call [var, s]]]]
-membership: !call
-  - map
-  - !call
-      - fn
+  - !rec [s, !union [string, !list_of [!var [s]]]]
+membership: !map
+  - !fn
       - [v]
-      - !call [is, !ref v, !ref tree]
-  - !call
-      - list
+      - !is [!ref v, !ref tree]
+  - !list
       - 1
       - []
-      - !call [list, 1, !call [list, 2, !call [list, 3]]]
-      - !call [list, 1, x]
-      - !call [list, !call [list, !call [list, x]]]
+      - !list [1, !list [2, !list [3]]]
+      - !list [1, x]
+      - !list [!list [!list [x]]]
       - x
-nested_ints: !call [rec, u, !call [union, integer, !call [list_of, !call [var, u]]]]
-node: !call [rec, "n", !call [record, value, integer, next, !call [optional, !call [var, "n"]]]]
-node_membership: !call
-  - list
-  - !call [is, {value: 1}, !ref node]
-  - !call [is, {next: {next: {value: 3}, value: 2}, value: 1}, !ref node]
-  - !call [is, {next: {value: x}, value: 1}, !ref node]
-nonempty: !call [rec, t, !call [union, integer, !call [tuple_of, !call [var, t], !call [var, t]]]]
+nested_ints: !rec [u, !union [integer, !list_of [!var [u]]]]
+node: !rec ["n", !record [value, integer, next, !optional [!var ["n"]]]]
+node_membership: !list
+  - !is [{value: 1}, !ref node]
+  - !is [{next: {next: {value: 3}, value: 2}, value: 1}, !ref node]
+  - !is [{next: {value: x}, value: 1}, !ref node]
+nonempty: !rec [t, !union [integer, !tuple_of [!var [t], !var [t]]]]
 reflection: !ref tree
-renamed_node: !call [rec, m, !call [record, value, integer, next, !call [optional, !call [var, m]]]]
-subtyping: !call
-  - list
-  - !call [subtype, !ref tree, !ref tree]
-  - !call [subtype, !ref tree, !ref nested_ints]
-  - !call [subtype, !ref nested_ints, !ref tree]
-  - !call [and, !call [subtype, !ref tree, !ref nested_ints], !call [subtype, !ref nested_ints, !ref tree]]
-  - !call [subtype, integer, !ref tree]
-  - !call [subtype, !call [list_of, integer], !ref tree]
-  - !call [subtype, !ref tree, !call [list_of, integer]]
-  - !call [subtype, !ref tree, any]
-  - !call [subtype, !ref node, !ref node]
-  - !call [subtype, !ref tree, !call [union, integer, !call [list_of, !ref tree]]]
-tree: !call [rec, t, !call [union, integer, !call [list_of, !call [var, t]]]]
-unbound: !call
-  - try
-  - !call [is, 1, !call [var, t]]
-  - !call
-      - fn
+renamed_node: !rec [m, !record [value, integer, next, !optional [!var [m]]]]
+subtyping: !list
+  - !subtype [!ref tree, !ref tree]
+  - !subtype [!ref tree, !ref nested_ints]
+  - !subtype [!ref nested_ints, !ref tree]
+  - !and [!subtype [!ref tree, !ref nested_ints], !subtype [!ref nested_ints, !ref tree]]
+  - !subtype [integer, !ref tree]
+  - !subtype [!list_of [integer], !ref tree]
+  - !subtype [!ref tree, !list_of [integer]]
+  - !subtype [!ref tree, any]
+  - !subtype [!ref node, !ref node]
+  - !subtype [!ref tree, !union [integer, !list_of [!ref tree]]]
+tree: !rec [t, !union [integer, !list_of [!var [t]]]]
+unbound: !try
+  - !is [1, !var [t]]
+  - !fn
       - [e]
-      - !call [get, !ref e, message]
-unguarded: !call
-  - try
-  - !call [rec, t, !call [union, integer, !call [var, t]]]
-  - !call
-      - fn
+      - !get [!ref e, message]
+unguarded: !try
+  - !rec [t, !union [integer, !var [t]]]
+  - !fn
       - [e]
-      - !call [get, !ref e, message]
-uninhabited: !call [rec, "n", !call [record, next, !call [var, "n"]]]
-uninhabited_terminates: !call
-  - list
-  - !call [is, {}, !ref uninhabited]
-  - !call [is, {next: {}}, !ref uninhabited]
-  - !call [subtype, !ref uninhabited, !ref node]
+      - !get [!ref e, message]
+uninhabited: !rec ["n", !record [next, !var ["n"]]]
+uninhabited_terminates: !list
+  - !is [{}, !ref uninhabited]
+  - !is [{next: {}}, !ref uninhabited]
+  - !subtype [!ref uninhabited, !ref node]
