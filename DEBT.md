@@ -4,14 +4,14 @@
 
 - `type_constructor` (`check.rs`) re-encodes the descriptor constructors that
   `std/type_descriptor.yaml` owns (`structural` shares the type-only ones with builtin
-  prototypes, now in `builtins/notation.rs`), so a new constructor must be added there by hand or it becomes unchecked.
+  prototypes, now in `builtins/typing/notation.rs`), so a new constructor must be added there by hand or it becomes unchecked.
   A third encoder, `search_type`, mirrors `src/builtins/typing`.
 - Builtin knowledge is hand-listed by name, untied to the registry's `Evaluation` shapes:
   `strict` (`source.rs`, scalar builtins and `integer|float|boolean`), `infer_call` (~25 arms),
   and `eval.rs` engine dispatch.
 - `strict()` (`source.rs`) is a ~125-line walk with six parallel accumulators; its scoping and
   form-position logic is copied in `analyze` and `literal_warnings`.
-- CLI forms live in three hand-synced tables (`tooling/cli.rs`, `main.rs`, `tooling/help.rs`);
+- CLI forms live in three hand-synced tables (`src/tooling/cli.rs`, `src/main.rs`, `src/tooling/help.rs`);
   flag order is enumerated per form and `--strict --complete` cannot combine.
 
 ## Ownership boundaries (`src/`)
@@ -45,7 +45,7 @@
   selection plus member traversal through linked modules).
 - Effect-capable actor names (`effect`, `http_serve`, `step`) and callback operand positions are
   hand-listed in `graph/effects.rs`, twice for the names, apart from the builtin registry.
-- The `reversible` promise literal is built by hand in `tooling/saved/peers.rs` (and an HTTP test).
+- The `reversible` promise literal is built by hand in `src/tooling/saved/peers.rs` (and an HTTP test).
 
 ## Runtime robustness (`src/`)
 
@@ -64,7 +64,7 @@
 
 ## Host effects (`src/vm/effects/`)
 
-- Local file effects (`file_read`, `directory_list`, `file_write`, `sqlite`, static serving) check a
+- Local file effects (`file_read`, `dir_list`, `file_write`, `sqlite`, static serving) check a
   canonicalized path and then reopen it by name, so a concurrent swap of a parent directory still
   escapes the root. A fix needs `openat2(RESOLVE_BENEATH)` from an opened root (Linux-only; it
   rejects absolute in-root symlinks that are accepted today), and SQLite opens its journal/WAL by
@@ -73,7 +73,7 @@
 ## Test and tooling infrastructure
 
 - Contract checks in `tests/suites/checks_static.py` compare with Python
-  `assert` (≈180 in `checks_static.py`), contrary to "comparisons are written in Helix with
+  `assert` (≈190 in `checks_static.py`), contrary to "comparisons are written in Helix with
   `std:test`" (`checks_find.py`, `checks_inspection.py` and `checks_interactive.py` compare their equalities through `std:test`; their subset,
   substring and exit-code predicates stay Python). These modules are dispatched by a hardcoded name set in `tests/suites/contracts.py`.
 - Three overlapping YAML loaders (`test_policy.ReportLoader`, `source_format.SourceLoader`,

@@ -1,6 +1,6 @@
 # Helix
 
-**An Rust runtime where programs, running state and errors are all
+**A Rust runtime where programs, running state and errors are all
 plain YAML you can read, diff and edit.**
 
 ## Why Helix
@@ -36,13 +36,14 @@ recovered: !call [try, !call [div, 1, 0], !call [fn, [error], !call [get, !ref e
 
 Experimental. The language, Rust API and snapshot format may change. Qualified
 workloads are scoped, disposable Docker/SSH fixtures (nginx, Debian host resources
-and mutually configuring peers, Ubuntu facts); production use and general fleets
-are future work.
+and mutually configuring peers, Ubuntu facts, a booted systemd target). The active
+proving workload is the [workstation OpenSSH migration](ANSIBLE_MIGRATION.md);
+production use and fleets are future work.
 
 ## Documentation
 
 - [Language](LANGUAGE.md): syntax, evaluation, types, imports, recovery
 - [Standard libraries](LIBRARY.md)
 - [Host operations](HOST.md): effects, grants, command, SSH and HTTP listener lifecycle
-- [Charter](CHARTER.md): design principles and roadmap
+- [North star](NORTH_STAR.md) and [charter](CHARTER.md): direction, acceptance criteria and roadmap
 - [Testing](tests/README.md) and [AGENTS.md](AGENTS.md): working on Helix

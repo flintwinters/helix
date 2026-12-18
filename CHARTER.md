@@ -1,4 +1,4 @@
-# Helix Charter Cockpit
+# Helix Charter
 
 The [north star](NORTH_STAR.md) governs direction and the choice of work; this
 charter records its acceptance criteria, the bounds of completed work and the
@@ -21,7 +21,8 @@ bounds limit what completed work claims; work beyond a bound is an open item.
 pursuing them. A UI is out of scope.
 
 **Status:** sections 0–1 and 3–7 are complete; sections 2, 8 and 11 have open
-items; sections 9, 10 and 12 are continuing practice.
+items; sections 9, 10 and 12 are continuing practice; the bare-metal core is
+deferred.
 
 ---
 
@@ -228,8 +229,8 @@ separate question.
 - [ ] Record row constraints and explicit width/depth subtyping rules
 - [ ] Refinement implication and constraint composition: which facts are
   decidable, need evidence or stay unknown
-- [ ] Normalization that keeps original declarations and provenance; state when
-  it is canonical and meaning-preserving
+- [ ] Normalization that keeps original declarations and provenance, preserves
+  denotation and terminates; confluence or uniqueness if canonical forms are promised
 - [ ] For every former: documented membership, subtyping, equivalence,
   reflection, serialization and failure behavior, with positive, negative and
   boundary golden cases
@@ -266,9 +267,6 @@ change. Type evidence is strengthened against runtime behavior instead.
   (LANGUAGE.md bounds table; `std:proof.derive` returns `proved`, `disproved`,
   `exhausted` or `unknown` and raises `type` for malformed declarations; `subtype`
   itself still answers `false` for anything not proved)
-- [ ] Normalization preserves denotation and terminates; confluence or uniqueness
-  if canonical forms are promised. Blocked: no normalization exists; see the
-  normalization item under the type algebra.
 - [x] Type-time evaluation performs no run-time effects and is deterministic under
   its declared inputs; separate resource-bounded failure from termination
   (`type_time`, `finite_domains`, recorded `type_time_inputs`, VM proof-budget tests)
@@ -594,10 +592,8 @@ execution (`LANGUAGE.md`) and restoration needs fresh grants.
   authentication, permission, staleness, network and controller-death failures
   at mutation boundaries; recovery, redaction, selection and thresholds verified
   independently of Helix's own reports; realistic fleet sizes against declared budgets
-- [ ] Retire Ansible for a declared real workload after a documented migration
-  trial: equivalent intended host state and operator-visible failures, routine
-  changes and an interrupted deployment handled with Helix alone, and support
-  claims kept aligned with tested implementation
+- [ ] Retire Ansible for a declared real workload: the
+  [OpenSSH completion path](#workstation-openssh-completion-path) is the first
 
 ---
 
@@ -657,6 +653,16 @@ create a parallel approval system or feature ledger.
   boundary and observes outcomes independently of Helix's own reports.
 
 ---
+
+## Bare-metal core — deferred
+
+Deferred until an embedded workload exists. The direction is a compiled
+bare-metal target for programs developed unlowered. It must match unlowered
+results, error values and budget outcomes exactly, with no stepwise fallback to
+own failures; trace fidelity is optional. It shares the lowered tier's single IR
+and is gated by differential tests. Prerequisites: a core-owned YAML value with an
+optional hosted parser frontend, removal of hosted snapshot and runtime
+dependencies, and continued `./manage.py build --core` coverage.
 
 ## Settled decisions
 
