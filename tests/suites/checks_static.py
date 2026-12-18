@@ -1,7 +1,9 @@
 """Non-executing checks, canonical source preservation and framed editor protocol."""
 import json
 import re
+import difflib
 import subprocess
+import traceback
 from pathlib import Path
 
 import yaml
@@ -46,7 +48,20 @@ def check(ctx):
         verify_lsp(ctx)
         return []
     except (AssertionError, KeyError, ValueError, subprocess.TimeoutExpired) as error:
-        return [f"static tooling: {error}"]
+        return [f"static tooling: {located(error)}"]
+
+
+def located(error):
+    """Name the failing check and statement; an assertion's message is often only data."""
+    suites = Path(__file__).parent
+    frames = [frame for frame in traceback.extract_tb(error.__traceback__)
+              if Path(frame.filename).parent == suites]
+    detail = f"{type(error).__name__}: {error}"
+    if not frames:
+        return detail
+    frame = frames[-1]
+    where = f"{frame.name} at {Path(frame.filename).relative_to(suites.parent.parent)}:{frame.lineno}"
+    return f"{where}: `{frame.line}`\n{detail}"
 
 
 def verify_checks(ctx):
@@ -1107,7 +1122,9 @@ def verify_format(ctx):
         source = path.read_text()
         result = ctx.helix('fmt', '-', stdin=source)
         assert result.returncode == 0, (path, result)
-        assert result.stdout == source, path
+        assert result.stdout == source, (f"{path} is not canonical; rewrite it with `./manage.py runtime fmt`:\n"
+                                         + ''.join(difflib.unified_diff(source.splitlines(True), result.stdout.splitlines(True),
+                                                                        'current', 'canonical')))
     # Every parsable golden source must format to an idempotent source document.
     # The implementation independently compares the complete source graphs before emitting.
     for case in sorted((ctx.root / 'tests/cases').glob('*.yaml')):
